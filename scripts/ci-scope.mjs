@@ -30,7 +30,7 @@ export function regressionPlan(allTests) {
   return {scope: 'regression', test_files: selected, matrix: {include: [
     {label:'chromium-regression', browser:'chromium', os:'ubuntu-latest', shard:'', native:true},
     {label:'firefox', browser:'firefox', os:'ubuntu-latest', shard:'', native:false},
-    {label:'webkit', browser:'webkit', os:'macos-latest', shard:'', native:false},
+    {label:'webkit', browser:'webkit', os:'ubuntu-latest', shard:'', native:false},
   ]}};
 }
 export function runMode(event, fullSuite = 'false') {

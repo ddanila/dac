@@ -59,7 +59,7 @@ suite is listed explicitly in `scripts/ci-scope.mjs`; adding a feature does not
 automatically add its full test suite to every push.
 
 Daily and default manual runs add media integrity, keyboard routing, disk browsing,
-checkpoints and native serial replay, plus focused Firefox/WebKit checks and deeper
+checkpoints and native serial replay, plus focused Linux Firefox/WebKit checks and deeper
 analyzer oracles. Each browser job has an eight-minute budget. Scheduled checks
 run separately from pushes and do not redeploy the site.
 
@@ -187,7 +187,7 @@ platform configuration in [the Pages workflow](.github/workflows/site.yml) and
 Playwright configs. [Baseline validation](scripts/ci-baseline.mjs) prevents failed
 or cancelled pushes from hiding untested changes. Push checks use `smokeFiles`;
 daily/default manual checks use `regressionFiles`. Exhaustive coverage requires
-the manual `full_suite` option. Deployment requires the build and selected checks
+the manual `full_suite` option (including macOS WebKit). Deployment requires the build and selected checks
 to pass.
 Keep test inventories and duration estimates in their source files. Refresh timings
 from a successful push smoke or explicit full run with

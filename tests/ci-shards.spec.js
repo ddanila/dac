@@ -198,6 +198,7 @@ test('scheduled and default manual runs stay bounded; full suite requires opt-in
  expect(plan.test_files).toContain('tests/serial.spec.js');
  expect(regressionFiles.length).toBeLessThanOrEqual(12);
  expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
+ expect(plan.matrix.include.every(m=>m.os==='ubuntu-latest')).toBe(true);
  expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);
  expect(plan.test_files).not.toContain('tests/pico1715.spec.js');
  expect(()=>regressionPlan(files.filter(f=>f!=='tests/serial.spec.js'))).toThrow();
