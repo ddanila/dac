@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1715W · Тестовое ПЗУ и хост · DAC</title><link rel="stylesheet" href="../robotron-psu/guide.css"><link rel="stylesheet" href="guide.css"></head><body>
+<header>
+<p class="eyebrow">DAC / ROBOTRON</p><h1>1715W · Тестовое ПЗУ и хост</h1>
+<nav aria-label="Language"><a href="index.html" lang="en" >English</a><a href="ru.html" lang="ru" aria-current="page">Русский</a><a href="../../../">DAC</a></nav></header>
+<main>
+<section>
+<h2>1. Запишите ПЗУ</h2>
+<p>Для PC1715W/M с загрузочным ПЗУ 2716. Скачайте <a href="rom-w4.bin" download>rom-w4.bin</a> и <a href="rom-w4.json">манифест</a>: <strong>W4 / прошивка 4.1.0, ровно 2048 байт</strong>. Запишите весь файл со смещения 0, без заголовка и перестановки байтов. Выберите профиль программатора по маркировке микросхемы; сравните полное обратное чтение с файлом. Сохраните исходное ПЗУ. Устанавливайте при выключенном питании, соблюдая положение вывода 1 и ключа панельки.</p>
+<p>SHA-256:</p>
+<p class="hash"><code>f76f3bc15bddd7a4af2f4da5d66e0153b765d910d204b06f186efc15c68d8736</code></p>
+<p>Идентификатор сборки: <code>5d0209bb55b89711</code>. Для запуска не нужны ОС, дискеты, клавиатура и видеоплата. В 4.1.0 поиск скорости возобновляется примерно через 9,5 секунды простоя; 4.0.0 могла оставаться на прежней скорости бессрочно.</p></section>
+<section>
+<h2>2. Подключите последовательный кабель</h2>
+<p>Используйте разъём <strong>X5 V.24</strong> системной платы и USB–RS-232 адаптер с настоящими уровнями RS-232 (PC DTE, DE-9), а не TTL UART. Три провода:</p>
+<table>
+<thead>
+<tr><th>Robotron X5</th><th>Сигнал</th><th>USB–RS-232 DE-9</th></tr></thead>
+<tbody>
+<tr><td>A1</td><td>GND ↔ GND</td><td>5</td></tr>
+<tr><td>A3</td><td>TX → RX</td><td>2</td></tr>
+<tr><td>B4</td><td>RX ← TX</td><td>3</td></tr></tbody></table>
+<p>Сверьте маркировку X5 своей платы с <a href="https://www.tiffe.de/Robotron/PC1715/PC-1715-Servicemanual.pdf#page=114">чертежом контактов PC1715 (стр. 114 PDF)</a>: нумерация чередуется A1, B2, A3, B4. Вид со стороны пайки зеркальный; TX — A3, не A2. Это документированная распайка X5, а не отдельная прозвонка всех ревизий W/M. Линии управления оставьте свободными. Режим: <strong>8N1, без RTS/CTS и XON/XOFF</strong>; компьютер питается от собственного БП.</p></section>
+<section>
+<h2>3. Установите хост</h2>
+<p>macOS или Linux, Python 3.10+. Выполните один раз; если Ravi уже скачан, перейдите в его каталог вместо клонирования. Замените порт ниже на найденный командой <code>ports</code> (Linux: обычно <code>/dev/ttyUSB0</code>). Закройте другие терминалы и хост CP/M.</p>
+
+<pre><code>git clone https://github.com/ddanila/ravi.git
+cd ravi
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -e .
+python -m ravi.backends.robotron1715w ports
+export ROBOTRON_PORT=/dev/cu.usbserial-2110</code></pre>
+<p>Для диагностических программ нужен <code>z80asm</code>. Текущий режим 41600/62400 требует macOS, одного поддерживаемого адаптера PL2303HXD и Homebrew libusb по пути <code>/opt/homebrew/lib/libusb-1.0.dylib</code>: <code>brew install python z80asm libusb</code>. С другими адаптерами и в Linux используйте 9600 для probe и survey.</p></section>
+<section>
+<h2>4. Подключитесь и проверьте ОЗУ</h2>
+<p>Включите компьютер с тестовым ПЗУ. Команды выполняются из каталога Ravi с активным виртуальным окружением. Сначала опрос без записи в ОЗУ:</p>
+
+<pre><code>python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
+  --baud 9600 --log-dir sessions/probe-01 probe</code></pre>
+<p>Ожидаются W4, версия 4.1.0, указанный выше идентификатор сборки, успешная проверка ПЗУ и <code>success: true</code>. Каждой команде нужен новый каталог журнала; при повторе меняйте числовой суффикс.</p>
+<p><strong>Следующие тесты перезаписывают ОЗУ.</strong> Survey проверяет <code>8000–8FFF</code> шаблонами 00/FF/55/AA и адресным шаблоном:</p>
+
+<pre><code>python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
+  --baud 9600 --log-dir sessions/survey-01 survey 0x8000 0x1000</code></pre>
+<p>Дополнительные тесты требуют поддерживаемого подключения на <strong>62400</strong>: W4 возвращается из программ на этой скорости. Они также проверяют и перезаписывают рабочие страницы начиная с <code>F000</code>. После команды на 9600 подождите 12 секунд перед сменой скорости.</p>
+
+<pre><code>python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
+  --baud 62400 --log-dir sessions/data-lines-01 diagnose data-lines 0x8000 1 --workspace 0xf000
+
+python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
+  --baud 62400 --log-dir sessions/ram-patterns-01 diagnose ram-patterns 0x8000 0x1000 --workspace 0xf000
+
+python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
+  --baud 62400 --log-dir sessions/address-lines-01 diagnose address-lines 0x8000 0x1000 --workspace 0xf000</code></pre>
+<p>Это проверка одной ячейки бегущим битом и окна 4 КиБ шаблонами и адресами, а не всей банковой памяти. Сохраняйте <code>result.json</code>, <code>tx.bin</code>, <code>rx.bin</code> и <code>diagnostic/</code>. Код выхода 0 и <code>success: true</code> означают успех запрошенной проверки; результат диагностики также содержит <code>passed</code>.</p></section>
+<section>
+<h2>5. Длительная проверка обмена</h2>
+<p>На поддерживаемой конфигурации macOS/PL2303HXD подождите 12 секунд после предыдущей команды, затем:</p>
+
+<pre><code>python tools/qualify_w4_hardware.py --port &quot;$ROBOTRON_PORT&quot; \
+  --output sessions/soak-01</code></pre>
+<p>Перезаписывает <code>8000–8FFF</code>, проверяет 9600 и 41600, затем 30 минут передаёт случайные данные на 62400 с независимым чтением и сравнением. Ожидается <code>complete: true</code> без ошибки в <code>result.json</code>. Одного этого теста недостаточно для полной проверки машины.</p></section>
+<section>
+<h2>Если связи нет</h2>
+<p>Проверьте порт, ориентацию X5, соединение TX с RX, общий провод и уровни RS-232. Начните с 9600. На 4.1.0 перед повтором с другой скоростью подождите 12 секунд; на 4.0.0 для возобновления поиска может понадобиться выключение и включение питания. Ошибка CRC не означает исправность ОЗУ. После ошибки обмена или неопределённого результата выполнения остановитесь и сохраните журналы; если машина зависла, сбросьте или выключите и включите её перед новым сеансом.</p></section></main>
+<footer>
+<p>4.1.0 прошла проверки ПЗУ, скоростей и длительный тест CP/M на PC001 13.11.2026; старая пометка Ravi «pending» устарела. Источники и расширенные процедуры для банков памяти и CP/M: <a href="https://github.com/ddanila/ravi/blob/main/docs/robotron1715w.md">Ravi</a> · <a href="https://github.com/ddanila/cpm-plus-1715/tree/main/reports/rom41-pc001-20261113">PC001 · 2026-11-13</a></p><p><a href="https://github.com/ddanila/ravi/blob/3f80956480f16c0cb7389f9b782164425b245730/src/ravi/backends/robotron1715w/rom-w4.asm">Исходный код ПЗУ (MIT)</a></p>
+</footer></body></html>

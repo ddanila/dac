@@ -4,6 +4,9 @@
 collects the located K7222 drawings, board parts lists and manuals, with explicit
 revision limits for the owner-identified K7222.25.
 
+[1715W test ROM and host guide · English / Русский](https://ddanila.github.io/dac/docs/robotron-1715w/)
+covers the ROM image, serial cable pinout, host setup and RAM tests.
+
 Current behavior and evidence: [Robotron capability matrix](docs/robotron/capabilities.md).
 
 [Monitor circuit lab](monitor.html): replay local KiCad/ngspice experiments with
