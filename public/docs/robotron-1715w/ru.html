@@ -2,7 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>1715W · Тестовое ПЗУ и хост · DAC</title><link rel="stylesheet" href="../robotron-psu/guide.css"><link rel="stylesheet" href="guide.css"></head><body>
 <header>
 <p class="eyebrow">DAC / ROBOTRON</p><h1>1715W · Тестовое ПЗУ и хост</h1>
-<nav aria-label="Language"><a href="index.html" lang="en" >English</a><a href="ru.html" lang="ru" aria-current="page">Русский</a><a href="../../../">DAC</a></nav></header>
+<nav aria-label="Language"><a href="index.html" lang="en" >English</a><a href="ru.html" lang="ru" aria-current="page">Русский</a><a href="../../">DAC</a></nav></header>
 <main>
 <section>
 <h2>1. Запишите ПЗУ</h2>
@@ -19,7 +19,7 @@
 <tr><td>A1</td><td>GND ↔ GND</td><td>5</td></tr>
 <tr><td>A3</td><td>TX → RX</td><td>2</td></tr>
 <tr><td>B4</td><td>RX ← TX</td><td>3</td></tr></tbody></table>
-<p><a href="https://www.tiffe.de/Robotron/PC1715/PC-1715-Servicemanual.pdf#page=114">Чертёж разъёма</a> — вид со стороны пайки зеркальный. Остальные контакты оставьте свободными. <strong>8N1, без управления потоком.</strong></p></section>
+<p><a href="https://www.tiffe.de/Robotron/PC1715/PC-1715-Servicemanual.pdf#page=114">Чертёж разъёма</a> — вид со стороны пайки зеркальный. Остальные контакты оставьте свободными. <strong>9600 бод, 8N1, без управления потоком.</strong></p></section>
 <section>
 <h2>3. Установите хост</h2>
 <p>macOS или Linux, Python 3.10+. Замените порт в примере на найденный командой <code>ports</code>. Закройте другие программы, использующие его.</p>
@@ -31,14 +31,14 @@ python3 -m venv .venv
 python -m pip install -e .
 python -m ravi.backends.robotron1715w ports
 export ROBOTRON_PORT=/dev/cu.usbserial-2110</code></pre>
-<p>Для тестов на 62400 ниже: macOS на Apple Silicon, один адаптер PL2303HXD и <code>brew install python z80asm libusb</code>. В Linux или с другими адаптерами используйте probe и survey на 9600.</p><details><summary>Windows через WSL2 (не проверено)</summary><p>Ravi не работает в обычном Windows Python. Предполагаемый вариант: Ubuntu в WSL2, на 9600. В PowerShell от администратора:</p><pre><code>wsl --install -d Ubuntu
+<details><summary>Windows через WSL2 (не проверено)</summary><p>Ravi не работает в обычном Windows Python. Предполагаемый вариант: Ubuntu в WSL2, на 9600. В PowerShell от администратора:</p><pre><code>wsl --install -d Ubuntu
 wsl --update
 winget install --interactive --exact dorssel.usbipd-win</code></pre><p>При необходимости перезагрузитесь, откройте Ubuntu и завершите первоначальную настройку. Оставьте её открытой. В PowerShell найдите адаптер и замените <code>4-4</code> на его BUSID:</p><pre><code>usbipd list
 usbipd bind --busid 4-4
 usbipd attach --wsl --busid 4-4</code></pre><p>В Ubuntu:</p><pre><code>sudo apt update
 sudo apt install git python3-venv
 sudo usermod -aG dialout &quot;$USER&quot;
-newgrp dialout</code></pre><p>В Ubuntu выполните команды установки Ravi выше. В <code>ROBOTRON_PORT</code> укажите Linux-порт из вывода <code>ports</code>, обычно <code>/dev/ttyUSB0</code>. Затем запускайте probe и survey ниже на 9600. Тесты на 62400 и длительная проверка требуют macOS.</p><p>После переподключения USB повторите <code>usbipd attach</code>. Если Linux-порт не появился, проверьте драйвер адаптера в WSL. <a href="https://learn.microsoft.com/en-us/windows/wsl/connect-usb">Настройка USB в WSL — Microsoft</a>.</p></details>
+newgrp dialout</code></pre><p>В Ubuntu выполните команды установки Ravi выше. В <code>ROBOTRON_PORT</code> укажите Linux-порт из вывода <code>ports</code>, обычно <code>/dev/ttyUSB0</code>. Затем запускайте probe и survey ниже на 9600.</p><p>После переподключения USB повторите <code>usbipd attach</code>. Если Linux-порт не появился, проверьте драйвер адаптера в WSL. <a href="https://learn.microsoft.com/en-us/windows/wsl/connect-usb">Настройка USB в WSL — Microsoft</a>.</p></details>
 </section>
 <section>
 <h2>4. Подключитесь и проверьте ОЗУ</h2>
@@ -51,25 +51,9 @@ newgrp dialout</code></pre><p>В Ubuntu выполните команды уст
 
 <pre><code>python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
   --baud 9600 --log-dir sessions/survey-01 survey 0x8000 0x1000</code></pre>
-<p>Дополнительно: тесты битов данных, шаблонов и адресов на <strong>62400</strong>. Они также перезаписывают рабочие страницы начиная с <code>F000</code>. Перед сменой скорости подождите 12 секунд.</p>
-
-<pre><code>python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
-  --baud 62400 --log-dir sessions/data-lines-01 diagnose data-lines 0x8000 1 --workspace 0xf000
-
-python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
-  --baud 62400 --log-dir sessions/ram-patterns-01 diagnose ram-patterns 0x8000 0x1000 --workspace 0xf000
-
-python -m ravi.backends.robotron1715w --port &quot;$ROBOTRON_PORT&quot; \
-  --baud 62400 --log-dir sessions/address-lines-01 diagnose address-lines 0x8000 0x1000 --workspace 0xf000</code></pre>
 <p>Результаты сохраняются в <code>result.json</code> каждого сеанса. Успех: <code>success: true</code>.</p></section>
-<section>
-<h2>5. Длительная проверка обмена</h2>
-<p>Только macOS + PL2303HXD. Подождите 12 секунд после предыдущей команды:</p>
 
-<pre><code>python tools/qualify_w4_hardware.py --port &quot;$ROBOTRON_PORT&quot; \
-  --output sessions/soak-01</code></pre>
-<p>Проверяет 9600 и 41600, затем работает 30 минут на 62400. Перезаписывает <code>8000–8FFF</code>. Успех: <code>complete: true</code> в <code>result.json</code>.</p></section>
 <section>
 <h2>Если связи нет</h2>
-<p>Проверьте порт и кабель. Попробуйте 9600; перед сменой скорости подождите 12 секунд. Если машина зависла, выключите и включите её и начните новый сеанс.</p></section></main>
+<p>Проверьте порт и кабель. Подождите 12 секунд и повторите probe. Если машина зависла, выключите и включите её и начните новый сеанс.</p></section></main>
 <footer><p><a href="https://github.com/ddanila/ravi/blob/main/docs/robotron1715w.md">Полная документация Ravi</a></p></footer></body></html>
