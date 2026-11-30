@@ -49,6 +49,20 @@ Open the URL printed by Vite. The default Robotron exhibit boots the **historica
 
 `npm run build` produces a static `dist/` site. `DAC_BASE=/dac/ npm run build` builds for a GitHub project-site path. `npm test` runs the focused Chromium checks (install the browser once with `npx playwright install chromium`).
 
+## CI and deployment
+
+Pushes and pull requests run a bounded, single-worker Chromium smoke suite:
+real TOS/M boot and keyboard input, disk export, snapshot compatibility, analyzer,
+monitor lab, collection checks, and documentation links/ROM integrity. CI also
+checks test discovery, scope planning and the production build. The deployment
+suite is listed explicitly in `scripts/ci-scope.mjs`; adding a feature does not
+automatically add its full test suite to every push.
+
+Nightly and manual runs retain the complete Chromium suite and configured
+Firefox/WebKit checks, native replay and deeper analyzer oracles. Slow 3D gestures
+and long workflows belong there. Successful runs of any of these modes can serve
+as the next push's baseline. Pages publishes only after the selected checks pass.
+
 ## Historical media
 
 Power off and expand **Load your machine’s media**. Files stay in the browser.

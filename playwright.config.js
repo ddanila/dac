@@ -29,7 +29,7 @@ export default defineConfig({
   timeout: 60000,
   expect: { timeout: process.env.CI ? 10000 : 5000 },
   // CI uses software WebGL; the full run keeps one renderer per CPU-bound job,
-  // the push smoke tries two (DAC_CI_WORKERS).
+  // the deployment smoke does the same to avoid renderer contention.
   workers: process.env.CI ? Number(process.env.DAC_CI_WORKERS || 1) : undefined,
   use: { reducedMotion: "reduce", baseURL: `http://127.0.0.1:${port}`, headless: true },
   webServer: {

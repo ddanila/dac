@@ -17,6 +17,8 @@ test('CI baseline ignores cancelled and failed pushes',async()=>{
  const run=(sha,conclusion,event='push',branch='main')=>({head_sha:sha,conclusion,event,head_branch:branch});
  expect(successfulBaseline([run('c','cancelled'),run('b','failure'),run('a','success')],'main','d')).toBe('a');
  expect(successfulBaseline([run('a','success','pull_request'),run('b','success','push','other')],'main','c')).toBe(null);
+ expect(successfulBaseline([run('n','success','schedule'),run('a','success')],'main','c')).toBe('n');
+ expect(successfulBaseline([run('m','success','workflow_dispatch'),run('a','success')],'main','c')).toBe('m');
 });
 
 test('documentation scope excludes runtime, workflow and mixed changes', async()=>{
@@ -68,18 +70,23 @@ test('scoped plans retain all selected tests and all applicable browser checks',
  expect(planFor(['README.md'],files).matrix.include).toEqual([]);
 });
 
-test('push smoke runs one Chromium job and keeps changed slow tests', async () => {
- const {planFor,nightlyOnlyFiles} = await import('../scripts/ci-scope.mjs');
+test('push gate stays bounded while nightly/manual retain every test', async () => {
+ const {planFor,smokeFiles} = await import('../scripts/ci-scope.mjs');
  const files = readdirSync(new URL('./',import.meta.url),{recursive:true}).filter(f=>f.endsWith('.spec.js')).map(f=>'tests/'+f);
- for (const name of nightlyOnlyFiles) expect(files,name).toContain('tests/'+name);
- const smoke = planFor(['src/main.js'],files,false,undefined,true);
- expect(smoke.scope).toBe('smoke');
- expect(smoke.matrix.include.map(m=>m.label)).toEqual(['chromium-smoke']);
- expect(smoke.test_files.some(f=>nightlyOnlyFiles.includes(f.slice(6)))).toBe(false);
- expect(smoke.test_files.length).toBe(files.length-nightlyOnlyFiles.length);
- expect(planFor(['tests/pico1715.spec.js'],files,false,undefined,true).test_files).toEqual(['tests/pico1715.spec.js']);
+ for (const changed of [['src/main.js'], ['tests/historical-media.spec.js'], ['.github/workflows/site.yml'], files]) {
+   const smoke = planFor(changed,files,false,undefined,true);
+   expect(smoke.scope).toBe('smoke');
+   expect(smoke.matrix.include.map(m=>m.label)).toEqual(['chromium-smoke']);
+   expect(smoke.matrix.include[0].native).toBe(false);
+   expect(smoke.test_files.sort()).toEqual(smokeFiles.map(f=>'tests/'+f).sort());
+   expect(smoke.test_files).not.toContain('tests/historical-media.spec.js');
+ }
+ expect(smokeFiles.length).toBeLessThanOrEqual(8);
+ expect(()=>planFor(['src/main.js'],files.filter(f=>!f.endsWith('deployment-smoke.spec.js')),false,undefined,true)).toThrow('Missing deployment smoke test');
  expect(planFor(['README.md'],files,false,undefined,true).scope).toBe('docs');
- expect(planFor(['src/main.js'],files,true).matrix.include).toHaveLength(4);
+ const nightly = planFor([],files,true);
+ expect(nightly.test_files).toEqual(files);
+ expect(nightly.matrix.include).toHaveLength(4);
 });
 
 test('PSU image changes retain reference checks without narrowing unrelated assets', async () => {
@@ -156,9 +163,9 @@ test('timing refresh accepts complete successful evidence and preserves skipped 
    expect(()=>refreshDurations(previous,bad,run)).toThrow();
  }
  expect(()=>refreshDurations(previous,[reports[0]],run)).toThrow();
- const smoke = {...reports[0], scope:'smoke', workers:2, shard:'', tests:reports.flatMap(r=>r.tests)};
+ const smoke = {...reports[0], scope:'smoke', workers:1, shard:'', tests:reports.flatMap(r=>r.tests)};
  expect(refreshDurations({seconds:{...previous.seconds,'tests/nightly.spec.js':42}},[smoke],run).seconds).toEqual({[selected[0]]:4.6,[selected[1]]:17,'tests/nightly.spec.js':42});
- for(const patch of [{workers:1},{shard:'1'},{tests:reports[0].tests},{status:'failed'}])expect(()=>refreshDurations(previous,[{...smoke,...patch}],run)).toThrow();
+ for(const patch of [{workers:2},{shard:'1'},{tests:reports[0].tests},{status:'failed'}])expect(()=>refreshDurations(previous,[{...smoke,...patch}],run)).toThrow();
 });
 
 test('runtime photo selection keeps full names and inspection IDs without fetching unused originals', async () => {

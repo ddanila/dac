@@ -13,7 +13,7 @@ export function refreshDurations(previous, reports, run) {
   const selected = [...reports[0].selected].sort();
   for (const report of reports) {
     if (report.version !== 1 || report.status !== 'passed' || report.scope !== (smoke ? 'smoke' : 'full') ||
-        report.workers !== (smoke ? 2 : 1) || report.platform !== 'linux' || !(smoke ? report.shard === '' : ['1','2'].includes(report.shard)) ||
+        report.workers !== 1 || report.platform !== 'linux' || !(smoke ? report.shard === '' : ['1','2'].includes(report.shard)) ||
         report.sha !== run.head_sha || report.run !== String(run.id) || report.attempt !== String(run.run_attempt) ||
         JSON.stringify([...report.selected].sort()) !== JSON.stringify(selected)) throw Error('Incompatible or incomplete timing report');
     const local = new Set();
@@ -29,7 +29,7 @@ export function refreshDurations(previous, reports, run) {
   }
   if (!selected.length || selected.length !== seen.size || selected.some(f => !seen.has(f))) throw Error('Missing test files');
   return {
-    source: {run: run.id, sha: run.head_sha, attempt: run.run_attempt, metric: `${smoke ? 'Two-worker smoke' : 'Single-worker full'} Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates.`},
+    source: {run: run.id, sha: run.head_sha, attempt: run.run_attempt, metric: `${smoke ? 'Single-worker smoke' : 'Single-worker full'} Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates.`},
     seconds: {...previous.seconds, ...Object.fromEntries(selected.map(file => [file, Math.max(.1, Math.round((seconds[file] ?? previous.seconds[file] ?? 30) * 10) / 10)]))},
   };
 }

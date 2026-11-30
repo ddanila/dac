@@ -12,15 +12,11 @@ export const crossBrowserFiles = [
   'assembly.spec.js', 'robotron-review-tools.spec.js',
   'robotron-activities.spec.js', 'keyboard-controller.spec.js', 'keyboard-dive.spec.js', 'journeys.spec.js', 'learning.spec.js', 'learning-investigations.spec.js',
 ];
-// Push and PR runs skip these slow files unless the change touches them; the
-// nightly and manual runs cover everything in every browser.
-export const nightlyOnlyFiles = [
-  'journeys.spec.js', 'pico1715.spec.js', 'learning-investigations.spec.js', 'workbench.spec.js',
-  'drive-levers.spec.js', 'inspection.spec.js', 'keyboard-gestures.spec.js', 'inspection-tools.spec.js',
-  'museum.spec.js', 'exhibit-improvements.spec.js', 'learning.spec.js', 'pcb-components.spec.js',
-  'keyboard-dive.spec.js', 'historical-media.spec.js', 'keyboard-keycaps.spec.js', 'interior.spec.js',
-  'assembly.spec.js', 'robotron-refinements.spec.js', 'learning-isolation.spec.js', 'sessions.spec.js',
-  'drive-regression.spec.js',
+// Deliberately bounded deployment gate. Full rendering, banked/native replay and
+// long workflows stay in nightly/manual coverage, even when their tests change.
+export const smokeFiles = [
+  'deployment-smoke.spec.js', 'ci-shards.spec.js', 'runtime-builds.spec.js',
+  'analyzer.spec.js', 'monitor-lab.spec.js', 'collection.spec.js', 'psu-docs.spec.js',
 ];
 const prose = file => ['README.md', 'MODEL-HISTORY.md'].includes(file) || /^docs\/.+\.md$/.test(file);
 const reference = file => /^public\/docs\/robotron-psu\/(?:[^/]+\.(html|css|json|svg)|photos\/[^/]+\.(webp|png|jpe?g))$/.test(file);
@@ -51,7 +47,8 @@ export function planFor(files, allTests, forceFull = false, seconds = durations,
     (scope === 'visual' && (visualTestPattern.test(file.slice(6)) || file === 'tests/psu-docs.spec.js')));
   if (scope !== 'docs' && !selected.length) throw Error('CI plan selected no tests');
   if (smoke && ['full', 'visual', 'tests'].includes(scope)) {
-    selected = selected.filter(file => !nightlyOnlyFiles.includes(file.slice(6)) || files.includes(file));
+    selected = allTests.filter(file => smokeFiles.includes(file.slice(6)));
+    if (selected.length !== smokeFiles.length) throw Error('Missing deployment smoke test');
     if (!selected.length) throw Error('CI smoke plan selected no tests');
     return {scope: 'smoke', test_files: selected, matrix: {include: [{label: 'chromium-smoke', browser: 'chromium',
       os: 'ubuntu-latest', shard: '', native: selected.some(file => nativeTests.has(file))}]}};
