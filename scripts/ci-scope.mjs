@@ -13,11 +13,30 @@ export const crossBrowserFiles = [
   'robotron-activities.spec.js', 'keyboard-controller.spec.js', 'keyboard-dive.spec.js', 'journeys.spec.js', 'learning.spec.js', 'learning-investigations.spec.js',
 ];
 // Deliberately bounded deployment gate. Full rendering, banked/native replay and
-// long workflows stay in nightly/manual coverage, even when their tests change.
+// long workflows stay in explicit full runs, even when their tests change.
 export const smokeFiles = [
   'deployment-smoke.spec.js', 'ci-shards.spec.js', 'runtime-builds.spec.js',
   'analyzer.spec.js', 'monitor-lab.spec.js', 'collection.spec.js', 'psu-docs.spec.js',
 ];
+// Daily checks add persistence, input, media and native serial integration.
+// Exhaustive CAD/learning scenarios remain an explicit manual choice.
+export const regressionFiles = [...smokeFiles,
+  'historical-media.spec.js', 'keyboard-input.spec.js', 'disk-explorer.spec.js',
+  'checkpoints.spec.js', 'serial.spec.js',
+];
+export function regressionPlan(allTests) {
+  const selected = allTests.filter(file => regressionFiles.includes(file.slice(6)));
+  if (selected.length !== regressionFiles.length) throw Error('Missing regression test');
+  return {scope: 'regression', test_files: selected, matrix: {include: [
+    {label:'chromium-regression', browser:'chromium', os:'ubuntu-latest', shard:'', native:true},
+    {label:'firefox', browser:'firefox', os:'ubuntu-latest', shard:'', native:false},
+    {label:'webkit', browser:'webkit', os:'macos-latest', shard:'', native:false},
+  ]}};
+}
+export function runMode(event, fullSuite = 'false') {
+  if (event === 'workflow_dispatch' && fullSuite === 'true') return 'full';
+  return ['push', 'pull_request'].includes(event) ? 'smoke' : 'regression';
+}
 const prose = file => ['README.md', 'MODEL-HISTORY.md'].includes(file) || /^docs\/.+\.md$/.test(file);
 const reference = file => /^public\/docs\/robotron-psu\/(?:[^/]+\.(html|css|json|svg)|photos\/[^/]+\.(webp|png|jpe?g))$/.test(file);
 const durations = JSON.parse(readFileSync(new URL('../tests/ci-durations.json', import.meta.url))).seconds;
@@ -85,9 +104,9 @@ if (process.env.GITHUB_OUTPUT && process.argv[1] && resolve(process.argv[1]) ===
   }
   const allTests = readdirSync(new URL('../tests/', import.meta.url), {recursive: true})
     .filter(f => f.endsWith('.spec.js')).map(f => 'tests/' + f).sort();
-  // Pushes and PRs get the Chromium smoke; nightly and manual runs get everything.
-  const smoke = ['push', 'pull_request'].includes(process.env.GITHUB_EVENT_NAME);
-  const plan = planFor(files, allTests, forceFull, durations, smoke);
+  const mode = runMode(process.env.GITHUB_EVENT_NAME, process.env.DAC_FULL_SUITE);
+  const plan = mode === 'regression' ? regressionPlan(allTests)
+    : planFor(files, allTests, mode === 'full' || forceFull, durations, mode === 'smoke');
   for (const [key, value] of Object.entries(plan)) {
     appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${typeof value === 'string' ? value : JSON.stringify(value)}\n`);
   }

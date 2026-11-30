@@ -5,7 +5,7 @@ import manifest from '../src/robotron-media.json' with {type:'json'};
 import {readFile} from 'node:fs/promises';
 
 // Exercise real boot, keyboard and disk export without the expensive CAD renderer.
-// Full 3D picking remains in historical-media.spec.js on nightly/manual runs.
+// Full 3D picking remains in keyboard-gestures.spec.js on explicit full runs.
 test('museum boots TOS/M, accepts DIR and exports the unchanged disk', async ({page}) => {
   // Keep the actual keyboard map; only mesh/photo loading is omitted.
   await page.route(/\/models\/robotron-1715m\/(?!model\.json)/,

@@ -58,10 +58,16 @@ checks test discovery, scope planning and the production build. The deployment
 suite is listed explicitly in `scripts/ci-scope.mjs`; adding a feature does not
 automatically add its full test suite to every push.
 
-Nightly and manual runs retain the complete Chromium suite and configured
-Firefox/WebKit checks, native replay and deeper analyzer oracles. Slow 3D gestures
-and long workflows belong there. Successful runs of any of these modes can serve
-as the next push's baseline. Pages publishes only after the selected checks pass.
+Daily and default manual runs add media integrity, keyboard routing, disk browsing,
+checkpoints and native serial replay, plus focused Firefox/WebKit checks and deeper
+analyzer oracles. Each browser job has an eight-minute budget. Scheduled checks
+run separately from pushes and do not redeploy the site.
+
+For exhaustive rendering, learning and emulator coverage, run **Museum checks and
+Pages** manually with **full_suite** enabled (up to 35 minutes per browser job).
+Slow 3D gestures are checked separately from live OS boot/input so software WebGL
+does not starve the emulator. Successful runs can serve as the next push's baseline.
+Pages publishes on pushes only, after the selected checks pass.
 
 ## Historical media
 
@@ -179,13 +185,12 @@ baselines automatically in CI.
 CI selection is owned by [ci-scope.mjs](scripts/ci-scope.mjs), with browser and
 platform configuration in [the Pages workflow](.github/workflows/site.yml) and
 Playwright configs. [Baseline validation](scripts/ci-baseline.mjs) prevents failed
-or cancelled pushes from hiding untested changes; unknown scope falls back to
-full coverage. Pushes and PRs run a single Chromium smoke that skips the slow
-files listed in `nightlyOnlyFiles` unless a change touches them; the nightly and
-manual runs cover every test in every browser. Deployment requires the build and
-selected checks to pass.
+or cancelled pushes from hiding untested changes. Push checks use `smokeFiles`;
+daily/default manual checks use `regressionFiles`. Exhaustive coverage requires
+the manual `full_suite` option. Deployment requires the build and selected checks
+to pass.
 Keep test inventories and duration estimates in their source files. Refresh timings
-from a successful push smoke or nightly/manual full run with
+from a successful push smoke or explicit full run with
 `node scripts/refresh-ci-durations.mjs RUN_ID` (requires authenticated `gh`).
 Review the resulting JSON diff before committing; this changes placement, not coverage.
 

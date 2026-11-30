@@ -70,7 +70,7 @@ test('scoped plans retain all selected tests and all applicable browser checks',
  expect(planFor(['README.md'],files).matrix.include).toEqual([]);
 });
 
-test('push gate stays bounded while nightly/manual retain every test', async () => {
+test('push gate stays bounded while explicit full runs retain every test', async () => {
  const {planFor,smokeFiles} = await import('../scripts/ci-scope.mjs');
  const files = readdirSync(new URL('./',import.meta.url),{recursive:true}).filter(f=>f.endsWith('.spec.js')).map(f=>'tests/'+f);
  for (const changed of [['src/main.js'], ['tests/historical-media.spec.js'], ['.github/workflows/site.yml'], files]) {
@@ -182,4 +182,23 @@ test('runtime photo selection keeps full names and inspection IDs without fetchi
    expect(()=>verifyPhotos([file])).toThrow('LFS pointer');
    writeFileSync(file,Buffer.from([255,216,255,224])); expect(()=>verifyPhotos([file])).not.toThrow();
  } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+test('scheduled and default manual runs stay bounded; full suite requires opt-in', async () => {
+ const {runMode,regressionPlan,regressionFiles,smokeFiles} = await import('../scripts/ci-scope.mjs');
+ const files = readdirSync(new URL('./',import.meta.url),{recursive:true}).filter(f=>f.endsWith('.spec.js')).map(f=>'tests/'+f);
+ expect(runMode('push','true')).toBe('smoke');
+ expect(runMode('pull_request')).toBe('smoke');
+ expect(runMode('schedule','true')).toBe('regression');
+ expect(runMode('workflow_dispatch')).toBe('regression');
+ expect(runMode('workflow_dispatch','true')).toBe('full');
+ const plan = regressionPlan(files);
+ expect(plan.scope).toBe('regression');
+ expect(plan.test_files).toEqual(expect.arrayContaining(smokeFiles.map(f=>'tests/'+f)));
+ expect(plan.test_files).toContain('tests/serial.spec.js');
+ expect(regressionFiles.length).toBeLessThanOrEqual(12);
+ expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
+ expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);
+ expect(plan.test_files).not.toContain('tests/pico1715.spec.js');
+ expect(()=>regressionPlan(files.filter(f=>f!=='tests/serial.spec.js'))).toThrow();
 });

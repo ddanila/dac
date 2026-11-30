@@ -3,16 +3,20 @@ on:
   push:
     branches: [main]
   pull_request:
-  # Push and PR runs a Chromium smoke; nightly and manual runs cover every
-  # test in every browser.
+  # Push: smoke. Daily/manual: bounded regression. Full suite: explicit opt-in.
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
+    inputs:
+      full_suite:
+        description: 'Run exhaustive rendering and emulator coverage (up to 35 minutes)'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: museum-${{ github.ref }}
+  group: museum-${{ github.ref }}-${{ github.event_name == 'schedule' && 'scheduled' || github.event_name == 'workflow_dispatch' && 'manual' || 'push' }}
   # Let main verification/deployment finish even while documentation pushes continue.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
@@ -35,6 +39,7 @@ jobs:
         run: node scripts/ci-scope.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+          DAC_FULL_SUITE: ${{ inputs.full_suite }}
       - name: Fetch and verify deployment photos
         run: node scripts/ci-photos.mjs --all
       - run: npm ci
@@ -65,12 +70,11 @@ jobs:
       DAC_CI_WORKERS: 1
       DAC_CI_TEST_FILES: ${{ needs.build.outputs.test_files }}
     strategy:
-      # Full nightly/manual runs must expose failures in every browser.
+      # Full runs report every failure; bounded runs stop on the first failure.
       fail-fast: ${{ needs.build.outputs.scope != 'full' }}
       matrix: ${{ fromJSON(needs.build.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
-    # Full coverage includes historical journeys and private learning sessions.
-    # Run 42303782571 reached test 139/149 without failures at the old 25m limit.
+    # Routine regressions have a firm budget; exhaustive runs are manual only.
     timeout-minutes: ${{ needs.build.outputs.scope == 'full' && 35 || 8 }}
     steps:
       - uses: actions/checkout@v7
@@ -122,7 +126,7 @@ jobs:
           retention-days: 3
   deploy:
     if: >-
-      !cancelled() && github.event_name != 'pull_request' &&
+      !cancelled() && github.event_name == 'push' &&
       needs.build.result == 'success' &&
       (needs.checks.result == 'success' ||
        (contains(fromJSON('["docs","reference"]'), needs.build.outputs.scope) && needs.checks.result == 'skipped'))
