@@ -49,7 +49,7 @@ def main():
         for source, name in [(game / 'LICENSE', 'KOLO-MIT.TXT'), (dos / 'LICENSE', 'DOS-MIT.TXT'), (game / 'README.TXT', 'README.TXT')]:
             run('mcopy', '-oi', disk, source, '::' + name)
         files = {
-            'AUTOEXEC.BAT': '@ECHO OFF\r\nKOLOBOK.EXE -nomusic\r\nECHO Type KOLOBOK -nomusic to play again.\r\n',
+            'AUTOEXEC.BAT': '@ECHO OFF\r\nKOLOBOK.EXE\r\nECHO Type KOLOBOK to play again.\r\n',
             'CONFIG.SYS': 'FILES=20\r\nBUFFERS=10\r\n',
         }
         for name, content in files.items():
@@ -63,10 +63,21 @@ def main():
     sources['seabios'] = {'repository': 'https://github.com/coreboot/seabios', 'tag': 'rel-1.16.2',
                          'firmware_source': 'v86/bios at the v86 revision above',
                          'corresponding_source': 'seabios-source.tar.gz', 'configuration': 'seabios.config'}
+    opl = ROOT / 'node_modules/v86-opl3/opl3'
+    lock = json.loads((ROOT / 'package-lock.json').read_text())
+    fork_revision = lock['packages']['node_modules/v86-opl3']['resolved'].rsplit('/', 1)[-1]
+    sources['v86-opl3'] = {'repository': 'https://github.com/ddanila/v86',
+                           'revision': fork_revision}
+    sources['opal'] = {'repository': 'https://github.com/RealBitdancer/opal',
+                       'revision': '5903c7e06783927f9568d4d0c27da0834464aa5f',
+                       'compiler': 'WASI SDK 34',
+                       'wasm_sha256': hashlib.sha256((opl / 'opal.wasm').read_bytes()).hexdigest()}
+    shutil.copyfile(opl / 'LICENSE', target / 'licenses/OPL3-MIT.txt')
+    shutil.copyfile(opl / 'vendor/opal/LICENSE', target / 'licenses/Opal-MIT.txt')
     hashes = {str(path.relative_to(target)): hashlib.sha256(path.read_bytes()).hexdigest()
               for path in sorted(target.rglob('*')) if path.is_file() and path.name != 'manifest.json'}
     manifest = {'sources': sources, 'dos_memory_profile': 'baseline',
-                'launch': 'KOLOBOK.EXE -nomusic', 'sha256': hashes}
+                'launch': 'KOLOBOK.EXE', 'sha256': hashes}
     (target / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(f'Packaged {target / "kolobok.img"}')
 

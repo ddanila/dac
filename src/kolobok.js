@@ -1,5 +1,8 @@
 import { V86 } from 'v86';
 import wasmPath from 'v86/build/v86.wasm?url';
+import { createOpl3Audio } from 'v86-opl3/opl3/browser.js';
+import oplWorkletUrl from 'v86-opl3/opl3/worklet.js?url';
+import oplWasmUrl from 'v86-opl3/opl3/opal.wasm?url';
 import './kolobok.css';
 
 const display = document.querySelector('#display');
@@ -10,6 +13,7 @@ const restart = document.querySelector('#restart');
 const fullscreen = document.querySelector('#fullscreen');
 const controls = [...document.querySelectorAll('[data-key]')];
 const keys = {ArrowLeft:[0xe0,0x4b],ArrowRight:[0xe0,0x4d],ArrowUp:[0xe0,0x48],ArrowDown:[0xe0,0x50],Space:[0x39],Enter:[0x1c],Escape:[0x01],Digit1:[0x02],Digit2:[0x03],Digit3:[0x04],KeyA:[0x1e],KeyD:[0x20],KeyM:[0x32],KeyS:[0x1f],KeyR:[0x13],KeyE:[0x12],KeyP:[0x19],KeyK:[0x25],KeyT:[0x14],KeyO:[0x18],KeyB:[0x30],KeyC:[0x2e],KeyI:[0x17],KeyF:[0x21],KeyH:[0x23],KeyN:[0x31],KeyZ:[0x2c],Backspace:[0x0e]};
+let oplAudio, oplContext;
 let emulator, ready = false, paused = false, bootTimer;
 const held = new Map();
 function key(code, down, source = code) {
@@ -46,6 +50,10 @@ async function fail(message) {
   status.textContent = message;
   const failed = emulator;
   emulator = undefined;
+  await oplAudio?.destroy();
+  oplAudio = undefined;
+  if (oplContext && oplContext.state !== 'closed') await oplContext.close();
+  oplContext = undefined;
   await failed?.destroy();
 }
 async function boot() {
@@ -56,10 +64,16 @@ async function boot() {
   paused = false;
   pause.textContent = 'Pause';
   clearTimeout(bootTimer);
+  await oplAudio?.destroy();
+  oplAudio = undefined;
   await emulator?.destroy();
   emulator = undefined;
   status.textContent = 'Loading the virtual PC…';
   try {
+    oplContext = new AudioContext({latencyHint:'interactive'});
+    await oplContext.resume();
+    oplAudio = await createOpl3Audio({context:oplContext, workletUrl:oplWorkletUrl, wasmUrl:oplWasmUrl,
+      volume:Number(document.querySelector('#music-volume').value) / 100});
     const asset = name => `${import.meta.env.BASE_URL}kolobok/${name}`;
     const response = await fetch(wasmPath, {signal: AbortSignal.timeout(30000)});
     if (!response.ok) throw new Error(`Emulator download failed: ${response.status}`);
@@ -79,6 +93,8 @@ async function boot() {
     });
     emulator.add_listener('download-error', () => void fail('Could not load the PC files. Check your connection and try again.'));
     emulator.add_listener('emulator-ready', () => {
+      try { oplAudio.attach(emulator); }
+      catch (error) { console.error(error); void fail('The music device could not start. Try again.'); return; }
       ready = true;
       setControls(true);
       status.textContent = 'Booting open DOS…';
@@ -96,7 +112,7 @@ async function boot() {
     }, 45000);
   } catch (error) {
     console.error(error);
-    await fail('The PC could not start. Try again in a browser with WebAssembly support.');
+    await fail('The PC or sound system could not start. Check your connection and try again in a browser with WebAssembly and Web Audio support.');
   }
 }
 start.addEventListener('click', boot);
@@ -106,6 +122,7 @@ restart.addEventListener('click', () => {
   paused = false;
   pause.textContent = 'Pause';
   status.textContent = 'Booting open DOS…';
+  oplAudio.reset();
   emulator.restart();
   emulator.run();
   display.focus({preventScroll:true});
@@ -158,3 +175,7 @@ for (const button of controls) {
   });
 }
 setControls(false);
+
+document.querySelector('#music-volume').addEventListener('input', event => {
+  if (oplAudio) oplAudio.output.gain.value = Number(event.target.value) / 100;
+});

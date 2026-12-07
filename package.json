@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "three": "0.186.1",
-    "v86": "0.5.494"
+    "v86": "0.5.494",
+    "v86-opl3": "https://codeload.github.com/ddanila/v86/tar.gz/07efbdf001192867da33d0461bdefe13c894ceca"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",

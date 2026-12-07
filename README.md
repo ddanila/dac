@@ -39,12 +39,17 @@ unmodified [Kolobok](https://github.com/ddanila/kolobok) executable on
 [our open DOS system](https://github.com/ddanila/msdos), using pinned v86 and
 SeaBIOS. The exhibit has keyboard and touch controls, pause/resume, restart,
 and fullscreen. The virtual PC runs the game's 386 instructions and planar VGA;
-it does not reproduce 386DX-40 timing. PC-speaker effects work; AdLib music is
-disabled because v86 does not synthesize it. Sessions are not persisted; the
+it does not reproduce 386DX-40 timing. AdLib music plays through the MIT Opal
+OPL2/OPL3 extension in [our v86 fork](https://github.com/ddanila/v86/tree/main/opl3).
+Music is synthesized from the unmodified game’s register writes on an audio
+worklet, alongside the existing PC-speaker effects. `M` toggles music, `S`
+toggles effects, and the page has a music volume slider. Sessions are not persisted; the
 game's codewords let visitors resume at a level.
 
 All runtime files are served locally. `npm ci` installs the pinned emulator;
-Vite packages its JS and Wasm only for the Kolobok page. The boot disk, BIOS,
+Vite packages its JS and Wasm and the commit-pinned OPL3 extension only for the
+Kolobok page. The CPU core is the unchanged upstream build; the fork adds an
+optional FM device instead of duplicating that binary. The boot disk, BIOS,
 licenses, corresponding BIOS source, and revision/hash manifest are retained
 under `public/kolobok/`. See [the redistribution notice](public/kolobok/NOTICE.txt).
 The floppy is a frozen museum deliverable so deployment needs no DOS toolchain.
@@ -67,6 +72,15 @@ separate: take `bios/seabios.bin`, `bios/vgabios.bin`, and `bios/seabios.config`
 from the v86 revision in the manifest, and retain their matching SeaBIOS source
 and licenses. Keep the builder's pinned metadata and the notice in sync when
 updating dependencies.
+
+The OPL3 extension retains its C source, MIT licenses, rebuild script, and
+standalone device/synthesis tests in the fork. Its buffered writes preserve
+note-off/note-on edges even when the guest issues them in one browser audio
+quantum. `tests/kolobok.spec.js` measures real worklet audio for music toggling,
+volume, pause/resume and reboot, in addition to the DOS gameplay checks.
+OPL timers use host time with ISA access wait time, rather than cycle-accurate
+386 timing. The extension does not participate in v86 snapshot restore or SB16
+mixer registers; the exhibit uses a fresh boot and its own music volume control.
 
 ## Try locally
 

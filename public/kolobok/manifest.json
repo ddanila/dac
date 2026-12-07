@@ -23,15 +23,27 @@
       "firmware_source": "v86/bios at the v86 revision above",
       "corresponding_source": "seabios-source.tar.gz",
       "configuration": "seabios.config"
+    },
+    "v86-opl3": {
+      "repository": "https://github.com/ddanila/v86",
+      "revision": "07efbdf001192867da33d0461bdefe13c894ceca"
+    },
+    "opal": {
+      "repository": "https://github.com/RealBitdancer/opal",
+      "revision": "5903c7e06783927f9568d4d0c27da0834464aa5f",
+      "compiler": "WASI SDK 34",
+      "wasm_sha256": "7383c1733eeaeea35b90680a23800ae3f74f6fdb0ca37730aeb844b27a311ffe"
     }
   },
   "dos_memory_profile": "baseline",
-  "launch": "KOLOBOK.EXE -nomusic",
+  "launch": "KOLOBOK.EXE",
   "sha256": {
-    "NOTICE.txt": "a4eaa206eb4f352c7fd91ca7d77d636fee5f4f1e8b6a5b1e7a85363604737334",
-    "kolobok.img": "5e117d6e3f1571af36e7bb0f65fae04180dfc2171fa10f8f237405600ef30255",
+    "NOTICE.txt": "c19083b4feec8a9874818f13fdfbb72d5b2303cc50e93a6390bf59b2556304d0",
+    "kolobok.img": "7838aa5a7c9b13d2463b9e4ce4b66308f3b2b51716536187761afde3a8df509d",
     "licenses/DOS-MIT.txt": "5f37b6aa73439398b45f8b972c02bfbd07418c4e00d374adb68695a6edb38e5f",
     "licenses/Kolobok-MIT.txt": "5e037fb9e51867e3a6da0ffe95869170e534912a28155b48f3aaf02f4083e94a",
+    "licenses/OPL3-MIT.txt": "5f37b6aa73439398b45f8b972c02bfbd07418c4e00d374adb68695a6edb38e5f",
+    "licenses/Opal-MIT.txt": "27753122feca2389e6e26e2dd1b321cf7a3ca793e5d2918f19a1297ccb7611e4",
     "licenses/SeaBIOS-GPL.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
     "licenses/SeaBIOS-LGPL.txt": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
     "licenses/SoftFloat-BSD.txt": "7fe14c7b2b95c696f0a787eccffcf395a8b8fe7e27e904747fe08eb72741c164",

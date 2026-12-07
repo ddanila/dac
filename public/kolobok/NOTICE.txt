@@ -31,5 +31,16 @@ out/vgabios.bin. You may replace the firmware URLs in src/kolobok.js to use
 modified builds; the emulator loads these as separate, unmodified files.
 Licenses: licenses/SeaBIOS-LGPL.txt, licenses/SeaBIOS-GPL.txt
 
-The game uses PC-speaker effects. v86 does not synthesize AdLib music, so
-AUTOEXEC.BAT launches KOLOBOK.EXE -nomusic. The original game is unmodified.
+OPL2/OPL3 extension — MIT, Danila Sukharev.
+https://github.com/ddanila/v86/tree/07efbdf001192867da33d0461bdefe13c894ceca/opl3
+License: licenses/OPL3-MIT.txt
+This optional device replaces v86's FM stubs; the CPU build is unchanged.
+
+Opal 3.0.0 synthesis core — MIT, Bitdancer.
+https://github.com/RealBitdancer/opal/tree/5903c7e06783927f9568d4d0c27da0834464aa5f
+License: licenses/Opal-MIT.txt
+The fork retains the unmodified core source and its public-domain Opal
+resampler provenance. The freestanding Wasm binary uses no samples or ROMs.
+
+AUTOEXEC.BAT launches KOLOBOK.EXE with live AdLib music and PC-speaker effects.
+The original game is unmodified. M toggles music; S toggles effects.

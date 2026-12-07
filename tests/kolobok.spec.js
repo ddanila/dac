@@ -82,3 +82,78 @@ test('failed disk download can be retried', async ({page}) => {
   await page.getByRole('button',{name:'Try again'}).click();
   await expect(page.getByRole('status')).toContainText('Game running',{timeout:30000});
 });
+
+test('live AdLib music sounds, mutes, changes volume, pauses and restarts', async ({page}) => {
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  // Meter the actual AudioWorklet output after the music gain control.
+  // No prerecorded soundtrack or fake emulator is involved.
+  await page.addInitScript(() => {
+    const Native = window.AudioWorkletNode;
+    window.AudioWorkletNode = new Proxy(Native, {
+      construct(Target, args) {
+        const node = new Target(...args);
+        if (args[1] === 'v86-opl3') {
+          const connect = node.connect.bind(node);
+          node.connect = destination => {
+            const result = connect(destination);
+            const analyser = args[0].createAnalyser();
+            destination.connect(analyser);
+            window.oplMeter = {analyser, context:args[0]};
+            return result;
+          };
+        }
+        return node;
+      },
+    });
+  });
+  const rms = () => page.evaluate(() => {
+    const data=new Float32Array(2048);
+    window.oplMeter.analyser.getFloatTimeDomainData(data);
+    return Math.sqrt(data.reduce((sum,value)=>sum+value*value,0)/data.length);
+  });
+  await page.goto('/kolobok.html');
+  await page.getByRole('button',{name:'Play Kolobok',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Game running',{timeout:30000});
+  await expect.poll(rms).toBeGreaterThan(0.005);
+  // The title score has held notes but no rests. Check a phrase, not just its
+  // first attack: lost retriggers used to pass the startup sound assertion.
+  const longestGap = await page.evaluate(async () => {
+    const data = new Float32Array(2048);
+    const end = performance.now() + 12000;
+    let quietSince = null, longest = 0;
+    while (performance.now() < end) {
+      oplMeter.analyser.getFloatTimeDomainData(data);
+      const level = Math.sqrt(data.reduce((sum, value) => sum + value * value, 0) / data.length);
+      const now = performance.now();
+      if (level < 0.001) {
+        quietSince ??= now;
+        longest = Math.max(longest, now - quietSince);
+      } else quietSince = null;
+      await new Promise(resolve => setTimeout(resolve, 20));
+    }
+    return longest;
+  });
+  expect(longestGap, 'title music must not fade into gaps between notes').toBeLessThan(100);
+  await page.locator('#display').press('KeyM');
+  await expect.poll(rms).toBeLessThan(0.001);
+  await page.getByRole('button',{name:'Music (M)',exact:true}).click();
+  await expect.poll(rms).toBeGreaterThan(0.005);
+  await page.getByRole('slider',{name:'Music volume'}).focus();
+  await page.keyboard.press('Home');
+  await expect.poll(rms).toBe(0);
+  await page.keyboard.press('End');
+  await expect.poll(rms).toBeGreaterThan(0.005);
+  await page.getByRole('button',{name:'Pause',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>oplMeter.context.state)).toBe('suspended');
+  const time=await page.evaluate(()=>oplMeter.context.currentTime);
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(()=>oplMeter.context.currentTime)).toBe(time);
+  await page.getByRole('button',{name:'Resume',exact:true}).click();
+  await expect.poll(()=>page.evaluate(()=>oplMeter.context.state)).toBe('running');
+  await page.getByRole('button',{name:'Restart',exact:true}).click();
+  await expect.poll(rms).toBe(0); // reboot clears the previous voices
+  await expect(page.getByRole('status')).toContainText('Game running',{timeout:30000});
+  await expect.poll(rms).toBeGreaterThan(0.005);
+  expect(errors).toEqual([]);
+});
