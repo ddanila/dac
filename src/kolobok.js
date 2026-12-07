@@ -12,7 +12,22 @@ const pause = document.querySelector('#pause');
 const restart = document.querySelector('#restart');
 const fullscreen = document.querySelector('#fullscreen');
 const controls = [...document.querySelectorAll('[data-key]')];
-const keys = {ArrowLeft:[0xe0,0x4b],ArrowRight:[0xe0,0x4d],ArrowUp:[0xe0,0x48],ArrowDown:[0xe0,0x50],Space:[0x39],Enter:[0x1c],Escape:[0x01],Digit1:[0x02],Digit2:[0x03],Digit3:[0x04],KeyA:[0x1e],KeyD:[0x20],KeyM:[0x32],KeyS:[0x1f],KeyR:[0x13],KeyE:[0x12],KeyP:[0x19],KeyK:[0x25],KeyT:[0x14],KeyO:[0x18],KeyB:[0x30],KeyC:[0x2e],KeyI:[0x17],KeyF:[0x21],KeyH:[0x23],KeyN:[0x31],KeyZ:[0x2c],Backspace:[0x0e]};
+// PC set-1 scancodes for DOS typing as well as gameplay. Tab remains the
+// browser focus escape; Ctrl/Alt/Meta shortcuts stay with the browser.
+const keys = {
+  Escape:[0x01], Backspace:[0x0e], Enter:[0x1c], Space:[0x39],
+  Minus:[0x0c], Equal:[0x0d], BracketLeft:[0x1a], BracketRight:[0x1b],
+  Semicolon:[0x27], Quote:[0x28], Backquote:[0x29], Backslash:[0x2b],
+  Comma:[0x33], Period:[0x34], Slash:[0x35], IntlBackslash:[0x56],
+  ShiftLeft:[0x2a], ShiftRight:[0x36], CapsLock:[0x3a],
+  ArrowLeft:[0xe0,0x4b], ArrowRight:[0xe0,0x4d],
+  ArrowUp:[0xe0,0x48], ArrowDown:[0xe0,0x50],
+  Home:[0xe0,0x47], End:[0xe0,0x4f], Insert:[0xe0,0x52], Delete:[0xe0,0x53],
+};
+for (const [letters, first] of [['QWERTYUIOP',0x10], ['ASDFGHJKL',0x1e], ['ZXCVBNM',0x2c]]) {
+  [...letters].forEach((letter, index) => { keys[`Key${letter}`] = [first + index]; });
+}
+[...'1234567890'].forEach((digit, index) => { keys[`Digit${digit}`] = [0x02 + index]; });
 let oplAudio, oplContext;
 let emulator, ready = false, paused = false, bootTimer;
 const held = new Map();

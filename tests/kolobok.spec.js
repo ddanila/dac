@@ -157,3 +157,24 @@ test('live AdLib music sounds, mutes, changes volume, pauses and restarts', asyn
   await expect.poll(rms).toBeGreaterThan(0.005);
   expect(errors).toEqual([]);
 });
+
+test('DOS prompt accepts the full alphabet, numbers and shifted typing', async ({page}) => {
+  await page.goto('/kolobok.html');
+  await page.getByRole('button',{name:'Play Kolobok',exact:true}).click();
+  await expect(page.getByRole('status')).toContainText('Game running', {timeout:30000});
+  const display = page.locator('#display');
+  await display.press('Escape');
+  await expect(display).toContainText('Type KOLOBOK to play again.', {timeout:10000});
+  await display.focus();
+  // press sends physical key events; insertText would bypass our scancode map.
+  for (const letter of 'echo abcdefghijklmnopqrstuvwxyz 0123456789') {
+    await page.keyboard.press(letter === ' ' ? 'Space' : letter, {delay:30});
+  }
+  await page.keyboard.press('Enter');
+  await expect(display).toContainText('abcdefghijklmnopqrstuvwxyz 0123456789');
+  for (const code of ['KeyE','KeyC','KeyH','KeyO','Space','Shift+KeyY','Shift+Semicolon','Slash','Period']) {
+    await page.keyboard.press(code, {delay:30});
+  }
+  await page.keyboard.press('Enter');
+  await expect(display).toContainText('Y:/.');
+});
