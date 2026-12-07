@@ -32,6 +32,42 @@ A working browser prototype: rotate a computer, inspect its underside, click its
 
 [Open the public prototype](https://ddanila.github.io/dac/) · [Pinned emulator build](public/emulator/manifest.json)
 
+## Play Kolobok
+
+[Play the DOS adventure](https://ddanila.github.io/dac/kolobok.html) boots the
+unmodified [Kolobok](https://github.com/ddanila/kolobok) executable on
+[our open DOS system](https://github.com/ddanila/msdos), using pinned v86 and
+SeaBIOS. The exhibit has keyboard and touch controls, pause/resume, restart,
+and fullscreen. The virtual PC runs the game's 386 instructions and planar VGA;
+it does not reproduce 386DX-40 timing. PC-speaker effects work; AdLib music is
+disabled because v86 does not synthesize it. Sessions are not persisted; the
+game's codewords let visitors resume at a level.
+
+All runtime files are served locally. `npm ci` installs the pinned emulator;
+Vite packages its JS and Wasm only for the Kolobok page. The boot disk, BIOS,
+licenses, corresponding BIOS source, and revision/hash manifest are retained
+under `public/kolobok/`. See [the redistribution notice](public/kolobok/NOTICE.txt).
+The floppy is a frozen museum deliverable so deployment needs no DOS toolchain.
+
+To update the game or DOS disk from clean sibling `msdos` and `kolobok` checkouts:
+
+```sh
+# Initialize Kolobok's dos-game-common submodule first.
+# Requires both repositories' native build prerequisites, GNU Make and mtools.
+# macOS: put Homebrew coreutils/libexec/gnubin on PATH for GNU dd.
+python3 scripts/build-kolobok.py
+npx playwright test tests/kolobok.spec.js --workers=1
+DAC_BASE=/dac/ npm run build
+```
+
+The builder forces a fresh baseline DOS boot build, compiles the game, and
+packages a copy of the DOS floppy with the game and auto-start files. Optional
+`--dos` and `--game` arguments select other source checkouts. BIOS updates are
+separate: take `bios/seabios.bin`, `bios/vgabios.bin`, and `bios/seabios.config`
+from the v86 revision in the manifest, and retain their matching SeaBIOS source
+and licenses. Keep the builder's pinned metadata and the notice in sync when
+updating dependencies.
+
 ## Try locally
 
 Photo originals are stored in Git LFS. Install Git LFS, then run `git lfs pull`

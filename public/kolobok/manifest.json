@@ -1,0 +1,46 @@
+{
+  "sources": {
+    "msdos": {
+      "repository": "https://github.com/ddanila/msdos",
+      "revision": "e317a0202ad4b3c42e65df31ea91d05dba1c5998"
+    },
+    "kolobok": {
+      "repository": "https://github.com/ddanila/kolobok",
+      "revision": "995dce202842f6179d9f13934633d701e797595d"
+    },
+    "dos-game-common": {
+      "repository": "https://github.com/ddanila/dos-game-common",
+      "revision": "2c58b437b555d87529d4f6d03a0ee3109c13a4dd"
+    },
+    "v86": {
+      "repository": "https://github.com/copy/v86",
+      "revision": "3d290f2fcdde31e41a70374fc87fc6ba19bc6849",
+      "npm_version": "0.5.494"
+    },
+    "seabios": {
+      "repository": "https://github.com/coreboot/seabios",
+      "tag": "rel-1.16.2",
+      "firmware_source": "v86/bios at the v86 revision above",
+      "corresponding_source": "seabios-source.tar.gz",
+      "configuration": "seabios.config"
+    }
+  },
+  "dos_memory_profile": "baseline",
+  "launch": "KOLOBOK.EXE -nomusic",
+  "sha256": {
+    "NOTICE.txt": "a4eaa206eb4f352c7fd91ca7d77d636fee5f4f1e8b6a5b1e7a85363604737334",
+    "kolobok.img": "5e117d6e3f1571af36e7bb0f65fae04180dfc2171fa10f8f237405600ef30255",
+    "licenses/DOS-MIT.txt": "5f37b6aa73439398b45f8b972c02bfbd07418c4e00d374adb68695a6edb38e5f",
+    "licenses/Kolobok-MIT.txt": "5e037fb9e51867e3a6da0ffe95869170e534912a28155b48f3aaf02f4083e94a",
+    "licenses/SeaBIOS-GPL.txt": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "licenses/SeaBIOS-LGPL.txt": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c",
+    "licenses/SoftFloat-BSD.txt": "7fe14c7b2b95c696f0a787eccffcf395a8b8fe7e27e904747fe08eb72741c164",
+    "licenses/Zstandard-BSD.txt": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+    "licenses/v86-BSD.txt": "3f61ba65e3215b09ef264ba8d777d73c19644309fbb705967634eb5147e500a0",
+    "licenses/v86-MIT.txt": "be2a564f95c110b381fde87ea17b24adb50a5cd4c279ecb7991dee7821041069",
+    "seabios-source.tar.gz": "fcb12b790971dd9918b1c631b34677f996bd283f0f8ee5c57aa98ab90645f5c0",
+    "seabios.bin": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
+    "seabios.config": "7d1337b30591277356ca1b1bf1a192c2c1f17e15ec9e5740befcc57bb000339d",
+    "vgabios.bin": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880"
+  }
+}

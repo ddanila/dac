@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151b1b">
+  <title>Play Kolobok — DAC</title>
+</head>
+<body>
+  <header><a href="./">DAC <span>Danila’s Archive of Computing</span></a><a href="https://github.com/ddanila/kolobok">Game source</a></header>
+  <main>
+    <div class="intro"><div><p class="eyebrow">THE PLAYABLE COLLECTION · DOS / VGA</p><h1>Kolobok<span>Expanded Adventure</span></h1></div><p>A little bread. A big adventure.<br>Roll through three forests and gardens, collect berries, and outwit the animals.</p></div>
+    <section class="player" aria-label="Kolobok emulator">
+      <div class="toolbar"><button id="start">Play Kolobok</button><button id="pause" disabled>Pause</button><button id="restart" disabled>Restart</button><button id="fullscreen" disabled>Fullscreen</button><span id="status" role="status">Ready when you are.</span></div>
+      <div id="display" tabindex="0" aria-label="Game screen. Arrow keys move, Space jumps, Enter talks. Tab releases keyboard focus.">
+        <div style="white-space:pre;font:14px monospace;line-height:14px"></div>
+        <canvas style="display:none"></canvas>
+      </div>
+      <div class="touch-controls" aria-label="Game controls"><button data-key="ArrowLeft" aria-label="Roll left">Left</button><button data-key="ArrowRight" aria-label="Roll right">Right</button><button data-key="Space">Jump</button><button data-key="Enter">Enter / Talk</button><button data-key="Escape">Esc</button><button data-key="Digit1">1</button><button data-key="Digit2">2</button><button data-key="Digit3">3</button></div>
+      <p class="hint">Click the screen to use your keyboard. Tab releases it. A keyboard is recommended; the buttons also work on touchscreens.</p>
+    </section>
+    <div class="notes"><section><h2>How to play</h2><p><b>Arrows / A, D</b> roll · <b>Space / Up</b> jump · <b>Enter</b> talk · <b>1–3</b> answer · <b>Esc</b> skip intro / pause.</p><p>Collect each level’s red berries, solve its guardian’s puzzle, then find the sparkling exit. Hold jump to go higher.</p><p>Choose <b>Codeword</b> at the title screen: <b>REPKA</b> for the Garden, <b>TEREMOK</b> for Small Forest, <b>MOROZKO</b> for Deep Forest.</p></section><section><h2>A real DOS game, an open PC</h2><p>The original 16-bit executable runs on our <a href="https://github.com/ddanila/msdos">open DOS-compatible system</a>, inside the <a href="https://github.com/copy/v86">v86 x86 emulator</a> with SeaBIOS. Kolobok targets a 386DX-40 and 320 × 200 VGA; this virtual PC is not a timing-accurate reconstruction of that machine.</p><p>PC-speaker effects are available (<b>S</b> toggles them). AdLib music is disabled because this emulator does not synthesize it. Your session stays in this tab; restarting returns to the title. Use codewords to revisit levels.</p><p><a href="./kolobok/NOTICE.txt">Licenses and source credits</a> · <a href="./kolobok/manifest.json">Build provenance</a> · <a href="./kolobok/kolobok.img" download>Download the bootable floppy</a></p></section></div>
+  </main>
+  <script type="module" src="/src/kolobok.js"></script>
+</body>
+</html>

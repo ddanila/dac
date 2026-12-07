@@ -18,10 +18,11 @@
     "test:learning": "node --test tools/analyzer/learning.test.mjs"
   },
   "dependencies": {
-    "three": "0.186.1"
+    "three": "0.186.1",
+    "v86": "0.5.494"
   },
   "devDependencies": {
-    "vite": "8.3.4",
-    "@playwright/test": "1.64.0"
+    "@playwright/test": "1.64.0",
+    "vite": "8.3.4"
   }
 }

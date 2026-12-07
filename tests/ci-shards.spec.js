@@ -196,7 +196,8 @@ test('scheduled and default manual runs stay bounded; full suite requires opt-in
  expect(plan.scope).toBe('regression');
  expect(plan.test_files).toEqual(expect.arrayContaining(smokeFiles.map(f=>'tests/'+f)));
  expect(plan.test_files).toContain('tests/serial.spec.js');
- expect(regressionFiles.length).toBeLessThanOrEqual(12);
+ // Includes the short Kolobok DOS boot/input gate.
+ expect(regressionFiles.length).toBeLessThanOrEqual(13);
  expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
  expect(plan.matrix.include.every(m=>m.os==='ubuntu-latest')).toBe(true);
  expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);

@@ -1,0 +1,35 @@
+Kolobok — DAC playable DOS exhibit
+
+Everything required to play is served by this museum. No commercial DOS or
+proprietary firmware is included. This exhibit reuses v86; it is not a new
+home-written CPU emulator or a cycle-accurate 386DX-40 model.
+
+Kolobok: Expanded Adventure — MIT, Danila Sukharev.
+https://github.com/ddanila/kolobok
+License: licenses/Kolobok-MIT.txt
+
+Open DOS 6.22-compatible system — MIT, Danila Sukharev.
+https://github.com/ddanila/msdos
+Baseline memory profile, minimal boot disk (IO.SYS, MSDOS.SYS, COMMAND.COM,
+SYSMENU.OVL). See manifest.json for exact source revisions and file hashes.
+License: licenses/DOS-MIT.txt
+
+v86 — BSD-2-Clause, the v86 contributors; QEMU floppy portions under MIT.
+https://github.com/copy/v86/tree/3d290f2fcdde31e41a70374fc87fc6ba19bc6849
+Built JS/Wasm supplied by the pinned v86 0.5.494 npm package.
+Licenses: licenses/v86-BSD.txt, licenses/v86-MIT.txt
+Includes Berkeley SoftFloat (licenses/SoftFloat-BSD.txt) and Zstandard
+(licenses/Zstandard-BSD.txt). Complete dependency sources are in that revision.
+
+SeaBIOS and SeaVGABIOS 1.16.2 — LGPL-3.0, Kevin O'Connor and contributors.
+Firmware from the above v86 revision, built using its bios/seabios.config.
+Corresponding source is hosted alongside this notice: seabios-source.tar.gz
+Build configuration: seabios.config
+To rebuild: extract the source archive, copy seabios.config to .config, and
+run make using an x86 GCC/binutils toolchain. Outputs are out/bios.bin and
+out/vgabios.bin. You may replace the firmware URLs in src/kolobok.js to use
+modified builds; the emulator loads these as separate, unmodified files.
+Licenses: licenses/SeaBIOS-LGPL.txt, licenses/SeaBIOS-GPL.txt
+
+The game uses PC-speaker effects. v86 does not synthesize AdLib music, so
+AUTOEXEC.BAT launches KOLOBOK.EXE -nomusic. The original game is unmodified.
