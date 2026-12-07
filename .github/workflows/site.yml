@@ -8,6 +8,10 @@ on:
     - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
+      deploy:
+        description: 'Publish main after successful checks'
+        type: boolean
+        default: false
       full_suite:
         description: 'Run exhaustive rendering and emulator coverage (up to 35 minutes)'
         type: boolean
@@ -126,7 +130,9 @@ jobs:
           retention-days: 3
   deploy:
     if: >-
-      !cancelled() && github.event_name == 'push' &&
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.deploy)) &&
       needs.build.result == 'success' &&
       (needs.checks.result == 'success' ||
        (contains(fromJSON('["docs","reference"]'), needs.build.outputs.scope) && needs.checks.result == 'skipped'))
