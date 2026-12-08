@@ -32,6 +32,15 @@ A working browser prototype: rotate a computer, inspect its underside, click its
 
 [Open the public prototype](https://ddanila.github.io/dac/) · [Pinned emulator build](public/emulator/manifest.json)
 
+## Model 80 BIOS animation
+
+[Try the diskette prompt](https://ddanila.github.io/dac/ps2-model-80.html):
+original text artwork and glyphs extracted from the 7 October 1987 Model 80
+Type 2 BIOS, with pause, frame stepping, replay and F1. The browser replays
+four frames; it stops at the boot-retry boundary and does not emulate a full
+PS/2. Timing is approximate. See [extraction notes](public/ps2-model-80/README.txt)
+and [the reproducible extractor](scripts/extract-ps2-prompt.py).
+
 ## Play Kolobok
 
 [Play the DOS adventure](https://ddanila.github.io/dac/kolobok.html) boots the

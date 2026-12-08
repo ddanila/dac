@@ -29,7 +29,7 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: {
-      input: {museum: "index.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html"},
+      input: {museum: "index.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"},
       output: {
         codeSplitting: {
           groups: [{ name: "three", test: /node_modules\/three/ }],

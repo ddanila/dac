@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151b1b">
+  <meta name="description" content="An IBM PS/2 Model 80 boot prompt, extracted from its 1987 BIOS and replayed in your browser.">
+  <title>Please insert a diskette · DAC</title>
+</head>
+<body>
+  <header><a class="wordmark" href="./">DAC <span>Danila’s Archive of Computing</span></a><span class="tag">FIRMWARE / 1987</span></header>
+  <main>
+    <div class="intro"><p class="eyebrow">IBM PERSONAL SYSTEM/2 · MODEL 80</p><h1>Please insert<br>a diskette.</h1><p>Before an operating system could say hello, the BIOS had a request. A diskette, an arrow, and one key to press.</p></div>
+    <section class="exhibit" aria-label="Original BIOS prompt replay">
+      <div class="screen"><canvas id="screen" width="720" height="400" role="img" aria-label="Original BIOS text artwork: a diskette below a drive, an upward-moving arrow, and blinking arrows pointing to F1 on a keyboard."></canvas></div>
+      <div class="controls"><div><button id="play" disabled>Pause</button><button id="step" disabled>Next frame</button><button id="restart" disabled>Replay</button></div><button id="f1" disabled>Press F1</button></div>
+      <p id="status" role="status">Loading the ROM artwork…</p>
+      <p class="caption">80 × 25 text cells · original ROM glyphs · four arrow positions</p>
+    </section>
+    <section class="notes" aria-label="About this exhibit">
+      <div><h2>A little animation in ROM</h2><p>The diskette and keyboard are made of text characters. The BIOS draws an upward arrow at four positions, erases it between steps, and blinks two arrows over F1. No operating system is running yet.</p><p>Press F1 on your keyboard or use the button. This exhibit stops at the boot retry; it does not boot a disk or run ROM BASIC.</p></div>
+      <div><h2>Extracted, character by character</h2><p>The artwork and glyphs come from the Model 80 Type 2 BIOS dated 7 October 1987. The extraction runs IBM’s drawing code and records its text output. The browser replays those frames, with approximate hardware timing and a 4:3 display.</p><p><a href="./ps2-model-80/README.txt">Extraction notes and ROM addresses</a> · <a href="https://ardent-tool.com/firmware/system.html">ROM catalogue</a> · <a href="https://github.com/ddanila/dac/blob/main/scripts/extract-ps2-prompt.py">Reproduce the extraction</a></p></div>
+    </section>
+  </main>
+  <footer>DAC / Small moments from the history of computing.</footer>
+  <script type="module" src="/src/ps2-model-80.js"></script>
+</body>
+</html>

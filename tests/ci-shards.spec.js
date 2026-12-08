@@ -81,7 +81,8 @@ test('push gate stays bounded while explicit full runs retain every test', async
    expect(smoke.test_files.sort()).toEqual(smokeFiles.map(f=>'tests/'+f).sort());
    expect(smoke.test_files).not.toContain('tests/historical-media.spec.js');
  }
- expect(smokeFiles.length).toBeLessThanOrEqual(8);
+ // Includes the small PS/2 firmware replay gate.
+ expect(smokeFiles.length).toBeLessThanOrEqual(9);
  expect(()=>planFor(['src/main.js'],files.filter(f=>!f.endsWith('deployment-smoke.spec.js')),false,undefined,true)).toThrow('Missing deployment smoke test');
  expect(planFor(['README.md'],files,false,undefined,true).scope).toBe('docs');
  const nightly = planFor([],files,true);
@@ -197,7 +198,7 @@ test('scheduled and default manual runs stay bounded; full suite requires opt-in
  expect(plan.test_files).toEqual(expect.arrayContaining(smokeFiles.map(f=>'tests/'+f)));
  expect(plan.test_files).toContain('tests/serial.spec.js');
  // Includes the short Kolobok DOS boot/input gate.
- expect(regressionFiles.length).toBeLessThanOrEqual(13);
+ expect(regressionFiles.length).toBeLessThanOrEqual(14);
  expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
  expect(plan.matrix.include.every(m=>m.os==='ubuntu-latest')).toBe(true);
  expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);

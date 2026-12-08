@@ -1,0 +1,32 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; color: #e6e9df; background: #151b1b; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #bce58a; text-underline-offset: .2em; }
+a:hover { color: #e1ffc1; }
+header, main, footer { max-width: 1120px; margin: auto; padding: 28px 32px; }
+header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #3b4441; gap: 20px; }
+.wordmark { font-size: 30px; font-weight: 750; text-decoration: none; color: inherit; }
+.wordmark span { font-size: 14px; font-weight: 400; margin-left: 12px; }
+.tag, .eyebrow { font-size: 14px; letter-spacing: .12em; color: #b5c3b9; }
+.intro { padding: 28px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; align-items: end; }
+.eyebrow { grid-column: 1 / -1; }
+h1 { font-family: Georgia, serif; font-size: clamp(42px, 5vw, 68px); font-weight: 400; line-height: 1.05; margin: 12px 0 20px; }
+p { font-size: 16px; line-height: 1.65; }
+.intro > p:last-child { max-width: 440px; font-size: 19px; color: #c2cbc5; }
+.exhibit { max-width: 900px; margin: 12px auto 40px; }
+.screen { padding: clamp(12px, 3vw, 28px); background: #252e2c; border: 1px solid #4d5852; border-radius: 18px; box-shadow: 0 18px 40px #0005; }
+canvas { display: block; width: 100%; aspect-ratio: 4 / 3; background: black; image-rendering: pixelated; border-radius: 3px; }
+.controls, .controls > div { display: flex; gap: 10px; flex-wrap: wrap; }
+.controls { justify-content: space-between; margin-top: 20px; }
+button { font: inherit; font-size: 16px; color: #e6e9df; background: #293430; border: 1px solid #647266; padding: 10px 18px; border-radius: 5px; cursor: pointer; min-height: 44px; }
+button:hover { background: #3a493f; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid #bce58a; outline-offset: 4px; }
+#f1 { background: #bce58a; color: #172217; font-weight: 650; }
+#status { min-height: 1.65em; margin-bottom: 0; }
+.caption { color: #a9b5ad; font-size: 14px; margin-top: 6px; }
+.notes { border-top: 1px solid #3b4441; padding-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+h2 { font-size: 22px; font-weight: 500; }
+.notes p, footer { color: #b5c3b9; }
+footer { font-size: 14px; padding-bottom: 40px; }
+@media (max-width: 640px) { header, main, footer { padding: 20px; } .tag { display: none; } .wordmark span { display: block; margin: 0; } .intro, .notes { grid-template-columns: 1fr; gap: 0; } .controls { gap: 14px; } button { padding: 10px 12px; } }
