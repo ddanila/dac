@@ -17,12 +17,42 @@ class ModuleScripts(HTMLParser):
                 self.sources.append(attrs['src'])
 
 
-
 root = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser()
 p.add_argument('output', type=Path)
 a = p.parse_args()
 if not (root/'dist/index.html').is_file(): raise SystemExit('Run npm run build first (default DAC_BASE=/).')
+dist = root / 'dist'
+revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+try:
+    info = json.loads((dist / 'build-info.json').read_text())
+except (OSError, ValueError):
+    raise SystemExit('Missing or invalid build information. Run npm run build first.')
+if info.get('revision') != revision:
+    raise SystemExit('Build is from another commit. Run npm run build first.')
+for page in info['pages']:
+    if not (dist / page).is_file():
+        raise SystemExit(f'Missing built page {page}. Run npm run build first.')
+
+# Match the Vite fingerprint, including uncommitted sources and copied media.
+names = subprocess.check_output([
+    'git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--',
+    'src', 'public', *info['pages'], 'package.json', 'package-lock.json', 'vite.config.js'
+], cwd=root).split(b'\0')
+inputs = hashlib.sha256()
+for name in sorted(filter(None, names)):
+    source = root / name.decode()
+    if not source.is_file():
+        raise SystemExit(f'Missing input {source}. Run npm run build first.')
+    digest = hashlib.sha256(source.read_bytes()).digest()
+    inputs.update(name + b'\0' + digest)
+    if name.startswith(b'public/'):
+        copy = dist / source.relative_to(root / 'public')
+        if not copy.is_file() or hashlib.sha256(copy.read_bytes()).digest() != digest:
+            raise SystemExit(f'Stale or missing asset {copy}. Run npm run build first.')
+if inputs.hexdigest() != info['inputs']:
+    raise SystemExit('Build inputs have changed. Run npm run build first.')
+
 # The offline server mounts dist at /. Check every Vite entry page before
 # loading the media or opening the output ZIP.
 for page in sorted((root / 'dist').glob('*.html')):
@@ -72,7 +102,7 @@ if '--verify' not in sys.argv:
     try: ThreadingHTTPServer(('127.0.0.1',8080),partial(SimpleHTTPRequestHandler,directory=str(root/'site'))).serve_forever()
     except KeyboardInterrupt: pass
 '''
-meta={'repository':'https://github.com/ddanila/dac','commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
+meta={'repository':'https://github.com/ddanila/dac','commit':revision,
       'workingTreeDirty':bool(subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True).strip()),
       'sha256':{name:hashlib.sha256(blob).hexdigest() for name,blob in sorted(entries.items())}}
 meta['emulator']=json.loads((root/'dist/emulator/manifest.json').read_text())

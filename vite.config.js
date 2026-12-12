@@ -2,10 +2,33 @@ import {execFileSync} from 'node:child_process';
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
+const revision = execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
+const pages = {museum: "index.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
+
+function preservationInfo() {
+  // Include local changes too: two builds of the same commit can differ.
+  const inputs = execFileSync("git", ["ls-files", "-z", "--cached", "--others",
+    "--exclude-standard", "--", "src", "public", ...Object.values(pages),
+    "package.json", "package-lock.json", "vite.config.js"], {encoding:"utf8"});
+  const hash = createHash("sha256");
+  for (const name of inputs.split("\0").filter(Boolean).sort()) {
+    hash.update(name).update("\0").update(createHash("sha256").update(readFileSync(name)).digest());
+  }
+  return {revision, pages: Object.values(pages), inputs: hash.digest("hex")};
+}
+
 export default defineConfig({
   base: process.env.DAC_BASE || "/",
+  plugins: [{
+    name: "preservation-info",
+    apply: "build",
+    buildStart() {
+      this.emitFile({type: "asset", fileName: "build-info.json",
+        source: JSON.stringify(preservationInfo())});
+    },
+  }],
   define: {
-    "import.meta.env.VITE_APP_REVISION":JSON.stringify(execFileSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).trim()),
+    "import.meta.env.VITE_APP_REVISION":JSON.stringify(revision),
     "import.meta.env.VITE_EMULATOR_REVISION": JSON.stringify(
       createHash("sha256")
         .update(
@@ -29,7 +52,7 @@ export default defineConfig({
   },
   build: {
     rolldownOptions: {
-      input: {museum: "index.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"},
+      input: pages,
       output: {
         codeSplitting: {
           groups: [{ name: "three", test: /node_modules\/three/ }],
