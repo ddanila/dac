@@ -1,14 +1,40 @@
 #!/usr/bin/env python3
 """Package an already-built DAC for local, network-independent preservation."""
 import argparse, hashlib, json, subprocess, zipfile
+from html.parser import HTMLParser
 from pathlib import Path
+
+
+class ModuleScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.sources = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'script':
+            attrs = dict(attrs)
+            if attrs.get('type') == 'module' and attrs.get('src'):
+                self.sources.append(attrs['src'])
+
+
+
 root = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser()
 p.add_argument('output', type=Path)
 a = p.parse_args()
 if not (root/'dist/index.html').is_file(): raise SystemExit('Run npm run build first (default DAC_BASE=/).')
-html=(root/'dist/index.html').read_text()
-if '/dac/assets/' in html: raise SystemExit('Rebuild with DAC_BASE=/ for a local-root package.')
+# The offline server mounts dist at /. Check every Vite entry page before
+# loading the media or opening the output ZIP.
+for page in sorted((root / 'dist').glob('*.html')):
+    scripts = ModuleScripts()
+    scripts.feed(page.read_text())
+    scripts.close()
+    if not scripts.sources:
+        raise SystemExit(f'{page.name}: missing built module script. Run npm run build first.')
+    for src in scripts.sources:
+        if not src.startswith('/assets/') or not (root / 'dist' / src[1:]).is_file():
+            raise SystemExit(f'{page.name}: invalid local module {src}. Rebuild with DAC_BASE=/.')
+
 entries={'site/'+str(f.relative_to(root/'dist')):f.read_bytes() for f in (root/'dist').rglob('*') if f.is_file()}
 entries['LICENSE']= (root/'LICENSE').read_bytes()
 entries['README.txt']=b'''DAC preservation package
