@@ -695,3 +695,29 @@ summary {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+#inputs {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  font: 16px monospace;
+}
+#hint {
+  overflow-wrap: anywhere;
+}
+#keys button.next {
+  outline: 3px solid #ffcc60;
+  z-index: 4;
+}
+#guide:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  padding: 10px;
+  background: #ffe4a3;
+  color: #202820;
+  z-index: 5;
+}
+#guide:empty,
+#diagnostic:empty,
+[hidden] {
+  display: none !important;
+}

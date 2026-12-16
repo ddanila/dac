@@ -92,3 +92,28 @@ test('Iskra boots its ROM, calculates and replays the Д14 vector product', asyn
   await line.press('Enter');
   await expect(screen).toContainText('OШИБKA 1');
 });
+
+test('Iskra accepts edited inputs and runs both registers of КЛАВ', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  const program = page.locator('#program');
+  const play = page.locator('#play');
+  const screen = page.locator('#screen');
+  await expect(program.locator('optgroup')).toHaveCount(3);
+  await page.locator('#replies summary').click();
+  await page.locator('#inputs').fill('1\n0\n0\n0\n1\n0');
+  await play.click();
+  await expect(screen).toContainText(/C1= 0\.0000000\s+C2= 0\.0000000\s+C3= 1\.0000000/);
+  await program.selectOption('factory-keyboard');
+  await play.click();
+  await expect(screen).toContainText('TECT KЛAB ПPOШEЛ');
+  await page.locator('#manual').click();
+  await expect(play).toBeEnabled();
+  await page.locator('#keys .next').click();
+  await expect(page.locator('#guide')).toContainText('2 / 214');
+  await page.locator('[data-switch="6"]').click();
+  await expect(screen).toContainText(/HEПPABИЛЬHЫЙ KOД:\s+5/);
+  await expect(page.locator('#guide')).toBeEmpty();
+  await program.selectOption('manual-delimiter');
+  await play.click();
+  await expect(page.locator('#diagnostic')).toContainText('error 37');
+});

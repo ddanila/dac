@@ -115,17 +115,29 @@
             </p>
             <label for="program">Source listing</label>
             <select id="program" disabled></select>
+            <details id="replies" hidden>
+              <summary>Edit example inputs</summary>
+              <label for="inputs"
+                >One number per prompt. Use −2 or 2ЗН for negative
+                values.</label
+              >
+              <textarea id="inputs" rows="5" spellcheck="false"></textarea>
+              <button id="restore">Restore example</button>
+            </details>
+            <button id="manual" hidden>Start manual key test</button>
             <button id="play" class="action" disabled>
               Restart &amp; run <span>▶</span>
             </button>
             <p id="hint"></p>
             <details>
-              <summary>Inspect the keystrokes</summary>
+              <summary>Inspect the original session</summary>
               <pre id="listing"></pre>
             </details>
           </section>
         </aside>
       </div>
+      <p id="guide" role="status"></p>
+      <p id="diagnostic"></p>
       <p id="message" role="alert"></p>
       <section class="notes">
         <div>

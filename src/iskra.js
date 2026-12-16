@@ -6,6 +6,37 @@ const assist = el("assist");
 const program = el("program");
 let machine, module, worker, tokens, prompt, returnFocus;
 let currentRow = "";
+let sweep = null;
+const selected = () =>
+  machine.programs.find((item) => item.id === program.value);
+const inputs = el("inputs");
+const meaning = {
+  1: "Check the statement syntax and assignment.",
+  2: "Program memory is full.",
+  7: "Check the loop index and step.",
+  25: "Division by zero.",
+  28: "Check the function domain or numeric range.",
+  31: "Index outside the byte range.",
+  32: "Check the string length. Empty strings are rejected.",
+  33: "Check nested subroutine calls.",
+  37: "Input ended without the required delimiter.",
+};
+function guide() {
+  controls.querySelector(".next")?.classList.remove("next");
+  el("guide").textContent = "";
+  if (sweep === null) return;
+  const key = controls.querySelector(
+    '[data-switch="' + ((sweep % 107) + 1) + '"]',
+  );
+  key.classList.add("next");
+  el("guide").textContent =
+    sweep +
+    1 +
+    " / 214 · " +
+    (sweep >= 107 ? "Use ФИКСАЦИЯ for the lower register. " : "") +
+    "Press " +
+    key.title;
+}
 const controls = el("keys");
 const clearModifiers = keyboard(controls, press);
 function keysBusy(busy, error = false) {
@@ -37,10 +68,20 @@ function setBusy(busy, error = "") {
         ? "Input"
         : "Ready";
   el("state").dataset.mode = error ? "fault" : busy ? "busy" : "ready";
-  el("controls").disabled = busy || !!error;
+  if (error && sweep !== null) {
+    sweep = null;
+    guide();
+    clearModifiers();
+  }
+  el("controls").disabled = busy || !!error || sweep !== null;
   keysBusy(busy, !!error);
-  el("example").disabled = busy || !!error || prompt === "?";
-  program.disabled = el("play").disabled = busy || !machine || !module;
+  el("example").disabled = sweep !== null || busy || !!error || prompt === "?";
+  inputs.disabled =
+    el("restore").disabled =
+    el("manual").disabled =
+    program.disabled =
+    el("play").disabled =
+      busy || !machine || !module;
 }
 
 function render({ cells, width, height, x, y, error, done }) {
@@ -57,6 +98,25 @@ function render({ cells, width, height, x, y, error, done }) {
       .map((row) => row.trimEnd())
       .join("\n")
       .trimEnd();
+    if (done) {
+      const code = Array.from(
+        screen.textContent.matchAll(/OШИБKA\s+(\d+)/g),
+      ).at(-1)?.[1];
+      el("diagnostic").textContent = code
+        ? "Last visible error " +
+          code +
+          " · " +
+          (meaning[code] || "Check the listing and input.")
+        : "";
+      if (
+        sweep !== null &&
+        (sweep === 214 || screen.textContent.includes("HEПPABИЛЬHЫЙ KOД"))
+      ) {
+        sweep = null;
+        clearModifiers();
+        guide();
+      }
+    }
     currentRow = rows[y].slice(0, x);
     draw(el("dots"), rows, width, x, y, done && !error);
   }
@@ -68,7 +128,10 @@ function render({ cells, width, height, x, y, error, done }) {
   }
 }
 
-function power(contacts = []) {
+function power(contacts = [], manual = false) {
+  sweep = manual ? 0 : null;
+  guide();
+  el("diagnostic").textContent = "";
   if (!module) return location.reload();
   returnFocus = false;
   clearModifiers();
@@ -140,10 +203,23 @@ el("console").onsubmit = (event) => {
   send(text);
 };
 function press(sw, lower) {
-  if (sw === 108) line.value = "";
+  if (sw === 108) {
+    line.value = "";
+    sweep = null;
+    guide();
+  }
   if (el("state").dataset.mode === "busy") {
     const interrupt = sw === 108 ? "reset" : "stop";
     worker.postMessage({ interrupt, contacts: [sw === 108 ? "reset" : "4e"] });
+    return;
+  }
+  if (sweep !== null) {
+    sweep++;
+    if (sweep < 214) guide();
+    setBusy(true);
+    worker.postMessage({
+      contacts: [((sw - 1) | (lower ? 128 : 0)).toString(16)],
+    });
     return;
   }
   if (sw === 82 && !lower && line.value) {
@@ -166,25 +242,54 @@ function press(sw, lower) {
 el("restart").onclick = () => power();
 el("list").onclick = () => send("LIST");
 el("example").onclick = () => send("372*123⇒A00");
-el("play").onclick = () =>
-  power(machine.programs[program.selectedIndex].contacts);
+el("manual").onclick = () => {
+  const item = selected();
+  power(item.contacts.slice(0, item.start), true);
+};
+el("restore").onclick = () => {
+  inputs.value = selected().inputs.join("\n");
+};
+el("play").onclick = () => {
+  const item = selected();
+  if (!item.inputs || inputs.value === item.inputs.join("\n"))
+    return power(item.contacts);
+  try {
+    const values = inputs.value.trim().split("\n");
+    if (values.length !== item.inputs.length)
+      throw Error("Enter " + item.inputs.length + " numbers, one per line.");
+    const contacts = item.contacts.slice(0, item.start);
+    for (let value of values) {
+      value = value.trim().replace(/^[-−](.+)$/, "$1ЗН");
+      if (!/^(?:\d+\.?\d*|\.\d+)(?:ЗН)?$/.test(value))
+        throw Error("Use one number per line, for example 2.5 or −3.");
+      contacts.push(...encode(value));
+    }
+    const delay = item.contacts.at(-1).match(/\+\d+$/);
+    if (delay) contacts[contacts.length - 1] += delay[0];
+    power(contacts);
+  } catch (error) {
+    el("message").textContent = error.message;
+  }
+};
 program.onchange = () => {
-  const { id, lines } = machine.programs[program.selectedIndex];
+  const { id, lines, expected, inputs: replies } = selected();
   el("listing").textContent = lines.join("\n");
-  el("hint").textContent =
+  el("replies").hidden = !replies;
+  el("replies").open = false;
+  inputs.value = replies?.join("\n") || "";
+  el("manual").hidden = id !== "factory-keyboard";
+  const note =
     {
-      "manual-32":
-        "Run the same program from two different lines. Watch the first value change from 10 to 0.",
-      "factory-07": "The factory test measures installed RAM.",
-      "library-03":
-        "Multiply two vectors. Look for the components −14, 0 and 7.",
-      "library-09": "The replay presses ОСТАН after ten values.",
+      "library-09": " The replay presses ОСТАН after ten values.",
       "library-11":
-        "The printed listing may contain a variable typo. Try a second input at the question mark.",
+        " The printed listing may contain a variable typo. Try a second input at the question mark.",
+      "factory-keyboard":
+        " Restart & run tests both registers automatically. For manual testing, follow the highlighted key.",
     }[id] ||
     (["library-10", "library-12"].includes(id)
-      ? "At the question mark, enter another argument."
+      ? " At the question mark, enter another argument."
       : "");
+  el("hint").textContent = "Worked example · " + expected + note;
 };
 
 // Pin the manifest to this build as well as the module to its manifest.
@@ -225,8 +330,18 @@ async function load() {
     " bytes are experimental. The machine stops if it needs any of the " +
     machine.unresolved +
     " unknown bytes.";
-  for (const item of machine.programs)
-    program.add(new Option(item.title, item.id));
+  for (const [prefix, label] of [
+    ["library-", "Д14 · Mathematical library"],
+    ["manual-", "Programming lessons"],
+    ["factory-", "Д15 · Factory diagnostics"],
+  ]) {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const item of machine.programs)
+      if (item.id.startsWith(prefix))
+        group.append(new Option(item.title, item.id));
+    program.append(group);
+  }
   program.value = "library-03";
   program.onchange();
   power();

@@ -2,7 +2,10 @@
 
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
 The 4 KiB exhibit runs the guarded П7 reconstruction in a worker. Try
-`372*123` with the assignment helper or replay a Д14 program. The separate
+`372*123` with the assignment helper or edit the inputs of a Д14 program.
+The library includes 17 mathematical examples, 18 programming lessons
+and five factory diagnostics. Choose КЛАВ to replay all 214 key codes or
+follow the highlighted keys manually. The separate
 [Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
 produces the three pinned files in `public/iskra-1256/`.
 
