@@ -1,43 +1,32 @@
+import { keyboard } from "./iskra-keyboard.js";
+import { draw } from "./iskra-display.js";
 const el = (id) => document.getElementById(id);
 const line = el("line");
 const assist = el("assist");
 const program = el("program");
 let machine, module, worker, tokens, prompt, returnFocus;
-const keypad = [
-  "7",
-  "8",
-  "9",
-  "/",
-  "(",
-  ")",
-  "SQR",
-  "⌫",
-  "4",
-  "5",
-  "6",
-  "*",
-  "SIN",
-  "COS",
-  "PI",
-  "ЗН",
-  "1",
-  "2",
-  "3",
-  "−",
-  "^",
-  "A00",
-  "⇒",
-  "C",
-  "0",
-  ".",
-  "+",
-  "A01",
-  ",",
-  "#",
-  "PRINT",
-  "RUN",
-];
-
+let currentRow = "";
+const controls = el("keys");
+const clearModifiers = keyboard(controls, press);
+function keysBusy(busy, error = false) {
+  for (const key of controls.children) {
+    key.disabled =
+      !worker ||
+      (busy && !["108", "79"].includes(key.dataset.switch)) ||
+      (error && key.dataset.switch !== "108");
+  }
+}
+keysBusy(true);
+el("dots").onclick = el("focus-crt").onclick = () => {
+  const close = document.querySelector(".cabinet").classList.toggle("closeup");
+  el("focus-crt").setAttribute("aria-pressed", String(close));
+  el("focus-crt").textContent = close ? "Show cabinet" : "Magnify CRT";
+};
+el("zoom").onclick = () => {
+  const magnified = controls.classList.toggle("magnified");
+  el("zoom").setAttribute("aria-pressed", String(magnified));
+  el("zoom").textContent = magnified ? "Fit keyboard" : "Magnify keys";
+};
 function setBusy(busy, error = "") {
   el("message").textContent = error;
   el("state").textContent = error
@@ -49,6 +38,7 @@ function setBusy(busy, error = "") {
         : "Ready";
   el("state").dataset.mode = error ? "fault" : busy ? "busy" : "ready";
   el("controls").disabled = busy || !!error;
+  keysBusy(busy, !!error);
   el("example").disabled = busy || !!error || prompt === "?";
   program.disabled = el("play").disabled = busy || !machine || !module;
 }
@@ -67,13 +57,8 @@ function render({ cells, width, height, x, y, error, done }) {
       .map((row) => row.trimEnd())
       .join("\n")
       .trimEnd();
-    screen.style.fontSize = 158 / width + "cqw";
-    screen.style.lineHeight = 50 / height + "cqw";
-    const cursor = el("cursor");
-    cursor.hidden = !done || !!error || x === width;
-    cursor.style.left = (x * 94.8) / width + "%";
-    cursor.style.top = ((y + 0.9) * 100) / height + "%";
-    cursor.style.width = 94.8 / width + "%";
+    currentRow = rows[y].slice(0, x);
+    draw(el("dots"), rows, width, x, y, done && !error);
   }
   if (done) {
     setBusy(false, error);
@@ -86,6 +71,7 @@ function render({ cells, width, height, x, y, error, done }) {
 function power(contacts = []) {
   if (!module) return location.reload();
   returnFocus = false;
+  clearModifiers();
   worker?.terminate();
   setBusy(true);
   line.value = "";
@@ -137,42 +123,45 @@ function send(text) {
   }
 }
 
-el("console").onsubmit = (event) => {
-  event.preventDefault();
-  let text = line.value.trim();
-  if (
+function calculation(text) {
+  return (
     assist.checked &&
-    prompt === ":" &&
     /^(?:[\d.()+*/^\s-]|[AА]\d\d|PI|SQR|SIN|COS|TAN|ARC|HIP|ABS|INT|LN|EXP|ЗН|×|÷|−)+$/i.test(
       text,
     )
-  )
+  );
+}
+
+el("console").onsubmit = (event) => {
+  event.preventDefault();
+  let text = line.value.trim();
+  if (currentRow.startsWith(":") && calculation(currentRow.slice(1) + text))
     text += "⇒A00";
   send(text);
 };
-for (const key of keypad) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = key;
-  if (/^[0-9.]$/.test(key)) button.className = "number";
-  if (key === "⌫" || key === "C")
-    button.setAttribute("aria-label", key === "C" ? "Clear line" : "Backspace");
-  button.onclick = () => {
-    const start = line.selectionStart,
-      end = line.selectionEnd;
-    if (key === "C") line.value = "";
-    else if (key === "⌫")
-      line.setRangeText(
-        "",
-        start === end ? Math.max(0, start - 1) : start,
-        end,
-        "end",
-      );
-    else line.setRangeText(key, start, end, "end");
-    if (matchMedia("(pointer: fine)").matches)
-      line.focus({ preventScroll: true });
-  };
-  el("keys").append(button);
+function press(sw, lower) {
+  if (sw === 108) line.value = "";
+  if (el("state").dataset.mode === "busy") {
+    const interrupt = sw === 108 ? "reset" : "stop";
+    worker.postMessage({ interrupt, contacts: [sw === 108 ? "reset" : "4e"] });
+    return;
+  }
+  if (sw === 82 && !lower && line.value) {
+    el("console").requestSubmit();
+    return;
+  }
+  const contacts =
+    sw === 108 ? ["reset"] : [((sw - 1) | (lower ? 128 : 0)).toString(16)];
+  if (
+    sw === 82 &&
+    !lower &&
+    currentRow.startsWith(":") &&
+    calculation(currentRow.slice(1))
+  ) {
+    contacts.unshift("21", "3a", "0", "0");
+  }
+  setBusy(true);
+  worker.postMessage({ contacts });
 }
 el("restart").onclick = () => power();
 el("list").onclick = () => send("LIST");

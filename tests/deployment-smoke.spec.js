@@ -51,7 +51,21 @@ test('Iskra boots its ROM, calculates and replays the Д14 vector product', asyn
   await page.goto('/iskra-1256.html');
   const screen = page.locator('#screen');
   await expect(screen).toHaveText(':');
+  const ids = await page.locator('#keys button').evaluateAll(keys => keys.map(k=>Number(k.dataset.switch)).sort((a,b)=>a-b));
+  expect(ids).toEqual(Array.from({length:110},(_,i)=>i+1));
+  const contact = sw => page.locator('[data-switch="'+sw+'"]').click();
+  // Replicate 36*8.25+35 SQR⇒A00, with lower register on S44.
+  for (const sw of [4,7,15,9,11,3,6,13,4,6,109,44,34,59,1,1,82]) await contact(sw);
+  await expect(screen).toContainText('302.91608');
+  await contact(108);
+  await expect(screen).toHaveText(':');
   const line = page.getByLabel('Keyboard line');
+  await line.fill('A00=>A01');
+  await line.press('Enter');
+  await expect(screen).toContainText('302.91608');
+  await expect.poll(()=>page.locator('#dots').evaluate(canvas=>
+    canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some(b=>b!==0)
+  )).toBe(true);
   await line.fill('372*123');
   await line.press('Enter');
   await expect(screen).toContainText('45756.000');

@@ -20,19 +20,50 @@
       </div>
       <div class="bench">
         <section class="machine" aria-label="Iskra computer">
-          <div class="brand">
-            <strong lang="ru">ИСКРА <i>1256</i></strong
-            ><span id="state" role="status">Starting</span>
-          </div>
-          <div class="bezel">
-            <div class="tube">
-              <pre
-                id="screen"
-                aria-label="CRT display"
-                aria-live="polite"
-              ></pre>
-              <span id="cursor" hidden></span>
+          <div class="cabinet">
+            <div class="lid"></div>
+            <div class="face">
+              <div class="bezel">
+                <div class="tube">
+                  <canvas
+                    title="Toggle CRT magnification"
+                    width="1152"
+                    height="576"
+                    id="dots"
+                    aria-hidden="true"
+                  ></canvas>
+                  <pre
+                    id="screen"
+                    aria-label="CRT display"
+                    aria-live="polite"
+                  ></pre>
+                </div>
+              </div>
+              <div
+                class="cassette"
+                role="img"
+                aria-label="Cassette unit, display only"
+              >
+                <i></i>
+              </div>
+              <div class="sockets" aria-hidden="true">
+                <i></i><i></i><i></i>
+              </div>
             </div>
+          </div>
+          <div class="keyboard-viewport">
+            <div
+              id="keys"
+              lang="ru"
+              role="group"
+              aria-label="Искра 007-30"
+            ></div>
+          </div>
+          <div class="base">
+            <span id="state" role="status">Starting</span>
+            <button id="focus-crt" aria-pressed="false">Magnify CRT</button>
+            <button id="zoom" aria-pressed="false">Magnify keys</button>
+            <button id="restart">↻ Cold restart</button>
           </div>
           <details class="reader">
             <summary>Large text display</summary>
@@ -48,11 +79,9 @@
                   autocapitalize="characters"
                   spellcheck="false"
                   placeholder="372*123"
-                /><button class="run" type="submit">
-                  ПУСК <small>Enter</small>
-                </button>
+                /><button class="run" type="submit">Enter ↵</button>
               </div>
-              <div id="keys" aria-label="Keypad"></div>
+
               <div class="options">
                 <label
                   ><input id="assist" type="checkbox" checked /> Append
@@ -61,17 +90,14 @@
               </div>
             </fieldset>
           </form>
-          <div class="base">
-            <span></span><button id="restart">↻ Cold restart</button>
-          </div>
         </section>
         <aside>
           <section>
             <h2>First calculation</h2>
             <p>
-              Type <code>372*123</code> and press <strong>ПУСК</strong>. The
-              helper adds the destination register. Look for
-              <code>45756.000</code> on the CRT.
+              Type <code>372*123</code> and press Enter, or use the replica
+              keyboard and press <strong>ПУСК</strong>. The helper adds the
+              destination register. Look for <code>45756.000</code> on the CRT.
             </p>
             <button class="action" id="example" disabled>
               Enter 372 × 123 <span>↵</span>
@@ -105,6 +131,12 @@
         <div>
           <h2>At the keyboard</h2>
           <p>
+            Each key sends a switch contact to the computer. Tap НИЖНИЙ РЕГИСТР
+            for one lower legend or ФИКСАЦИЯ to lock it. RESET restarts the
+            firmware with RAM retained. Cold restart clears memory. Magnify keys
+            to scroll through the full keyboard on a small screen.
+          </p>
+          <p>
             The colon is the ready prompt. Press Enter to send a line. Use
             <code>=&gt;</code> for assignment, <code>#</code> for a program
             line, <code>PRINT</code> for ПЕЧАТЬ and <code>RUN</code> for СЧЕТ. A
@@ -116,8 +148,18 @@
           <h2>Inside the reconstruction</h2>
           <p>
             The C core runs locally in WebAssembly. Two surviving П7 reads share
-            a damaged address line. <span id="limits"></span> The keyboard
-            layout and CRT appearance are interpretive. The
+            a damaged address line. <span id="limits"></span> The 007-30
+            keyboard follows
+            <a
+              href="https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=5"
+              >execution 1</a
+            >
+            and photo 702. The
+            <a
+              href="https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=3"
+              >5×7 dot matrix</a
+            >
+            uses hand-drawn glyphs. The cassette is decorative. The
             <a href="https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
               >1982 museum machine</a
             >
