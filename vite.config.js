@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
 const revision = execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
-const pages = {museum: "index.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
+const pages = {museum: "index.html", iskra: "iskra-1256.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
 
 function preservationInfo() {
   // Include local changes too: two builds of the same commit can differ.

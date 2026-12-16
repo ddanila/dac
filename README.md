@@ -1,5 +1,11 @@
 # DAC — Danila’s Archive of Computing
 
+[Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
+The 4 KiB exhibit runs the guarded П7 reconstruction in a worker. Try
+`372*123` with the assignment helper or replay a Д14 program. The separate
+[Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
+produces the three pinned files in `public/iskra-1256/`.
+
 [MON004 schematics and service documents](https://ddanila.github.io/dac/docs/mon004/)
 collects the located K7222 drawings, board parts lists and manuals, with explicit
 revision limits for the owner-identified K7222.25.

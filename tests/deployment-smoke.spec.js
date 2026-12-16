@@ -46,3 +46,25 @@ for (const [file, lang] of [['index','en'],['ru','ru']]) {
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
+
+test('Iskra boots its ROM, calculates and replays the Д14 vector product', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  const screen = page.locator('#screen');
+  await expect(screen).toHaveText(':');
+  const line = page.getByLabel('Keyboard line');
+  await line.fill('372*123');
+  await line.press('Enter');
+  await expect(screen).toContainText('45756.000');
+  await line.fill('A00/2');
+  await line.press('Enter');
+  await expect(screen).toContainText('22878.000');
+  await page.locator('#program').selectOption('library-03');
+  await page.locator('#play').click();
+  await expect(screen).toContainText(/C1=-14\.000000\s+C2= 0\.0000000\s+C3= 7\.0000000/);
+  await page.locator('#restart').click();
+  await expect(screen).toHaveText(':');
+  await page.locator('#assist').uncheck();
+  await line.fill('372*123');
+  await line.press('Enter');
+  await expect(screen).toContainText('OШИБKA 1');
+});

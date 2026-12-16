@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#151b1b" />
+    <title>Iskra-1256 · Danila’s Archive of Computing</title>
+    <link rel="stylesheet" href="/src/iskra.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./"
+        ><b>DAC</b> <span>Danila’s Archive<br />of Computing</span></a
+      ><a href="./">← Collection</a>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Iskra-1256</h1>
+        <p>USSR &nbsp; / &nbsp; 1982 reference &nbsp; / &nbsp; 4 KiB RAM</p>
+      </div>
+      <div class="bench">
+        <section class="machine" aria-label="Iskra computer">
+          <div class="brand">
+            <strong lang="ru">ИСКРА <i>1256</i></strong
+            ><span id="state" role="status">Starting</span>
+          </div>
+          <div class="bezel">
+            <div class="tube">
+              <pre
+                id="screen"
+                aria-label="CRT display"
+                aria-live="polite"
+              ></pre>
+              <span id="cursor" hidden></span>
+            </div>
+          </div>
+          <details class="reader">
+            <summary>Large text display</summary>
+            <pre id="large"></pre>
+          </details>
+          <form id="console">
+            <fieldset id="controls" disabled>
+              <div class="entry">
+                <input
+                  id="line"
+                  aria-label="Keyboard line"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  placeholder="372*123"
+                /><button class="run" type="submit">
+                  ПУСК <small>Enter</small>
+                </button>
+              </div>
+              <div id="keys" aria-label="Keypad"></div>
+              <div class="options">
+                <label
+                  ><input id="assist" type="checkbox" checked /> Append
+                  <code>⇒A00</code> to calculations</label
+                ><button type="button" id="list">ЛИСТ · Memory</button>
+              </div>
+            </fieldset>
+          </form>
+          <div class="base">
+            <span></span><button id="restart">↻ Cold restart</button>
+          </div>
+        </section>
+        <aside>
+          <section>
+            <h2>First calculation</h2>
+            <p>
+              Type <code>372*123</code> and press <strong>ПУСК</strong>. The
+              helper adds the destination register. Look for
+              <code>45756.000</code> on the CRT.
+            </p>
+            <button class="action" id="example" disabled>
+              Enter 372 × 123 <span>↵</span>
+            </button>
+            <p>
+              Try <code>A00/2</code> to halve the stored result. Turn off the
+              helper for literal input, such as <code>36*8.25+35 SQR⇒A00</code>.
+            </p>
+          </section>
+          <section>
+            <h2>Program library</h2>
+            <p>
+              Choose a listing to replay its keystrokes and sample inputs. Each
+              replay starts with empty memory.
+            </p>
+            <label for="program">Source listing</label>
+            <select id="program" disabled></select>
+            <button id="play" class="action" disabled>
+              Restart &amp; run <span>▶</span>
+            </button>
+            <p id="hint"></p>
+            <details>
+              <summary>Inspect the keystrokes</summary>
+              <pre id="listing"></pre>
+            </details>
+          </section>
+        </aside>
+      </div>
+      <p id="message" role="alert"></p>
+      <section class="notes">
+        <div>
+          <h2>At the keyboard</h2>
+          <p>
+            The colon is the ready prompt. Press Enter to send a line. Use
+            <code>=&gt;</code> for assignment, <code>#</code> for a program
+            line, <code>PRINT</code> for ПЕЧАТЬ and <code>RUN</code> for СЧЕТ. A
+            question mark asks for a value. <code>ОШИБКА 1</code> means the
+            machine rejected the syntax.
+          </p>
+        </div>
+        <div>
+          <h2>Inside the reconstruction</h2>
+          <p>
+            The C core runs locally in WebAssembly. Two surviving П7 reads share
+            a damaged address line. <span id="limits"></span> The keyboard
+            layout and CRT appearance are interpretive. The
+            <a href="https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
+              >1982 museum machine</a
+            >
+            is the reference.
+          </p>
+          <p>
+            <a
+              href="https://github.com/ddanila/iskra-1256/blob/main/docs/compatibility.md"
+              >Software and sources ↗</a
+            >
+            · <a href="./iskra-1256/NOTICE.txt">Credits</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/iskra.js"></script>
+  </body>
+</html>
