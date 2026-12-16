@@ -133,6 +133,36 @@
               <summary>Inspect the original session</summary>
               <pre id="listing"></pre>
             </details>
+            <details id="workbench">
+              <summary>Paste or edit a program</summary>
+              <p>
+                Start stored lines with <code>#</code> and put
+                <code>СЧЕТ</code> on its own line. Add one reply per line or
+                type at the question mark. The assignment helper is off during
+                replay.
+              </p>
+              <label for="draft">Keyboard session</label>
+              <textarea
+                id="draft"
+                rows="9"
+                spellcheck="false"
+                autocapitalize="off"
+                placeholder="#2^21=&gt;А00&#10;#ПЕЧАТЬ(А00,)&#10;СЧЕТ"
+              ></textarea>
+              <label
+                ><input id="numbered" type="checkbox" /> Numbered listing
+                starting at 1. Add СЧЕТ automatically.</label
+              >
+              <p>
+                Restart clears machine memory. Your draft stays on this page.
+              </p>
+              <button id="copy-listing" disabled>
+                Replace draft with selected example
+              </button>
+              <button id="run-draft" class="action" disabled>
+                Restart &amp; run draft <span>▶</span>
+              </button>
+            </details>
           </section>
         </aside>
       </div>

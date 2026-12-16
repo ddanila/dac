@@ -695,6 +695,7 @@ summary {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+#draft,
 #inputs {
   display: block;
   width: 100%;
@@ -720,4 +721,18 @@ summary {
 #diagnostic:empty,
 [hidden] {
   display: none !important;
+}
+
+#draft {
+  color: #e2eedf;
+  border: 1px solid #607068;
+  background: #0e1514;
+  padding: 10px;
+  resize: vertical;
+}
+#workbench {
+  margin-top: 12px;
+}
+#run-draft {
+  margin-top: 10px;
 }

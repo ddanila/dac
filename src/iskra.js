@@ -14,6 +14,7 @@ const meaning = {
   1: "Check the statement syntax and assignment.",
   2: "Program memory is full.",
   7: "Check the loop index and step.",
+  23: "The variable range exceeds the selected storage.",
   25: "Division by zero.",
   28: "Check the function domain or numeric range.",
   31: "Index outside the byte range.",
@@ -76,7 +77,9 @@ function setBusy(busy, error = "") {
   el("controls").disabled = busy || !!error || sweep !== null;
   keysBusy(busy, !!error);
   el("example").disabled = sweep !== null || busy || !!error || prompt === "?";
-  inputs.disabled =
+  el("copy-listing").disabled =
+    el("run-draft").disabled =
+    inputs.disabled =
     el("restore").disabled =
     el("manual").disabled =
     program.disabled =
@@ -172,6 +175,59 @@ function encode(text) {
   if (keys.at(-1) !== "50") keys.push("51");
   return keys;
 }
+
+// Compile the whole draft before resetting. Only keyboard contacts cross
+// into the worker. Session syntax matches the native console, including
+// the raw switch rows and scheduled stops used by factory diagnostics.
+function sessionContacts(source, numbered) {
+  const contacts = [];
+  let statement = 1;
+  for (const [index, raw] of source.split(/\r?\n/).entries()) {
+    let row = raw.trim();
+    if (!row) continue;
+    try {
+      if (numbered) {
+        const match = row.match(/^(\d+)\s+(.+)$/);
+        if (!match || Number(match[1]) !== statement)
+          throw Error(
+            "Expected statement " + statement + " followed by a space.",
+          );
+        statement++;
+        row = "#" + match[2];
+      }
+      const delay = row.match(/\s+~(\d{1,9})$/);
+      if (delay) {
+        if (!Number(delay[1])) throw Error("Stop delay must be positive.");
+        row = row.slice(0, delay.index);
+      }
+      if (row.startsWith("@")) {
+        const hex = row.slice(1).trim();
+        if (!/^(?:[\da-f]{2}\s*)+$/i.test(hex))
+          throw Error("Expected hex key codes after @.");
+        for (const code of hex.match(/[\da-f]{2}/gi)) contacts.push(code);
+      } else {
+        for (const code of encode(row)) contacts.push(code);
+      }
+      if (delay) contacts[contacts.length - 1] += "+" + delay[1];
+    } catch (error) {
+      throw Error("Line " + (index + 1) + " · " + error.message);
+    }
+  }
+  if (!contacts.length) throw Error("Enter a program first.");
+  if (numbered) contacts.push(...encode("СЧЕТ"));
+  return contacts;
+}
+el("copy-listing").onclick = () => {
+  el("draft").value = selected().lines.join("\n");
+  el("numbered").checked = false;
+};
+el("run-draft").onclick = () => {
+  try {
+    power(sessionContacts(el("draft").value, el("numbered").checked));
+  } catch (error) {
+    el("message").textContent = error.message;
+  }
+};
 
 function send(text) {
   if (el("controls").disabled) return;

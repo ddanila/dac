@@ -3,9 +3,21 @@
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
 The 4 KiB exhibit runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
-The library includes 17 mathematical examples, 18 programming lessons
+The library includes 17 mathematical examples, 34 programming lessons
 and five factory diagnostics. Choose КЛАВ to replay all 214 key codes or
-follow the highlighted keys manually. The separate
+follow the highlighted keys manually. Under **Paste or edit a program**, run
+a local keyboard session or a consecutively numbered listing. For example,
+paste the following and leave numbered mode off.
+
+```
+#2^21=>А00
+#ПЕЧАТЬ(А00,)
+СЧЕТ
+```
+
+The expected result is 2097152.0. In a session, prefix raw hexadecimal
+contact sequences with `@`. A trailing ` ~35` schedules ОСТАН after 35
+display bytes from the last contact. The separate
 [Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
 produces the three pinned files in `public/iskra-1256/`.
 

@@ -117,3 +117,24 @@ test('Iskra accepts edited inputs and runs both registers of КЛАВ', async ({
   await play.click();
   await expect(page.locator('#diagnostic')).toContainText('error 37');
 });
+
+test('Iskra replays a pasted listing and validates it before clearing RAM', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  await page.locator('#workbench summary').click();
+  const draft = page.locator('#draft');
+  const run = page.locator('#run-draft');
+  const screen = page.locator('#screen');
+  await page.locator('#numbered').check();
+  await draft.fill('1 2^21=>А00\n2 ПЕЧАТЬ(А00,)');
+  await run.click();
+  await expect(screen).toContainText('2097152.0');
+  await draft.fill('1 2^2=>А00\n3 ПЕЧАТЬ(А00,)');
+  await run.click();
+  await expect(page.locator('#message')).toContainText('Line 2');
+  await expect(screen).toContainText('2097152.0');
+  await page.locator('#program').selectOption('manual-convert');
+  await page.locator('#copy-listing').click();
+  await expect(page.locator('#numbered')).not.toBeChecked();
+  await run.click();
+  await expect(screen).toContainText('12.340000-56.780000');
+});
