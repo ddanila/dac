@@ -187,22 +187,39 @@ program.onchange = () => {
       : "");
 };
 
+// Pin the manifest to this build as well as the module to its manifest.
+// Otherwise a cached manifest and its older module agree with each other
+// even when the current worker requires a newer set of exports.
+async function asset(name, digest) {
+  const url = import.meta.env.BASE_URL + "iskra-1256/" + name + "?v=" + digest;
+  for (const cache of ["default", "reload"]) {
+    const response = await fetch(url, { cache });
+    if (!response.ok) continue;
+    const bytes = await response.arrayBuffer();
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    if (
+      Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("") ===
+      digest
+    )
+      return bytes;
+  }
+  throw Error("Could not load the matching Iskra " + name);
+}
+
 async function load() {
-  const base = import.meta.env.BASE_URL + "iskra-1256/";
-  const response = await fetch(base + "machine.json");
-  if (!response.ok) throw Error("Machine data unavailable");
-  machine = await response.json();
+  const data = await asset("machine.json", import.meta.env.VITE_ISKRA_MANIFEST);
+  machine = JSON.parse(new TextDecoder().decode(data));
   tokens = Object.keys(machine.keys).sort((a, b) => b.length - a.length);
-  const bytes = await (
-    await fetch(base + "iskra.wasm?v=" + machine.sha256)
-  ).arrayBuffer();
-  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const compiled = await WebAssembly.compile(
+    await asset("iskra.wasm", machine.sha256),
+  );
   if (
-    Array.from(hash, (b) => b.toString(16).padStart(2, "0")).join("") !==
-    machine.sha256
+    !WebAssembly.Module.exports(compiled).some(
+      (e) => e.name === "slice" && e.kind === "function",
+    )
   )
-    throw Error("Machine and ROM versions disagree");
-  module = await WebAssembly.compile(bytes);
+    throw Error("This Iskra build needs a newer emulator module");
+  module = compiled;
   el("limits").textContent =
     machine.experimental +
     " bytes are experimental. The machine stops if it needs any of the " +

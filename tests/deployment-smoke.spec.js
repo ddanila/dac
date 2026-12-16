@@ -48,6 +48,16 @@ for (const [file, lang] of [['index','en'],['ru','ru']]) {
 }
 
 test('Iskra boots its ROM, calculates and replays the Д14 vector product', async ({page}) => {
+  // An old manifest can point to an equally old but internally consistent
+  // module. Simulate a stale first response even at the versioned URL.
+  let stale = true;
+  await page.route('**/iskra-1256/machine.json*', route => {
+    if (!new URL(route.request().url()).searchParams.has('v') || stale) {
+      stale = false;
+      return route.fulfill({ json: { sha256: 'previous-release' } });
+    }
+    return route.continue();
+  });
   await page.goto('/iskra-1256.html');
   const screen = page.locator('#screen');
   await expect(screen).toHaveText(':');
