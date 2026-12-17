@@ -56,7 +56,7 @@
 <g transform="translate(278 203)">
 <text y="31">2A</text><text x="5" y="54">*</text>
 <path fill="#899f99" d="M38 15h5v6h-5zM50 15h5v6h-5zM44 22h5v6h-5zM32 29h5v6h-5zM38 29h5v6h-5zM44 29h5v6h-5zM50 29h5v6h-5zM56 29h5v6h-5zM44 36h5v6h-5zM38 43h5v6h-5zM50 43h5v6h-5z"/>
-<path fill="#a3fbc6" d="M80 15h5v6h-5zM92 15h5v6h-5zM86 22h5v6h-5zM74 29h5v6h-5zM80 29h5v6h-5zM86 29h5v6h-5zM92 29h5v6h-5zM98 29h5v6h-5zM86 36h5v6h-5zM80 43h5v6h-5zM92 43h5v6h-5z"/>
+<path fill="#fac575" d="M86 15h5v6h-5zM74 22h5v6h-5zM86 22h5v6h-5zM98 22h5v6h-5zM80 29h5v6h-5zM86 29h5v6h-5zM92 29h5v6h-5zM74 36h5v6h-5zM86 36h5v6h-5zM98 36h5v6h-5zM86 43h5v6h-5z"/>
 </g>
 <g transform="translate(402 203)">
 <text y="31">2B</text><text x="5" y="54">+</text>
@@ -91,7 +91,7 @@
 <g transform="translate(154 276)">
 <text y="31">31</text><text x="5" y="54">1</text>
 <path fill="#899f99" d="M44 8h5v6h-5zM38 15h5v6h-5zM44 15h5v6h-5zM44 22h5v6h-5zM44 29h5v6h-5zM44 36h5v6h-5zM44 43h5v6h-5zM38 50h5v6h-5zM44 50h5v6h-5zM50 50h5v6h-5z"/>
-<path fill="#a3fbc6" d="M86 8h5v6h-5zM80 15h5v6h-5zM86 15h5v6h-5zM86 22h5v6h-5zM86 29h5v6h-5zM86 36h5v6h-5zM86 43h5v6h-5zM80 50h5v6h-5zM86 50h5v6h-5zM92 50h5v6h-5z"/>
+<path fill="#fac575" d="M86 8h5v6h-5zM80 15h5v6h-5zM86 15h5v6h-5zM74 22h5v6h-5zM86 22h5v6h-5zM86 29h5v6h-5zM86 36h5v6h-5zM86 43h5v6h-5zM74 50h5v6h-5zM80 50h5v6h-5zM86 50h5v6h-5zM92 50h5v6h-5zM98 50h5v6h-5z"/>
 </g>
 <g transform="translate(278 276)">
 <text y="31">32</text><text x="5" y="54">2</text>
@@ -136,7 +136,7 @@
 <g transform="translate(278 349)">
 <text y="31">3A</text><text x="5" y="54">:</text>
 <path fill="#899f99" d="M44 22h5v6h-5zM44 43h5v6h-5z"/>
-<path fill="#a3fbc6" d="M86 22h5v6h-5zM86 43h5v6h-5z"/>
+<path fill="#fac575" d="M80 15h5v6h-5zM86 15h5v6h-5zM80 22h5v6h-5zM86 22h5v6h-5zM80 43h5v6h-5zM86 43h5v6h-5zM80 50h5v6h-5zM86 50h5v6h-5z"/>
 </g>
 <g transform="translate(402 349)">
 <text y="31">3B</text><text x="5" y="54">;</text>
@@ -483,6 +483,6 @@
 <path fill="#899f99" d="M56 8h5v6h-5zM50 15h5v6h-5zM44 22h5v6h-5zM38 29h5v6h-5zM44 36h5v6h-5zM50 43h5v6h-5zM56 50h5v6h-5z"/>
 </g>
 <text x="30" y="1030">Table 19 · 20 and 7F are spaces. Earlier 7F began with a literal &lt;.</text>
-<text x="30" y="1057">60 Ю · Лебедев, p. 154. Other visible matrices are estimates.</text>
+<text x="30" y="1057">60 Ю · Лебедев, p. 154. Photo estimates · * 1 6 : (Nzeemin). Other dots approximate.</text>
 <text x="30" y="1084">19 ♦ · game placeholder outside the ROM banks. No original ROM dump.</text>
 </svg>
