@@ -826,3 +826,15 @@ summary {
 #keys.trainer .wide span {
   font-size: 0.82cqw;
 }
+#rally {
+  margin: 14px 0;
+  color: var(--light);
+  font-size: 14px;
+}
+#racket {
+  touch-action: manipulation;
+  min-height: 48px;
+}
+#racket:active {
+  background: #e6ffbd;
+}

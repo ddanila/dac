@@ -142,7 +142,7 @@ test('Iskra replays a pasted listing and validates it before clearing RAM', asyn
 test('Iskra identifies restored sessions and runs their reviewed examples', async ({page}) => {
   await page.goto('/iskra-1256.html');
   const program = page.locator('#program');
-  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(12);
+  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(16);
   for (const [id, source, note, result] of [
     ['workbook-error', /djvu.online/, 'А20', /12\.570[\s\S]*0\.056[\s\S]*0\.45/],
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
@@ -358,4 +358,30 @@ test('Iskra machine code lab keeps the exhibit isolated', async ({page}) => {
     await expect(status).toContainText('Waiting for a key');
   }
   await expect(screen).toHaveText(':');
+});
+
+test('Iskra plays four photographed listings through the ROM', async ({page}) => {
+  await page.goto('/iskra-1256.html?program=ochko');
+  const screen = page.locator('#screen');
+  await page.click('#play');
+  await expect(screen).toContainText('BЫ BЫИГPAЛИ');
+  await page.fill('#line', 'ДА');
+  await page.press('#line', 'Enter');
+  await expect(screen).toContainText('475.00');
+  await page.selectOption('#program', 'bega');
+  await page.click('#play');
+  await expect(screen).toContainText(/ПOБEДИЛ <\s+HOMEP\s+9/);
+  await page.selectOption('#program', 'piton');
+  await page.click('#play');
+  await expect(page.locator('#game-title')).toContainText('Питон');
+  await expect(page.locator('#ram')).toHaveValue('8');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => screen.evaluate(e => e.textContent.split('\n')[8].indexOf('Ж'))).toBe(32);
+  await page.selectOption('#program', 'pong');
+  await page.click('#play');
+  await expect(page.locator('#racket')).toBeVisible();
+  await page.click('#racket');
+  await expect(screen).toContainText('1:  0', {timeout: 12000});
+  await expect(page.locator('#racket')).toHaveText('Serve', {timeout: 12000});
+  await expect(page.locator('#message')).toBeEmpty();
 });

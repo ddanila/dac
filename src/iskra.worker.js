@@ -1,4 +1,6 @@
 let cpu;
+let game,
+  flight = false;
 let running = false,
   stop = false,
   reset = false;
@@ -23,6 +25,8 @@ function frame(done, error = "") {
     x: cpu.x(),
     y: cpu.y(),
     done,
+    game,
+    serving: done && !!cpu.rally_idle(),
     polling: done && cpu.pc() === 0x1f3b,
     position: cpu.tape_position(),
     length: cpu.tape_size(),
@@ -31,6 +35,10 @@ function frame(done, error = "") {
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.interrupt === "return") {
+    if (running && flight) cpu.return_key();
+    return;
+  }
   if (running) {
     if (data.interrupt === "reset") reset = true;
     if (data.interrupt === "stop") stop = true;
@@ -41,6 +49,8 @@ self.onmessage = async ({ data }) => {
     if (data.module) {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
+      game = data.game;
+      cpu.rally_mode(game === "pong" ? 1 : 0);
       cpu.trainer_mode(data.trainer ? 1 : 0);
       cpu.adc_demo(data.adc ? 1 : 0);
       if (cpu.configure(data.kib)) throw Error("Invalid memory size");
@@ -57,11 +67,19 @@ self.onmessage = async ({ data }) => {
       const [key, delay] = token.split("+");
       let code =
         key === "power" ? -1 : key === "reset" ? -2 : parseInt(key, 16);
+      flight = code >= 0 && code !== 0x4e && !!cpu.rally_idle();
+      cpu.pace(flight ? 1 : 0);
+      // Keep race redraws visible while still loading the listing at full speed.
+      const delayMs = flight ? 32 : game === "bega" ? 140 : 0;
       let status = cpu.slice(code, Number(delay || 0));
       while (status === 1) {
         frame(false);
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        if (reset || stop) input.length = 0;
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+        if (reset || stop) {
+          input.length = 0;
+          flight = false;
+          cpu.pace(0);
+        }
         status = cpu.slice(reset ? -2 : stop ? -4 : -3, 0);
         stop = reset = false;
       }
@@ -100,6 +118,6 @@ self.onmessage = async ({ data }) => {
   } catch (error) {
     postMessage({ error: error.message, done: true });
   } finally {
-    running = reset = stop = false;
+    flight = running = reset = stop = false;
   }
 };

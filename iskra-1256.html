@@ -76,13 +76,16 @@
             <button id="zoom" aria-pressed="false">Magnify keys</button>
             <button id="restart">↻ Cold restart</button>
           </div>
+          <div id="rally" hidden>
+            <button type="button" class="action" id="racket">Serve</button>
+            <p>Share one button or use Space. Return the ball as it passes between the two # marks at your end.</p>
+          </div>
           <div id="island" hidden>
-            <div class="directions" aria-label="Treasure Island controls"></div>
+            <div class="directions" aria-label="Game directions"></div>
             <div>
-              <strong>Остров сокровищ</strong>
+              <strong id="game-title">Остров сокровищ</strong>
               <p>
-                Use 1–9 or the arrow keys. Each press advances one turn. 5 stops
-                movement.
+                Use 1–9 or the arrow keys. Each press advances one turn. <span id="middle-key">5 stops movement.</span>
               </p>
               <label
                 ><input id="cruise" type="checkbox" /> Keep moving

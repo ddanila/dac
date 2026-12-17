@@ -108,6 +108,8 @@ function render({
   error,
   done,
   polling,
+  game,
+  serving,
   position,
   length,
   download,
@@ -136,7 +138,19 @@ function render({
     el("zones").textContent = length
       ? "Zone position " + position / 256 + " of " + length / 256
       : "Blank tape";
+    el("rally").hidden = !serving || !!error;
+    el("racket").textContent = "Serve";
     el("island").hidden = !polling || !!error;
+    if (polling) {
+      const snake = game === "piton";
+      el("game-title").textContent = snake ? "Питон и мыши" : "Остров сокровищ";
+      el("middle-key").textContent = snake
+        ? "5 keeps moving."
+        : "5 stops movement.";
+      document.querySelectorAll(".directions button")[4].textContent = snake
+        ? "5 ·"
+        : "5 ■";
+    }
     if (!polling || error) el("cruise").checked = false;
   }
   if (cells) {
@@ -182,7 +196,8 @@ function render({
   }
 }
 
-function power(contacts = [], manual = false, tape) {
+function power(contacts = [], manual = false, tape, game) {
+  el("rally").hidden = true;
   el("island").hidden = true;
   el("cruise").checked = false;
   el("memory").textContent = el("ram").value;
@@ -207,6 +222,7 @@ function power(contacts = [], manual = false, tape) {
     module,
     trainer,
     reset: true,
+    game,
     contacts,
     kib: Number(el("ram").value),
     adc: el("adc").checked,
@@ -219,7 +235,7 @@ function trainerContacts(source) {
   const result = [];
   let quoted = false;
   const text = source.toUpperCase().replaceAll("−", "-").replaceAll("×", "*");
-  for (let i = 0; i < text.length; ) {
+  for (let i = 0; i < text.length;) {
     const token = quoted
       ? text[i]
       : tokens.find((key) => text.startsWith(key, i));
@@ -337,6 +353,9 @@ el("run-draft").onclick = () => {
       trainer
         ? trainerDraft(text)
         : sessionContacts(text, el("numbered").checked),
+      false,
+      undefined,
+      selected().game ? selected().id : undefined,
     );
   } catch (error) {
     el("message").textContent = error.message;
@@ -411,6 +430,32 @@ function press(sw, lower) {
   setBusy(true);
   worker.postMessage({ contacts });
 }
+function racket() {
+  if (el("rally").hidden) return;
+  if (el("state").dataset.mode === "busy") {
+    worker.postMessage({ interrupt: "return" });
+  } else {
+    el("racket").textContent = "Return";
+    press(2, false);
+  }
+}
+el("racket").onclick = racket;
+document.addEventListener("keydown", (event) => {
+  if (
+    el("rally").hidden ||
+    event.code !== "Space" ||
+    event.ctrlKey ||
+    event.altKey ||
+    event.metaKey ||
+    event.target.closest("#machine-code") ||
+    event.target.matches(
+      "input,textarea,select,summary,button:not(#racket,#play)",
+    )
+  )
+    return;
+  event.preventDefault();
+  if (!event.repeat) racket();
+});
 function steer(digit) {
   if (el("island").hidden || el("state").dataset.mode !== "ready") return;
   press(Number(digit) + 1, false);
@@ -498,7 +543,12 @@ el("list").onclick = () => send("LIST");
 el("example").onclick = () => send("372*123⇒A00");
 el("manual").onclick = () => {
   const item = selected();
-  power(item.contacts.slice(0, item.start), item.id === "factory-keyboard");
+  power(
+    item.contacts.slice(0, item.start),
+    item.id === "factory-keyboard",
+    undefined,
+    item.game ? item.id : undefined,
+  );
 };
 el("restore").onclick = () => {
   inputs.value = selected().inputs.join("\n");
@@ -510,7 +560,12 @@ el("play").onclick = () => {
     el("printer").scrollIntoView({ block: "center" });
   }
   if (!item.inputs || inputs.value === item.inputs.join("\n"))
-    return power(item.contacts);
+    return power(
+      item.contacts,
+      false,
+      undefined,
+      item.game ? item.id : undefined,
+    );
   try {
     const values = inputs.value.trim().split("\n");
     if (values.length !== item.inputs.length)
@@ -600,9 +655,13 @@ program.onchange = () => {
   el("replies").hidden = !replies;
   el("replies").open = false;
   inputs.value = replies?.join("\n") || "";
-  el("manual").hidden = id !== "factory-keyboard" && id !== "factory-06";
-  el("manual").textContent =
-    id === "factory-06" ? "Start manual display test" : "Start manual key test";
+  el("manual").hidden =
+    !selected().game && id !== "factory-keyboard" && id !== "factory-06";
+  el("manual").textContent = selected().game
+    ? "Start game without sample inputs"
+    : id === "factory-06"
+      ? "Start manual display test"
+      : "Start manual key test";
   const note =
     {
       "factory-07": " The reported size follows your RAM selection.",
