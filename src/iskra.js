@@ -1168,7 +1168,7 @@ async function load() {
     panel.removeEventListener("toggle", openLab);
     try {
       const { mount } = await import("./iskra-lab.js");
-      mount(el("lab"), module, machine);
+      mount(el("lab"), module, machine, asset);
     } catch (error) {
       el("lab").textContent = error.message;
     }

@@ -1,0 +1,79 @@
+#lab-explorer {
+  border-block: 1px solid var(--rule);
+  padding: 14px 0;
+}
+#lab-research .fw-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr);
+  gap: 22px;
+  margin: 18px 0;
+}
+#lab-research .fw-list {
+  overflow: auto;
+  max-height: 520px;
+}
+#lab-research .fw-list button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 13px/1.6 monospace;
+  padding: 5px;
+  border-bottom: 1px solid var(--rule);
+}
+#lab-research .fw-static {
+  opacity: 0.68;
+}
+#lab-research .fw-links {
+  max-height: 88px;
+  overflow: auto;
+  margin: 6px 0;
+  font-size: 14px;
+}
+#lab-research button {
+  padding: 4px 7px;
+  font: 13px monospace;
+}
+#lab-research button:hover,
+#lab-research .selected {
+  background: #374c3d;
+  color: #fff;
+}
+#lab-research .fw-code {
+  overflow: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+  max-height: 380px;
+}
+#lab-research .fw-code span {
+  display: block;
+  min-width: max-content;
+  min-height: 1em;
+}
+#lab-research .fw-map button {
+  margin: 2px;
+  border: 1px solid var(--rule);
+}
+#lab-research .fw-map .retained {
+  color: #90c7aa;
+}
+#lab-research .fw-map .hole {
+  color: #ffa19a;
+}
+#lab-research .fw-map .patch {
+  color: #f3be7d;
+}
+#lab-research .lab-bar > * {
+  max-width: 100%;
+  min-width: 0;
+}
+#lab-research [role="status"] {
+  color: #f3be7d;
+}
+@media (max-width: 740px) {
+  #lab-research .fw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #lab-research .fw-list {
+    max-height: 145px;
+  }
+}

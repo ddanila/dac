@@ -578,3 +578,39 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
   }
   await expect(page.locator('#screen')).toHaveText(':');
 });
+
+test('Iskra firmware explorer links both source trees, probes and debugger', async ({page}) => {
+  await page.goto('/iskra-1256.html#machine-code');
+  const status = page.locator('#lab-status');
+  const search = page.getByLabel('Search firmware');
+  const panel = page.locator('#lab-research');
+  await expect(status).toContainText('Loaded');
+  await page.click('#lab-explorer > summary');
+  await expect(panel.locator('article h3')).toContainText('power_on');
+  await search.fill('ПЕЧАТЬ');
+  await expect(panel.locator('.fw-list')).toContainText('format_print');
+  await search.fill('RAM 004E');
+  await panel.getByRole('button',{name:'Watch line_low $004E'}).first().click();
+  await expect(page.locator('#lab-watches')).toContainText('line_low');
+  await search.fill('0003');
+  await panel.locator('.fw-list').getByText('clear_first_page').click();
+  await panel.getByText('Run to routine',{exact:true}).click();
+  await expect(status).toContainText('Breakpoint');
+  await expect(page.locator('#lab-break')).toHaveValue('0003');
+  await panel.getByText('Open in assembler',{exact:true}).click();
+  await expect(page.locator('#lab-source')).toHaveValue(/clear_first_page:/);
+  await page.click('#lab-load');
+  await expect(status).toContainText('Loaded');
+  await expect(page.locator('#lab-error')).toBeEmpty();
+  await page.getByLabel('Firmware image').selectOption('trainer');
+  await expect(panel.locator('article h3')).toContainText('power_on');
+  await page.getByLabel('Recorded session').selectOption({label:'probe-f-div'});
+  await search.fill('38FA');
+  await panel.locator('.fw-list').getByText('divide_path').click();
+  await panel.getByText('Open in assembler',{exact:true}).click();
+  await expect(page.locator('#lab-mode')).toHaveValue('trainer-overlay');
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-dirty')).toBeEmpty();
+  await expect(page.locator('#lab-error')).toBeEmpty();
+  await expect(page.locator('#screen')).toHaveText(':');
+});

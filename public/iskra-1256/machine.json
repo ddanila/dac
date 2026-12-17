@@ -2571,6 +2571,27 @@
         "evidence": "observed · Cold start in circuit boot"
       },
       {
+        "name": "clear_first_page",
+        "type": "label",
+        "value": 3,
+        "confidence": "observed",
+        "evidence": "observed · Walk [A0] until the W2 loop ends"
+      },
+      {
+        "name": "probe_ram_page",
+        "type": "label",
+        "value": 8,
+        "confidence": "observed",
+        "evidence": "observed · Select page from BD and test via [A1]"
+      },
+      {
+        "name": "record_ram_limit",
+        "type": "label",
+        "value": 23,
+        "confidence": "observed",
+        "evidence": "observed · Store BD in $50 before initialization"
+      },
+      {
         "name": "reset_line",
         "type": "label",
         "value": 256,
@@ -2578,11 +2599,158 @@
         "evidence": "observed · Reset vector in circuit boot"
       },
       {
+        "name": "keyboard_transfer",
+        "type": "label",
+        "value": 698,
+        "confidence": "observed",
+        "evidence": "observed · Keyboard input via IO"
+      },
+      {
+        "name": "key_lookup",
+        "type": "label",
+        "value": 735,
+        "confidence": "observed",
+        "evidence": "observed · Translate input through a page table"
+      },
+      {
+        "name": "previous_program_byte",
+        "type": "label",
+        "value": 2324,
+        "confidence": "observed",
+        "evidence": "observed · Decrement BD:A7 with borrow, fetch [A7] into A5 and restore page zero"
+      },
+      {
+        "name": "save_program_position",
+        "type": "label",
+        "value": 3611,
+        "confidence": "observed",
+        "evidence": "observed · Save A7 and BD at $35 and $36"
+      },
+      {
+        "name": "save_line_position",
+        "type": "label",
+        "value": 3831,
+        "confidence": "observed",
+        "evidence": "observed · Save A7 and BD at $37 and $38"
+      },
+      {
+        "name": "increment_line_number",
+        "type": "label",
+        "value": 4064,
+        "confidence": "observed",
+        "evidence": "observed · Carry from $4E into $4F"
+      },
+      {
+        "name": "divide_path",
+        "type": "label",
+        "value": 4110,
+        "confidence": "observed",
+        "evidence": "observed · Division probe only among 9+3, 9-3, 9*3, 9/3 and 9"
+      },
+      {
+        "name": "decimal_sequence",
+        "type": "label",
+        "value": 4188,
+        "confidence": "observed",
+        "evidence": "observed · Prefix shared with trainer $0686"
+      },
+      {
         "name": "decimal_loop",
         "type": "label",
         "value": 4384,
         "confidence": "observed",
         "evidence": "observed · Flags study, BCD subtraction at 1125"
+      },
+      {
+        "name": "emit_character",
+        "type": "label",
+        "value": 4700,
+        "confidence": "observed",
+        "evidence": "observed · Call $1E49 then $0809"
+      },
+      {
+        "name": "report_37",
+        "type": "label",
+        "value": 5068,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 37 path"
+      },
+      {
+        "name": "report_32",
+        "type": "label",
+        "value": 5073,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 32 path"
+      },
+      {
+        "name": "zero_divisor_path",
+        "type": "label",
+        "value": 5080,
+        "confidence": "observed",
+        "evidence": "observed · Probe 9/0 reaches the error path"
+      },
+      {
+        "name": "report_7",
+        "type": "label",
+        "value": 5098,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 7 path"
+      },
+      {
+        "name": "dispatch_statement",
+        "type": "label",
+        "value": 5456,
+        "confidence": "observed",
+        "evidence": "observed · Inline selectors include ПЕЧАТЬ and cassette operations"
+      },
+      {
+        "name": "execute_division",
+        "type": "label",
+        "value": 5542,
+        "confidence": "observed",
+        "evidence": "observed · Call division and rejoin the interpreter at $1510"
+      },
+      {
+        "name": "multiply_path",
+        "type": "label",
+        "value": 5634,
+        "confidence": "observed",
+        "evidence": "observed · Probe 9*3"
+      },
+      {
+        "name": "negate_then_add",
+        "type": "label",
+        "value": 5682,
+        "confidence": "observed",
+        "evidence": "observed · Flip sign bit of B3 before falling through"
+      },
+      {
+        "name": "add_path",
+        "type": "label",
+        "value": 5686,
+        "confidence": "observed",
+        "evidence": "observed · Common addition after sign handling"
+      },
+      {
+        "name": "finish_arithmetic",
+        "type": "label",
+        "value": 5821,
+        "confidence": "observed",
+        "evidence": "observed · Shared tail from addition, multiplication and division"
+      },
+      {
+        "name": "save_work_position",
+        "type": "label",
+        "value": 5872,
+        "confidence": "observed",
+        "evidence": "observed · Save BD:A7 at $75:$74"
+      },
+      {
+        "name": "next_program_position",
+        "type": "label",
+        "value": 6133,
+        "confidence": "observed",
+        "evidence": "observed · Advance BD:A7 with carry"
       },
       {
         "name": "keyboard_poll",
@@ -2597,6 +2765,104 @@
         "value": 6219,
         "confidence": "observed",
         "evidence": "observed · Taken keyboard branch from 183B"
+      },
+      {
+        "name": "select_keyboard",
+        "type": "label",
+        "value": 6261,
+        "confidence": "observed",
+        "evidence": "observed · Device 1 selection"
+      },
+      {
+        "name": "keyboard_status",
+        "type": "label",
+        "value": 6273,
+        "confidence": "observed",
+        "evidence": "observed · Command 4 during keyboard scan"
+      },
+      {
+        "name": "keyboard_data",
+        "type": "label",
+        "value": 6636,
+        "confidence": "observed",
+        "evidence": "observed · Command 2 during key input"
+      },
+      {
+        "name": "colon_prompt",
+        "type": "label",
+        "value": 6656,
+        "confidence": "observed",
+        "evidence": "observed · Load ':' into A5 and call $125C"
+      },
+      {
+        "name": "question_prompt",
+        "type": "label",
+        "value": 6664,
+        "confidence": "observed",
+        "evidence": "observed · Input prompt '?'"
+      },
+      {
+        "name": "list_capacity",
+        "type": "label",
+        "value": 6683,
+        "confidence": "observed",
+        "evidence": "observed · ЛИСТ shows 2912 free initially and 2908 with a line stored"
+      },
+      {
+        "name": "exchange_decimal_bytes",
+        "type": "label",
+        "value": 6912,
+        "confidence": "observed",
+        "evidence": "observed · Exchange B2 and B3"
+      },
+      {
+        "name": "extract_sign",
+        "type": "label",
+        "value": 7168,
+        "confidence": "observed",
+        "evidence": "observed · Mask B3 with $80 as at trainer $00D5"
+      },
+      {
+        "name": "begin_long_clear",
+        "type": "label",
+        "value": 7197,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $0F through the constant ladder"
+      },
+      {
+        "name": "begin_short_clear",
+        "type": "label",
+        "value": 7199,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $08"
+      },
+      {
+        "name": "begin_digit_clear",
+        "type": "label",
+        "value": 7200,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $07"
+      },
+      {
+        "name": "choose_output",
+        "type": "label",
+        "value": 7753,
+        "confidence": "observed",
+        "evidence": "observed · Read output selector $7F and call $11AA"
+      },
+      {
+        "name": "wait_output_ready",
+        "type": "label",
+        "value": 7767,
+        "confidence": "observed",
+        "evidence": "observed · Poll command 4 before character transfer"
+      },
+      {
+        "name": "crt_write",
+        "type": "label",
+        "value": 7787,
+        "confidence": "observed",
+        "evidence": "observed · Device 5 command 9"
       },
       {
         "name": "binary_format",
@@ -2627,6 +2893,118 @@
         "evidence": "hypothesis · П7 reconstructed statement path"
       },
       {
+        "name": "parse_slash",
+        "type": "label",
+        "value": 11205,
+        "confidence": "observed",
+        "evidence": "observed · Dispatch from $2B1F selects the quotient"
+      },
+      {
+        "name": "parse_asterisk",
+        "type": "label",
+        "value": 11208,
+        "confidence": "observed",
+        "evidence": "observed · Dispatch from $2B1F selects the product"
+      },
+      {
+        "name": "parse_minus",
+        "type": "label",
+        "value": 11211,
+        "confidence": "observed",
+        "evidence": "observed · Dispatch from $2B1F selects subtraction"
+      },
+      {
+        "name": "parse_plus",
+        "type": "label",
+        "value": 11214,
+        "confidence": "observed",
+        "evidence": "observed · Dispatch from $2B1F selects addition"
+      },
+      {
+        "name": "fetch_buffer_byte",
+        "type": "label",
+        "value": 12482,
+        "confidence": "observed",
+        "evidence": "observed · Buffered output source"
+      },
+      {
+        "name": "query_output_status",
+        "type": "label",
+        "value": 12581,
+        "confidence": "observed",
+        "evidence": "observed · Poll selected device"
+      },
+      {
+        "name": "send_buffer_byte",
+        "type": "label",
+        "value": 12612,
+        "confidence": "observed",
+        "evidence": "observed · Transfer A5 via XCHG and A4, CRT or printer"
+      },
+      {
+        "name": "sample_adc",
+        "type": "label",
+        "value": 12772,
+        "confidence": "observed",
+        "evidence": "observed · Device 32 commands 12 and 14 in ADC session"
+      },
+      {
+        "name": "check_tape_input",
+        "type": "label",
+        "value": 12812,
+        "confidence": "observed",
+        "evidence": "observed · ВВОД cassette read path"
+      },
+      {
+        "name": "tape_read_c",
+        "type": "label",
+        "value": 12844,
+        "confidence": "observed",
+        "evidence": "observed · Cassette command 12"
+      },
+      {
+        "name": "tape_read_d",
+        "type": "label",
+        "value": 12896,
+        "confidence": "observed",
+        "evidence": "observed · Cassette command 13"
+      },
+      {
+        "name": "tape_poll",
+        "type": "label",
+        "value": 12978,
+        "confidence": "observed",
+        "evidence": "observed · Cassette status command 4"
+      },
+      {
+        "name": "tape_control",
+        "type": "label",
+        "value": 13030,
+        "confidence": "observed",
+        "evidence": "observed · Issue command 15 at $32EA"
+      },
+      {
+        "name": "tape_select",
+        "type": "label",
+        "value": 13056,
+        "confidence": "observed",
+        "evidence": "observed · Cassette device selection"
+      },
+      {
+        "name": "tape_write_io",
+        "type": "label",
+        "value": 13153,
+        "confidence": "observed",
+        "evidence": "observed · ВЫВОД cassette write path"
+      },
+      {
+        "name": "format_print",
+        "type": "label",
+        "value": 13334,
+        "confidence": "observed",
+        "evidence": "observed · ПЕЧАТЬ formatting path"
+      },
+      {
         "name": "tape_entry_3600",
         "type": "label",
         "value": 13824,
@@ -2634,18 +3012,60 @@
         "evidence": "inferred · Media study, call from 20DE"
       },
       {
-        "name": "tape_entry_3f00",
-        "type": "label",
-        "value": 16128,
-        "confidence": "inferred",
-        "evidence": "inferred · Media study, call from 20E0"
-      },
-      {
         "name": "tape_entry_3677",
         "type": "label",
         "value": 13943,
         "confidence": "inferred",
         "evidence": "inferred · Media study, call from 20E4"
+      },
+      {
+        "name": "read_tape_array",
+        "type": "label",
+        "value": 14167,
+        "confidence": "observed",
+        "evidence": "observed · ВВОД М path"
+      },
+      {
+        "name": "plus_selector",
+        "type": "label",
+        "value": 14437,
+        "confidence": "observed",
+        "evidence": "observed · 9+3 enters here, also reached during editing"
+      },
+      {
+        "name": "minus_selector",
+        "type": "label",
+        "value": 14438,
+        "confidence": "observed",
+        "evidence": "observed · 9-3 enters one step later"
+      },
+      {
+        "name": "product_selector",
+        "type": "label",
+        "value": 14439,
+        "confidence": "observed",
+        "evidence": "observed · 9*3 enters two steps later"
+      },
+      {
+        "name": "quotient_selector",
+        "type": "label",
+        "value": 14440,
+        "confidence": "observed",
+        "evidence": "observed · 9/3 enters last increment"
+      },
+      {
+        "name": "store_selector",
+        "type": "label",
+        "value": 14441,
+        "confidence": "observed",
+        "evidence": "observed · Save accumulated selector at $06"
+      },
+      {
+        "name": "tape_entry_3f00",
+        "type": "label",
+        "value": 16128,
+        "confidence": "inferred",
+        "evidence": "inferred · Media study, call from 20E0"
       },
       {
         "name": "tape_entry_3f7e",
@@ -2671,11 +3091,46 @@
         "evidence": "observed · Inline table byte at 0005 selects 1640"
       },
       {
+        "name": "begin_long_clear",
+        "type": "label",
+        "value": 206,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $0F as at П7 $1C1D"
+      },
+      {
+        "name": "begin_short_clear",
+        "type": "label",
+        "value": 208,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $08"
+      },
+      {
+        "name": "begin_digit_clear",
+        "type": "label",
+        "value": 209,
+        "confidence": "observed",
+        "evidence": "observed · Set A0 to $07"
+      },
+      {
+        "name": "extract_sign",
+        "type": "label",
+        "value": 213,
+        "confidence": "observed",
+        "evidence": "observed · Isolate sign of B3 as at П7 $1C00"
+      },
+      {
         "name": "reset_line",
         "type": "label",
         "value": 256,
         "confidence": "observed",
         "evidence": "observed · Trainer reset vector"
+      },
+      {
+        "name": "decimal_sequence",
+        "type": "label",
+        "value": 1670,
+        "confidence": "observed",
+        "evidence": "observed · Prefix shared with П7 $105C"
       },
       {
         "name": "decimal_loop",
@@ -2699,6 +3154,27 @@
         "evidence": "inferred · Device 5 selection at 0C14 and 0C1F"
       },
       {
+        "name": "select_device",
+        "type": "label",
+        "value": 3101,
+        "confidence": "observed",
+        "evidence": "observed · Exchange output and issue device selection"
+      },
+      {
+        "name": "crt_status",
+        "type": "label",
+        "value": 3109,
+        "confidence": "observed",
+        "evidence": "observed · Poll command 4"
+      },
+      {
+        "name": "crt_write",
+        "type": "label",
+        "value": 3128,
+        "confidence": "observed",
+        "evidence": "observed · Device 5 command 9"
+      },
+      {
         "name": "keyboard_poll",
         "type": "label",
         "value": 3856,
@@ -2713,15 +3189,148 @@
         "evidence": "observed · Taken branch at 0F11 calls 0C00"
       },
       {
+        "name": "clear_boot_state",
+        "type": "label",
+        "value": 5639,
+        "confidence": "observed",
+        "evidence": "observed · Clear B0 and cells $62 and $5A"
+      },
+      {
         "name": "boot_entry",
         "type": "label",
         "value": 5696,
         "confidence": "observed",
         "evidence": "observed · Boot dispatch destination calls 1607"
+      },
+      {
+        "name": "select_boot_workspace",
+        "type": "label",
+        "value": 5700,
+        "confidence": "observed",
+        "evidence": "observed · Slot $1646 selects $235C"
+      },
+      {
+        "name": "increment_pair_6a",
+        "type": "label",
+        "value": 8192,
+        "confidence": "observed",
+        "evidence": "observed · Increment $6A:$6B"
+      },
+      {
+        "name": "increment_pair_68",
+        "type": "label",
+        "value": 8202,
+        "confidence": "observed",
+        "evidence": "observed · Increment $68:$69"
+      },
+      {
+        "name": "increment_pointer",
+        "type": "label",
+        "value": 8212,
+        "confidence": "observed",
+        "evidence": "observed · Carry into the adjacent byte via A0"
+      },
+      {
+        "name": "add_low_digit",
+        "type": "label",
+        "value": 8248,
+        "confidence": "observed",
+        "evidence": "observed · Low nibble addition"
+      },
+      {
+        "name": "subtract_low_digit",
+        "type": "label",
+        "value": 8265,
+        "confidence": "observed",
+        "evidence": "observed · Low nibble subtraction"
+      },
+      {
+        "name": "decrement_pointer",
+        "type": "label",
+        "value": 8281,
+        "confidence": "observed",
+        "evidence": "observed · Borrow across bytes via A0"
+      },
+      {
+        "name": "decrement_pair_66",
+        "type": "label",
+        "value": 8292,
+        "confidence": "observed",
+        "evidence": "observed · Decrement $66:$67"
+      },
+      {
+        "name": "split_pair_offsets",
+        "type": "label",
+        "value": 8302,
+        "confidence": "observed",
+        "evidence": "observed · Convert A0 nibbles to two offsets from $66"
+      },
+      {
+        "name": "copy_pointer",
+        "type": "label",
+        "value": 8354,
+        "confidence": "observed",
+        "evidence": "observed · Call $206E then copy two bytes from [A1] to [A0]"
+      },
+      {
+        "name": "resolve_pointer",
+        "type": "label",
+        "value": 8487,
+        "confidence": "observed",
+        "evidence": "observed · Resolve page and A7 from pointer pair"
+      },
+      {
+        "name": "read_pointed_byte",
+        "type": "label",
+        "value": 8496,
+        "confidence": "observed",
+        "evidence": "observed · Call $2127, read [A7] and restore page zero"
+      },
+      {
+        "name": "fetch_pair_66",
+        "type": "label",
+        "value": 8530,
+        "confidence": "observed",
+        "evidence": "observed · Indirect fetch using $66"
+      },
+      {
+        "name": "compare_pointers",
+        "type": "label",
+        "value": 8704,
+        "confidence": "observed",
+        "evidence": "observed · Compare pairs at $66 and $6C"
+      },
+      {
+        "name": "write_pointed_byte",
+        "type": "label",
+        "value": 8763,
+        "confidence": "observed",
+        "evidence": "observed · Store B0 through [A7]"
+      },
+      {
+        "name": "multiply_path",
+        "type": "label",
+        "value": 13044,
+        "confidence": "observed",
+        "evidence": "observed · FORTRAN and ALGOL multiplication probes"
+      },
+      {
+        "name": "arithmetic_common",
+        "type": "label",
+        "value": 13048,
+        "confidence": "observed",
+        "evidence": "observed · Shared by plus, minus and multiplication in both languages"
+      },
+      {
+        "name": "divide_path",
+        "type": "label",
+        "value": 14586,
+        "confidence": "observed",
+        "evidence": "observed · FORTRAN and ALGOL division probes"
       }
     ]
   },
-  "research": "96a151e67bb9ed8edf71dfdec07c8fa9c9cf42d6",
+  "research": "8a6ca958501b4e8a48b05a06ae0b1757a81a8e4a",
   "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",

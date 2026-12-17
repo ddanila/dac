@@ -10,11 +10,14 @@ function save(name, value) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-export function mount(root, module, machine) {
+export function mount(root, module, machine, asset) {
   root.innerHTML = `
     <p>Run a separate 4 KiB machine. Save your work before reloading.
       <a href="./iskra-1256/assembly.html" target="_blank" rel="noopener">Programmer’s guide ↗</a>
     </p>
+    <details id="lab-explorer"><summary>Firmware explorer · П7 and П10 + П9</summary>
+      <div id="lab-research"></div>
+    </details>
     <div class="lab-grid">
       <section>
         <label>Example<select id="lab-example"></select></label>
@@ -307,10 +310,12 @@ export function mount(root, module, machine) {
     }
     if (issues.length > 32) area.append("+" + (issues.length - 32) + " more");
   }
+  let nextAction, watch;
   function watches() {
     const vars =
       metadata?.defs.filter((s) => ["variable", "register"].includes(s.type)) ||
       [];
+    if (watch) vars.unshift(watch);
     el("watches").textContent = vars
       .slice(0, 32)
       .map((s) => {
@@ -617,7 +622,10 @@ export function mount(root, module, machine) {
     }
     if (d.analysis) {
       if (d.action !== "load" && d.id !== ticket) return;
-      if (d.action === "load") pending = null;
+      if (d.action === "load") {
+        pending = null;
+        nextAction = null;
+      }
       showIssues(d.issues);
       const issue = d.issues.find((i) => i.severity === "error");
       if (issue) error("Line " + issue.line + " · " + issue.message);
@@ -635,13 +643,17 @@ export function mount(root, module, machine) {
       return;
     }
     if (d.error) {
-      if (d.action === "load") pending = null;
+      if (d.action === "load") {
+        pending = null;
+        nextAction = null;
+      }
       error(d.error);
       update();
       return;
     }
     current = d;
     if (d.loaded) {
+      watch = null;
       loaded = pending;
       pending = null;
       ({ symbols, rom, kind } = d);
@@ -663,6 +675,11 @@ export function mount(root, module, machine) {
     }
     if (d.loaded || d.reason === "Reset") el("paper").textContent = "";
     frame(d);
+    if (d.loaded && nextAction) {
+      const action = nextAction;
+      nextAction = null;
+      action();
+    }
   };
   for (const id of ["run", "pause", "step", "reset", "send"])
     el(id).onclick = () => send(id === "send" ? "key" : id);
@@ -703,6 +720,80 @@ export function mount(root, module, machine) {
       el("file").value = "";
     }
   };
+  function inspect(action, data, pc, variable) {
+    if (pending || current?.running)
+      return "Pause the lab and wait for loading to finish.";
+    const trainer = data.image === "trainer";
+    if (action === "edit") {
+      if (
+        dirty() &&
+        !stock() &&
+        !confirm("Replace unsaved edits with the recovered source?")
+      )
+        return;
+      mode.value = trainer ? "trainer-overlay" : "overlay";
+      el("wrap").checked = el("experimental").checked = false;
+      showProject(data.files);
+      const [index, line] = data.loc[pc];
+      changed();
+      go({ file: Object.keys(data.files)[index], line });
+      source.scrollIntoView({ block: "center" });
+      return;
+    }
+    const target = trainer ? "trainer" : "stock";
+    const apply = () => {
+      if (action === "watch") {
+        watch = variable;
+        el("space").value = "RAM";
+        el("address").value = hex(variable.value);
+        memory();
+        watches();
+        el("watches").scrollIntoView({ block: "center" });
+      } else {
+        bp.value = hex(pc);
+        markBreakpoints();
+        if (action === "run") send("run");
+        bp.scrollIntoView({ block: "center" });
+      }
+    };
+    if (loaded?.name === target && action !== "run") apply();
+    else {
+      nextAction = apply;
+      mode.value = target;
+      load();
+    }
+  }
+  el("explorer").ontoggle = async () => {
+    if (!el("explorer").open) return;
+    const container = el("research");
+    if (container.childNodes.length) return;
+    container.textContent = "Opening source…";
+    try {
+      const { explore } = await import("./iskra-explorer.js");
+      explore(
+        container,
+        async (image) => {
+          const bytes = await asset(
+            image + ".json",
+            import.meta.env.VITE_ISKRA_SOURCES[image],
+          );
+          const data = JSON.parse(new TextDecoder().decode(bytes));
+          if (data.research !== machine.research || data.image !== image)
+            throw Error("Firmware revision mismatch");
+          return data;
+        },
+        inspect,
+      );
+    } catch (e) {
+      container.textContent = e.message;
+    }
+  };
+  if (
+    ["trainer", "p7"].includes(
+      new URLSearchParams(location.search).get("firmware"),
+    )
+  )
+    el("explorer").open = true;
   const select = el("example");
   for (const item of machine.assembly)
     select.add(new Option(item.source.split("\n")[0].slice(2), item.id));
