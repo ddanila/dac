@@ -77,3 +77,39 @@
     max-height: 145px;
   }
 }
+#lab-research .fw-journey > div > details {
+  border-block: 1px solid var(--rule);
+  margin-block: 1rem;
+  padding-block: 0.8rem;
+}
+#lab-research .fw-journey input[type="range"] {
+  width: 100%;
+  accent-color: #374c3d;
+}
+#lab-research .fw-journey input[type="number"] {
+  width: 8em;
+}
+#lab-research .path-cards {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  overflow-wrap: anywhere;
+}
+#lab-research .path-cards > div {
+  min-width: 0;
+  border-left: 3px solid #6e8976;
+  padding: 0.65rem 1rem;
+}
+#lab-research .path-cards pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#lab-research .path-cards details {
+  margin-block: 0.65rem;
+}
+#lab-research .path-memory {
+  max-height: 10rem;
+  overflow: auto;
+  font: 13px/1.6 monospace;
+}

@@ -1,0 +1,308 @@
+// The explorer loads one verified, gzip-compressed recording on demand.
+// Indices in the recording are zero-based. Retired instruction numbers start at one.
+const operators = {
+  add: "9 + 3",
+  sub: "9 − 3",
+  mul: "9 × 3",
+  div: "9 / 3",
+  zero: "9 / 0",
+  "empty-tape": "ВЫВОД П · empty memory",
+  fraction: "9.1 + 3",
+  negative: "3 − 9",
+  carry: "9 + 1",
+};
+function label(name) {
+  const language = name.startsWith("f-")
+    ? "FORTRAN IV · "
+    : name.startsWith("a-")
+      ? "ALGOL 60 · "
+      : "";
+  return (
+    language +
+    (operators[language ? name.slice(2) : name] || name.replaceAll("-", " "))
+  );
+}
+
+function prepare(recording) {
+  const { steps } = recording;
+  const parent = new Int32Array(steps.length),
+    end = new Int32Array(steps.length);
+  end.fill(-1);
+  const stack = [];
+  for (let i = 0; i < steps.length; i++) {
+    const [pc, next, type, , , before, after] = steps[i];
+    parent[i] = stack.at(-1) ?? -1;
+    if (type === 1) {
+      // A wrapped hardware slot overwrites the older return address.
+      if (stack.length === 16) stack.shift();
+      stack.push(i);
+    } else if (type === 2 && stack.length) {
+      const start = stack.pop(),
+        call = steps[start];
+      if (
+        call[6] === before &&
+        call[5] === after &&
+        next === ((call[0] & 0x3f00) | ((call[0] + 2) & 255))
+      )
+        end[start] = i;
+      else stack.length = 0;
+    }
+  }
+  return { ...recording, parent, end, contacts: new Map(recording.keys) };
+}
+
+export function mountJourney(
+  root,
+  data,
+  fetchBytes,
+  { node, button, hex, state, show, title, view, watch, action },
+) {
+  if (!data.paths?.length) return;
+  root.innerHTML = `
+ <details><summary>Follow execution · recorded programs</summary>
+ <p>Step through an offline recording. Debug actions below open the isolated lab with its own state.</p>
+ <div class="lab-bar"><select aria-label="Trace program"></select><select aria-label="Compare trace"></select></div>
+ <div role="status"></div><section hidden>
+ <div class="lab-bar"><select aria-label="Trace milestone"></select>
+ <button type="button" data-step="-1">← Step</button>
+ <input type="number" aria-label="Instruction number" min="1">
+ <button type="button" data-step="1">Step →</button>
+ <button type="button" data-diff>Next difference</button></div>
+ <input type="range" min="1" aria-label="Recorded instruction">
+ <div class="path-cards"></div></section></details>`;
+  const [program, compare, stage] = root.querySelectorAll("select");
+  const [number, slider] = root.querySelectorAll("input");
+  const cards = root.querySelector(".path-cards"),
+    controls = root.querySelector("section"),
+    status = root.querySelector("[role=status]"),
+    diff = root.querySelector("[data-diff]");
+  let primary,
+    secondary,
+    version = 0,
+    position = 0,
+    offset = 0;
+  compare.add(new Option("Compare with…", ""));
+  for (const p of data.paths)
+    for (const select of [program, compare])
+      select.add(new Option(label(p.name), p.name));
+  async function load(name) {
+    if (!name) return null;
+    const meta = data.paths.find((p) => p.name === name);
+    const bytes = await fetchBytes(meta.file, meta.sha256);
+    const stream = new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("gzip"));
+    const path = await new Response(stream).json();
+    const session = data.sessions.find((s) => s.name === path.session);
+    if (
+      path.image !== data.image ||
+      !session ||
+      session.steps !== path.steps.length
+    )
+      throw Error("Recording and source differ");
+    return prepare(path);
+  }
+  async function refresh(step = 1) {
+    const request = ++version;
+    controls.hidden = true;
+    status.textContent = "Opening recording…";
+    try {
+      const [a, b] = await Promise.all([
+        load(program.value),
+        load(compare.value),
+      ]);
+      if (version !== request) return;
+      primary = a;
+      secondary = b;
+      stage.replaceChildren(...a.guide.map(([i, name]) => new Option(name, i)));
+      number.max = slider.max = a.steps.length;
+      diff.hidden = !b;
+      status.textContent = "";
+      seekStage();
+      if (step > 1) go(step - 1);
+      controls.hidden = false;
+    } catch (error) {
+      if (version === request)
+        status.replaceChildren(
+          error.message,
+          button("Retry", () => refresh(step)),
+        );
+    }
+  }
+  function card(rec, i, side) {
+    const block = node("div", "");
+    block.append(node("strong", label(side)));
+    if (i < 0 || i >= rec.steps.length) {
+      block.append(" · Outside recording");
+      return block;
+    }
+    const row = rec.steps[i],
+      [pc, next, kind, before, after, sp, newSp] = row;
+    const checkpoint = rec.guide.findLast((g) => g[0] <= i);
+    block.append(node("p", checkpoint[1] + " · " + checkpoint[2]));
+    const type = [
+      "Instruction",
+      "Call",
+      "Return",
+      "Dispatch",
+      "Table",
+      "I/O",
+      "Poll",
+      "Exchange",
+    ][kind];
+    block.append(
+      node(
+        "div",
+        `#${i + 1} of ${rec.steps.length} · ${type} · SP ${sp} → ${newSp}`,
+      ),
+      button(title(pc), () => show(pc)),
+      " → ",
+      button(title(next), () => show(next)),
+      node("pre", view(pc).trim() + "\n" + state(before) + "\n" + state(after)),
+    );
+    if (rec.contacts.has(i))
+      block.append(node("div", "Key contact $" + hex(rec.contacts.get(i), 2)));
+    if (kind === 3 || kind === 4)
+      block.append(
+        node(
+          "div",
+          "Index $" +
+            hex(before & 255, 2) +
+            " · ROM $" +
+            hex(row[7]) +
+            " = $" +
+            hex(row[8], 2),
+        ),
+      );
+    if (kind >= 5)
+      block.append(
+        node(
+          "div",
+          `Device ${row[7]} · input $${hex(row[8], 2)} · output $${hex(row[9], 2)}`,
+        ),
+      );
+    const memory = node("div", "");
+    memory.className = "path-memory";
+    for (let k = kind < 3 ? 7 : kind < 5 ? 9 : 10; k < row.length; k += 5) {
+      const [flag, a, mask, old, value] = row.slice(k, k + 5);
+      const name =
+        data.variables[a] ||
+        (a >= 24 && a < 48
+          ? (a < 32 ? "A" : "B") + hex(a - (a < 32 ? 24 : 32), 1)
+          : "");
+      const line = node(
+        "div",
+        `${flag & 1 ? "Write" : "Read"} ${name} $${hex(a)} · ${flag > 1 ? "absent" : hex(old, 2) + (flag & 1 ? " → " + hex(value, 2) : "")} · mask ${hex(mask, 2)} `,
+      );
+      if (flag < 2) {
+        line.append(
+          watch(a),
+          button("Next access", () => {
+            for (let index = i + 1; index < rec.steps.length; index++) {
+              const row = rec.steps[index];
+              for (
+                let k = row[2] < 3 ? 7 : row[2] < 5 ? 9 : 10;
+                k < row.length;
+                k += 5
+              ) {
+                if (row[k + 1] === a && row[k] < 2) {
+                  go(rec === primary ? index : index - offset);
+                  return;
+                }
+              }
+            }
+            status.textContent =
+              "No further access to $" + hex(a) + " in this recording.";
+          }),
+        );
+      }
+      memory.append(line);
+    }
+    block.append(memory);
+    const chain = [];
+    for (
+      let j = kind === 1 ? i : rec.parent[i];
+      j >= 0 && chain.length < 16;
+      j = rec.parent[j]
+    ) {
+      const at = j;
+      chain.unshift(
+        button(
+          title(rec.steps[j][1]) +
+            " · " +
+            (rec.end[j] < 0 ? "open" : "RET #" + (rec.end[j] + 1)),
+          () => go(rec === primary ? at : at - offset),
+        ),
+      );
+    }
+    if (chain.length) {
+      const tree = node("details", "");
+      tree.append(node("summary", "Call path · " + chain.length), ...chain);
+      block.append(tree);
+    }
+    const screen = node("details", "");
+    screen.append(
+      node("summary", "Final transcript · last 300 characters"),
+      node("pre", rec.screen),
+    );
+    block.append(
+      screen,
+      button("Open instruction in debugger", () => {
+        show(pc);
+        action("break", pc);
+      }),
+    );
+    return block;
+  }
+  function go(i) {
+    if (!primary || !Number.isInteger(i)) return;
+    position = Math.max(0, Math.min(primary.steps.length - 1, i));
+    number.value = slider.value = position + 1;
+    stage.value = primary.guide.findLast((g) => g[0] <= position)[0];
+    cards.replaceChildren(card(primary, position, program.value));
+    if (secondary)
+      cards.append(card(secondary, position + offset, compare.value));
+  }
+  function seekStage() {
+    const i = +stage.value,
+      title = primary.guide[stage.selectedIndex][1];
+    const paired = secondary?.guide.find((g) => g[1] === title);
+    offset = paired ? paired[0] - i : 0;
+    status.textContent = secondary
+      ? paired
+        ? "Aligned at " + title
+        : "No matching milestone. Comparing by instruction number."
+      : "";
+    go(i);
+  }
+  diff.onclick = () => {
+    for (let i = position + 1; i < primary.steps.length; i++) {
+      const a = primary.steps[i],
+        b = secondary.steps[i + offset];
+      if (!b) break;
+      if (a[0] !== b[0] || a[1] !== b[1]) {
+        go(i);
+        return;
+      }
+    }
+    status.textContent =
+      "No further control-flow differences in the overlapping range.";
+  };
+  root
+    .querySelectorAll("[data-step]")
+    .forEach((b) => (b.onclick = () => go(position + Number(b.dataset.step))));
+  number.onchange = slider.oninput = (e) => go(+e.target.value - 1);
+  stage.onchange = seekStage;
+  program.onchange = compare.onchange = () => refresh();
+  root.querySelector("details").ontoggle = (e) => {
+    if (e.target.open && !version) refresh();
+  };
+
+  return (name, step) => {
+    program.value = name;
+    compare.value = "";
+    root.querySelector("details").open = true;
+    refresh(step);
+    root.scrollIntoView({ block: "start" });
+  };
+}

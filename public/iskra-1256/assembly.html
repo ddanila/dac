@@ -192,6 +192,55 @@ python3 tools/assembler.py xref examples/assembly/02-count.asm --json
 </tr>
 </tbody>
 </table>
+<h2 id="encoding-text">Encoding text</h2>
+<p>The project assembler supports three explicit Unicode string directives.
+Choose the one that matches the bytes a routine expects. All three emit
+exactly one byte per character, with no terminator or length byte.</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Bytes in hex</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.bosgi "ПЕЧАТЬ"</code></td>
+<td>70 65 7E 61 74 78</td>
+<td>БОСГИ display codes from Table 19</td>
+</tr>
+<tr>
+<td><code>.iskra "ПЕЧАТЬ"</code></td>
+<td>F0 45 FE 41 54 F8</td>
+<td>П7 keyboard expansions and messages</td>
+</tr>
+<tr>
+<td><code>.iskra7 "ВЫВОД"</code></td>
+<td>42 79 42 4F 64</td>
+<td>Trainer console spellings</td>
+</tr>
+</tbody>
+</table>
+<p><a href="https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681">Table 19 on printed p. 158</a>
+says the display ignores bit seven. It assigns Cyrillic to $60–7E and Ъ to
+$5F. The П7 <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/p7/03_editor.asm">keyboard pool</a> reuses the Latin
+codes for АВСЕНКМОРТХ. It sets the high bit for the remaining letters in
+the Cyrillic row. The <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer/0a_tables.asm">trainer dictionary</a>
+uses the same folding with bit seven cleared. These names describe specific
+Iskra conventions. They make no assumption about a generic KOI-7 codec.</p>
+<p>Use uppercase Latin and Russian letters, digits and display punctuation.
+$24 displays ¤. A space inside the quotes is significant. Double a quote
+to embed it. Unsupported characters, including Ё and lowercase text, are
+errors. Use <code>.byte</code> for controls or deliberate byte variants.</p>
+<pre><code class="language-asm">prompt:
+    .iskra &quot;СЧЕТ &quot;
+    .bosgi &quot;A, &quot;&quot;B&quot;&quot;&quot;
+    .byte $0D, $0A
+</code></pre>
+<p>The shared project front end expands strings into byte directives before
+the C assembler resolves labels. Disassembly preserves raw bytes where
+the intended encoding cannot be determined.</p>
 <h2 id="ram">RAM</h2>
 <p><a href="../iskra-1256.html?lesson=15-variables#machine-code">Try the array lesson</a>. Allocation does not write RAM or emit startup instructions.</p>
 <pre><code class="language-asm">.ram $40, $7F

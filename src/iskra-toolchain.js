@@ -60,6 +60,32 @@ function argumentsOf(text) {
   if (part || values.length) values.push(part.trim());
   return values;
 }
+// Programming appendix p. 158. The keyboard ROM folds shared glyphs into
+// Latin and sets bit 7 on the remaining letters in the Cyrillic row.
+const cyrillic = "ЮАБЦДЕФГХИЙКЛМНОПЯРСТУЖВЬЫЗШЭЩЧ";
+const shared = "АВСЕНКМОРТХ";
+function encodeText(key, operand, stop) {
+  if (!/^"(?:[^"]|"")+"$/.test(operand))
+    stop("Expected nonempty quoted text. Double a quote inside a string.");
+  const bytes = [];
+  for (const ch of operand.slice(1, -1).replaceAll('""', '"')) {
+    const i = cyrillic.indexOf(ch),
+      common = shared.indexOf(ch);
+    let code = ch.codePointAt(0);
+    if (ch === "Ъ") code = 0x5f;
+    else if (ch === "¤") code = 0x24;
+    else if (i >= 0) {
+      if (key === ".BOSGI") code = 0x60 + i;
+      else code = common < 0 ? 0xe0 + i : "ABCEHKMOPTX".charCodeAt(common);
+    } else if (code < 32 || code > 0x5e || ch === "$")
+      stop(
+        "Cannot encode " + ch + " in " + key + ". Use .byte for raw values.",
+      );
+    bytes.push("$" + hex(key === ".ISKRA7" ? code & 127 : code, 2));
+  }
+  return ".byte " + bytes.join(",");
+}
+
 function expand(entry, read, backend) {
   const files = new Map(),
     macros = new Map(),
@@ -153,7 +179,7 @@ function expand(entry, read, backend) {
           (t) =>
             vars.get(upper(t)) ??
             (t.startsWith(".") &&
-            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
+            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|bosgi|iskra7?|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
               t,
             )
               ? ".__M" + id + "_" + t.slice(1)
@@ -236,6 +262,10 @@ function expand(entry, read, backend) {
         );
         trace.pop();
       } else {
+        if (key === ".BOSGI" || key === ".ISKRA" || key === ".ISKRA7") {
+          text = (label ? label + ": " : "") + encodeText(key, operand, stop);
+          if (text.length > 1023) stop("Split long encoded text across lines");
+        }
         bytes += text.length + 1;
         if (bytes >= 1048576 || rows.length >= 65535)
           stop("Expanded program too large");
@@ -293,7 +323,7 @@ export function format(source) {
     const directive = op.startsWith(".");
     const token = directive ? op.toLowerCase() : "    " + upper(op);
     let args = expression(rest);
-    if (/^\.include$/i.test(op)) args = rest;
+    if (/^\.(?:include|iskra7?|bosgi)$/i.test(op)) args = rest;
     if (/^\.macro$/i.test(op)) args = rest.replace(/\s*,\s*/g, ", ");
     if (/^\$[a-f0-9]+$/i.test(args))
       args =
@@ -815,7 +845,7 @@ export function disassemble(
   const decoded = {},
     counts = {};
   let kind = 0;
-  for (let pc = 0; pc < 16384;) {
+  for (let pc = 0; pc < 16384; ) {
     for (const name of synonyms.get(pc) || []) output.push(name + ":");
     if (labels.has(pc))
       output.push(

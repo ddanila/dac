@@ -1,3 +1,4 @@
+import { mountJourney } from "./iskra-journey.js";
 import "./iskra-explorer.css";
 const hex = (n, w = 4) => Number(n).toString(16).padStart(w, "0").toUpperCase();
 function node(tag, text) {
@@ -25,7 +26,7 @@ function state(x) {
     hex(x >> 11, 2)
   );
 }
-export function explore(root, fetchImage, inspect) {
+export function explore(root, fetchImage, inspect, fetchBytes) {
   root.innerHTML = `
  <p>Modern names and original Soviet notation. Select an entry to follow its calls. Traces come from offline sessions. Debug actions use the isolated lab.</p>
  <div class="lab-bar">
@@ -34,6 +35,7 @@ export function explore(root, fetchImage, inspect) {
  <select aria-label="Recorded session"></select>
  <input type="search" aria-label="Search firmware" placeholder="0914, ПЕЧАТЬ, BCDSUB, RAM 004E">
  </div>
+ <div class="fw-journey"></div>
  <div class="fw-summary"></div>
  <div role="status"></div>
  <div class="fw-grid"><div><div class="fw-results"></div><div class="fw-list"></div></div><article></article></div>
@@ -53,6 +55,7 @@ export function explore(root, fetchImage, inspect) {
     files,
     lines,
     items,
+    openRecording,
     selected;
   const title = (pc) => "$" + hex(pc) + " " + (data.names[pc] || "");
   const goto = (pc) => button(title(pc), () => show(pc));
@@ -144,6 +147,31 @@ export function explore(root, fetchImage, inspect) {
           block.evidence + " · " + Object.keys(block.hits).length + " sessions",
         ),
       );
+    if (r?.first) {
+      const ids = Object.keys(r.first);
+      const recordings = new Map(data.paths?.map((p) => [p.session, p.name]));
+      const recorded = ids.filter((i) => recordings.has(data.sessions[i].name));
+      const id = session.value || recorded[0] || ids[0];
+      if (r.first[id]) {
+        const [step, prev, next, before, after, sp] = r.first[id],
+          name = data.sessions[id].name;
+        const entry = node("details", "");
+        entry.append(
+          node("summary", "First visit · " + name + " · #" + step),
+          prev === 16384 ? "Reset" : goto(prev),
+          " → " + title(pc) + " → ",
+          goto(next),
+          node("p", "SP " + sp + " · " + state(before) + " → " + state(after)),
+        );
+        if (openRecording && recordings.has(name))
+          entry.append(
+            button("Follow this visit", () =>
+              openRecording(recordings.get(name), step),
+            ),
+          );
+        article.append(entry);
+      }
+    }
     if (r?.contract) article.append(node("p", r.contract));
     if (r?.acc)
       article.append(
@@ -258,18 +286,28 @@ export function explore(root, fetchImage, inspect) {
         "Table slots",
         r.tables.map(([a]) => a),
       );
-    if (r.invocations.length) {
+    const samplesForSession = r.invocations.filter(
+      ([i]) => !selectedSession || i === Number(session.value),
+    );
+    if (selectedSession && !samplesForSession.length && r.invocations.length)
+      article.append(
+        node(
+          "p",
+          "No returning sample for this session. Choose All sessions to see other callers.",
+        ),
+      );
+    if (samplesForSession.length) {
       const samples = node("details", "");
       samples.append(
         node(
           "summary",
-          "Returning calls · " + r.invocations.length + " caller samples",
+          "Returning calls · " + samplesForSession.length + " caller samples",
         ),
       );
       const select = node("select", "");
       select.setAttribute("aria-label", "Recorded caller");
       const info = node("div", "");
-      for (const [i, caller] of r.invocations)
+      for (const [i, caller] of samplesForSession)
         select.add(
           new Option("$" + hex(caller) + " · " + data.sessions[i].name),
         );
@@ -287,7 +325,7 @@ export function explore(root, fetchImage, inspect) {
           steps,
           total,
           changes,
-        ] = r.invocations[select.selectedIndex];
+        ] = samplesForSession[select.selectedIndex];
         info.replaceChildren(
           "From ",
           goto(caller),
@@ -410,7 +448,12 @@ export function explore(root, fetchImage, inspect) {
     if (q && !ram) {
       for (const [key, record] of Object.entries(data.blocks)) {
         const pc = +key;
-        if (!title(pc).toUpperCase().includes(q)) continue;
+        if (
+          !(title(pc) + " " + record.evidence + " " + view(pc))
+            .toUpperCase()
+            .includes(q)
+        )
+          continue;
         if (module.value && data.loc[pc][0] !== +module.value) continue;
         if (session.value && !(session.value in record.hits)) continue;
         const b = goto(pc);
@@ -424,6 +467,7 @@ export function explore(root, fetchImage, inspect) {
   async function open(id, pc = 0) {
     const request = ++token;
     image.value = id;
+    $(".fw-journey").replaceChildren();
     data = null;
     selected = undefined;
     article.replaceChildren();
@@ -440,6 +484,19 @@ export function explore(root, fetchImage, inspect) {
         "https://github.com/ddanila/iskra-1256/blob/" +
         data.research +
         "/firmware/README.md";
+      const host = node("div", "");
+      $(".fw-journey").append(host);
+      openRecording = mountJourney(host, data, fetchBytes, {
+        node,
+        button,
+        hex,
+        state,
+        show,
+        title,
+        view,
+        watch,
+        action,
+      });
       const { entries, unknown } = data.review;
       const summary = $(".fw-summary");
       summary.replaceChildren(
@@ -451,8 +508,8 @@ export function explore(root, fetchImage, inspect) {
             " annotated · " +
             entries.operation +
             " named by operation · " +
-            entries.selector +
-            " named by selector · " +
+            entries.dispatch +
+            " dispatch actions · " +
             entries.unresolved +
             " unresolved",
         ),

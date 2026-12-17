@@ -788,6 +788,7 @@ export function mount(root, module, machine, asset) {
           return data;
         },
         inspect,
+        asset,
       );
     } catch (e) {
       container.textContent = e.message;

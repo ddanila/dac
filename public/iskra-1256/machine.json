@@ -2627,6 +2627,20 @@
         "evidence": "observed · Restore BD and return the saved accumulator"
       },
       {
+        "name": "check_stored_program",
+        "type": "label",
+        "value": 177,
+        "confidence": "observed",
+        "evidence": "observed · Use ram_limit for the ВЫВОД П check. Empty memory takes $00BC"
+      },
+      {
+        "name": "require_program",
+        "type": "label",
+        "value": 180,
+        "confidence": "observed",
+        "evidence": "observed · Compare program bounds and test the difference byte at $3A"
+      },
+      {
         "name": "combine_sign_and_bf",
         "type": "label",
         "value": 190,
@@ -2639,6 +2653,13 @@
         "value": 197,
         "confidence": "observed",
         "evidence": "observed · Compare BD with page one"
+      },
+      {
+        "name": "read_count_preserving_registers",
+        "type": "label",
+        "value": 201,
+        "confidence": "observed",
+        "evidence": "observed · Read count minus one into A6 while preserving A1 via B3 and A2/B3 via scratch RAM"
       },
       {
         "name": "test_transfer_mode",
@@ -2695,6 +2716,13 @@
         "value": 256,
         "confidence": "observed",
         "evidence": "observed · Reset vector in circuit boot"
+      },
+      {
+        "name": "test_operand_selector",
+        "type": "label",
+        "value": 271,
+        "confidence": "observed",
+        "evidence": "observed · Test the saved low nibble of the program byte from $3C99"
       },
       {
         "name": "save_editor_position",
@@ -2767,6 +2795,13 @@
         "evidence": "observed · Cross banks to the colon prompt via $219A"
       },
       {
+        "name": "prepare_editor_output",
+        "type": "label",
+        "value": 467,
+        "confidence": "inferred",
+        "evidence": "inferred · Save output settings, prepare the editor, then restore settings"
+      },
+      {
         "name": "exchange_keyboard_status",
         "type": "label",
         "value": 663,
@@ -2830,6 +2865,13 @@
         "evidence": "observed · Store ACC as line_low, then store zero as line_high"
       },
       {
+        "name": "read_key_expansion_char",
+        "type": "label",
+        "value": 885,
+        "confidence": "observed",
+        "evidence": "observed · A5 ← ROM[$0300 + B4] with ACC zero. ПЕЧАТЬ uses offsets $66 through $6B."
+      },
+      {
         "name": "process_code_1e",
         "type": "label",
         "value": 892,
@@ -2837,11 +2879,18 @@
         "evidence": "observed · Supply code $1E to the editor"
       },
       {
-        "name": "lookup_b4_into_a5",
+        "name": "read_expansion_descriptor",
         "type": "label",
         "value": 1091,
         "confidence": "observed",
-        "evidence": "observed · Read a byte from this ROM page using B4"
+        "evidence": "observed · B4 indexes the page-four directory. A5 receives the offset and extra-character flag."
+      },
+      {
+        "name": "next_key_expansion_char",
+        "type": "label",
+        "value": 1095,
+        "confidence": "observed",
+        "evidence": "observed · Advance B4 to the next character and continue at $04AF."
       },
       {
         "name": "classify_editor_byte",
@@ -2851,11 +2900,39 @@
         "evidence": "observed · Mask bit 7 of A5 and test the resulting character"
       },
       {
-        "name": "store_b4_and_advance",
+        "name": "consume_key_character",
+        "type": "label",
+        "value": 1146,
+        "confidence": "observed",
+        "evidence": "observed · Decrement B5 after producing one editor character."
+      },
+      {
+        "name": "load_key_expansion",
         "type": "label",
         "value": 1185,
         "confidence": "observed",
         "evidence": "observed · Store the byte in B4 and increment B5"
+      },
+      {
+        "name": "unpack_expansion_offset",
+        "type": "label",
+        "value": 1195,
+        "confidence": "observed",
+        "evidence": "observed · Strip the extra-character flag before indexing the character pool."
+      },
+      {
+        "name": "fetch_and_count_key_char",
+        "type": "label",
+        "value": 1199,
+        "confidence": "observed",
+        "evidence": "observed · Read a character into A5 and decrement the remaining length in B5."
+      },
+      {
+        "name": "extend_key_expansion",
+        "type": "label",
+        "value": 1226,
+        "confidence": "observed",
+        "evidence": "observed · Bit seven of the descriptor adds one character to the base length."
       },
       {
         "name": "process_editor_byte",
@@ -2877,6 +2954,20 @@
         "value": 1344,
         "confidence": "observed",
         "evidence": "observed · Fill the editor and reduce A1 by eleven"
+      },
+      {
+        "name": "read_message_character",
+        "type": "label",
+        "value": 1351,
+        "confidence": "observed",
+        "evidence": "observed · Read a byte of ОШИБКА, СВОБОДНАЯ ПАМЯТЬ or ОСТАНОВ into A5."
+      },
+      {
+        "name": "emit_message_span",
+        "type": "label",
+        "value": 1356,
+        "confidence": "observed",
+        "evidence": "observed · Save ACC in A7 and emit A4 characters starting at B4."
       },
       {
         "name": "reset_cursor_for_edit",
@@ -2914,32 +3005,32 @@
         "evidence": "observed · Issue IO and test W1 for failure"
       },
       {
-        "name": "report_error_five",
+        "name": "finish_error_code",
         "type": "label",
         "value": 1808,
         "confidence": "observed",
-        "evidence": "observed · Add five to the error selector including the shared increments"
+        "evidence": "observed · Add the last five increments and store the complete error code in BE"
       },
       {
-        "name": "report_error_three",
+        "name": "report_numbered_command",
         "type": "label",
         "value": 1810,
-        "confidence": "observed",
-        "evidence": "observed · Add three to the error selector"
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 3 · numbered command with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "report_error_two",
+        "name": "report_program_entry_overflow",
         "type": "label",
         "value": 1811,
         "confidence": "observed",
-        "evidence": "observed · Add two to the error selector"
+        "evidence": "observed · ОШИБКА 2 · program entry overflow with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "report_error_one",
+        "name": "report_syntax",
         "type": "label",
         "value": 1812,
         "confidence": "observed",
-        "evidence": "observed · Add one and save the error selector in BE"
+        "evidence": "observed · ОШИБКА 1 · syntax with ACC zero. Table 16, pp. 145–146."
       },
       {
         "name": "prepare_and_fill_editor",
@@ -3292,39 +3383,242 @@
         "evidence": "observed · Read the previous program byte and copy A5 to A2"
       },
       {
-        "name": "add_error_offset_51",
+        "name": "report_tape_load_overflow",
+        "type": "label",
+        "value": 5053,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 52 · tape load overflow with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_invalid_tape_statement",
         "type": "label",
         "value": 5054,
         "confidence": "inferred",
-        "evidence": "inferred · Enter the error ladder with 51 increments remaining"
+        "evidence": "inferred · ОШИБКА 51 · invalid tape statement with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "report_37",
+        "name": "report_device_failure",
+        "type": "label",
+        "value": 5061,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 44 · device failure with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_device_missing",
+        "type": "label",
+        "value": 5062,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 43 · device missing with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_display_failure",
+        "type": "label",
+        "value": 5063,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 42 · display failure with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_keyboard_missing",
+        "type": "label",
+        "value": 5064,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 41 · keyboard missing with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_tab_overflow",
+        "type": "label",
+        "value": 5066,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 39 · tab overflow with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_negative_tab",
+        "type": "label",
+        "value": 5067,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 38 · negative tab with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_transfer_parameter_mismatch",
         "type": "label",
         "value": 5068,
         "confidence": "observed",
-        "evidence": "observed · ОШИБКА 37 path"
+        "evidence": "observed · ОШИБКА 37 · transfer parameter mismatch with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "report_32",
+        "name": "report_label_range",
+        "type": "label",
+        "value": 5069,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 36 · label range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_string_length_mismatch",
+        "type": "label",
+        "value": 5071,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 34 · string length mismatch with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_call_depth_limit",
+        "type": "label",
+        "value": 5072,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 33 · call depth limit with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_empty_string_constant",
         "type": "label",
         "value": 5073,
         "confidence": "observed",
-        "evidence": "observed · ОШИБКА 32 path"
+        "evidence": "observed · ОШИБКА 32 · empty string constant with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "zero_divisor_path",
+        "name": "report_index_value_range",
+        "type": "label",
+        "value": 5074,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 31 · index value range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_invalid_constant",
+        "type": "label",
+        "value": 5076,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 29 · invalid constant with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_function_workspace_overflow",
+        "type": "label",
+        "value": 5077,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 28 · function workspace overflow with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_parenthesis_limit",
+        "type": "label",
+        "value": 5078,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 27 · parenthesis limit with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_exponent_overflow",
+        "type": "label",
+        "value": 5079,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 26 · exponent overflow with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_division_by_zero",
         "type": "label",
         "value": 5080,
         "confidence": "observed",
-        "evidence": "observed · Probe 9/0 reaches the error path"
+        "evidence": "observed · ОШИБКА 25 · division by zero with ACC zero. Table 16, pp. 145–146."
       },
       {
-        "name": "report_7",
+        "name": "report_variable_count_range",
+        "type": "label",
+        "value": 5082,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 23 · variable count range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_byte_operand_range",
+        "type": "label",
+        "value": 5083,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 22 · byte operand range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_no_program",
+        "type": "label",
+        "value": 5084,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 21 · no program with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_workspace_overflow",
+        "type": "label",
+        "value": 5085,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 20 · workspace overflow with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_numeric_index_range",
+        "type": "label",
+        "value": 5086,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 19 · numeric index range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_string_index_range",
+        "type": "label",
+        "value": 5087,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 18 · string index range with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_duplicate_subroutine",
+        "type": "label",
+        "value": 5088,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 17 · duplicate subroutine with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_duplicate_label",
+        "type": "label",
+        "value": 5089,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 16 · duplicate label with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_invalid_binary_format",
+        "type": "label",
+        "value": 5090,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 15 · invalid binary format with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_direct_mode_forbidden",
+        "type": "label",
+        "value": 5091,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 14 · direct mode forbidden with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_missing_target",
+        "type": "label",
+        "value": 5092,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 13 · missing target with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_unterminated_loop",
+        "type": "label",
+        "value": 5096,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 9 · unterminated loop with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_unmatched_loop_end",
+        "type": "label",
+        "value": 5097,
+        "confidence": "observed",
+        "evidence": "observed · ОШИБКА 8 · unmatched loop end with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_negative_index_step",
         "type": "label",
         "value": 5098,
         "confidence": "observed",
-        "evidence": "observed · ОШИБКА 7 path"
+        "evidence": "observed · ОШИБКА 7 · negative index step with ACC zero. Table 16, pp. 145–146."
+      },
+      {
+        "name": "report_loop_nesting_limit",
+        "type": "label",
+        "value": 5099,
+        "confidence": "inferred",
+        "evidence": "inferred · ОШИБКА 6 · loop nesting limit with ACC zero. Table 16, pp. 145–146."
       },
       {
         "name": "dispatch_arithmetic_result",
@@ -3472,6 +3766,13 @@
         "value": 5879,
         "confidence": "observed",
         "evidence": "observed · Restore BD:A7 from the saved working pointer"
+      },
+      {
+        "name": "copy_numeric_result_byte",
+        "type": "label",
+        "value": 6028,
+        "confidence": "observed",
+        "evidence": "observed · Copy a digit byte through B4 to A2:A1. The assignment path writes five bytes for А00."
       },
       {
         "name": "increment_and_check_carry",
@@ -3887,6 +4188,13 @@
         "evidence": "hypothesis · Reconstructed return with unconfirmed caller"
       },
       {
+        "name": "reject_transfer_mismatch",
+        "type": "label",
+        "value": 8284,
+        "confidence": "observed",
+        "evidence": "observed · ВВОД М / ВЫВОД М parameters disagree, ОШИБКА 37"
+      },
+      {
         "name": "load_program_from_tape",
         "type": "label",
         "value": 8416,
@@ -3906,6 +4214,13 @@
         "value": 8434,
         "confidence": "hypothesis",
         "evidence": "hypothesis · Second bank switch and call to the computed transfer helper"
+      },
+      {
+        "name": "reject_negative_index_step",
+        "type": "label",
+        "value": 8443,
+        "confidence": "observed",
+        "evidence": "observed · Negative index step, ОШИБКА 7"
       },
       {
         "name": "retreat_destination_pointer",
@@ -4293,6 +4608,13 @@
         "evidence": "observed · Return the bit selected by mask $40"
       },
       {
+        "name": "store_token_and_retreat",
+        "type": "label",
+        "value": 11302,
+        "confidence": "observed",
+        "evidence": "observed · Check the destination, write B5 at BD:A7 and retreat. In 9+3 the first bytes are $29 $14 $23."
+      },
+      {
         "name": "add_fourteen_to_saved_start",
         "type": "label",
         "value": 11380,
@@ -4312,6 +4634,13 @@
         "value": 11388,
         "confidence": "observed",
         "evidence": "observed · Add five before storing at $58"
+      },
+      {
+        "name": "copy_quoted_characters",
+        "type": "label",
+        "value": 11413,
+        "confidence": "observed",
+        "evidence": "observed · Copy A5 into the descending program buffer until a closing quote. See ИСКРА in manual-strings."
       },
       {
         "name": "finish_translation_adjustment",
@@ -4356,6 +4685,13 @@
         "evidence": "observed · Replace B2 with $3F minus B2"
       },
       {
+        "name": "compare_workspace_with_limit",
+        "type": "label",
+        "value": 11970,
+        "confidence": "inferred",
+        "evidence": "inferred · Load the transfer limit into B3, set BE to one and subtract B3 from the workspace offset"
+      },
+      {
         "name": "fetch_and_save_a6",
         "type": "label",
         "value": 11979,
@@ -4389,6 +4725,13 @@
         "value": 12194,
         "confidence": "observed",
         "evidence": "observed · Write ACC at the address formed from BE and $78"
+      },
+      {
+        "name": "check_editor_bounds",
+        "type": "label",
+        "value": 12204,
+        "confidence": "observed",
+        "evidence": "observed · Compare the limits set at $3A15 and $3A18 with A1 and BE"
       },
       {
         "name": "prepare_long_group_across_banks",
@@ -4895,6 +5238,13 @@
         "evidence": "observed · Write through A0 and resume the digit loop"
       },
       {
+        "name": "process_binary_result",
+        "type": "label",
+        "value": 15322,
+        "confidence": "observed",
+        "evidence": "observed · All four 9 op 3 runs reach this via $1512 with selector three. Division by zero exits earlier."
+      },
+      {
         "name": "read_destination_descriptor",
         "type": "label",
         "value": 15369,
@@ -4921,6 +5271,34 @@
         "value": 15601,
         "confidence": "observed",
         "evidence": "observed · Set the high nibble of A3 and clear $66 before reading input"
+      },
+      {
+        "name": "save_cursor_and_registers",
+        "type": "label",
+        "value": 15770,
+        "confidence": "observed",
+        "evidence": "observed · Save A7 and BD before falling through to save A2 and B3"
+      },
+      {
+        "name": "save_a2_b3",
+        "type": "label",
+        "value": 15776,
+        "confidence": "observed",
+        "evidence": "observed · Save A2 and B3 for the duration of a nested operation"
+      },
+      {
+        "name": "restore_cursor_and_registers",
+        "type": "label",
+        "value": 15783,
+        "confidence": "observed",
+        "evidence": "observed · Restore A7 and BD before falling through to restore A2 and B3"
+      },
+      {
+        "name": "restore_a2_b3",
+        "type": "label",
+        "value": 15789,
+        "confidence": "observed",
+        "evidence": "observed · Recover A2 and B3 from the same scratch pair"
       },
       {
         "name": "select_math_digit",
@@ -5006,11 +5384,6 @@
       },
       {
         "type": "label",
-        "name": "error_37",
-        "value": 8284
-      },
-      {
-        "type": "label",
         "name": "read_count",
         "value": 8287
       },
@@ -5031,7 +5404,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a5_low_case_08",
+        "name": "execute_loop_header",
         "value": 8315
       },
       {
@@ -5061,28 +5434,23 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a5_low_case_02",
+        "name": "input_tape_array",
         "value": 8418
       },
       {
         "type": "label",
-        "name": "interpreter_a5_low_case_06",
+        "name": "execute_direct_subroutine",
         "value": 8426
       },
       {
         "type": "label",
-        "name": "interpreter_a5_low_case_09",
+        "name": "execute_print",
         "value": 8429
       },
       {
         "type": "label",
-        "name": "interpreter_a5_low_case_0a",
+        "name": "execute_computed_transfer",
         "value": 8431
-      },
-      {
-        "type": "label",
-        "name": "error_index",
-        "value": 8443
       },
       {
         "type": "label",
@@ -5286,23 +5654,8 @@
       },
       {
         "type": "label",
-        "name": "load_ram_limit_into_bd",
-        "value": 177
-      },
-      {
-        "type": "label",
-        "name": "begin_subtract_bd_from_ba",
-        "value": 180
-      },
-      {
-        "type": "label",
-        "name": "begin_subtract_bd_from_ba.raise_error_21",
+        "name": "require_program.reject_no_program",
         "value": 188
-      },
-      {
-        "type": "label",
-        "name": "invoke_load_a2_into_cell_72",
-        "value": 201
       },
       {
         "type": "label",
@@ -5311,32 +5664,27 @@
       },
       {
         "type": "label",
-        "name": "raise_error_51",
+        "name": "reject_invalid_tape_statement",
         "value": 232
       },
       {
         "type": "label",
-        "name": "compare_cell_72_with_1",
-        "value": 271
-      },
-      {
-        "type": "label",
-        "name": "compare_cell_72_with_1.addk_1",
+        "name": "test_operand_selector.addk_1",
         "value": 280
       },
       {
         "type": "label",
-        "name": "compare_cell_72_with_1.st_cell_fe",
+        "name": "test_operand_selector.st_cell_fe",
         "value": 281
       },
       {
         "type": "label",
-        "name": "compare_cell_72_with_1.save_work_position",
+        "name": "test_operand_selector.save_work_position",
         "value": 298
       },
       {
         "type": "label",
-        "name": "compare_cell_72_with_1.add_three_to_input_mode",
+        "name": "test_operand_selector.add_three_to_input_mode",
         "value": 301
       },
       {
@@ -5366,7 +5714,7 @@
       },
       {
         "type": "label",
-        "name": "load_cell_3f_into_b5.raise_error_20",
+        "name": "load_cell_3f_into_b5.reject_workspace_overflow",
         "value": 344
       },
       {
@@ -5386,12 +5734,7 @@
       },
       {
         "type": "label",
-        "name": "add_cell_45_into_cell_71",
-        "value": 467
-      },
-      {
-        "type": "label",
-        "name": "add_cell_45_into_cell_71.increment_line_number",
+        "name": "prepare_editor_output.increment_line_number",
         "value": 502
       },
       {
@@ -5411,7 +5754,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_41",
+        "name": "reject_keyboard_missing",
         "value": 763
       },
       {
@@ -5421,22 +5764,172 @@
       },
       {
         "type": "label",
-        "name": "editor_add_b4",
-        "value": 885
+        "name": "key_pi",
+        "value": 768
       },
       {
         "type": "label",
-        "name": "editor_add_high_a2",
+        "name": "key_assign",
+        "value": 770
+      },
+      {
+        "type": "label",
+        "name": "key_sign",
+        "value": 772
+      },
+      {
+        "type": "label",
+        "name": "key_gr",
+        "value": 774
+      },
+      {
+        "type": "label",
+        "name": "key_rg",
+        "value": 776
+      },
+      {
+        "type": "label",
+        "name": "key_ln",
+        "value": 778
+      },
+      {
+        "type": "label",
+        "name": "key_sin",
+        "value": 780
+      },
+      {
+        "type": "label",
+        "name": "key_cos",
+        "value": 783
+      },
+      {
+        "type": "label",
+        "name": "key_tan",
+        "value": 786
+      },
+      {
+        "type": "label",
+        "name": "key_arc",
+        "value": 789
+      },
+      {
+        "type": "label",
+        "name": "key_hip",
+        "value": 792
+      },
+      {
+        "type": "label",
+        "name": "key_abs",
+        "value": 795
+      },
+      {
+        "type": "label",
+        "name": "key_exp",
+        "value": 798
+      },
+      {
+        "type": "label",
+        "name": "key_int",
+        "value": 801
+      },
+      {
+        "type": "label",
+        "name": "key_sqrt",
+        "value": 804
+      },
+      {
+        "type": "label",
+        "name": "key_hex",
+        "value": 807
+      },
+      {
+        "type": "label",
+        "name": "key_loop",
+        "value": 810
+      },
+      {
+        "type": "label",
+        "name": "key_string",
+        "value": 814
+      },
+      {
+        "type": "label",
+        "name": "key_stop",
+        "value": 818
+      },
+      {
+        "type": "label",
+        "name": "key_edit",
+        "value": 822
+      },
+      {
+        "type": "label",
+        "name": "key_run",
+        "value": 826
+      },
+      {
+        "type": "label",
+        "name": "key_input",
+        "value": 831
+      },
+      {
+        "type": "label",
+        "name": "key_back",
+        "value": 836
+      },
+      {
+        "type": "label",
+        "name": "key_forward",
+        "value": 841
+      },
+      {
+        "type": "label",
+        "name": "key_output",
+        "value": 846
+      },
+      {
+        "type": "label",
+        "name": "key_reset",
+        "value": 852
+      },
+      {
+        "type": "label",
+        "name": "key_jump",
+        "value": 858
+      },
+      {
+        "type": "label",
+        "name": "key_program",
+        "value": 864
+      },
+      {
+        "type": "label",
+        "name": "key_print",
+        "value": 870
+      },
+      {
+        "type": "label",
+        "name": "key_select",
+        "value": 876
+      },
+      {
+        "type": "label",
+        "name": "key_controls",
+        "value": 883
+      },
+      {
+        "type": "label",
+        "name": "emit_indexed_token",
         "value": 897
       },
       {
         "type": "label",
-        "name": "editor_add_high_a2.add_l_a3",
+        "name": "emit_indexed_token.add_l_a3",
         "value": 915
       },
       {
         "type": "label",
-        "name": "editor_add_high_a2.invoke_begin_mask_a2_with_f8",
+        "name": "emit_indexed_token.invoke_begin_mask_a2_with_f8",
         "value": 925
       },
       {
@@ -5516,7 +6009,7 @@
       },
       {
         "type": "label",
-        "name": "editor_case_02",
+        "name": "check_numeric_variable_index",
         "value": 1071
       },
       {
@@ -5546,11 +6039,6 @@
       },
       {
         "type": "label",
-        "name": "increment_b4",
-        "value": 1095
-      },
-      {
-        "type": "label",
         "name": "classify_editor_byte.add_a0",
         "value": 1130
       },
@@ -5571,68 +6059,48 @@
       },
       {
         "type": "label",
-        "name": "add_b5",
-        "value": 1146
-      },
-      {
-        "type": "label",
         "name": "resume_add",
         "value": 1149
       },
       {
         "type": "label",
-        "name": "add_a5_then_addi_40",
+        "name": "classify_expansion_length",
         "value": 1152
       },
       {
         "type": "label",
-        "name": "add_a5_then_addi_f8",
+        "name": "select_six_character_group",
         "value": 1174
       },
       {
         "type": "label",
-        "name": "increase_b5_by_2",
+        "name": "extend_length_by_two",
         "value": 1180
       },
       {
         "type": "label",
-        "name": "addi_80",
+        "name": "strip_expansion_tag",
         "value": 1182
       },
       {
         "type": "label",
-        "name": "mask_a5_with_7f",
-        "value": 1195
-      },
-      {
-        "type": "label",
-        "name": "editor_add_b4_then_.add_b5",
-        "value": 1199
-      },
-      {
-        "type": "label",
-        "name": "addi_1e",
+        "name": "select_control_pair",
         "value": 1203
       },
       {
         "type": "label",
-        "name": "add_a5_then_addi_80",
+        "name": "test_shifted_key",
         "value": 1207
       },
       {
         "type": "label",
-        "name": "add_a5_then_addi_80.invoke_add_a5_into_cell_10",
+        "name": "test_shifted_key.invoke_add_a5_into_cell_10",
         "value": 1214
       },
       {
         "type": "label",
-        "name": "add_a5_then_addi_80.addi_35",
+        "name": "test_shifted_key.addi_35",
         "value": 1222
-      },
-      {
-        "type": "label",
-        "name": "increment_b5",
-        "value": 1226
       },
       {
         "type": "label",
@@ -5671,8 +6139,28 @@
       },
       {
         "type": "label",
-        "name": "raise_error_19",
+        "name": "reject_numeric_index_range",
         "value": 1278
+      },
+      {
+        "type": "label",
+        "name": "message_error",
+        "value": 1280
+      },
+      {
+        "type": "label",
+        "name": "message_not_completed",
+        "value": 1287
+      },
+      {
+        "type": "label",
+        "name": "message_free_memory",
+        "value": 1298
+      },
+      {
+        "type": "label",
+        "name": "message_stop",
+        "value": 1315
       },
       {
         "type": "label",
@@ -5706,27 +6194,17 @@
       },
       {
         "type": "label",
-        "name": "lookup_by_b4",
-        "value": 1351
-      },
-      {
-        "type": "label",
         "name": "load_1_into_a7",
         "value": 1355
       },
       {
         "type": "label",
-        "name": "save_a7_then_lookup_by_b4",
-        "value": 1356
-      },
-      {
-        "type": "label",
-        "name": "save_a7_then_lookup_by_b4.retry_lookup_by_b4",
+        "name": "emit_message_span.next_message_char",
         "value": 1357
       },
       {
         "type": "label",
-        "name": "save_a7_then_lookup_by_b4.done",
+        "name": "emit_message_span.done",
         "value": 1370
       },
       {
@@ -5791,7 +6269,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_13",
+        "name": "reject_missing_target",
         "value": 1533
       },
       {
@@ -5806,7 +6284,7 @@
       },
       {
         "type": "label",
-        "name": "adjust_be_on_no_carry.raise_error_34",
+        "name": "adjust_be_on_no_carry.bad_length",
         "value": 1661
       },
       {
@@ -5846,7 +6324,7 @@
       },
       {
         "type": "label",
-        "name": "issue_keyboard_command.raise_error_41",
+        "name": "issue_keyboard_command.reject_keyboard_missing",
         "value": 1729
       },
       {
@@ -5881,12 +6359,12 @@
       },
       {
         "type": "label",
-        "name": "resume_add_cell_45_into_cell_71",
+        "name": "resume_prepare_editor_output",
         "value": 1787
       },
       {
         "type": "label",
-        "name": "report_error_one.store_adjusted_cell_45_in_b4",
+        "name": "report_syntax.store_adjusted_cell_45_in_b4",
         "value": 1829
       },
       {
@@ -6006,32 +6484,32 @@
       },
       {
         "type": "label",
-        "name": "editor_a2_high_case_01",
+        "name": "test_low_digit",
         "value": 2113
       },
       {
         "type": "label",
-        "name": "editor_a2_high_case_01.previous_program_byte",
+        "name": "test_low_digit.previous_program_byte",
         "value": 2122
       },
       {
         "type": "label",
-        "name": "editor_a2_high_case_01.addi_92",
+        "name": "test_low_digit.addi_92",
         "value": 2131
       },
       {
         "type": "label",
-        "name": "editor_a2_high_case_02",
+        "name": "dispatch_extended_digit",
         "value": 2136
       },
       {
         "type": "label",
-        "name": "editor_case_00",
+        "name": "fetch_and_test_token_class",
         "value": 2152
       },
       {
         "type": "label",
-        "name": "editor_case_00.add_a1",
+        "name": "fetch_and_test_token_class.add_a1",
         "value": 2164
       },
       {
@@ -6046,7 +6524,7 @@
       },
       {
         "type": "label",
-        "name": "editor_case_05",
+        "name": "process_a2_token",
         "value": 2190
       },
       {
@@ -6131,22 +6609,22 @@
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_00",
+        "name": "emit_token_and_restore_a3",
         "value": 2402
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_01",
+        "name": "classify_zero_low_digit",
         "value": 2406
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_01.repeat",
+        "name": "classify_zero_low_digit.repeat",
         "value": 2414
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_01.addi_2b",
+        "name": "classify_zero_low_digit.addi_2b",
         "value": 2529
       },
       {
@@ -6211,22 +6689,22 @@
       },
       {
         "type": "label",
-        "name": "program_a2_low_case_02",
+        "name": "decode_token_parity",
         "value": 2732
       },
       {
         "type": "label",
-        "name": "program_a2_low_case_02.begin_process_code_1e",
+        "name": "decode_token_parity.begin_process_code_1e",
         "value": 2743
       },
       {
         "type": "label",
-        "name": "program_a2_low_case_02.resume_process_code_1e",
+        "name": "decode_token_parity.resume_process_code_1e",
         "value": 2752
       },
       {
         "type": "label",
-        "name": "program_a2_low_case_02.process_code_1e",
+        "name": "decode_token_parity.process_code_1e",
         "value": 2761
       },
       {
@@ -6281,7 +6759,7 @@
       },
       {
         "type": "label",
-        "name": "program_case_00",
+        "name": "process_token_preserving_a1",
         "value": 2838
       },
       {
@@ -6311,57 +6789,57 @@
       },
       {
         "type": "label",
-        "name": "program_case_03",
+        "name": "test_token_class",
         "value": 2879
       },
       {
         "type": "label",
-        "name": "program_case_03.retry_load_a5_into_a2",
+        "name": "test_token_class.retry_load_a5_into_a2",
         "value": 2885
       },
       {
         "type": "label",
-        "name": "program_case_03.retry_previous_program_byte",
+        "name": "test_token_class.retry_previous_program_byte",
         "value": 2897
       },
       {
         "type": "label",
-        "name": "program_case_03.begin_arithmetic_add_1",
+        "name": "test_token_class.begin_arithmetic_add_1",
         "value": 2908
       },
       {
         "type": "label",
-        "name": "program_case_03.retry_fetch_previous_into_a2",
+        "name": "test_token_class.retry_fetch_previous_into_a2",
         "value": 2932
       },
       {
         "type": "label",
-        "name": "program_case_03.begin_next_program_position",
+        "name": "test_token_class.begin_next_program_position",
         "value": 2938
       },
       {
         "type": "label",
-        "name": "program_case_03.resume_next_program_position",
+        "name": "test_token_class.resume_next_program_position",
         "value": 2944
       },
       {
         "type": "label",
-        "name": "program_case_03.begin_previous_program_byte",
+        "name": "test_token_class.begin_previous_program_byte",
         "value": 2950
       },
       {
         "type": "label",
-        "name": "program_case_03.add_a5",
+        "name": "test_token_class.add_a5",
         "value": 2956
       },
       {
         "type": "label",
-        "name": "program_case_03.compare_a5_with_1c",
+        "name": "test_token_class.compare_a5_with_1c",
         "value": 2962
       },
       {
         "type": "label",
-        "name": "program_case_03.jmp",
+        "name": "test_token_class.jmp",
         "value": 2974
       },
       {
@@ -6431,7 +6909,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_22",
+        "name": "reject_byte_operand_range",
         "value": 3070
       },
       {
@@ -6486,7 +6964,7 @@
       },
       {
         "type": "label",
-        "name": "program_case_02",
+        "name": "move_editor_text_backward",
         "value": 3204
       },
       {
@@ -6501,32 +6979,32 @@
       },
       {
         "type": "label",
-        "name": "program_case_04",
+        "name": "move_editor_text_forward",
         "value": 3218
       },
       {
         "type": "label",
-        "name": "program_case_07",
+        "name": "restore_editor_start_and_prompt",
         "value": 3230
       },
       {
         "type": "label",
-        "name": "program_case_01",
+        "name": "convert_remaining_line_number",
         "value": 3236
       },
       {
         "type": "label",
-        "name": "program_case_09",
+        "name": "check_deletion_span",
         "value": 3254
       },
       {
         "type": "label",
-        "name": "program_case_09.sub_b1",
+        "name": "check_deletion_span.sub_b1",
         "value": 3260
       },
       {
         "type": "label",
-        "name": "program_case_09.begin_repeat_forward_move",
+        "name": "check_deletion_span.begin_repeat_forward_move",
         "value": 3279
       },
       {
@@ -6601,7 +7079,7 @@
       },
       {
         "type": "label",
-        "name": "program_add_a2.invoke_editor_add_high_a2",
+        "name": "program_add_a2.invoke_emit_indexed_token",
         "value": 3425
       },
       {
@@ -6721,22 +7199,22 @@
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_09",
+        "name": "fetch_decimal_and_mark_line",
         "value": 3657
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_02",
+        "name": "test_token_flag_four",
         "value": 3682
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_02.add_a5",
+        "name": "test_token_flag_four.add_a5",
         "value": 3691
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_02.mask_a5_with_01",
+        "name": "test_token_flag_four.mask_a5_with_01",
         "value": 3698
       },
       {
@@ -6751,27 +7229,27 @@
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_03",
+        "name": "retreat_and_decode_nibble",
         "value": 3713
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_02",
+        "name": "adjust_and_dispatch_low_digit",
         "value": 3752
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_03",
+        "name": "match_token_32_or_33",
         "value": 3763
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_00",
+        "name": "retreat_and_mark_three",
         "value": 3773
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_08",
+        "name": "retreat_and_mark_one",
         "value": 3778
       },
       {
@@ -6791,7 +7269,7 @@
       },
       {
         "type": "label",
-        "name": "program_a5_low_case_01",
+        "name": "retreat_twice_and_mark_line",
         "value": 3814
       },
       {
@@ -6806,7 +7284,7 @@
       },
       {
         "type": "label",
-        "name": "program_a5_high_case_05",
+        "name": "mark_four_at_line_position",
         "value": 3826
       },
       {
@@ -6826,7 +7304,7 @@
       },
       {
         "type": "label",
-        "name": "program_a3_low_case_00",
+        "name": "initialize_token_counter",
         "value": 3869
       },
       {
@@ -6851,12 +7329,12 @@
       },
       {
         "type": "label",
-        "name": "program_a3_low_case_01",
+        "name": "count_zero_low_digits",
         "value": 3886
       },
       {
         "type": "label",
-        "name": "program_a3_low_case_01.add_cell_33",
+        "name": "count_zero_low_digits.add_cell_33",
         "value": 3892
       },
       {
@@ -6866,12 +7344,12 @@
       },
       {
         "type": "label",
-        "name": "program_a3_low_case_03",
+        "name": "toggle_position_parity",
         "value": 3900
       },
       {
         "type": "label",
-        "name": "program_a3_low_case_03.add_l_a5",
+        "name": "toggle_position_parity.add_l_a5",
         "value": 3919
       },
       {
@@ -6971,12 +7449,12 @@
       },
       {
         "type": "label",
-        "name": "raise_error_29",
+        "name": "reject_invalid_constant",
         "value": 4092
       },
       {
         "type": "label",
-        "name": "raise_error_26",
+        "name": "reject_exponent_overflow",
         "value": 4094
       },
       {
@@ -7091,7 +7569,7 @@
       },
       {
         "type": "label",
-        "name": "begin_zero_divisor_path",
+        "name": "begin_report_division_by_zero",
         "value": 4350
       },
       {
@@ -7251,22 +7729,22 @@
       },
       {
         "type": "label",
-        "name": "raise_error_17",
+        "name": "reject_duplicate_subroutine",
         "value": 4599
       },
       {
         "type": "label",
-        "name": "raise_error_43",
+        "name": "reject_device_missing",
         "value": 4601
       },
       {
         "type": "label",
-        "name": "raise_error_44",
+        "name": "reject_device_failure",
         "value": 4603
       },
       {
         "type": "label",
-        "name": "resume_raise_error_13",
+        "name": "abort_missing_target",
         "value": 4605
       },
       {
@@ -7386,7 +7864,7 @@
       },
       {
         "type": "label",
-        "name": "decimal_a5_high_case_02",
+        "name": "skip_byte_before_decimal",
         "value": 4778
       },
       {
@@ -7396,12 +7874,12 @@
       },
       {
         "type": "label",
-        "name": "decimal_case_03",
+        "name": "adjust_cursor_before_decimal",
         "value": 4790
       },
       {
         "type": "label",
-        "name": "decimal_a5_high_case_04",
+        "name": "skip_pair_before_decimal",
         "value": 4794
       },
       {
@@ -7556,151 +8034,6 @@
       },
       {
         "type": "label",
-        "name": "decimal_add_1",
-        "value": 5053
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_44",
-        "value": 5061
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_43",
-        "value": 5062
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_42",
-        "value": 5063
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_41",
-        "value": 5064
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_39",
-        "value": 5066
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_38",
-        "value": 5067
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_36",
-        "value": 5069
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_34",
-        "value": 5071
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_33",
-        "value": 5072
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_31",
-        "value": 5074
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_29",
-        "value": 5076
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_28",
-        "value": 5077
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_27",
-        "value": 5078
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_26",
-        "value": 5079
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_23",
-        "value": 5082
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_22",
-        "value": 5083
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_21",
-        "value": 5084
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_20",
-        "value": 5085
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_19",
-        "value": 5086
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_18",
-        "value": 5087
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_17",
-        "value": 5088
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_16",
-        "value": 5089
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_15",
-        "value": 5090
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_14",
-        "value": 5091
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_13",
-        "value": 5092
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_9",
-        "value": 5096
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_8",
-        "value": 5097
-      },
-      {
-        "type": "label",
-        "name": "add_error_offset_6",
-        "value": 5099
-      },
-      {
-        "type": "label",
         "name": "test_a3_w1",
         "value": 5102
       },
@@ -7731,7 +8064,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_00",
+        "name": "inspect_pending_line_span",
         "value": 5173
       },
       {
@@ -7741,32 +8074,32 @@
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_02",
+        "name": "check_loop_end",
         "value": 5215
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_02.add_bd",
+        "name": "check_loop_end.add_bd",
         "value": 5249
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_02.select_page_from_bd",
+        "name": "check_loop_end.select_page_from_bd",
         "value": 5251
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_03",
+        "name": "check_duplicate_subroutine",
         "value": 5283
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_03.call",
+        "name": "check_duplicate_subroutine.call",
         "value": 5305
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_03.add_cell_32",
+        "name": "check_duplicate_subroutine.add_cell_32",
         "value": 5315
       },
       {
@@ -7776,7 +8109,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_cell_3a_case_04",
+        "name": "adjust_low_digit_before_scan",
         "value": 5348
       },
       {
@@ -7796,17 +8129,17 @@
       },
       {
         "type": "label",
-        "name": "raise_error_6",
+        "name": "reject_loop_nesting_limit",
         "value": 5370
       },
       {
         "type": "label",
-        "name": "raise_error_8",
+        "name": "reject_unmatched_loop_end",
         "value": 5372
       },
       {
         "type": "label",
-        "name": "begin_add_error_offset_17",
+        "name": "fail_duplicate_subroutine",
         "value": 5374
       },
       {
@@ -7881,22 +8214,22 @@
       },
       {
         "type": "label",
-        "name": "interpreter_case_07",
+        "name": "exchange_before_result",
         "value": 5550
       },
       {
         "type": "label",
-        "name": "scientific_a5_low_case_05",
+        "name": "swap_decimal_result",
         "value": 5562
       },
       {
         "type": "label",
-        "name": "scientific_a5_low_case_06",
+        "name": "evaluate_decimal_sequence",
         "value": 5566
       },
       {
         "type": "label",
-        "name": "prompts_math_case_00",
+        "name": "initialize_long_result",
         "value": 5570
       },
       {
@@ -7946,12 +8279,12 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_case_01",
+        "name": "adjust_b2_before_math",
         "value": 5621
       },
       {
         "type": "label",
-        "name": "scientific_a5_low_case_09",
+        "name": "reset_index_and_select_digit",
         "value": 5623
       },
       {
@@ -7961,7 +8294,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_a5_low_case_0c",
+        "name": "set_decimal_control_flags",
         "value": 5629
       },
       {
@@ -8081,7 +8414,7 @@
       },
       {
         "type": "label",
-        "name": "begin_add_error_offset_26",
+        "name": "fail_exponent_overflow",
         "value": 5886
       },
       {
@@ -8171,11 +8504,6 @@
       },
       {
         "type": "label",
-        "name": "add_via_a0",
-        "value": 6028
-      },
-      {
-        "type": "label",
         "name": "resume_add_a2",
         "value": 6049
       },
@@ -8261,7 +8589,7 @@
       },
       {
         "type": "label",
-        "name": "input_a4_low_case_00",
+        "name": "save_input_state_and_poll",
         "value": 6179
       },
       {
@@ -8276,7 +8604,7 @@
       },
       {
         "type": "label",
-        "name": "input_a3_high_case_02",
+        "name": "prepare_reverse_input_cursor",
         "value": 6216
       },
       {
@@ -8386,7 +8714,7 @@
       },
       {
         "type": "label",
-        "name": "resume_raise_error_22",
+        "name": "abort_byte_operand_range",
         "value": 6393
       },
       {
@@ -8411,12 +8739,12 @@
       },
       {
         "type": "label",
-        "name": "input_a0_case_02",
+        "name": "test_input_digit_range",
         "value": 6451
       },
       {
         "type": "label",
-        "name": "input_a0_case_02.add_a5",
+        "name": "test_input_digit_range.add_a5",
         "value": 6461
       },
       {
@@ -8426,12 +8754,12 @@
       },
       {
         "type": "label",
-        "name": "input_a5_case_08",
+        "name": "select_input_mode_three",
         "value": 6477
       },
       {
         "type": "label",
-        "name": "input_a5_case_0a",
+        "name": "select_input_mode_two",
         "value": 6478
       },
       {
@@ -8501,7 +8829,7 @@
       },
       {
         "type": "label",
-        "name": "keyboard_data.raise_error_44",
+        "name": "keyboard_data.reject_device_failure",
         "value": 6653
       },
       {
@@ -8606,7 +8934,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_34",
+        "name": "reject_string_length_mismatch",
         "value": 6910
       },
       {
@@ -8681,7 +9009,7 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a1_low_case_00",
+        "name": "clear_sign_if_a4_nonzero",
         "value": 7035
       },
       {
@@ -8726,7 +9054,7 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a1_low_case_02",
+        "name": "test_expression_with_eight",
         "value": 7073
       },
       {
@@ -8736,27 +9064,27 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a1_low_case_04",
+        "name": "bias_expression_token",
         "value": 7078
       },
       {
         "type": "label",
-        "name": "interpreter_a5_high_case_06",
+        "name": "clear_long_and_test_bf_flag",
         "value": 7087
       },
       {
         "type": "label",
-        "name": "interpreter_a5_high_case_06.st_expression_cell",
+        "name": "clear_long_and_test_bf_flag.st_expression_cell",
         "value": 7100
       },
       {
         "type": "label",
-        "name": "interpreter_a5_high_case_06.add_b3",
+        "name": "clear_long_and_test_bf_flag.add_b3",
         "value": 7109
       },
       {
         "type": "label",
-        "name": "interpreter_a5_high_case_00",
+        "name": "decode_statement_operand",
         "value": 7138
       },
       {
@@ -8766,7 +9094,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a5_high_case_02",
+        "name": "prepare_device_dispatch",
         "value": 7142
       },
       {
@@ -8786,7 +9114,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_27",
+        "name": "reject_parenthesis_limit",
         "value": 7150
       },
       {
@@ -8796,12 +9124,12 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a1_low_case_05",
+        "name": "save_index_before_range_error",
         "value": 7157
       },
       {
         "type": "label",
-        "name": "raise_error_31",
+        "name": "reject_index_value_range",
         "value": 7159
       },
       {
@@ -8871,7 +9199,7 @@
       },
       {
         "type": "label",
-        "name": "load_a0_into_cell_88.raise_error_34",
+        "name": "load_a0_into_cell_88.bad_length",
         "value": 7348
       },
       {
@@ -8921,7 +9249,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_36",
+        "name": "reject_label_range",
         "value": 7422
       },
       {
@@ -8931,12 +9259,12 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a2_case_02",
+        "name": "decrement_high_digit",
         "value": 7430
       },
       {
         "type": "label",
-        "name": "prompts_math_a2_case_01",
+        "name": "add_index_and_check_overflow",
         "value": 7439
       },
       {
@@ -8946,7 +9274,7 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_a2_case_00",
+        "name": "store_high_digit_indirectly",
         "value": 7448
       },
       {
@@ -8966,7 +9294,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a1_low_case_05",
+        "name": "save_previous_byte_and_advance",
         "value": 7542
       },
       {
@@ -8991,7 +9319,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a1_low_case_00",
+        "name": "prepare_subroutine_operand",
         "value": 7584
       },
       {
@@ -9006,7 +9334,7 @@
       },
       {
         "type": "label",
-        "name": "select_page_from_b2_then_.st_cell_66",
+        "name": "select_page_and_save_operand",
         "value": 7603
       },
       {
@@ -9031,32 +9359,32 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a1_low_case_02",
+        "name": "read_return_stack_operand",
         "value": 7659
       },
       {
         "type": "label",
-        "name": "interpreter_a1_low_case_03",
+        "name": "fetch_before_range_check",
         "value": 7661
       },
       {
         "type": "label",
-        "name": "begin_add_error_offset_31",
+        "name": "fail_index_value_range",
         "value": 7663
       },
       {
         "type": "label",
-        "name": "raise_error_14",
+        "name": "reject_direct_mode_forbidden",
         "value": 7665
       },
       {
         "type": "label",
-        "name": "raise_error_33",
+        "name": "reject_call_depth_limit",
         "value": 7667
       },
       {
         "type": "label",
-        "name": "begin_add_error_offset_13",
+        "name": "fail_missing_target",
         "value": 7669
       },
       {
@@ -9206,7 +9534,7 @@
       },
       {
         "type": "label",
-        "name": "raise_error_42",
+        "name": "reject_display_failure",
         "value": 7925
       },
       {
@@ -9216,12 +9544,12 @@
       },
       {
         "type": "label",
-        "name": "test_a4_w2_then_add_error_offset_13",
+        "name": "check_a4_for_missing_target",
         "value": 7929
       },
       {
         "type": "label",
-        "name": "resume_add_error_offset_13",
+        "name": "stop_on_missing_target",
         "value": 7931
       },
       {
@@ -9256,7 +9584,7 @@
       },
       {
         "type": "label",
-        "name": "display_adc_a5_low_case_01",
+        "name": "fetch_reverse_digit_index",
         "value": 8077
       },
       {
@@ -9276,12 +9604,12 @@
       },
       {
         "type": "label",
-        "name": "begin_add_error_offset_22",
+        "name": "fail_byte_operand_range",
         "value": 8171
       },
       {
         "type": "label",
-        "name": "display_adc_a5_low_case_00",
+        "name": "read_input_count",
         "value": 8173
       },
       {
@@ -9296,7 +9624,7 @@
       },
       {
         "type": "label",
-        "name": "display_adc_a5_low_case_05",
+        "name": "prepare_expression_operand",
         "value": 8181
       },
       {
@@ -9396,7 +9724,7 @@
       },
       {
         "type": "label",
-        "name": "invoke_add_error_offset_15",
+        "name": "signal_invalid_binary_format",
         "value": 8764
       },
       {
@@ -9651,12 +9979,12 @@
       },
       {
         "type": "label",
-        "name": "translation_case_00",
+        "name": "grammar_store_cursor_page",
         "value": 11088
       },
       {
         "type": "label",
-        "name": "translation_case_01",
+        "name": "grammar_emit_token",
         "value": 11091
       },
       {
@@ -9666,7 +9994,7 @@
       },
       {
         "type": "label",
-        "name": "translation_case_03",
+        "name": "grammar_store_low_digit",
         "value": 11097
       },
       {
@@ -9696,7 +10024,7 @@
       },
       {
         "type": "label",
-        "name": "translation_case_0a",
+        "name": "grammar_increment_by_two",
         "value": 11118
       },
       {
@@ -9721,7 +10049,7 @@
       },
       {
         "type": "label",
-        "name": "translation_case_10",
+        "name": "grammar_increment_by_one",
         "value": 11136
       },
       {
@@ -9746,37 +10074,37 @@
       },
       {
         "type": "label",
-        "name": "translation_case_15",
+        "name": "grammar_add_a1",
         "value": 11151
       },
       {
         "type": "label",
-        "name": "translation_case_16",
+        "name": "grammar_add_line_marker",
         "value": 11154
       },
       {
         "type": "label",
-        "name": "translation_case_17",
+        "name": "grammar_set_high_digit",
         "value": 11157
       },
       {
         "type": "label",
-        "name": "translation_case_18",
+        "name": "grammar_add_saved_start",
         "value": 11160
       },
       {
         "type": "label",
-        "name": "translation_case_19",
+        "name": "grammar_add_saved_digit",
         "value": 11163
       },
       {
         "type": "label",
-        "name": "translation_case_1a",
+        "name": "grammar_advance_position",
         "value": 11166
       },
       {
         "type": "label",
-        "name": "translation_case_1b",
+        "name": "grammar_add_workspace_byte",
         "value": 11169
       },
       {
@@ -9796,12 +10124,12 @@
       },
       {
         "type": "label",
-        "name": "translation_case_1f",
+        "name": "grammar_add_b1",
         "value": 11181
       },
       {
         "type": "label",
-        "name": "translation_case_20",
+        "name": "grammar_add_bf",
         "value": 11184
       },
       {
@@ -9811,7 +10139,7 @@
       },
       {
         "type": "label",
-        "name": "translation_case_22",
+        "name": "grammar_select_operator_three",
         "value": 11190
       },
       {
@@ -9821,7 +10149,7 @@
       },
       {
         "type": "label",
-        "name": "invoke_compare_a5_with_22",
+        "name": "translate_string_literal",
         "value": 11196
       },
       {
@@ -9851,7 +10179,7 @@
       },
       {
         "type": "label",
-        "name": "translation_case_2b",
+        "name": "grammar_select_operator_one",
         "value": 11226
       },
       {
@@ -9886,7 +10214,7 @@
       },
       {
         "type": "label",
-        "name": "translation_end_marker_case_01",
+        "name": "emit_token_0f",
         "value": 11283
       },
       {
@@ -9896,7 +10224,7 @@
       },
       {
         "type": "label",
-        "name": "translation_end_marker_case_03",
+        "name": "emit_token_0d",
         "value": 11285
       },
       {
@@ -9906,7 +10234,7 @@
       },
       {
         "type": "label",
-        "name": "translation_end_marker_case_00",
+        "name": "select_token_1d",
         "value": 11296
       },
       {
@@ -9918,11 +10246,6 @@
         "type": "label",
         "name": "resume_st_b5",
         "value": 11301
-      },
-      {
-        "type": "label",
-        "name": "begin_compare_cursor_and_destination",
-        "value": 11302
       },
       {
         "type": "label",
@@ -10008,11 +10331,6 @@
         "type": "label",
         "name": "compare_end_marker_with_1.done",
         "value": 11412
-      },
-      {
-        "type": "label",
-        "name": "compare_a5_with_22",
-        "value": 11413
       },
       {
         "type": "label",
@@ -10166,7 +10484,7 @@
       },
       {
         "type": "label",
-        "name": "translation_bf_case_00",
+        "name": "initialize_marker_digit",
         "value": 11651
       },
       {
@@ -10281,11 +10599,6 @@
       },
       {
         "type": "label",
-        "name": "add_cell_72_into_b3",
-        "value": 11970
-      },
-      {
-        "type": "label",
         "name": "store_b5_and_clear_be",
         "value": 11997
       },
@@ -10396,12 +10709,7 @@
       },
       {
         "type": "label",
-        "name": "subtract_a1_from_cell_72",
-        "value": 12204
-      },
-      {
-        "type": "label",
-        "name": "subtract_a1_from_cell_72.add_cell_56",
+        "name": "check_editor_bounds.add_cell_56",
         "value": 12224
       },
       {
@@ -10476,7 +10784,7 @@
       },
       {
         "type": "label",
-        "name": "output_a0_high_case_00",
+        "name": "test_b5_before_carriage_return",
         "value": 12349
       },
       {
@@ -10491,7 +10799,7 @@
       },
       {
         "type": "label",
-        "name": "output_a0_high_case_01",
+        "name": "test_single_buffer_flag",
         "value": 12402
       },
       {
@@ -10636,12 +10944,12 @@
       },
       {
         "type": "label",
-        "name": "output_b5_case_00",
+        "name": "issue_device_command_0c",
         "value": 12758
       },
       {
         "type": "label",
-        "name": "output_b5_case_01",
+        "name": "issue_device_command_0e",
         "value": 12766
       },
       {
@@ -10651,7 +10959,7 @@
       },
       {
         "type": "label",
-        "name": "invoke_add_error_offset_43",
+        "name": "signal_device_missing",
         "value": 12790
       },
       {
@@ -10676,7 +10984,7 @@
       },
       {
         "type": "label",
-        "name": "tape_a4_high_case_01",
+        "name": "mark_and_read_tape_block",
         "value": 12919
       },
       {
@@ -10761,17 +11069,17 @@
       },
       {
         "type": "label",
-        "name": "tape_a0_low_case_00",
+        "name": "set_tape_flag",
         "value": 13120
       },
       {
         "type": "label",
-        "name": "tape_a0_low_case_00.begin_test_tape_flags",
+        "name": "set_tape_flag.begin_test_tape_flags",
         "value": 13129
       },
       {
         "type": "label",
-        "name": "tape_a0_low_case_01",
+        "name": "send_tape_control_four",
         "value": 13142
       },
       {
@@ -10781,7 +11089,7 @@
       },
       {
         "type": "label",
-        "name": "tape_a1_low_case_01",
+        "name": "send_tape_control_five",
         "value": 13178
       },
       {
@@ -10831,7 +11139,7 @@
       },
       {
         "type": "label",
-        "name": "subtract_a2_from_a7.invoke_report_37",
+        "name": "subtract_a2_from_a7.bad_transfer",
         "value": 13309
       },
       {
@@ -10881,37 +11189,37 @@
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04",
+        "name": "fetch_low_nibble",
         "value": 13393
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.call",
+        "name": "fetch_low_nibble.call",
         "value": 13407
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.add_workspace_offset",
+        "name": "fetch_low_nibble.add_workspace_offset",
         "value": 13409
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.sub_a0",
+        "name": "fetch_low_nibble.sub_a0",
         "value": 13427
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.addi_20",
+        "name": "fetch_low_nibble.addi_20",
         "value": 13429
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.invoke_load_88_into_bf",
+        "name": "fetch_low_nibble.invoke_load_88_into_bf",
         "value": 13439
       },
       {
         "type": "label",
-        "name": "format_a5_high_case_04.initialize_nibble_copy",
+        "name": "fetch_low_nibble.initialize_nibble_copy",
         "value": 13469
       },
       {
@@ -10956,12 +11264,12 @@
       },
       {
         "type": "label",
-        "name": "invoke_add_error_offset_38",
+        "name": "signal_negative_tab",
         "value": 13557
       },
       {
         "type": "label",
-        "name": "invoke_add_error_offset_39",
+        "name": "signal_tab_overflow",
         "value": 13560
       },
       {
@@ -11156,7 +11464,7 @@
       },
       {
         "type": "label",
-        "name": "write_tape_variables.retry_add_cell_72_into_b3",
+        "name": "write_tape_variables.retry_limit",
         "value": 13997
       },
       {
@@ -11236,7 +11544,7 @@
       },
       {
         "type": "label",
-        "name": "read_tape_array.load_workspace_offset_into_a7",
+        "name": "read_tape_array.restore_cursor_and_registers",
         "value": 14233
       },
       {
@@ -11586,7 +11894,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_case_07",
+        "name": "check_b5_threshold",
         "value": 15274
       },
       {
@@ -11621,18 +11929,13 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a3_low_case_01",
+        "name": "subtract_b4_from_result",
         "value": 15318
       },
       {
         "type": "label",
-        "name": "interpreter_a3_low_case_02",
+        "name": "test_result_b4",
         "value": 15320
-      },
-      {
-        "type": "label",
-        "name": "invoke_subtract_b7_from_b6",
-        "value": 15322
       },
       {
         "type": "label",
@@ -11641,7 +11944,7 @@
       },
       {
         "type": "label",
-        "name": "interpreter_a3_low_case_06",
+        "name": "set_result_control_bits",
         "value": 15328
       },
       {
@@ -11651,7 +11954,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_a2_low_case_01",
+        "name": "adjust_and_lookup_result",
         "value": 15333
       },
       {
@@ -11671,12 +11974,12 @@
       },
       {
         "type": "label",
-        "name": "scientific_a2_low_case_05",
+        "name": "test_a7_before_translation",
         "value": 15341
       },
       {
         "type": "label",
-        "name": "scientific_a2_low_case_06",
+        "name": "translate_result_twice",
         "value": 15343
       },
       {
@@ -11691,7 +11994,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_case_0b",
+        "name": "prepare_result_table_index",
         "value": 15349
       },
       {
@@ -11838,26 +12141,6 @@
         "type": "label",
         "name": "load_bc_into_a7",
         "value": 15762
-      },
-      {
-        "type": "label",
-        "name": "load_a7_into_workspace_offset",
-        "value": 15770
-      },
-      {
-        "type": "label",
-        "name": "load_a2_into_cell_72",
-        "value": 15776
-      },
-      {
-        "type": "label",
-        "name": "load_workspace_offset_into_a7",
-        "value": 15783
-      },
-      {
-        "type": "label",
-        "name": "load_cell_72_into_a2",
-        "value": 15789
       },
       {
         "type": "label",
@@ -12151,7 +12434,7 @@
       },
       {
         "type": "label",
-        "name": "cassette_add_error_offset_13",
+        "name": "tape_missing_target",
         "value": 16367
       },
       {
@@ -12249,11 +12532,32 @@
         "evidence": "observed · Index by B5 plus three and dispatch to page nine"
       },
       {
+        "name": "multiply_decimal_operands",
+        "type": "label",
+        "value": 770,
+        "confidence": "observed",
+        "evidence": "observed · Both languages route 9*3 here through $0854 with A0.H = 3."
+      },
+      {
         "name": "combine_sign_and_exponent",
         "type": "label",
         "value": 818,
         "confidence": "observed",
         "evidence": "observed · Mask B3 and subtract it from B2"
+      },
+      {
+        "name": "divide_decimal_operands",
+        "type": "label",
+        "value": 820,
+        "confidence": "observed",
+        "evidence": "observed · Both languages route 9/3 here through $0854 with A0.H = 0."
+      },
+      {
+        "name": "combine_signs",
+        "type": "label",
+        "value": 906,
+        "confidence": "observed",
+        "evidence": "observed · Both languages route addition and subtraction here through $0854."
       },
       {
         "name": "lookup_arithmetic_byte",
@@ -12282,6 +12586,13 @@
         "value": 1540,
         "confidence": "observed",
         "evidence": "observed · Enter BCD subtraction before selecting the shorter digit group"
+      },
+      {
+        "name": "normalize_decimal_digits",
+        "type": "label",
+        "value": 1600,
+        "confidence": "observed",
+        "evidence": "observed · Scan packed digits from A0. Skip zero bytes in pairs and adjust B2 for a leading zero nibble."
       },
       {
         "name": "decimal_sequence",
@@ -12382,25 +12693,32 @@
         "evidence": "observed · Select the page and set up the longer digit group"
       },
       {
-        "name": "select_lookup_page",
+        "name": "read_token_character",
         "type": "label",
         "value": 2560,
         "confidence": "observed",
-        "evidence": "observed · Choose between pages ten and eleven using B9"
+        "evidence": "observed · Use B9 to select the text page and B8 for the offset."
       },
       {
-        "name": "lookup_b8",
+        "name": "read_upper_token_character",
         "type": "label",
         "value": 2816,
         "confidence": "observed",
-        "evidence": "observed · Read the page eleven table at index B8"
+        "evidence": "observed · Read the second console text pool at $0B00 + B8."
       },
       {
-        "name": "lookup_with_bias",
+        "name": "read_token_length",
         "type": "label",
         "value": 2927,
         "confidence": "observed",
-        "evidence": "observed · Add $B5 to the index before reading"
+        "evidence": "observed · Add $B5 modulo 256 to select a length for tokens $BE–$FC."
+      },
+      {
+        "name": "locate_token_text",
+        "type": "label",
+        "value": 2994,
+        "confidence": "observed",
+        "evidence": "observed · Select the page in B9 and return the spelling offset for B6."
       },
       {
         "name": "read_keyboard",
@@ -12485,6 +12803,20 @@
         "value": 3246,
         "confidence": "observed",
         "evidence": "observed · Decode the character in B6 before output"
+      },
+      {
+        "name": "expand_console_token",
+        "type": "label",
+        "value": 3302,
+        "confidence": "observed",
+        "evidence": "observed · Use the code in B6 to initialize the console spelling loop."
+      },
+      {
+        "name": "prepare_token_output",
+        "type": "label",
+        "value": 3303,
+        "confidence": "observed",
+        "evidence": "observed · Fetch length into B7 and offset into B8. Check the output width before emitting."
       },
       {
         "name": "send_line_ending",
@@ -13670,6 +14002,20 @@
         "evidence": "observed · Read the control flags before the $10 path"
       },
       {
+        "name": "copy_paged_digit_bytes",
+        "type": "label",
+        "value": 15951,
+        "confidence": "observed",
+        "evidence": "observed · Read through A0 and write through A1:A2. Advance the destination page on wrap."
+      },
+      {
+        "name": "store_numeric_result",
+        "type": "label",
+        "value": 15975,
+        "confidence": "observed",
+        "evidence": "observed · Copy the packed digits and append B1 at $3E83. Compare FORTRAN A at $DC and ALGOL A at $D0 in the 9+3 runs."
+      },
+      {
         "name": "check_mode_and_copy_pointer",
         "type": "label",
         "value": 16305,
@@ -13738,12 +14084,12 @@
       },
       {
         "type": "label",
-        "name": "to_page_00_case_00",
+        "name": "test_b4_before_increment",
         "value": 245
       },
       {
         "type": "label",
-        "name": "to_page_00_case_00.dispatch_to_page_02",
+        "name": "test_b4_before_increment.dispatch_to_page_02",
         "value": 253
       },
       {
@@ -13753,12 +14099,12 @@
       },
       {
         "type": "label",
-        "name": "decimal_case_00",
+        "name": "set_mode_and_clear_digits",
         "value": 522
       },
       {
         "type": "label",
-        "name": "runtime_case_0e",
+        "name": "clear_before_decimal_lookup",
         "value": 523
       },
       {
@@ -13783,12 +14129,12 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_02",
+        "name": "set_high_digit_three",
         "value": 553
       },
       {
         "type": "label",
-        "name": "runtime_case_01",
+        "name": "set_high_digit_one",
         "value": 554
       },
       {
@@ -13808,7 +14154,7 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_07",
+        "name": "check_b5_threshold",
         "value": 577
       },
       {
@@ -13833,7 +14179,7 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_0b",
+        "name": "advance_b5_and_copy_class",
         "value": 610
       },
       {
@@ -13863,12 +14209,12 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_08",
+        "name": "fetch_decimal_table_entry",
         "value": 655
       },
       {
         "type": "label",
-        "name": "to_page_02_case_00",
+        "name": "clear_sign_if_b4_zero",
         "value": 660
       },
       {
@@ -13898,12 +14244,12 @@
       },
       {
         "type": "label",
-        "name": "decimal_a2_low_case_05",
+        "name": "test_a7_before_copy",
         "value": 716
       },
       {
         "type": "label",
-        "name": "decimal_a2_low_case_01",
+        "name": "adjust_digit_pointer",
         "value": 727
       },
       {
@@ -13933,22 +14279,12 @@
       },
       {
         "type": "label",
-        "name": "mask_b3_with_80_then_load_b1_into_a0",
-        "value": 770
-      },
-      {
-        "type": "label",
-        "name": "mask_b3_with_80_then_load_b1_into_a0.add_a0",
+        "name": "multiply_decimal_operands.add_a0",
         "value": 796
       },
       {
         "type": "label",
-        "name": "begin_mask_b3_with_80",
-        "value": 820
-      },
-      {
-        "type": "label",
-        "name": "arithmetic_a0_high_case_05",
+        "name": "prepare_sign_and_digit_index",
         "value": 828
       },
       {
@@ -13983,12 +14319,12 @@
       },
       {
         "type": "label",
-        "name": "runtime_a5_low_case_08",
+        "name": "initialize_decimal_pair",
         "value": 880
       },
       {
         "type": "label",
-        "name": "runtime_a5_low_case_08.add_via_a0",
+        "name": "initialize_decimal_pair.add_via_a0",
         "value": 888
       },
       {
@@ -14003,62 +14339,57 @@
       },
       {
         "type": "label",
-        "name": "begin_extract_sign",
-        "value": 906
-      },
-      {
-        "type": "label",
-        "name": "begin_extract_sign.st_a1",
+        "name": "combine_signs.st_a1",
         "value": 922
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.jump_to_.dispatch_to_page_06",
+        "name": "combine_signs.route_digits",
         "value": 935
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.sub_a2",
+        "name": "combine_signs.sub_a2",
         "value": 937
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.begin_sum_a2_and_a2",
+        "name": "combine_signs.begin_sum_a2_and_a2",
         "value": 944
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.load_via_a0_into_via_a1",
+        "name": "combine_signs.load_via_a0_into_via_a1",
         "value": 957
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.st_via_a1",
+        "name": "combine_signs.st_via_a1",
         "value": 959
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.add_a1",
+        "name": "combine_signs.add_a1",
         "value": 960
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.add_b3",
+        "name": "combine_signs.add_b3",
         "value": 967
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.save_a0_and_copy_a0_to_a1",
+        "name": "combine_signs.save_a0_and_copy_a0_to_a1",
         "value": 979
       },
       {
         "type": "label",
-        "name": "begin_extract_sign.dispatch_to_page_06",
+        "name": "combine_signs.dispatch_to_page_06",
         "value": 985
       },
       {
         "type": "label",
-        "name": "runtime_a5_low_case_09",
+        "name": "dispatch_aligned_digits",
         "value": 988
       },
       {
@@ -14078,7 +14409,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_case_00",
+        "name": "clear_before_normalization",
         "value": 1011
       },
       {
@@ -14088,7 +14419,7 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_04",
+        "name": "move_exponent_to_be",
         "value": 1053
       },
       {
@@ -14143,22 +14474,22 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_05",
+        "name": "isolate_sign_from_be",
         "value": 1228
       },
       {
         "type": "label",
-        "name": "runtime_case_05.add_be",
+        "name": "isolate_sign_from_be.add_be",
         "value": 1236
       },
       {
         "type": "label",
-        "name": "runtime_case_05.add_l_a2",
+        "name": "isolate_sign_from_be.add_l_a2",
         "value": 1249
       },
       {
         "type": "label",
-        "name": "runtime_case_05.add_a2",
+        "name": "isolate_sign_from_be.add_a2",
         "value": 1252
       },
       {
@@ -14178,7 +14509,7 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_05_dispatch_page_02",
+        "name": "isolate_sign_from_be_dispatch_page_02",
         "value": 1267
       },
       {
@@ -14258,27 +14589,22 @@
       },
       {
         "type": "label",
-        "name": "runtime_case_00",
-        "value": 1600
-      },
-      {
-        "type": "label",
-        "name": "runtime_case_00.add_b2",
+        "name": "normalize_decimal_digits.skip_zero_pair",
         "value": 1613
       },
       {
         "type": "label",
-        "name": "runtime_case_00.ori_09",
+        "name": "normalize_decimal_digits.high_digit_present",
         "value": 1621
       },
       {
         "type": "label",
-        "name": "runtime_case_00.st_via_a1",
+        "name": "normalize_decimal_digits.write_digit",
         "value": 1628
       },
       {
         "type": "label",
-        "name": "runtime_case_00.add_a1",
+        "name": "normalize_decimal_digits.retreat_destination",
         "value": 1629
       },
       {
@@ -14553,7 +14879,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_a3_low_case_00",
+        "name": "dispatch_decimal_continuation",
         "value": 2018
       },
       {
@@ -14573,7 +14899,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_a3_low_case_04",
+        "name": "return_decimal_result",
         "value": 2033
       },
       {
@@ -14593,7 +14919,7 @@
       },
       {
         "type": "label",
-        "name": "entry_0808.mask_b3_with_80_then_load_b1_into_a0",
+        "name": "entry_0808.multiply_decimal_operands",
         "value": 2102
       },
       {
@@ -14653,7 +14979,7 @@
       },
       {
         "type": "label",
-        "name": "to_page_08_case_00",
+        "name": "clear_and_test_divisor",
         "value": 2211
       },
       {
@@ -14878,18 +15204,323 @@
       },
       {
         "type": "label",
-        "name": "select_lookup_page.add_b8",
+        "name": "read_token_character.add_b8",
         "value": 2566
       },
       {
         "type": "label",
-        "name": "compare_ee_with_b6",
-        "value": 2994
+        "name": "word_record",
+        "value": 2569
       },
       {
         "type": "label",
-        "name": "compare_ee_with_b6.st_b9",
+        "name": "suffix_d_run",
+        "value": 2575
+      },
+      {
+        "type": "label",
+        "name": "word_error",
+        "value": 2579
+      },
+      {
+        "type": "label",
+        "name": "word_trace",
+        "value": 2586
+      },
+      {
+        "type": "label",
+        "name": "suffix_edit",
+        "value": 2591
+      },
+      {
+        "type": "label",
+        "name": "suffix_tran",
+        "value": 2594
+      },
+      {
+        "type": "label",
+        "name": "word_bust",
+        "value": 2597
+      },
+      {
+        "type": "label",
+        "name": "word_pause",
+        "value": 2601
+      },
+      {
+        "type": "label",
+        "name": "suffix_end_of_file",
+        "value": 2606
+      },
+      {
+        "type": "label",
+        "name": "suffix_erase",
+        "value": 2616
+      },
+      {
+        "type": "label",
+        "name": "suffix_exec",
+        "value": 2620
+      },
+      {
+        "type": "label",
+        "name": "word_tape",
+        "value": 2623
+      },
+      {
+        "type": "label",
+        "name": "word_recall",
+        "value": 2627
+      },
+      {
+        "type": "label",
+        "name": "suffix_list",
+        "value": 2633
+      },
+      {
+        "type": "label",
+        "name": "suffix_too_big",
+        "value": 2636
+      },
+      {
+        "type": "label",
+        "name": "word_debug",
+        "value": 2642
+      },
+      {
+        "type": "label",
+        "name": "word_suppres",
+        "value": 2647
+      },
+      {
+        "type": "label",
+        "name": "word_step",
+        "value": 2654
+      },
+      {
+        "type": "label",
+        "name": "suffix_until",
+        "value": 2660
+      },
+      {
+        "type": "label",
+        "name": "suffix_while",
+        "value": 2666
+      },
+      {
+        "type": "label",
+        "name": "suffix_do",
+        "value": 2672
+      },
+      {
+        "type": "label",
+        "name": "suffix_end",
+        "value": 2675
+      },
+      {
+        "type": "label",
+        "name": "suffix_equiv",
+        "value": 2679
+      },
+      {
+        "type": "label",
+        "name": "suffix_impl",
+        "value": 2685
+      },
+      {
+        "type": "label",
+        "name": "suffix_or",
+        "value": 2690
+      },
+      {
+        "type": "label",
+        "name": "suffix_and",
+        "value": 2693
+      },
+      {
+        "type": "label",
+        "name": "suffix_not",
+        "value": 2697
+      },
+      {
+        "type": "label",
+        "name": "suffix_else",
+        "value": 2701
+      },
+      {
+        "type": "label",
+        "name": "suffix_then",
+        "value": 2706
+      },
+      {
+        "type": "label",
+        "name": "word_quoted_stop",
+        "value": 2711
+      },
+      {
+        "type": "label",
+        "name": "word_program",
+        "value": 2716
+      },
+      {
+        "type": "label",
+        "name": "word_assign",
+        "value": 2724
+      },
+      {
+        "type": "label",
+        "name": "word_begin",
+        "value": 2726
+      },
+      {
+        "type": "label",
+        "name": "suffix_for",
+        "value": 2733
+      },
+      {
+        "type": "label",
+        "name": "suffix_if",
+        "value": 2737
+      },
+      {
+        "type": "label",
+        "name": "suffix_read",
+        "value": 2740
+      },
+      {
+        "type": "label",
+        "name": "word_input",
+        "value": 2745
+      },
+      {
+        "type": "label",
+        "name": "word_write",
+        "value": 2752
+      },
+      {
+        "type": "label",
+        "name": "word_output",
+        "value": 2759
+      },
+      {
+        "type": "label",
+        "name": "word_true",
+        "value": 2767
+      },
+      {
+        "type": "label",
+        "name": "suffix_go_to",
+        "value": 2773
+      },
+      {
+        "type": "label",
+        "name": "suffix_false",
+        "value": 2779
+      },
+      {
+        "type": "label",
+        "name": "suffix_return",
+        "value": 2785
+      },
+      {
+        "type": "label",
+        "name": "suffix_comment",
+        "value": 2792
+      },
+      {
+        "type": "label",
+        "name": "suffix_external",
+        "value": 2800
+      },
+      {
+        "type": "label",
+        "name": "suffix_format",
+        "value": 2809
+      },
+      {
+        "type": "label",
+        "name": "word_common",
+        "value": 2819
+      },
+      {
+        "type": "label",
+        "name": "suffix_value",
+        "value": 2827
+      },
+      {
+        "type": "label",
+        "name": "suffix_label",
+        "value": 2833
+      },
+      {
+        "type": "label",
+        "name": "suffix_switch",
+        "value": 2839
+      },
+      {
+        "type": "label",
+        "name": "suffix_array",
+        "value": 2846
+      },
+      {
+        "type": "label",
+        "name": "suffix_real",
+        "value": 2852
+      },
+      {
+        "type": "label",
+        "name": "suffix_integer",
+        "value": 2857
+      },
+      {
+        "type": "label",
+        "name": "suffix_boolean",
+        "value": 2865
+      },
+      {
+        "type": "label",
+        "name": "suffix_procedure",
+        "value": 2873
+      },
+      {
+        "type": "label",
+        "name": "suffix_subroutine",
+        "value": 2883
+      },
+      {
+        "type": "label",
+        "name": "suffix_function",
+        "value": 2894
+      },
+      {
+        "type": "label",
+        "name": "suffix_dimension",
+        "value": 2903
+      },
+      {
+        "type": "label",
+        "name": "suffix_continue",
+        "value": 2913
+      },
+      {
+        "type": "label",
+        "name": "suffix_call",
+        "value": 2922
+      },
+      {
+        "type": "label",
+        "name": "token_lengths",
+        "value": 2931
+      },
+      {
+        "type": "label",
+        "name": "locate_token_text.st_b9",
         "value": 3000
+      },
+      {
+        "type": "label",
+        "name": "token_offsets",
+        "value": 3005
       },
       {
         "type": "label",
@@ -14963,17 +15594,7 @@
       },
       {
         "type": "label",
-        "name": "lookup_with_bias_with_b6",
-        "value": 3302
-      },
-      {
-        "type": "label",
-        "name": "lookup_with_bias_into_b7",
-        "value": 3303
-      },
-      {
-        "type": "label",
-        "name": "lookup_with_bias_into_b7.resume_emit_newline",
+        "name": "prepare_token_output.resume_emit_newline",
         "value": 3319
       },
       {
@@ -14983,12 +15604,12 @@
       },
       {
         "type": "label",
-        "name": "select_lookup_page_into_b6",
+        "name": "fetch_console_character",
         "value": 3328
       },
       {
         "type": "label",
-        "name": "select_lookup_page_into_b6.add_b6",
+        "name": "fetch_console_character.add_b6",
         "value": 3344
       },
       {
@@ -15608,117 +16229,117 @@
       },
       {
         "type": "label",
-        "name": "translation_case_00",
+        "name": "test_mode_index",
         "value": 5126
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_b0",
+        "name": "test_mode_index.add_b0",
         "value": 5152
       },
       {
         "type": "label",
-        "name": "translation_case_00.begin_test_a3_w1",
+        "name": "test_mode_index.begin_test_a3_w1",
         "value": 5158
       },
       {
         "type": "label",
-        "name": "translation_case_00.retry_translation_add_30",
+        "name": "test_mode_index.retry_translation_add_30",
         "value": 5160
       },
       {
         "type": "label",
-        "name": "translation_case_00.addi_07",
+        "name": "test_mode_index.addi_07",
         "value": 5167
       },
       {
         "type": "label",
-        "name": "translation_case_00.retry_test_bd_w1",
+        "name": "test_mode_index.retry_test_bd_w1",
         "value": 5171
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_ba",
+        "name": "test_mode_index.add_ba",
         "value": 5185
       },
       {
         "type": "label",
-        "name": "translation_case_00.sub_a1",
+        "name": "test_mode_index.sub_a1",
         "value": 5207
       },
       {
         "type": "label",
-        "name": "translation_case_00.sub_a0",
+        "name": "test_mode_index.sub_a0",
         "value": 5215
       },
       {
         "type": "label",
-        "name": "translation_case_00.addi_45",
+        "name": "test_mode_index.addi_45",
         "value": 5218
       },
       {
         "type": "label",
-        "name": "translation_case_00.addi_2b",
+        "name": "test_mode_index.addi_2b",
         "value": 5232
       },
       {
         "type": "label",
-        "name": "translation_case_00.save_b0_then_add_cell_31",
+        "name": "test_mode_index.save_b0_then_add_cell_31",
         "value": 5234
       },
       {
         "type": "label",
-        "name": "translation_case_00.addi_10",
+        "name": "test_mode_index.addi_10",
         "value": 5250
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_cell_31",
+        "name": "test_mode_index.add_cell_31",
         "value": 5261
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_cell_5b",
+        "name": "test_mode_index.add_cell_5b",
         "value": 5270
       },
       {
         "type": "label",
-        "name": "translation_case_00.st_ba",
+        "name": "test_mode_index.st_ba",
         "value": 5272
       },
       {
         "type": "label",
-        "name": "translation_case_00.st_a3",
+        "name": "test_mode_index.st_a3",
         "value": 5279
       },
       {
         "type": "label",
-        "name": "translation_case_00.resume_mask_a0_with_80",
+        "name": "test_mode_index.resume_mask_a0_with_80",
         "value": 5282
       },
       {
         "type": "label",
-        "name": "translation_case_00.addk_1",
+        "name": "test_mode_index.addk_1",
         "value": 5289
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_cell_4c",
+        "name": "test_mode_index.add_cell_4c",
         "value": 5290
       },
       {
         "type": "label",
-        "name": "translation_case_00.add_a2",
+        "name": "test_mode_index.add_a2",
         "value": 5303
       },
       {
         "type": "label",
-        "name": "translation_case_00.subtract_a3_from_ba",
+        "name": "test_mode_index.subtract_a3_from_ba",
         "value": 5307
       },
       {
         "type": "label",
-        "name": "translation_case_00.add",
+        "name": "test_mode_index.add",
         "value": 5337
       },
       {
@@ -15733,12 +16354,12 @@
       },
       {
         "type": "label",
-        "name": "translation_cell_31_case_00",
+        "name": "dispatch_workspace_comparison",
         "value": 5626
       },
       {
         "type": "label",
-        "name": "translation_cell_31_case_02",
+        "name": "dispatch_pointer_comparison",
         "value": 5629
       },
       {
@@ -15958,22 +16579,22 @@
       },
       {
         "type": "label",
-        "name": "workspace_a0_low_case_01",
+        "name": "test_workspace_mode",
         "value": 9153
       },
       {
         "type": "label",
-        "name": "workspace_a0_low_case_02",
+        "name": "select_workspace_pointer",
         "value": 9162
       },
       {
         "type": "label",
-        "name": "workspace_a0_low_case_02.addi_68",
+        "name": "select_workspace_pointer.addi_68",
         "value": 9192
       },
       {
         "type": "label",
-        "name": "workspace_a0_low_case_02.pop_pair_with_68",
+        "name": "select_workspace_pointer.pop_pair_with_68",
         "value": 9198
       },
       {
@@ -15983,7 +16604,7 @@
       },
       {
         "type": "label",
-        "name": "workspace_a0_low_case_0a",
+        "name": "advance_workspace_selector",
         "value": 9210
       },
       {
@@ -15998,12 +16619,12 @@
       },
       {
         "type": "label",
-        "name": "workspace_a0_case_00",
+        "name": "fetch_and_test_current_byte",
         "value": 9225
       },
       {
         "type": "label",
-        "name": "workspace_a0_case_01",
+        "name": "advance_stack_twice",
         "value": 9236
       },
       {
@@ -16013,7 +16634,7 @@
       },
       {
         "type": "label",
-        "name": "workspace_a0_case_02",
+        "name": "fetch_next_workspace_action",
         "value": 9246
       },
       {
@@ -16028,7 +16649,7 @@
       },
       {
         "type": "label",
-        "name": "workspace_case_05",
+        "name": "advance_translation_cursor",
         "value": 9299
       },
       {
@@ -16073,7 +16694,7 @@
       },
       {
         "type": "label",
-        "name": "workspace_case_0e",
+        "name": "save_workspace_selector",
         "value": 9390
       },
       {
@@ -16108,12 +16729,12 @@
       },
       {
         "type": "label",
-        "name": "workspace_case_10",
+        "name": "route_biased_table_byte",
         "value": 9463
       },
       {
         "type": "label",
-        "name": "workspace_case_11",
+        "name": "route_current_byte",
         "value": 9464
       },
       {
@@ -16123,7 +16744,7 @@
       },
       {
         "type": "label",
-        "name": "to_page_25_case_00",
+        "name": "index_low_digit_from_byte",
         "value": 9472
       },
       {
@@ -16143,12 +16764,12 @@
       },
       {
         "type": "label",
-        "name": "to_page_25_case_02",
+        "name": "dispatch_current_byte_value",
         "value": 9503
       },
       {
         "type": "label",
-        "name": "workspace_current_byte_case_02",
+        "name": "form_biased_byte_index",
         "value": 9545
       },
       {
@@ -16188,27 +16809,27 @@
       },
       {
         "type": "label",
-        "name": "workspace_case_00",
+        "name": "test_digit_bias",
         "value": 9647
       },
       {
         "type": "label",
-        "name": "workspace_case_00.add_bf",
+        "name": "test_digit_bias.add_bf",
         "value": 9655
       },
       {
         "type": "label",
-        "name": "workspace_case_00.add_cell_53",
+        "name": "test_digit_bias.add_cell_53",
         "value": 9659
       },
       {
         "type": "label",
-        "name": "workspace_case_00.add_pointer_2_high",
+        "name": "test_digit_bias.add_pointer_2_high",
         "value": 9670
       },
       {
         "type": "label",
-        "name": "workspace_case_00.load_cell_53_into_cell_54",
+        "name": "test_digit_bias.load_cell_53_into_cell_54",
         "value": 9678
       },
       {
@@ -16438,22 +17059,22 @@
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_05",
+        "name": "select_compare_a4_with_ten",
         "value": 10685
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_00",
+        "name": "select_push_expression",
         "value": 10686
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_02",
+        "name": "select_dispatch_by_a4",
         "value": 10687
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_03",
+        "name": "route_expression_action",
         "value": 10688
       },
       {
@@ -16463,32 +17084,32 @@
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_09",
+        "name": "select_add_a4",
         "value": 10697
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_0a",
+        "name": "select_store_current_byte",
         "value": 10698
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_0b",
+        "name": "route_marked_expression",
         "value": 10699
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_0c",
+        "name": "select_compare_a4_with_two",
         "value": 10704
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_0d",
+        "name": "select_save_operand_class",
         "value": 10705
       },
       {
         "type": "label",
-        "name": "execution_a0_high_case_0e",
+        "name": "route_marked_operand",
         "value": 10706
       },
       {
@@ -16663,6 +17284,86 @@
       },
       {
         "type": "label",
+        "name": "function_arcsin",
+        "value": 11008
+      },
+      {
+        "type": "label",
+        "name": "function_arccos",
+        "value": 11014
+      },
+      {
+        "type": "label",
+        "name": "function_arctan",
+        "value": 11020
+      },
+      {
+        "type": "label",
+        "name": "function_sh",
+        "value": 11026
+      },
+      {
+        "type": "label",
+        "name": "function_ch",
+        "value": 11028
+      },
+      {
+        "type": "label",
+        "name": "function_th",
+        "value": 11030
+      },
+      {
+        "type": "label",
+        "name": "function_sqrt",
+        "value": 11032
+      },
+      {
+        "type": "label",
+        "name": "function_exp",
+        "value": 11036
+      },
+      {
+        "type": "label",
+        "name": "function_sin",
+        "value": 11039
+      },
+      {
+        "type": "label",
+        "name": "function_cos",
+        "value": 11042
+      },
+      {
+        "type": "label",
+        "name": "function_tan",
+        "value": 11045
+      },
+      {
+        "type": "label",
+        "name": "function_ln",
+        "value": 11048
+      },
+      {
+        "type": "label",
+        "name": "function_abs",
+        "value": 11050
+      },
+      {
+        "type": "label",
+        "name": "function_sign",
+        "value": 11053
+      },
+      {
+        "type": "label",
+        "name": "function_entier",
+        "value": 11057
+      },
+      {
+        "type": "label",
+        "name": "function_lengths",
+        "value": 11063
+      },
+      {
+        "type": "label",
         "name": "store_bb_and_clear_bd",
         "value": 11078
       },
@@ -16743,7 +17444,7 @@
       },
       {
         "type": "label",
-        "name": "execution_case_01",
+        "name": "append_marker_8d",
         "value": 11289
       },
       {
@@ -16758,12 +17459,12 @@
       },
       {
         "type": "label",
-        "name": "execution_case_03",
+        "name": "prepare_selector_8a",
         "value": 11300
       },
       {
         "type": "label",
-        "name": "execution_case_05",
+        "name": "copy_pointer_nine_to_ten",
         "value": 11308
       },
       {
@@ -16773,7 +17474,7 @@
       },
       {
         "type": "label",
-        "name": "execution_case_06",
+        "name": "decrement_before_translation",
         "value": 11326
       },
       {
@@ -16783,7 +17484,7 @@
       },
       {
         "type": "label",
-        "name": "execution_case_09",
+        "name": "retreat_workspace_pointer",
         "value": 11345
       },
       {
@@ -16803,12 +17504,12 @@
       },
       {
         "type": "label",
-        "name": "execution_case_0c",
+        "name": "increment_unless_wrapped",
         "value": 11380
       },
       {
         "type": "label",
-        "name": "execution_case_0c.call",
+        "name": "increment_unless_wrapped.call",
         "value": 11390
       },
       {
@@ -16838,7 +17539,7 @@
       },
       {
         "type": "label",
-        "name": "execution_case_13",
+        "name": "route_by_current_token",
         "value": 11429
       },
       {
@@ -16858,7 +17559,7 @@
       },
       {
         "type": "label",
-        "name": "execution_case_10",
+        "name": "select_next_token_action",
         "value": 11487
       },
       {
@@ -16868,22 +17569,22 @@
       },
       {
         "type": "label",
-        "name": "execution_case_11",
+        "name": "select_append_be_and_pair",
         "value": 11492
       },
       {
         "type": "label",
-        "name": "execution_case_12",
+        "name": "select_reset_workspace",
         "value": 11493
       },
       {
         "type": "label",
-        "name": "execution_case_17",
+        "name": "select_saved_byte_into_a6",
         "value": 11494
       },
       {
         "type": "label",
-        "name": "execution_case_18",
+        "name": "select_current_byte_into_a6",
         "value": 11495
       },
       {
@@ -16923,7 +17624,7 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_08",
+        "name": "restore_pointer_and_write",
         "value": 11644
       },
       {
@@ -17048,12 +17749,12 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_03",
+        "name": "check_both_state_bytes",
         "value": 12115
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_03.repeat",
+        "name": "check_both_state_bytes.repeat",
         "value": 12123
       },
       {
@@ -17103,12 +17804,12 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_05",
+        "name": "test_b8_before_control_flag",
         "value": 12189
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_05.call",
+        "name": "test_b8_before_control_flag.call",
         "value": 12202
       },
       {
@@ -17218,17 +17919,17 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_00",
+        "name": "test_b8_then_b6",
         "value": 12544
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_00.sub_bd",
+        "name": "test_b8_then_b6.sub_bd",
         "value": 12561
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_00.dispatch_page_30",
+        "name": "test_b8_then_b6.dispatch_page_30",
         "value": 12569
       },
       {
@@ -17263,7 +17964,7 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_00_retry",
+        "name": "test_b8_then_b6_retry",
         "value": 12587
       },
       {
@@ -17283,7 +17984,7 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_07",
+        "name": "test_flag_before_bias",
         "value": 12641
       },
       {
@@ -17293,17 +17994,17 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_09",
+        "name": "test_b8_before_bias",
         "value": 12667
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_09.repeat",
+        "name": "test_b8_before_bias.repeat",
         "value": 12674
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_09.pop_pair_with_68",
+        "name": "test_b8_before_bias.pop_pair_with_68",
         "value": 12690
       },
       {
@@ -17343,7 +18044,7 @@
       },
       {
         "type": "label",
-        "name": "execution_current_byte_case_0b",
+        "name": "route_on_control_bit_four",
         "value": 12794
       },
       {
@@ -17633,7 +18334,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_case_03",
+        "name": "prepare_pointer_with_cr",
         "value": 13397
       },
       {
@@ -17648,7 +18349,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_case_06",
+        "name": "initialize_expression_limit",
         "value": 13414
       },
       {
@@ -17658,7 +18359,7 @@
       },
       {
         "type": "label",
-        "name": "finish_expressions_case_06",
+        "name": "finish_initialize_expression_limit",
         "value": 13473
       },
       {
@@ -17723,12 +18424,12 @@
       },
       {
         "type": "label",
-        "name": "execution_case_02",
+        "name": "save_expression_and_read_token",
         "value": 13568
       },
       {
         "type": "label",
-        "name": "expressions_current_byte_case_01",
+        "name": "test_ba_before_push",
         "value": 13583
       },
       {
@@ -17738,7 +18439,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_current_byte_case_03",
+        "name": "push_adjusted_expression",
         "value": 13604
       },
       {
@@ -17778,7 +18479,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_current_byte_case_07",
+        "name": "check_ba_before_dispatch",
         "value": 13668
       },
       {
@@ -17808,7 +18509,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_09",
+        "name": "clear_expression_selector",
         "value": 13721
       },
       {
@@ -17823,12 +18524,12 @@
       },
       {
         "type": "label",
-        "name": "execution_case_00",
+        "name": "compare_a4_with_ten",
         "value": 13744
       },
       {
         "type": "label",
-        "name": "expressions_case_02",
+        "name": "route_operand_class",
         "value": 13759
       },
       {
@@ -17868,12 +18569,12 @@
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_01",
+        "name": "copy_workspace_pointers",
         "value": 13884
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_02",
+        "name": "check_workspace_before_copy",
         "value": 13891
       },
       {
@@ -17908,7 +18609,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_0a",
+        "name": "fetch_pointer_four_low",
         "value": 13959
       },
       {
@@ -17928,7 +18629,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_0d",
+        "name": "reload_be_and_dispatch",
         "value": 14013
       },
       {
@@ -17973,17 +18674,17 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_00",
+        "name": "test_six_before_dispatch",
         "value": 14094
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_01",
+        "name": "copy_b2_and_check_workspace",
         "value": 14099
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_01.addi_11",
+        "name": "copy_b2_and_check_workspace.addi_11",
         "value": 14109
       },
       {
@@ -17993,7 +18694,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_05",
+        "name": "route_expression_comparison",
         "value": 14143
       },
       {
@@ -18003,7 +18704,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_06",
+        "name": "retreat_stack_and_dispatch",
         "value": 14153
       },
       {
@@ -18103,7 +18804,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_0c",
+        "name": "select_pair_push",
         "value": 14384
       },
       {
@@ -18138,12 +18839,12 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_03",
+        "name": "check_workspace_before_push",
         "value": 14423
       },
       {
         "type": "label",
-        "name": "expressions_cell_34_case_03.addi_23",
+        "name": "check_workspace_before_push.addi_23",
         "value": 14437
       },
       {
@@ -18173,7 +18874,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a4_case_03",
+        "name": "test_workspace_for_operand",
         "value": 14517
       },
       {
@@ -18183,7 +18884,7 @@
       },
       {
         "type": "label",
-        "name": "fortran_case_00",
+        "name": "prepare_line_output",
         "value": 14541
       },
       {
@@ -18213,7 +18914,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_case_00",
+        "name": "translate_expression_token",
         "value": 14665
       },
       {
@@ -18233,7 +18934,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_4d_case_00",
+        "name": "prepare_current_token",
         "value": 14695
       },
       {
@@ -18243,7 +18944,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_cell_4d_case_01",
+        "name": "dispatch_saved_operand_class",
         "value": 14712
       },
       {
@@ -18258,12 +18959,12 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_high_case_00",
+        "name": "decode_low_operator_digit",
         "value": 14755
       },
       {
         "type": "label",
-        "name": "expressions_a5_high_case_01",
+        "name": "decode_low_operand_digit",
         "value": 14774
       },
       {
@@ -18308,7 +19009,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_02",
+        "name": "test_expression_selector_two",
         "value": 14929
       },
       {
@@ -18318,47 +19019,47 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_09",
+        "name": "reset_and_pop_pointer",
         "value": 14959
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_09.load_cell_5f_into_b2",
+        "name": "reset_and_pop_pointer.load_cell_5f_into_b2",
         "value": 14991
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a",
+        "name": "divide_and_check_remaining",
         "value": 14995
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a.st_cell_3d",
+        "name": "divide_and_check_remaining.st_cell_3d",
         "value": 15011
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a.addi_0e",
+        "name": "divide_and_check_remaining.addi_0e",
         "value": 15018
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a.add_cell_38",
+        "name": "divide_and_check_remaining.add_cell_38",
         "value": 15022
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a.addi_10",
+        "name": "divide_and_check_remaining.addi_10",
         "value": 15027
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0a.call",
+        "name": "divide_and_check_remaining.call",
         "value": 15031
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0b",
+        "name": "reset_expression_control",
         "value": 15040
       },
       {
@@ -18368,7 +19069,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0c",
+        "name": "route_expression_test",
         "value": 15050
       },
       {
@@ -18478,7 +19179,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_00",
+        "name": "bias_expression_and_dispatch",
         "value": 15360
       },
       {
@@ -18488,7 +19189,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_01",
+        "name": "check_workspace_before_decode",
         "value": 15365
       },
       {
@@ -18538,7 +19239,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_0e",
+        "name": "adjust_expression_workspace",
         "value": 15561
       },
       {
@@ -18653,12 +19354,12 @@
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_07",
+        "name": "save_and_check_expression",
         "value": 15743
       },
       {
         "type": "label",
-        "name": "expressions_a5_low_case_07.load_a5_into_be",
+        "name": "save_and_check_expression.load_a5_into_be",
         "value": 15756
       },
       {
@@ -18723,27 +19424,17 @@
       },
       {
         "type": "label",
-        "name": "select_page_and_copy_via_a0_to_b0",
-        "value": 15951
-      },
-      {
-        "type": "label",
-        "name": "select_page_and_copy_via_a0_to_b0.add_a0",
+        "name": "copy_paged_digit_bytes.add_a0",
         "value": 15962
       },
       {
         "type": "label",
-        "name": "select_page_and_copy_via_a0_to_b0.add_a1",
+        "name": "copy_paged_digit_bytes.add_a1",
         "value": 15971
       },
       {
         "type": "label",
-        "name": "save_a2_and_copy_b2_to_b1",
-        "value": 15975
-      },
-      {
-        "type": "label",
-        "name": "save_a2_and_copy_b2_to_b1.st_a0",
+        "name": "store_numeric_result.st_a0",
         "value": 15987
       },
       {
@@ -18838,22 +19529,22 @@
       },
       {
         "type": "label",
-        "name": "to_page_3f_case_00",
+        "name": "pop_stack_pointer",
         "value": 16205
       },
       {
         "type": "label",
-        "name": "to_page_3f_case_00.invoke_compare_b2_with_40",
+        "name": "pop_stack_pointer.invoke_compare_b2_with_40",
         "value": 16223
       },
       {
         "type": "label",
-        "name": "to_page_3f_case_00.call",
+        "name": "pop_stack_pointer.call",
         "value": 16243
       },
       {
         "type": "label",
-        "name": "to_page_3f_case_00.st_cell_7e",
+        "name": "pop_stack_pointer.st_cell_7e",
         "value": 16245
       },
       {
@@ -18963,7 +19654,7 @@
       }
     ]
   },
-  "research": "3103c403dd41dc63acba80d703ffd02c3909af8a",
+  "research": "4bb0b66fc22fb76b3302630e3cfac8e0d1b00532",
   "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",

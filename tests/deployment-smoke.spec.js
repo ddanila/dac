@@ -641,3 +641,38 @@ test('Iskra named helpers expose the observed caller, net changes and unresolved
   await expect(article.locator('pre').first()).toContainText('source_pair');
   await expect(page.locator('#screen')).toHaveText(':');
 });
+
+test('Iskra recorded calculations link verified source, RAM and comparison paths',async ({page})=>{
+  await page.goto('/iskra-1256.html?firmware=p7&pc=0375#machine-code');
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await expect(panel.locator('article h3')).toContainText('read_key_expansion_char');
+  await panel.getByLabel('Recorded session').selectOption({label:'probe-add'});
+  await panel.locator('article').getByText(/First visit/).click();
+  await panel.getByText('Follow this visit').click();
+  await expect(journey.locator('.path-cards')).toContainText('$0375');
+  const stage=journey.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Assignment'});
+  await expect(journey).toContainText('01 00 00 00 12');
+  await expect(journey).toContainText('$049B');
+  await journey.getByLabel('Compare trace').selectOption('sub');
+  await expect(journey.locator('.path-cards > div')).toHaveCount(2);
+  await stage.selectOption({label:'Arithmetic'});
+  await expect(journey).toContainText('$159A');
+  await expect(journey).toContainText('$159E');
+  await journey.getByText('Next difference').click();
+  await expect(journey.getByLabel('Instruction number')).toHaveValue('72751');
+  await journey.getByLabel('Trace program').selectOption('empty-tape');
+  await expect(journey).toContainText('Empty memory');
+  await stage.selectOption({label:'Error code'});
+  await expect(journey).toContainText('Store 21');
+  await panel.getByLabel('Firmware image').selectOption('trainer');
+  await journey.getByText(/Follow execution/).click();
+  await stage.selectOption({label:'Assignment'});
+  await expect(journey).toContainText('$00DC');
+  await journey.getByLabel('Compare trace').selectOption('a-add');
+  await expect(journey.locator('.path-cards > div')).toHaveCount(2);
+  await stage.selectOption({label:'Assignment'});
+  await expect(journey).toContainText('$00D0');
+  await expect(page.locator('#screen')).toHaveText(':');
+});
