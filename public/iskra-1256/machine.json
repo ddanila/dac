@@ -1,9 +1,9 @@
 {
-  "research": "179507a1b27c80c82701cc3b45a8cebf8c7fe5c2",
-  "core": "abba5dea87d8cd0d8ede78d2c9c572e6d91bf41a",
+  "research": "7439b8c467d16edb71dda9f4d78ed688c17c3212",
+  "core": "e3bbc0434cfb2237f59c72bcf991c9e06bd97c49",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
-  "sha256": "e8b95a6e78e42fac465d8c6f00e9111109c174e5ab82f12ec1a187e88a1682e9",
+  "sha256": "2b19672359fd3a5f254ab02f08e62d67f5ff471073072bad25a2d90723196d49",
   "experimental": 455,
   "unresolved": 57,
   "assembly": [

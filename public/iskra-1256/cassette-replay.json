@@ -1,0 +1,64 @@
+{
+  "profile": "Synthetic CRB playback pulses, MSB first, even parity, 48 kHz, seed 1256",
+  "noise": 0.015,
+  "drift": 0.02,
+  "skew_us": 65,
+  "cases": [
+    {
+      "name": "arithmetic",
+      "kib": 4,
+      "zones": 2,
+      "tap": "421f499b0aace163abe6f705ac859b0b8b8df29e70b12c7c957d52da68a4f7d8",
+      "output": "74a9eb76c4c22977a995a1f33a4cf20acfd5759050bd7a7c5d946787ac531f03",
+      "clock": "005-33 virtual_us=2681000 starts=2 stops=2 position=512 length=512"
+    },
+    {
+      "name": "string",
+      "kib": 4,
+      "zones": 2,
+      "tap": "0c02ef781ffe47383c7f93578eda53109477486e845c786e69e28a6356a64973",
+      "output": "f677d092672f0e5e9fc1db38a429bccc3e1136c8aec995070d242dca4559400c",
+      "clock": "005-33 virtual_us=2681000 starts=2 stops=2 position=512 length=512"
+    },
+    {
+      "name": "treasure-island",
+      "kib": 4,
+      "zones": 15,
+      "tap": "cad73512950fb3df5a8db1c4188497a800debaedd86330a159e053c30d10e1a8",
+      "output": "1a0f5c3d6d1fe5ba770e203fdb90f199e1e37d62f6c7ebb4f6963e7c6e25b0df",
+      "clock": "005-33 virtual_us=20107500 starts=15 stops=15 position=3840 length=3840"
+    },
+    {
+      "name": "ochko",
+      "kib": 4,
+      "zones": 12,
+      "tap": "bdd715907af3d0f03d42d862ed4b88d6285f6a6079dbef7f2c9ffa7048871313",
+      "output": "668eb08f029387ed1a52773769c78e592bf2721e9183774f164394246e44ee50",
+      "clock": "005-33 virtual_us=16086000 starts=12 stops=12 position=3072 length=3072"
+    },
+    {
+      "name": "pong",
+      "kib": 4,
+      "zones": 6,
+      "tap": "d88b78ce1d53642900050d34b0d49cc5d82e715023415179812e94517f5f86c6",
+      "output": "4a026775a5032be52619815b378a2526c109070ac72468d9045bf93816091c76",
+      "clock": "005-33 virtual_us=8043000 starts=6 stops=6 position=1536 length=1536"
+    },
+    {
+      "name": "bega",
+      "kib": 4,
+      "zones": 11,
+      "tap": "e82ac78534aa2d24511e907c8d0ce675fa31c8995e63f541025b293cbe2d73e0",
+      "output": "c663e72fdda87d676b201f07dfaca4b16d09f08d1ddc2a40b0d4922839b0692f",
+      "clock": "005-33 virtual_us=14745500 starts=11 stops=11 position=2816 length=2816"
+    },
+    {
+      "name": "piton",
+      "kib": 8,
+      "zones": 13,
+      "tap": "2a11bbd964dd76bf3ecd7561105ad5b24524d538a5a5b7df965b0deaf3be9a7b",
+      "output": "4473fa09fcfc315bce50d52e5a7a35e20b1b40e7628d52916df6f3fb659f756e",
+      "clock": "005-33 virtual_us=17426500 starts=13 stops=13 position=3328 length=3328"
+    }
+  ]
+}

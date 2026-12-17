@@ -200,6 +200,16 @@ test('Iskra boots expanded RAM, reloads a program tape and steers Treasure Islan
   await page.click('#play');
   await expect(page.locator('#screen')).toContainText('64 KБAЙT');
   await page.click('#cassette summary');
+  await expect(page.locator('#cassette')).toContainText('Historical recordings remain unverified');
+  const results = await page.locator('#cassette a[href$=".json"]').evaluate(a => a.href);
+  const report = await (await page.request.get(results)).json();
+  expect(report.profile).toContain('Synthetic CRB');
+  expect(report.cases).toHaveLength(7);
+  expect(report.cases.reduce((count, item) => count + item.zones, 0)).toBe(61);
+  const demo = await page.locator('#cassette a[href$=".tap"]').evaluate(a => a.href);
+  const tape = await (await page.request.get(demo)).body();
+  expect(report.cases.find(item => item.name === 'treasure-island').tap)
+    .toBe(createHash('sha256').update(tape).digest('hex'));
   const download = page.waitForEvent('download');
   await page.click('#save-tape');
   await page.locator('#tape').setInputFiles(await (await download).path());

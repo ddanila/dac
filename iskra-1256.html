@@ -262,8 +262,23 @@
               <p id="zones"></p>
               <p>
                 Experimental 256-byte zones, up to 1 MiB. Use decoded Iskra
-                images only. Audio and numeric data files are unsupported. Cold
+                images only. This loader accepts no audio or numeric data files. Cold
                 starts discard the mounted copy.
+              </p>
+              <p>
+                The 005-33 reads two tracks. A pulse on the first means 1,
+                a pulse on the second means 0, and a pulse on both separates
+                bytes. Our offline decoder recovered 61 zones from seven
+                synthetic WAV files. All seven produced the same screen output
+                as direct tape loads. Historical recordings remain unverified.
+              </p>
+              <p>
+                <a href="https://github.com/ddanila/iskra-1256/blob/7439b8c467d16edb71dda9f4d78ed688c17c3212/docs/cassette.md"
+                  >Manual, evidence and WAV tools</a
+                > ·
+                <a href="./iskra-1256/cassette-replay.json" download
+                  >ROM replay results (JSON)</a
+                >
               </p>
             </details>
           </section>
