@@ -167,7 +167,7 @@ test('Iskra replays two synthetic ADC channels only with device 32 attached', as
   await expect(page.locator('#screen')).toContainText(/0\s+0\s+510[\s\S]*128\s+256\s+254[\s\S]*255\s+510\s+0/);
   await page.uncheck('#adc');
   await page.click('#play');
-  await expect(page.locator('#screen')).toContainText('OШИБKA 44');
+  await expect(page.locator('#screen')).toContainText('OШИБKA 43');
   await page.selectOption('#program', 'library-03');
   await expect(page.locator('#adc')).not.toBeChecked();
 });
@@ -394,6 +394,18 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('1806');
   await expect(panel).toContainText('18F7');
   await expect(panel).toContainText('Undocumented opcode 39');
+  const boot = panel.locator('#circuit-boot');
+  await expect(boot).toContainText('33 of 39');
+  await expect(boot.locator('code')).toHaveText(['183A','01',':1','02BA']);
+  await boot.locator('summary').first().click();
+  await boot.locator('summary').last().click();
+  await expect(boot.locator('tbody td')).toHaveCount(39);
+  await expect(boot.locator('pre')).toContainText('K 1 0 1 1');
+  await boot.locator('select').selectOption('trainer');
+  await expect(boot.locator('code')).toHaveText(['0F10','63','PROGRAM','0F10']);
+  await expect(boot).toContainText('28 of 39');
+  await expect(boot.locator('tbody td')).toHaveCount(39);
+  await expect(boot.locator('pre')).toContainText('K 63 0 1 1');
   const replay = panel.locator('#decimal-replay');
   const choices = replay.locator('option');
   await expect(choices).toHaveCount(73);

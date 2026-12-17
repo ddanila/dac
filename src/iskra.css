@@ -883,3 +883,44 @@ summary {
   gap: 12px 24px;
   overflow-wrap: anywhere;
 }
+
+#circuit-boot {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+#circuit-boot select {
+  max-width: 100%;
+  margin: 8px 0;
+}
+.boot-path {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.boot-path code {
+  display: block;
+  white-space: pre;
+  color: #b7efc7;
+  font-size: 19px;
+}
+#circuit-boot summary {
+  margin: 10px 0;
+  cursor: pointer;
+}
+.boot-scroll,
+#circuit-boot pre {
+  overflow: auto;
+  max-height: 23rem;
+}
+#circuit-boot table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+#circuit-boot :is(th, td) {
+  text-align: left;
+  padding: 5px 12px 5px 0;
+  border-bottom: 1px solid var(--rule);
+}

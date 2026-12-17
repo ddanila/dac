@@ -1,10 +1,936 @@
 {
-  "research": "e1bf7a9aee5aad8f77d9ae5d88858d431b99bff9",
-  "core": "86054d5a6f85802891b09d130b645685a8783b1d",
+  "research": "9ffb4c6728419bd4f802425b8ae026b198586ec0",
+  "core": "82a437e0ffeb6969e9658c6949bc5992ba5d1901",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
-  "sha256": "561cbd38553762a3b013825119350ee14217f21ead19f5222fc8e4123575f6d3",
+  "sha256": "1d96218a1e5d02440b09f0f79443ce2190dcd007d1c4f1c71abc1fee8a55e883",
   "schematics": "40e49b3179ac1166a57a04dc1a2707f0773bb647",
-  "manifest": "cb965f7f0c47b08b79cd18ad28c9f8617f1db11ecdcce8f94d7b82e995a8ebba",
+  "manifest": "2ae64402ce17bcbe1557d9ff0e78cb8a844b124a07c84ab2f9ce81c621dab2a1",
+  "circuit": {
+    "boots": {
+      "p7": {
+        "idle": [
+          [
+            "183a",
+            9958
+          ],
+          [
+            "2ba",
+            12301
+          ]
+        ],
+        "contact": "1",
+        "display": ":1",
+        "retired": 12301,
+        "edges": 264021,
+        "accesses": 12701,
+        "trace": [
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 3a 2 0",
+          "D 1e6b 3a 40 10 1 0 0",
+          "B 1 0 1 2 0",
+          "B 1 2 1 2 0",
+          "B 1 d 1 1 0",
+          "I 183a 9958 1 0 0",
+          "K 1 0 1 1",
+          "B 0 0 0 0 0",
+          "B 0 0 0 0 0",
+          "B 0 0 0 0 0",
+          "B 0 0 0 0 0",
+          "B 1 0 1 6 0",
+          "B 1 0 1 6 0",
+          "B 1 d 1 1 0",
+          "B 1 4 1 2 1",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 31 2 0",
+          "D 1e6b 31 40 10 2 0 0",
+          "B 1 0 1 2 0",
+          "B 1 d 1 1 0",
+          "I 2ba 12301 1 0 0"
+        ],
+        "unknownFlags": 1,
+        "unknownPage": 2,
+        "logicalW2Differences": 0,
+        "sha256": "fa29fd60f3611a17e24f3df5cc18352bf3fc430fec1886c2eb6b04bf320a41de",
+        "inputSha256": "6ff6e3a056fd71fbb01c20c89510e6ee655ec3a3f5922b75f70fdbc772f7cae1"
+      },
+      "trainer": {
+        "idle": [
+          [
+            "f10",
+            745
+          ],
+          [
+            "f10",
+            3016
+          ]
+        ],
+        "contact": "63",
+        "display": " PROGRAM ",
+        "retired": 3016,
+        "edges": 63558,
+        "accesses": 2954,
+        "trace": [
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 3 2 0",
+          "D c38 3 40 10 0 0 0",
+          "B 1 0 1 2 0",
+          "B 1 4 1 2 0",
+          "B 1 2 2 2 0",
+          "B 1 d 2 1 0",
+          "I f10 745 1 0 0",
+          "K 63 0 1 1",
+          "B 1 0 1 6 0",
+          "B 1 4 1 2 63",
+          "B 1 2 2 2 0",
+          "B 1 d 2 1 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 20 2 0",
+          "D c38 20 40 10 1 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 50 2 0",
+          "D c38 50 40 10 2 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 52 2 0",
+          "D c38 52 40 10 3 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 4f 2 0",
+          "D c38 4f 40 10 4 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 47 2 0",
+          "D c38 47 40 10 5 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 52 2 0",
+          "D c38 52 40 10 6 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 41 2 0",
+          "D c38 41 40 10 7 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 4d 2 0",
+          "D c38 4d 40 10 8 0 0",
+          "B 5 0 5 2 0",
+          "B 5 4 5 2 0",
+          "B 5 9 20 2 0",
+          "D c38 20 40 10 9 0 0",
+          "I f10 3016 1 0 0"
+        ],
+        "unknownFlags": 9,
+        "unknownPage": 86,
+        "logicalW2Differences": 111,
+        "sha256": "c60a09553a5bffc12dba77b189da61fa8908312c15aa26dcd7e9be20f4b5e69f",
+        "inputSha256": "fdb865ee7fbd9025253ef909b9652d5c32c3c6f88ede9c235da3e00b3f84bb70"
+      }
+    },
+    "matrix": [
+      {
+        "image": "p7",
+        "seed": "unknown",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "unknown",
+        "stage": "immediate Reset",
+        "stop": "P4_D5_condition",
+        "pc": "2cb",
+        "bus": "2cc",
+        "retired": 9
+      },
+      {
+        "image": "p7",
+        "seed": "unknown",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "00",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "00",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 208
+      },
+      {
+        "image": "p7",
+        "seed": "00",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "ff",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "ff",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2134
+      },
+      {
+        "image": "p7",
+        "seed": "ff",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "aa",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "aa",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2f8f",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "p7",
+        "seed": "aa",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "55",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "55",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "7d4",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "p7",
+        "seed": "55",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng1",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng1",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2145
+      },
+      {
+        "image": "p7",
+        "seed": "rng1",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng2",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng2",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2123
+      },
+      {
+        "image": "p7",
+        "seed": "rng2",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng3",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng3",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "218c",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "p7",
+        "seed": "rng3",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng4",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng4",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2195",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "p7",
+        "seed": "rng4",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng5",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng5",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2123
+      },
+      {
+        "image": "p7",
+        "seed": "rng5",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng6",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng6",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2145
+      },
+      {
+        "image": "p7",
+        "seed": "rng6",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng7",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng7",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2198",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "p7",
+        "seed": "rng7",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "p7",
+        "seed": "rng8",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "2ba",
+        "retired": 12301,
+        "key": true
+      },
+      {
+        "image": "p7",
+        "seed": "rng8",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 2121
+      },
+      {
+        "image": "p7",
+        "seed": "rng8",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "183a",
+        "retired": 189,
+        "before": {
+          "stop": "idle",
+          "pc": "183a",
+          "retired": 9958
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "unknown",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "unknown",
+        "stage": "immediate Reset",
+        "stop": "P4_D5_condition",
+        "pc": "c4a",
+        "bus": "c4b",
+        "retired": 14
+      },
+      {
+        "image": "trainer",
+        "seed": "unknown",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "00",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "00",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 87
+      },
+      {
+        "image": "trainer",
+        "seed": "00",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "ff",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "ff",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "c6a",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "ff",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "aa",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "aa",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "22aa",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "aa",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "55",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "55",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "c4f",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "55",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng1",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng1",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "cb7",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng1",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng2",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng2",
+        "stage": "immediate Reset",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 87
+      },
+      {
+        "image": "trainer",
+        "seed": "rng2",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng3",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng3",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2077",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng3",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng4",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng4",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "c3a",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng4",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng5",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng5",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2070",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng5",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng6",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng6",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2015",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng6",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng7",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng7",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2129",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng7",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      },
+      {
+        "image": "trainer",
+        "seed": "rng8",
+        "stage": "cold",
+        "stop": "idle",
+        "pc": "f10",
+        "retired": 3016,
+        "key": true
+      },
+      {
+        "image": "trainer",
+        "seed": "rng8",
+        "stage": "immediate Reset",
+        "stop": "budget",
+        "pc": "2070",
+        "bus": "0",
+        "retired": 50000
+      },
+      {
+        "image": "trainer",
+        "seed": "rng8",
+        "stage": "Reset after run",
+        "stop": "idle",
+        "pc": "c06",
+        "retired": 62,
+        "before": {
+          "stop": "idle",
+          "pc": "f10",
+          "retired": 745
+        }
+      }
+    ]
+  },
   "flagTrials": {
     "baseline": {
       "disagreements": {

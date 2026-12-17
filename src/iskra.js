@@ -737,6 +737,76 @@ function decimalReplay(traces) {
   return box;
 }
 
+function circuitBoot({ boots, matrix }) {
+  const panel = document.createElement("section");
+  panel.id = "circuit-boot";
+  panel.innerHTML = `
+    <h2>Independent circuit boot</h2>
+    <p>The edge model ran both 4 KiB machines from zeroed RAM, accepted one key and returned to an armed wait. The exhibit uses the fast CPU. Both share keyboard and screen models.</p>
+    <label>Firmware <select>
+      <option value="p7">П7 · reconstructed</option>
+      <option value="trainer">П10 + П9 · trainer</option>
+    </select></label>
+    <div class="boot-path"></div>
+    <p class="comparison"></p>
+    <details><summary>Terminal trace</summary>
+      <p>Hexadecimal values except instruction counts. B shows device, command, output, status and input. D shows the display write, geometry, cursor and bell count. K marks the key and I marks an armed wait.</p>
+      <pre></pre>
+    </details>
+    <details><summary>RAM and Reset results</summary>
+      <p>Cold starts include a key. The Reset runs stop at the first wait. A budget stop means the run reached its limit. An unknown condition means a branch needed an unresolved flag.</p>
+      <div class="boot-scroll"><table>
+        <thead><tr><th>RAM</th><th>Cold</th><th>Immediate Reset</th><th>Reset after run</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>`;
+  const select = panel.querySelector("select");
+  const pc = (value) => value.padStart(4, "0").toUpperCase();
+  const update = () => {
+    const boot = boots[select.value];
+    const path = panel.querySelector(".boot-path");
+    path.replaceChildren();
+    for (const [label, value] of [
+      ["Armed at", pc(boot.idle[0][0])],
+      ["Key code", boot.contact.padStart(2, "0")],
+      ["CRT", boot.display],
+      ["Rearmed at", pc(boot.idle[1][0])],
+    ]) {
+      const item = document.createElement("span");
+      const code = document.createElement("code");
+      code.textContent = value;
+      item.append(label, code);
+      path.append(item);
+    }
+    const rows = matrix.filter((row) => row.image === select.value);
+    const waits = rows.filter((row) => row.stop === "idle").length;
+    panel.querySelector(".comparison").textContent =
+      `${boot.retired.toLocaleString("en-US")} instructions compared with the fast CPU. ` +
+      (boot.logicalW2Differences
+        ? `W2 differed at ${boot.logicalW2Differences} points after logical operations. No branch used the unspecified value. `
+        : "") +
+      `${waits} of ${rows.length} startup trials reached a wait.`;
+    panel.querySelector("pre").textContent = boot.trace.join("\n");
+    const table = panel.querySelector("tbody");
+    table.replaceChildren();
+    for (const seed of new Set(rows.map((row) => row.seed))) {
+      const tr = table.insertRow();
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = seed;
+      tr.append(th);
+      for (const stage of ["cold", "immediate Reset", "Reset after run"]) {
+        const {stop, pc: address} = rows.find((row) => row.seed === seed && row.stage === stage);
+        const cell = tr.insertCell();
+        cell.textContent = (stop === "P4_D5_condition" ? "unknown condition" : stop) + " · " + pc(address);
+      }
+    }
+  };
+  select.addEventListener("change", update);
+  update();
+  return panel;
+}
+
 function accuracyPanel() {
   const panel = el("accuracy");
   const content = el("evidence");
@@ -761,8 +831,8 @@ function accuracyPanel() {
       const notes = [
         ["One CPU, two ROM images",
           `${data.sessions} museum sessions retired ${number(data.retired)} instructions across ${data.opcodes} of 244 listed encodings. FORTRAN IV and ALGOL 60 share the trainer ROM. ${number(data.vectors)} separate HDL checks passed for arithmetic, logic and branch conditions.`],
-        ["Cold starts",
-          `The П7 comparison reached ${number(p7.captures)} instruction captures and ${number(p7.transactions)} RAM events before stopping at ${p7.pc}. With reconstructed bytes disabled, it stops at ${sparse.pc.toUpperCase()}. The trainer reaches ${trainer.pc}, where the circuit model lacks the dispatch control signal.`],
+        ["Earlier circuit baseline",
+          `The П7 comparison reached ${number(p7.captures)} instruction captures and ${number(p7.transactions)} RAM events before stopping at ${p7.pc}. With reconstructed bytes disabled, it stops at ${sparse.pc.toUpperCase()}. The trainer reaches ${trainer.pc}, where that profile stops before indexed dispatch.`],
         ["Reset branch at 1806",
           `The baseline circuit kept the old W2 after reading RAM. Clocking the flags on that read sent ${Object.keys(combined.resets).length} reset runs to 18F7, matching the emulator. With low carry enabled too, all ${combined.powerRuns} П7 cold starts agree on known flags through ${p7.pc}. The exact clock timing remains open.`],
         ["Decimal flags",
@@ -784,7 +854,10 @@ function accuracyPanel() {
       const flags = document.createElement("a");
       flags.href = link.href.replace("accuracy.md", "flags.md");
       flags.textContent = "Flag circuits and replay method ↗";
-      sources.append(link, document.createElement("br"), flags, document.createElement("br"), file);
+      const circuit = document.createElement("a");
+      circuit.href = link.href.replace("accuracy.md", "circuit-boot.md");
+      circuit.textContent = "Reproduce both circuit boots ↗";
+      sources.append(link, document.createElement("br"), circuit, document.createElement("br"), flags, document.createElement("br"), file);
       content.replaceChildren(...notes.map(([title, text]) => {
         const block = document.createElement("div");
         const heading = document.createElement("h2");
@@ -793,7 +866,7 @@ function accuracyPanel() {
         body.textContent = text;
         block.append(heading, body);
         return block;
-      }), sources, decimalReplay(data.decimalTraces));
+      }), sources, circuitBoot(data.circuit), decimalReplay(data.decimalTraces));
     } catch {
       content.textContent = "No matching measurements are available for this build.";
       loading = false;
