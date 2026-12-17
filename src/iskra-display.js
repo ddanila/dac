@@ -2,6 +2,7 @@
 // approximation, one base-32 digit per horizontal row, high bit on the left.
 const patterns = {
   " ": "0000000",
+  "♦": "04eve40",
   "!": "4444404",
   '"': "aaa0000",
   "#": "aavaava",

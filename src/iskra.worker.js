@@ -6,13 +6,20 @@ const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
 
 function frame(done, error = "") {
   const cells = new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64);
+  const count = cpu.take_print();
   postMessage({
+    paper: count
+      ? new Uint8Array(cpu.memory.buffer, cpu.print_data(), count)
+      : null,
     cells,
     width: cpu.width(),
     height: cpu.height(),
     x: cpu.x(),
     y: cpu.y(),
     done,
+    polling: done && cpu.pc() === 0x1f3b,
+    position: cpu.tape_position(),
+    length: cpu.tape_size(),
     error,
   });
 }
@@ -28,6 +35,13 @@ self.onmessage = async ({ data }) => {
     if (data.module) {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
+      if (cpu.configure(data.kib)) throw Error("Invalid memory size");
+    }
+    if (data.tape) {
+      if (cpu.mount(data.tape.length)) throw Error("Invalid cassette size");
+      new Uint8Array(cpu.memory.buffer, cpu.tape_data(), data.tape.length).set(
+        data.tape,
+      );
     }
     const input = data.reset ? ["power", ...data.contacts] : data.contacts;
     let last = performance.now();
@@ -63,6 +77,16 @@ self.onmessage = async ({ data }) => {
           break;
         }
       }
+    }
+    if (data.save) {
+      const bytes = new Uint8Array(
+        cpu.memory.buffer,
+        cpu.tape_data(),
+        cpu.tape_size(),
+      );
+      if (bytes.length < 512 || bytes[0] !== 1 || bytes.at(-256) !== 0x1c)
+        return frame(true, "No complete program to save.");
+      postMessage({ download: bytes });
     }
     frame(true);
   } catch (error) {

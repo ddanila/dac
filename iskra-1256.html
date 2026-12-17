@@ -16,7 +16,10 @@
     <main>
       <div class="title">
         <h1>Iskra-1256</h1>
-        <p>USSR &nbsp; / &nbsp; 1982 reference &nbsp; / &nbsp; 4 KiB RAM</p>
+        <p>
+          USSR &nbsp; / &nbsp; 1982 reference &nbsp; / &nbsp;
+          <span id="memory">4</span> KiB RAM
+        </p>
       </div>
       <div class="bench">
         <section class="machine" aria-label="Iskra computer">
@@ -65,6 +68,33 @@
             <button id="zoom" aria-pressed="false">Magnify keys</button>
             <button id="restart">↻ Cold restart</button>
           </div>
+          <div id="island" hidden>
+            <div class="directions" aria-label="Treasure Island controls"></div>
+            <div>
+              <strong>Остров сокровищ</strong>
+              <p>
+                Use 1–9 or the arrow keys. Each press advances one turn. 5 stops
+                movement.
+              </p>
+              <label
+                ><input id="cruise" type="checkbox" /> Keep moving
+                automatically</label
+              >
+            </div>
+          </div>
+          <details id="printer">
+            <summary>
+              Printer · device 12 <span id="paper-state"></span>
+            </summary>
+            <pre id="paper" tabindex="0" aria-label="Printer output"></pre>
+            <button id="save-paper" disabled>Download text</button>
+            <button id="clear-paper" disabled>Clear paper</button>
+            <p>
+              Use <code>СЕЛЕКТ(3,12,136)</code> for paper and
+              <code>СЕЛЕКТ(3,5,64)</code> for the CRT. The last 64 KiB of text
+              stay here until you clear them or leave the page.
+            </p>
+          </details>
           <details class="reader">
             <summary>Large text display</summary>
             <pre id="large"></pre>
@@ -169,6 +199,63 @@
               </button>
             </details>
           </section>
+          <section>
+            <h2>Memory &amp; cassette</h2>
+            <label for="ram">RAM on next cold start</label>
+            <select id="ram">
+              <option value="4">4 KiB · original</option>
+              <option value="8">8 KiB</option>
+              <option value="16">16 KiB</option>
+              <option value="32">32 KiB</option>
+              <option value="48">48 KiB</option>
+              <option value="64">64 KiB</option>
+            </select>
+            <details id="cassette">
+              <summary>005-33 · logical tape</summary>
+              <p>
+                <a href="./iskra-1256/island.tap" download
+                  >Download the Treasure Island demo tape</a
+                >. Recorded by the emulator from the magazine listing. Enter 123
+                when prompted after RUN.
+              </p>
+              <p>
+                Save the program in RAM to a new local file. Loading a file cold
+                starts the machine and reads the first program. Press RUN to
+                start it.
+              </p>
+              <button id="save-tape" disabled>Save program to .tap</button>
+              <label for="tape">Load program from .tap</label>
+              <input id="tape" type="file" accept=".tap,.bin" disabled />
+              <p id="zones"></p>
+              <p>
+                Experimental 256-byte zones, up to 1 MiB. Use decoded Iskra
+                images only. Audio and numeric data files are unsupported. Cold
+                starts discard the mounted copy.
+              </p>
+            </details>
+          </section>
+          <section>
+            <h2>Printer study · 1987</h2>
+            <p>
+              РД 31.33.10-87 models wind loads on mooring lines. Run 359
+              statements with 64 KiB and watch device 12 print the ship
+              particulars.
+            </p>
+            <p>
+              <strong>Partial restoration.</strong> Trial inputs produce an
+              elongation warning where Figure 4 gives a solution. For historical
+              study only.
+            </p>
+            <button id="mooring" disabled>
+              Restart &amp; run printer study
+            </button>
+            <p>
+              <a
+                href="https://github.com/ddanila/iskra-1256/tree/main/examples/mooring"
+                >Listing, assumptions &amp; corrections ↗</a
+              >
+            </p>
+          </section>
         </aside>
       </div>
       <p id="guide" role="status"></p>
@@ -206,7 +293,8 @@
               href="https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=3"
               >5×7 dot matrix</a
             >
-            uses hand-drawn glyphs. The cassette is decorative. The
+            uses hand-drawn glyphs. The cassette interface uses logical blocks
+            and instantaneous transport. The
             <a href="https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
               >1982 museum machine</a
             >

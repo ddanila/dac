@@ -20,6 +20,8 @@ const meaning = {
   31: "Index outside the byte range.",
   32: "Check the string length. Empty strings are rejected.",
   33: "Check nested subroutine calls.",
+  44: "The selected device is unavailable.",
+  46: "Check the selected device and cassette position.",
   37: "Input ended without the required delimiter.",
 };
 function guide() {
@@ -81,13 +83,55 @@ function setBusy(busy, error = "") {
     el("run-draft").disabled =
     inputs.disabled =
     el("restore").disabled =
+    el("mooring").disabled =
+    el("tape").disabled =
+    el("save-tape").disabled =
     el("manual").disabled =
     program.disabled =
     el("play").disabled =
       busy || !machine || !module;
 }
 
-function render({ cells, width, height, x, y, error, done }) {
+function render({
+  cells,
+  width,
+  height,
+  x,
+  y,
+  error,
+  done,
+  polling,
+  position,
+  length,
+  download,
+  paper,
+}) {
+  if (paper) {
+    const view = el("paper");
+    const follow = view.scrollTop + view.clientHeight >= view.scrollHeight - 4;
+    const text = Array.from(paper, (b) =>
+      b === 13 ? "" : b === 12 ? "\n\n" : machine.glyphs[b],
+    ).join("");
+    view.textContent = (view.textContent + text).slice(-65536);
+    el("paper-state").textContent = "· output";
+    el("save-paper").disabled = el("clear-paper").disabled = false;
+    if (follow) view.scrollTop = view.scrollHeight;
+  }
+  if (download) {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([download]));
+    link.download = "iskra-1256.tap";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    return;
+  }
+  if (done) {
+    el("zones").textContent = length
+      ? "Zone position " + position / 256 + " of " + length / 256
+      : "Blank tape";
+    el("island").hidden = !polling || !!error;
+    if (!polling || error) el("cruise").checked = false;
+  }
   if (cells) {
     const rows = [];
     for (let r = 0; r < height; r++) {
@@ -131,7 +175,10 @@ function render({ cells, width, height, x, y, error, done }) {
   }
 }
 
-function power(contacts = [], manual = false) {
+function power(contacts = [], manual = false, tape) {
+  el("island").hidden = true;
+  el("cruise").checked = false;
+  el("memory").textContent = el("ram").value;
   sweep = manual ? 0 : null;
   guide();
   el("diagnostic").textContent = "";
@@ -147,7 +194,13 @@ function power(contacts = [], manual = false) {
   worker.onmessage = (event) => render(event.data);
   worker.onerror = () =>
     setBusy(false, "Could not run the machine. Try a cold restart.");
-  worker.postMessage({ module, reset: true, contacts });
+  worker.postMessage({
+    module,
+    reset: true,
+    contacts,
+    kib: Number(el("ram").value),
+    tape,
+  });
 }
 
 // Match the native console's longest key legend, except inside quotes.
@@ -295,6 +348,85 @@ function press(sw, lower) {
   setBusy(true);
   worker.postMessage({ contacts });
 }
+function steer(digit) {
+  if (el("island").hidden || el("state").dataset.mode !== "ready") return;
+  press(Number(digit) + 1, false);
+}
+for (const [i, symbol] of Array.from("↖↑↗←■→↙↓↘").entries()) {
+  const button = document.createElement("button");
+  const digit = "789456123"[i];
+  button.textContent = digit + " " + symbol;
+  button.onclick = () => steer(digit);
+  document.querySelector(".directions").append(button);
+}
+document.addEventListener("keydown", (event) => {
+  if (
+    el("island").hidden ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.target.matches("input,textarea,select")
+  )
+    return;
+  const digit =
+    { ArrowUp: 8, ArrowLeft: 4, ArrowRight: 6, ArrowDown: 2 }[event.key] ||
+    (/^[1-9]$/.test(event.key) && event.key);
+  if (digit) {
+    event.preventDefault();
+    steer(digit);
+  }
+});
+setInterval(() => {
+  if (el("cruise").checked && !document.hidden) steer(0);
+}, 400);
+el("save-tape").onclick = () => {
+  if (el("controls").disabled || !currentRow.startsWith(":")) {
+    el("message").textContent =
+      "Save at the colon prompt after entering program lines.";
+    return;
+  }
+  setBusy(true);
+  worker.postMessage({
+    save: true,
+    tape: new Uint8Array(),
+    contacts: encode("ВЫВОДП(,)"),
+  });
+};
+el("tape").onchange = async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size < 512 || file.size % 256 || file.size > 1048576)
+      throw Error("Choose a complete Iskra program in 256-byte zones.");
+    const tape = new Uint8Array(await file.arrayBuffer());
+    if (tape[0] !== 1 || !tape.some((v, i) => i % 256 === 0 && v === 28))
+      throw Error("Missing Iskra program header or closing zone.");
+    power(encode("ВВОДП(,)"), false, tape);
+  } catch (error) {
+    el("message").textContent = error.message;
+  }
+};
+el("save-paper").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([el("paper").textContent], { type: "text/plain;charset=utf-8" }),
+  );
+  link.download = "iskra-print.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+el("clear-paper").onclick = () => {
+  el("paper").textContent = el("paper-state").textContent = "";
+  el("save-paper").disabled = el("clear-paper").disabled = true;
+};
+el("mooring").onclick = () => {
+  const contacts = sessionContacts(machine.mooring, false);
+  el("ram").value = "64";
+  el("printer").open = true;
+  power(contacts);
+  el("printer").scrollIntoView({ block: "center" });
+};
 el("restart").onclick = () => power();
 el("list").onclick = () => send("LIST");
 el("example").onclick = () => send("372*123⇒A00");
@@ -355,6 +487,7 @@ program.onchange = () => {
   el("manual").hidden = id !== "factory-keyboard";
   const note =
     {
+      "factory-07": " The reported size follows your RAM selection.",
       "library-09": " The replay presses ОСТАН after ten values.",
       "library-11":
         " The printed listing may contain a variable typo. Try a second input at the question mark.",

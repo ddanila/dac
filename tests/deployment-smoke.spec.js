@@ -142,7 +142,7 @@ test('Iskra replays a pasted listing and validates it before clearing RAM', asyn
 test('Iskra identifies restored sessions and runs their reviewed examples', async ({page}) => {
   await page.goto('/iskra-1256.html');
   const program = page.locator('#program');
-  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(3);
+  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(4);
   for (const [id, source, note, result] of [
     ['workbook-error', /djvu.online/, 'А20', /12\.570[\s\S]*0\.056[\s\S]*0\.45/],
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
@@ -157,4 +157,38 @@ test('Iskra identifies restored sessions and runs their reviewed examples', asyn
   }
   await program.selectOption('library-03');
   await expect(page.locator('#restoration')).toBeHidden();
+});
+
+test('Iskra boots expanded RAM, reloads a program tape and steers Treasure Island', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  await page.selectOption('#ram', '64');
+  await page.selectOption('#program', 'factory-07');
+  await page.click('#play');
+  await expect(page.locator('#screen')).toContainText('64 KБAЙT');
+  await page.click('#cassette summary');
+  const download = page.waitForEvent('download');
+  await page.click('#save-tape');
+  await page.locator('#tape').setInputFiles(await (await download).path());
+  await expect(page.locator('#zones')).toContainText('Zone position');
+  await page.fill('#line', 'RUN');
+  await page.press('#line', 'Enter');
+  await expect(page.locator('#screen')).toContainText('64 KБAЙT');
+  await page.selectOption('#ram', '4');
+  await page.selectOption('#program', 'treasure-island');
+  await page.click('#play');
+  await expect(page.locator('#island')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#screen')).toHaveText(/^\.\*/s);
+});
+
+test('Iskra prints independently of the CRT and clears paper', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  await page.click('#printer summary');
+  await page.click('#workbench summary');
+  await page.fill('#draft', 'СЕЛЕКТ(3,12,136)\nПЕЧАТЬ("ABC",)\nСЕЛЕКТ(3,5,64)\nПЕЧАТЬ("CRT",)');
+  await page.click('#run-draft');
+  await expect(page.locator('#paper')).toHaveText('ABC');
+  await expect(page.locator('#screen')).toContainText('CRT');
+  await page.click('#clear-paper');
+  await expect(page.locator('#paper')).toBeEmpty();
 });

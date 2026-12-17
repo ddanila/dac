@@ -736,3 +736,52 @@ summary {
 #run-draft {
   margin-top: 10px;
 }
+#island {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#island > div + div {
+  flex: 1 1 158px;
+  font-size: 14px;
+}
+.directions {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  gap: 4px;
+}
+.directions button {
+  height: 44px;
+  padding: 0;
+  font-size: 16px;
+}
+#cassette input {
+  max-width: 100%;
+}
+#cassette label {
+  display: block;
+  margin: 14px 0 6px;
+}
+#printer {
+  margin: 14px 0;
+}
+#paper {
+  min-height: 70px;
+  max-height: 270px;
+  max-width: 100%;
+  overflow: auto;
+  color: #18222a;
+  background: repeating-linear-gradient(#f6f1dc 0 20px, #e6ebd9 20px 40px);
+  padding: 12px;
+  font: 14px/20px monospace;
+  white-space: pre;
+}
+#paper:empty::after {
+  content: "Ready";
+  color: #596158;
+}
+#printer button {
+  padding: 6px 10px;
+}
