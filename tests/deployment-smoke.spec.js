@@ -614,3 +614,30 @@ test('Iskra firmware explorer links both source trees, probes and debugger', asy
   await expect(page.locator('#lab-error')).toBeEmpty();
   await expect(page.locator('#screen')).toHaveText(':');
 });
+
+test('Iskra named helpers expose the observed caller, net changes and unresolved slots', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=1E90#machine-code');
+  const panel = page.locator('#lab-research');
+  const article = panel.locator('article');
+  await expect(article.locator('h3')).toContainText('initialize_program_cursor');
+  await expect(panel.locator('.fw-summary')).toContainText('942 entry points');
+  await expect(article).toContainText('reconstructed code at $23E3');
+  await article.getByText(/Returning calls/).click();
+  await expect(article).toContainText('Net changes');
+  await expect(article).toContainText('$01C1 initialize_program_and_prompt');
+  await page.getByLabel('Search firmware').fill('binary_to_packed_decimal');
+  await panel.locator('.fw-list button').filter({hasText:'$1A50'}).first().click();
+  await expect(article).toContainText('$2912');
+  await panel.locator('.fw-summary').getByText(/22F1/).click();
+  await expect(article).toContainText('Missing transfer-count branch');
+  await page.getByLabel('Search firmware').fill('2A2B');
+  await panel.locator('.fw-list button').first().click();
+  await expect(article).toContainText('index $04');
+  await page.getByLabel('Firmware image').selectOption('trainer');
+  await expect(panel.locator('.fw-summary')).toContainText('691 entry points');
+  await page.getByLabel('Search firmware').fill('20A2');
+  await panel.locator('.fw-list').getByText('$20A2 copy_pointer').click();
+  await expect(article).toContainText('high selector pair');
+  await expect(article.locator('pre').first()).toContainText('source_pair');
+  await expect(page.locator('#screen')).toHaveText(':');
+});

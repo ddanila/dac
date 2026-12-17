@@ -34,6 +34,7 @@ export function explore(root, fetchImage, inspect) {
  <select aria-label="Recorded session"></select>
  <input type="search" aria-label="Search firmware" placeholder="0914, ПЕЧАТЬ, BCDSUB, RAM 004E">
  </div>
+ <div class="fw-summary"></div>
  <div role="status"></div>
  <div class="fw-grid"><div><div class="fw-results"></div><div class="fw-list"></div></div><article></article></div>
  <details><summary>ROM pages and RAM variables</summary><div class="fw-map"></div></details>
@@ -77,6 +78,7 @@ export function explore(root, fetchImage, inspect) {
     selected = pc;
     article.replaceChildren();
     const r = data.records[pc],
+      block = data.blocks[pc],
       [f, line] = data.loc[pc];
     const bar = node("div", "");
     bar.className = "lab-bar";
@@ -135,6 +137,23 @@ export function explore(root, fetchImage, inspect) {
             " paired returns",
         ),
       );
+    if (block)
+      article.append(
+        node(
+          "p",
+          block.evidence + " · " + Object.keys(block.hits).length + " sessions",
+        ),
+      );
+    if (r?.contract) article.append(node("p", r.contract));
+    if (r?.acc)
+      article.append(
+        node(
+          "small",
+          "Observed entry ACC · $" +
+            hex(r.acc[0], 2) +
+            (r.acc[0] === r.acc[1] ? "" : " to $" + hex(r.acc[1], 2)),
+        ),
+      );
     const text = node("pre", "");
     text.className = "fw-code";
     for (
@@ -148,7 +167,18 @@ export function explore(root, fetchImage, inspect) {
     }
     article.append(text);
     related("Transfers", data.edges[pc]);
-    related("Incoming", r?.sources);
+    related("Incoming", (r || block)?.sources);
+    for (const [src, selector, value] of data.readers[pc] || []) {
+      const row = node("div", "Table reader ");
+      row.append(
+        goto(src),
+        " · index $" +
+          hex(selector, 2) +
+          " → $" +
+          hex(value, value > 255 ? 4 : 2),
+      );
+      article.append(row);
+    }
     related("Calls", r?.calls);
     related("Exits", r?.exits);
     related("Returns", r?.returns);
@@ -175,6 +205,16 @@ export function explore(root, fetchImage, inspect) {
         ),
       );
     }
+    if (block && session.value)
+      article.append(
+        node(
+          "p",
+          data.sessions[session.value].name +
+            " · " +
+            (block.hits[session.value] || 0) +
+            " visits",
+        ),
+      );
     if (!r) return;
     for (const [tag, values] of [
       ["Read", r.reads],
@@ -218,12 +258,101 @@ export function explore(root, fetchImage, inspect) {
         "Table slots",
         r.tables.map(([a]) => a),
       );
-    if (r.sample) {
-      const [s, ret, input, output] = r.sample;
-      article.append(
-        node("p", data.sessions[s].name + " · paired return at $" + hex(ret)),
-        node("code", state(input) + " → " + state(output)),
+    if (r.invocations.length) {
+      const samples = node("details", "");
+      samples.append(
+        node(
+          "summary",
+          "Returning calls · " + r.invocations.length + " caller samples",
+        ),
       );
+      const select = node("select", "");
+      select.setAttribute("aria-label", "Recorded caller");
+      const info = node("div", "");
+      for (const [i, caller] of r.invocations)
+        select.add(
+          new Option("$" + hex(caller) + " · " + data.sessions[i].name),
+        );
+      const display = () => {
+        const [
+          ,
+          caller,
+          ret,
+          input,
+          output,
+          device,
+          end,
+          commands,
+          last,
+          steps,
+          total,
+          changes,
+        ] = r.invocations[select.selectedIndex];
+        info.replaceChildren(
+          "From ",
+          goto(caller),
+          " via RET ",
+          goto(ret),
+          " · " + steps + " instructions",
+        );
+        info.append(node("p", state(input) + " → " + state(output)));
+        if (commands)
+          info.append(
+            node(
+              "p",
+              "Device " +
+                device +
+                " → " +
+                end +
+                " · " +
+                commands +
+                " commands · last " +
+                (last >> 8) +
+                "/" +
+                (last & 255),
+            ),
+          );
+        info.append(
+          node(
+            "p",
+            "Net changes including nested calls · " +
+              changes.length +
+              " of " +
+              total +
+              " bytes",
+          ),
+        );
+        if (total)
+          info.append(
+            node(
+              "pre",
+              changes
+                .map(([address, before, after]) => {
+                  const register =
+                    address >= 24 && address < 48
+                      ? (address < 32 ? "A" : "B") +
+                        hex(address - (address < 32 ? 24 : 32), 1)
+                      : "";
+                  const name = data.variables[address] || register;
+                  return (
+                    "$" +
+                    hex(address) +
+                    "  " +
+                    hex(before, 2) +
+                    " → " +
+                    hex(after, 2) +
+                    "  " +
+                    name
+                  );
+                })
+                .join("\n"),
+            ),
+          );
+      };
+      select.onchange = display;
+      display();
+      samples.append(select, info);
+      article.append(samples);
     }
     const hits = Object.entries(r.hits);
     if (hits.length) {
@@ -252,7 +381,12 @@ export function explore(root, fetchImage, inspect) {
     list.replaceChildren();
     if (ram && parseInt(ram[1], 16) < 4096)
       list.append(watch(parseInt(ram[1], 16)));
-    if (direct !== null && direct < 16384 && !data.records[direct])
+    if (
+      direct !== null &&
+      direct < 16384 &&
+      !data.records[direct] &&
+      !data.blocks[direct]
+    )
       list.append(goto(direct));
     let count = 0;
     for (const [pc, record, index] of items) {
@@ -273,7 +407,19 @@ export function explore(root, fetchImage, inspect) {
       list.append(b);
       count++;
     }
-    $(".fw-results").textContent = count + " entries · muted entries untraced";
+    if (q && !ram) {
+      for (const [key, record] of Object.entries(data.blocks)) {
+        const pc = +key;
+        if (!title(pc).toUpperCase().includes(q)) continue;
+        if (module.value && data.loc[pc][0] !== +module.value) continue;
+        if (session.value && !(session.value in record.hits)) continue;
+        const b = goto(pc);
+        if (!Object.keys(record.hits).length) b.className = "fw-static";
+        list.append(b);
+        count++;
+      }
+    }
+    $(".fw-results").textContent = count + " matches · muted entries untraced";
   }
   async function open(id, pc = 0) {
     const request = ++token;
@@ -294,10 +440,35 @@ export function explore(root, fetchImage, inspect) {
         "https://github.com/ddanila/iskra-1256/blob/" +
         data.research +
         "/firmware/README.md";
+      const { entries, unknown } = data.review;
+      const summary = $(".fw-summary");
+      summary.replaceChildren(
+        node(
+          "p",
+          Object.values(entries).reduce((a, b) => a + b, 0) +
+            " entry points · " +
+            entries.annotated +
+            " annotated · " +
+            entries.operation +
+            " named by operation · " +
+            entries.selector +
+            " named by selector · " +
+            entries.unresolved +
+            " unresolved",
+        ),
+      );
+      summary.append("Open questions ");
+      for (const key of Object.keys(unknown)) {
+        const b = goto(+key);
+        b.title = unknown[key];
+        summary.append(b);
+      }
       items = Object.entries(data.records).map(([key, r]) => [
         +key,
         r,
-        [title(key), r.evidence, ...r.body.map(view)].join(" ").toUpperCase(),
+        [title(key), r.evidence, r.contract, ...r.body.map(view)]
+          .join(" ")
+          .toUpperCase(),
       ]);
       module.replaceChildren(new Option("All modules", ""));
       files.forEach((f, i) => {

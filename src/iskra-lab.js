@@ -364,7 +364,12 @@ export function mount(root, module, machine, asset) {
           const info = el("refs");
           info.replaceChildren();
           if (s.at) info.append(jump("Definition · " + where(s.at), s.at));
-          else info.append(jump(s.evidence, { address: s.value }));
+          else
+            info.append(
+              jump(s.evidence || "Inspect $" + hex(s.value), {
+                address: s.value,
+              }),
+            );
           for (const ref of (shown.xref[s.name] || []).slice(0, 100))
             info.append(jump("Use · " + where(ref), ref));
           if (s.type === "label" && !dirty()) {

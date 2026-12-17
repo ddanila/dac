@@ -205,7 +205,7 @@ self.onmessage = ({ data: d }) => {
       );
       const xref = result.xref;
       for (const s of defs)
-        if (s.evidence)
+        if (s.type === "label" && !s.at)
           xref[s.name] = listing.references
             .filter((r) => r.target === s.value)
             .map((r) => ({ address: r.pc }));
