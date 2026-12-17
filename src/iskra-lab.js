@@ -1,0 +1,332 @@
+import { draw } from "./iskra-display.js";
+import "./iskra-lab.css";
+
+const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
+function save(name, value) {
+  const link = document.createElement("a");
+  link.download = name;
+  link.href = URL.createObjectURL(new Blob([value]));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+export function mount(root, module, machine) {
+  root.innerHTML = `
+    <p>Run a separate 4 KiB machine. Edits stay here until you reload the page. The exhibit above keeps its own ROM and RAM.</p>
+    <div class="lab-grid">
+      <section>
+        <label>Example<select id="lab-example"></select></label>
+        <label>ROM<select id="lab-mode">
+          <option value="standalone">Standalone · empty ROM</option>
+          <option value="stock">П7 · read only</option>
+          <option value="trainer">П10 + П9 · read only</option>
+          <option value="overlay">П7 · temporary overlay</option>
+          <option value="trainer-overlay">П10 + П9 · temporary overlay</option>
+        </select></label>
+        <textarea id="lab-source" aria-label="Assembly source" wrap="off" spellcheck="false"></textarea>
+        <div class="lab-bar">
+          <button id="lab-load">Assemble &amp; load</button>
+          <label><input id="lab-wrap" type="checkbox"> Wrap at FF</label>
+          <button id="lab-import">Open .asm</button><input id="lab-file" type="file" hidden>
+          <button id="lab-save">Save .asm</button>
+        </div>
+        <div id="lab-error" role="alert"></div>
+        <p id="lab-dirty"></p>
+        <details><summary>Assembly reference &amp; symbols</summary>
+          <p>Start at $0000. Use $ for hex, 0o for octal and a semicolon for comments. CALL checks the bank, CALL13 encodes the low 13 bits. Branch labels must share a page.</p>
+          <a target="_blank" rel="noopener" href="https://github.com/ddanila/iskra-1256/blob/main/docs/assembly.md">Source guide ↗</a>
+          <pre id="lab-symbols"></pre>
+        </details>
+      </section>
+      <section>
+        <div class="lab-bar">
+          <button id="lab-step">Step</button><button id="lab-run">Run</button>
+          <button id="lab-pause">Pause</button><button id="lab-reset">Reset</button>
+        </div>
+        <p id="lab-status" role="status">Starting…</p>
+        <label>Break before · hex or symbol<input id="lab-break" placeholder="0003, DONE"></label>
+        <pre id="lab-registers"></pre>
+        <div id="lab-code"></div>
+        <p id="lab-location"></p>
+        <pre id="lab-stack"></pre>
+      </section>
+      <section>
+        <canvas id="lab-screen" width="1536" height="576" aria-label="Lab CRT"></canvas>
+        <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button></div>
+        <h3>Memory</h3>
+        <div class="lab-bar">
+          <select id="lab-space" aria-label="Memory space"><option>RAM</option><option>ROM</option></select>
+          <input id="lab-address" aria-label="Hex memory address" value="0000" maxlength="4">
+          <select id="lab-format" aria-label="Display format"><option>Hex</option><option>Octal</option><option>Characters</option></select>
+        </div>
+        <pre id="lab-memory"></pre>
+        <p>R retained · E experimental · U user · ? unknown</p>
+        <div class="lab-bar"><button id="lab-bin">Save ROM</button><button id="lab-mask">Save byte map</button></div>
+        <h3>Printer</h3><pre id="lab-paper"></pre>
+      </section>
+    </div>
+    <details><summary>Recent instructions · last 256 retired</summary><pre id="lab-trace"></pre></details>`;
+  const el = (name) => root.querySelector("#lab-" + name);
+  const worker = new Worker(new URL("./iskra-lab.worker.js", import.meta.url), {
+    type: "module",
+  });
+  const source = el("source"),
+    mode = el("mode"),
+    bp = el("break");
+  let loaded,
+    pending,
+    symbols = {},
+    rom,
+    kind,
+    current;
+  const stock = () => ["stock", "trainer"].includes(mode.value);
+  const snapshot = () => ({
+    source: stock() ? "" : source.value,
+    name: mode.value,
+    wrap: el("wrap").checked,
+  });
+  const dirty = () =>
+    !loaded || JSON.stringify(snapshot()) !== JSON.stringify(loaded);
+  const error = (text) => (el("error").textContent = text);
+
+  function update() {
+    source.hidden = stock();
+    el("load").textContent = stock() ? "Load firmware" : "Assemble & load";
+    el("dirty").textContent = dirty()
+      ? "Changes pending. Debug controls use the last loaded ROM."
+      : "";
+    for (const id of ["run", "step", "reset", "bin", "mask", "send"])
+      el(id).disabled =
+        !loaded ||
+        !!pending ||
+        current?.running ||
+        (id === "send" && !current?.state[12]);
+    el("pause").disabled = !current?.running;
+    el("load").disabled = !!pending || current?.running;
+    bp.disabled = !!current?.running;
+  }
+
+  function load(first = false) {
+    pending = snapshot();
+    error("");
+    update();
+    worker.postMessage({
+      action: "load",
+      module: first ? module : undefined,
+      ...pending,
+      mode: stock() ? 1 : mode.value === "standalone" ? 0 : 2,
+      trainer: mode.value.startsWith("trainer"),
+    });
+  }
+  const breakpointWords = () =>
+    bp.value
+      .toUpperCase()
+      .split(/[\s,]+/)
+      .filter(Boolean);
+  function resolve(word) {
+    if (Object.hasOwn(symbols, word)) return symbols[word];
+    return /^\$?[0-9A-F]{1,4}$/.test(word)
+      ? parseInt(word.replace("$", ""), 16)
+      : NaN;
+  }
+  function markBreakpoints() {
+    const addresses = new Set(breakpointWords().map(resolve));
+    for (const b of el("code").children)
+      b.setAttribute(
+        "aria-pressed",
+        String(addresses.has(Number(b.dataset.address))),
+      );
+  }
+  bp.oninput = markBreakpoints;
+  function send(action) {
+    error("");
+    const breaks = [];
+    if (action === "run" || action === "key") {
+      for (const word of breakpointWords()) {
+        const addr = resolve(word);
+        if (!(addr >= 0 && addr < 16384))
+          return error("Invalid breakpoint · " + word);
+        breaks.push(addr);
+      }
+    }
+    worker.postMessage({ action, breaks, key: Number(el("key").value) });
+  }
+
+  function memory() {
+    if (!current) return;
+    const isRom = el("space").value === "ROM",
+      data = isRom ? rom : current.ram;
+    const addr = el("address").value,
+      start = parseInt(addr, 16);
+    const out = el("memory");
+    if (!/^[a-f\d]{1,4}$/i.test(addr) || start >= data.length) {
+      out.textContent = "Range 0000–" + hex(data.length - 1);
+      return;
+    }
+    const rows = [];
+    for (let i = start; i < Math.min(start + 64, data.length); i += 8) {
+      const chunk = data.slice(i, i + 8);
+      const values = Array.from(chunk, (v, j) => {
+        if (isRom && !kind[i + j]) return "??";
+        return el("format").value === "Octal"
+          ? v.toString(8).padStart(3, "0")
+          : el("format").value === "Characters"
+            ? machine.glyphs[v] || "·"
+            : hex(v, 2);
+      });
+      rows.push(
+        hex(i) +
+          "  " +
+          values.join(" ") +
+          (isRom
+            ? "  " + Array.from(chunk, (_, j) => "?REU"[kind[i + j]]).join("")
+            : ""),
+      );
+    }
+    out.textContent = rows.join("\n");
+  }
+
+  function frame(d) {
+    const s = d.state;
+    el("status").textContent =
+      loaded.name +
+      " · " +
+      d.reason +
+      " · " +
+      d.count.toLocaleString() +
+      " retired";
+    el("registers").textContent = [
+      "PC",
+      "ACC",
+      "W1",
+      "W2",
+      "BANK",
+      "PAGE",
+      "ADDR",
+      "SP",
+      "DEV",
+      "IN",
+      "OUT",
+    ]
+      .map(
+        (k, i) =>
+          (i === 4 || i === 8 ? "\n" : "") +
+          k +
+          " " +
+          hex(s[i], [0, 4, 6].includes(i) ? 4 : 2),
+      )
+      .join(" ");
+    el("stack").textContent =
+      "Return stack\n" +
+      Array.from(
+        s.slice(16),
+        (v, i) =>
+          (i && i % 4 === 0 ? "\n" : "") +
+          (s[7] === i ? "▶" : " ") +
+          (s[11] & (1 << i) ? hex(v) : "----"),
+      ).join(" ");
+    el("code").replaceChildren(
+      ...d.code.map(({ at, text, kind, line }, i) => {
+        const b = document.createElement("button");
+        b.textContent = (i ? "  " : "▶ ") + "?REU"[kind] + " " + text;
+        b.title = "Toggle breakpoint" + (line ? " · line " + line : "");
+        b.disabled = d.running;
+        b.dataset.address = at;
+        b.onclick = () => {
+          const words = breakpointWords();
+          const list = words.filter((word) => resolve(word) !== at);
+          if (list.length === words.length) list.push(hex(at));
+          bp.value = list.join(", ");
+          markBreakpoints();
+        };
+        return b;
+      }),
+    );
+    markBreakpoints();
+    const line = d.code[0]?.line;
+    el("location").textContent = line
+      ? "Line " + line + " · " + loaded.source.split("\n")[line - 1]
+      : "Select an instruction to toggle a breakpoint.";
+    if (line && !dirty() && !d.running && document.activeElement !== source) {
+      const rows = source.value.split("\n");
+      const start =
+        rows.slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+      source.setSelectionRange(start, start + rows[line - 1].length);
+      source.scrollTop = Math.max(0, (line - 5) * 20);
+    }
+    draw(el("screen"), d.raster, d.width);
+    el("paper").textContent = (
+      el("paper").textContent +
+      Array.from(d.paper, (b) =>
+        b === 13 ? "" : b === 12 ? "\n\n" : machine.glyphs[b],
+      ).join("")
+    ).slice(-65536);
+    const trace = el("trace");
+    trace.textContent = d.trace.join("\n");
+    trace.scrollTop = trace.scrollHeight;
+    memory();
+    update();
+  }
+
+  worker.onerror = (e) => error(e.message);
+  worker.onmessage = ({ data: d }) => {
+    if (d.error) {
+      pending = null;
+      error(d.error);
+      update();
+      return;
+    }
+    current = d;
+    if (d.loaded) {
+      loaded = pending;
+      pending = null;
+      ({ symbols, rom, kind } = d);
+      bp.value = Object.hasOwn(symbols, "DONE") ? "DONE" : "";
+      el("symbols").textContent = Object.entries(symbols)
+        .map(([k, v]) => k + " = $" + hex(v))
+        .join("\n");
+      const keys = loaded.name.startsWith("trainer")
+        ? machine.trainer.keys
+        : machine.keys;
+      el("key").replaceChildren(
+        ...Object.entries(keys).map(
+          ([k, v]) => new Option(k + " · " + hex(v, 2), v),
+        ),
+      );
+    }
+    if (d.loaded || d.reason === "Reset") el("paper").textContent = "";
+    frame(d);
+  };
+  for (const id of ["run", "pause", "step", "reset", "send"])
+    el(id).onclick = () => send(id === "send" ? "key" : id);
+  for (const id of ["space", "address", "format"]) el(id).oninput = memory;
+  for (const id of ["source", "mode", "wrap"]) el(id).oninput = update;
+  el("load").onclick = () => load();
+  el("bin").onclick = () => save("iskra.bin", rom);
+  el("mask").onclick = () => save("iskra.map", kind);
+  el("save").onclick = () => save("iskra.asm", source.value);
+  el("import").onclick = () => el("file").click();
+  el("file").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (f.size >= 1048576) return error("Source must be under 1 MiB");
+    if (stock()) mode.value = "standalone";
+    source.value = await f.text();
+    update();
+  };
+  const select = el("example");
+  for (const item of machine.assembly)
+    select.add(new Option(item.source.split("\n")[0].slice(2), item.id));
+  select.onchange = () => {
+    const item = machine.assembly[select.selectedIndex];
+    mode.value = item.mode;
+    source.value = item.source;
+    update();
+  };
+  select.selectedIndex = 2;
+  select.onchange();
+  load(true);
+  root.parentElement.addEventListener("toggle", () => {
+    if (!root.parentElement.open) send("pause");
+  });
+}

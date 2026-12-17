@@ -319,3 +319,40 @@ test('Iskra Д15 display test draws the published Ю at both sizes', async ({pag
   await page.locator('a[href$="bosgi.svg"]').click();
   await expect(page.locator('svg > g')).toHaveCount(96);
 });
+
+test('Iskra machine code lab keeps the exhibit isolated', async ({page}) => {
+  await page.goto('/iskra-1256.html#machine-code');
+  const status = page.locator('#lab-status');
+  const screen = page.locator('#screen');
+  await expect(screen).toHaveText(':');
+  await expect(status).toContainText('Loaded');
+  await page.click('#lab-step');
+  await expect(status).toContainText('1 retired');
+  await expect(page.locator('#lab-registers')).toContainText('ACC 05');
+  await page.click('#lab-run');
+  await expect(status).toContainText('Breakpoint');
+  await expect(page.locator('#lab-trace')).toContainText('RET');
+  expect(await page.locator('#lab-screen').evaluate(c =>
+    c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean))).toBe(true);
+  await page.fill('#lab-source','ADDI 256');
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-error')).toContainText('Line 1');
+  await page.click('#lab-reset');
+  await expect(page.locator('#lab-code')).toContainText('ADDI $05');
+  await page.fill('#lab-break','');
+  await page.click('#lab-run');
+  await expect(status).toContainText('Running');
+  await page.click('#lab-pause');
+  await expect(status).toContainText('Paused');
+  for (const mode of ['stock','trainer']) {
+    await page.selectOption('#lab-mode', mode);
+    await page.click('#lab-load');
+    await expect(status).toContainText(mode+' · Loaded');
+    await page.click('#lab-run');
+    await expect(status).toContainText('Waiting for a key');
+    await page.selectOption('#lab-key',{label:'1 · 01'});
+    await page.click('#lab-send');
+    await expect(status).toContainText('Waiting for a key');
+  }
+  await expect(screen).toHaveText(':');
+});

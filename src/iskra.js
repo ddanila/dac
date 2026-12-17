@@ -424,6 +424,7 @@ for (const [i, symbol] of Array.from("↖↑↗←■→↙↓↘").entries()) {
 }
 document.addEventListener("keydown", (event) => {
   if (
+    event.target.closest("#machine-code") ||
     el("island").hidden ||
     event.ctrlKey ||
     event.metaKey ||
@@ -650,6 +651,20 @@ async function load() {
   )
     throw Error("This Iskra build needs a newer emulator module");
   module = compiled;
+  const panel = el("machine-code");
+  const openLab = async () => {
+    if (!panel.open) return;
+    panel.removeEventListener("toggle", openLab);
+    try {
+      const { mount } = await import("./iskra-lab.js");
+      mount(el("lab"), module, machine);
+    } catch (error) {
+      el("lab").textContent = error.message;
+    }
+  };
+  panel.addEventListener("toggle", openLab);
+  if (location.hash === "#machine-code") panel.open = true;
+  openLab();
   el("limits").textContent =
     machine.experimental +
     " bytes are experimental. The machine stops if it needs any of the " +

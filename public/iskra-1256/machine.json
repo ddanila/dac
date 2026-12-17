@@ -1,11 +1,53 @@
 {
-  "research": "7e6f9e9387b4aeb3d209206540a48e7f23377e12",
-  "core": "4a634bcc40d8a9e4cd14de3677efcc9ba28859ec",
+  "research": "fbe7ef67a143a21ad6ec65325abf31eb39928c84",
+  "core": "d43077cd54e512f2710976f954f191e4c160d5ca",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
-  "sha256": "996932357427a78ea37199631276380b67fb51582bccc790f5cd8f8737882ff0",
+  "sha256": "4788ce3ae3a902731d361a747b3870c41f15e569f3d2ea80ef4d82dceb4030f3",
   "experimental": 455,
   "unresolved": 57,
+  "assembly": [
+    {
+      "id": "01-registers",
+      "source": "; Registers and carry\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI $FF\n    ST B0\n    ADD B0\n    ADDK 1\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "02-count",
+      "source": "; Count to ten\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\nloop:\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI 10\n    BNW1 loop\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "03-hello",
+      "source": "; Hello on device 5\n; Select the CRT, then send HELLO using command 9.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $48\n    CALL put\n    ADDI $45\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4F\n    CALL put\ndone: JMP done\n\nput:\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "04-glyphs",
+      "source": "; БОСГИ character chart\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $20\n    ST B0\nloop:\n    ADD B0\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI $80\n    BNW1 loop\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "05-bcd",
+      "source": "; Packed decimal\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI $59\n    ST [0]\n    ADDI $73\n    ST [16]\n    BCDADD\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "06-table",
+      "source": "; Lookup and dispatch\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI index\n    TABLE\n    DISPATCH 0\n    .byte first, second\nfirst:\n    ADDI 12\n    JMP done\nsecond:\n    ADDI 42\ndone: JMP done\nindex: .byte 1\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "07-bank",
+      "source": "; Cross-bank call\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL remote\ndone: JMP done\n.org $2100\nremote:\n    ADDI 42\n    RET\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "08-p7",
+      "source": "; Inspect the reconstructed П7 reset path\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n    ST A0\n    SUBK.ST 1\ndone: PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.org $216A\ncopy_tail:\n    ADD B6\n    ST A0\n    ADD BC\n    ST A4\n",
+      "mode": "overlay"
+    }
+  ],
   "keys": {
     "0": 0,
     "1": 1,
