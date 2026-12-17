@@ -737,6 +737,72 @@ function decimalReplay(traces) {
   return box;
 }
 
+function opcodeEvidence({ undocumented, decodeAudit }) {
+  const panel = document.createElement("section");
+  panel.id = "opcode-evidence";
+  panel.innerHTML = `
+    <h2>Undocumented opcodes</h2>
+    <p>Table 12 lists 244 instruction bytes. Six others share control signals with listed instructions. Six remain unresolved. Neither firmware executed any of these twelve bytes in the catalog runs.</p>
+    <label>Inspect a byte <select></select></label>
+    <div aria-live="polite">
+      <strong></strong>
+      <p class="trial"></p>
+      <p class="timing"></p>
+      <p class="handling"></p>
+    </div>
+    <details><summary>Firmware occurrences</summary>
+      <div class="roles"></div>
+      <p>Counts refer to known locations. Possible instruction addresses come from following both sides of branches and assuming calls return. Some lead into data.</p>
+    </details>
+    <details><summary>Edge trace at 12FF</summary>
+      <p>One trial with accumulator 01. Columns show edge, period and phase, ROM addresses, accumulator, W1/W2, stack pointer, bank, RAM page, raw M2/F and events. Flag values 1 and 2 mean low and high.</p>
+      <pre tabindex="0"></pre>
+    </details>`;
+  const select = panel.querySelector("select");
+  for (const code of Object.keys(undocumented).sort()) {
+    select.append(new Option(code.toUpperCase() + " · " + undocumented[code].description, code));
+  }
+  select.value = "38";
+  const update = () => {
+    const code = select.value;
+    const row = undocumented[code];
+    const label = code.toUpperCase();
+    const peer = row.peer?.toUpperCase();
+    panel.querySelector("strong").textContent = peer
+      ? `${label} shares the modeled controls of ${peer} (${row.description})`
+      : `${label} has no visible decoder output connection`;
+    const stops = row.cases - row.retired;
+    const exception = {
+      "33": "An unwritten stack slot stopped both probes.",
+      "38": "Two missing ROM reads stopped both probes. With ACC=FE the table reads the opcode itself, so 38 and 30 select different targets.",
+      "3d": "Invalid decimal input stopped both probes.",
+      "3e": "Invalid decimal input stopped both probes.",
+    }[code];
+    panel.querySelector(".trial").textContent = peer
+      ? `${row.retired} paired trials completed. ${exception || "All tested states agreed."}`
+      : `All ${stops} trials stopped before the first address increment. The timing model shows a common count pulse. We cannot confirm a no-op.`;
+    const [low, high] = row.projection.halfCycles;
+    panel.querySelector(".timing").textContent = high === null
+      ? `With signal 234 low, the timing circuit returned to its starting phase after ${low} half cycles. With it high, the circuit did not return within 96. Decimal correction timing remains open.`
+      : `The timing circuit returned to its starting phase after ${low} half cycles with signal 234 either high or low.`;
+    panel.querySelector(".handling").textContent = decodeAudit[code].handling === "trap"
+      ? "The playable CPU stops on this byte. The disassembler preserves it as .byte."
+      : "Experimental BANK remains enabled. The disassembler preserves it as .byte.";
+    panel.querySelector("pre").textContent = row.trace.join("\n");
+    const roles = panel.querySelector(".roles");
+    roles.replaceChildren();
+    for (const [image, r] of [["П7", row.rom.p7], ["П10 + П9", row.rom.trainer]]) {
+      const line = document.createElement("p");
+      line.textContent = `${image} · ${r.known} locations (${r.reconstructed} reconstructed), ${r.executed} instructions, ${r.operand} operands, ${r.lookup} table reads, ${r.unobserved} unobserved.` +
+        (r.possible.length ? " Possible addresses include " + r.possible.join(", ") + "." : "");
+      roles.append(line);
+    }
+  };
+  select.addEventListener("change", update);
+  update();
+  return panel;
+}
+
 function libraryComparison(results) {
   const panel = document.createElement("section");
   panel.id = "circuit-library";
@@ -895,7 +961,10 @@ function accuracyPanel() {
       const circuit = document.createElement("a");
       circuit.href = link.href.replace("accuracy.md", "circuit-boot.md");
       circuit.textContent = "Reproduce both circuit boots ↗";
-      sources.append(link, document.createElement("br"), circuit, document.createElement("br"), flags, document.createElement("br"), file);
+      const opcodes = document.createElement("a");
+      opcodes.href = link.href.replace("accuracy.md", "undocumented.md");
+      opcodes.textContent = "Decoder drawings and experiments ↗";
+      sources.append(link, document.createElement("br"), opcodes, document.createElement("br"), circuit, document.createElement("br"), flags, document.createElement("br"), file);
       content.replaceChildren(...notes.map(([title, text]) => {
         const block = document.createElement("div");
         const heading = document.createElement("h2");
@@ -904,7 +973,7 @@ function accuracyPanel() {
         body.textContent = text;
         block.append(heading, body);
         return block;
-      }), sources, libraryComparison(data.circuit.library), circuitBoot(data.circuit), decimalReplay(data.decimalTraces));
+      }), sources, libraryComparison(data.circuit.library), circuitBoot(data.circuit), opcodeEvidence(data), decimalReplay(data.decimalTraces));
     } catch {
       content.textContent = "No matching measurements are available for this build.";
       loading = false;

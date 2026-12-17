@@ -394,6 +394,20 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('1806');
   await expect(panel).toContainText('18F7');
   await expect(panel).toContainText('Undocumented opcode 39');
+  const opcodes = panel.locator('#opcode-evidence');
+  const select = opcodes.locator('select');
+  await expect(opcodes.locator('option')).toHaveCount(12);
+  await expect(opcodes).toContainText('38 and 30 select different targets');
+  await opcodes.locator('summary').first().click();
+  await opcodes.locator('summary').last().click();
+  for (const code of ['2a','2b','32','33','34','37','38','39','3a','3c','3d','3e']) {
+    await select.selectOption(code);
+    await expect(opcodes.locator('.roles')).toContainText('0 instructions');
+    await expect(opcodes.locator('pre')).toContainText('capture');
+    await expect(opcodes.locator('.handling')).toContainText(code === '39' ? 'Experimental BANK' : 'stops on this byte');
+    await expect(opcodes.locator('pre')).toContainText(['2a','2b','32','34','3a','3c'].includes(code) ? 'unresolved bus' : 'retire');
+  }
+  await expect(opcodes).toContainText('did not return within 96');
   const library = panel.locator('#circuit-library');
   await expect(library).toContainText('81 of 81 sessions matched across 210,104,124 instructions');
   await expect(library.locator('option')).toHaveCount(81);

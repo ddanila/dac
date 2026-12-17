@@ -884,6 +884,7 @@ summary {
   overflow-wrap: anywhere;
 }
 
+#opcode-evidence,
 #circuit-library,
 #circuit-boot {
   grid-column: 1 / -1;
@@ -891,6 +892,7 @@ summary {
   border-top: 1px solid var(--rule);
   padding-top: 18px;
 }
+#opcode-evidence select,
 #circuit-library select,
 #circuit-boot select {
   max-width: 100%;
@@ -908,11 +910,13 @@ summary {
   color: #b7efc7;
   font-size: 19px;
 }
+#opcode-evidence summary,
 #circuit-boot summary {
   margin: 10px 0;
   cursor: pointer;
 }
 .boot-scroll,
+#opcode-evidence pre,
 #circuit-boot pre {
   overflow: auto;
   max-height: 23rem;
