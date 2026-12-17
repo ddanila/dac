@@ -200,6 +200,8 @@ export function explore(root, data, digest) {
             3: "missing ROM byte",
             4: "unlisted opcode",
             5: "empty stack",
+            8: "invalid DISPATCH.38 page",
+            9: "invalid packed decimal digit",
           }[w.guard] || "unresolved operation"),
       );
     if (w.visible && (w.oldEvent || w.newEvent)) {

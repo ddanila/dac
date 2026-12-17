@@ -347,6 +347,18 @@ test('Iskra machine code lab keeps the exhibit isolated', async ({page}) => {
   await expect(status).toContainText('Running');
   await page.click('#lab-pause');
   await expect(status).toContainText('Paused');
+  await page.selectOption('#lab-example','10-alias-37');
+  await expect(page.locator('#lab-experimental')).toBeChecked();
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-code')).toContainText('PAGE.37');
+  await page.uncheck('#lab-experimental');
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-error')).toContainText('experimental mnemonics');
+  await page.fill('#lab-source','.byte $38,$40,0');
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-code')).toContainText('.byte $38');
+  await page.click('#lab-step');
+  await expect(status).toContainText('page exceeds 3F');
   for (const mode of ['stock','trainer']) {
     await page.selectOption('#lab-mode', mode);
     await page.click('#lab-load');
@@ -400,6 +412,15 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   const opcodes = panel.locator('#opcode-evidence');
   const select = opcodes.locator('select');
   await expect(opcodes.locator('option')).toHaveCount(12);
+  await expect(opcodes.locator('.opcode-map .documented')).toHaveCount(244);
+  await expect(opcodes.locator('.opcode-map .experimental')).toHaveCount(6);
+  await expect(opcodes.locator('.opcode-map .guarded')).toHaveCount(6);
+  await opcodes.locator('.opcode-map button').nth(0x33).click();
+  await expect(opcodes.locator('.handling')).toContainText('RET.33');
+  await opcodes.locator('.opcode-map button').nth(0x33).press('ArrowRight');
+  await expect(select).toHaveValue('34');
+  await expect(opcodes.locator('.encoding-detail')).toContainText('guarded');
+  await select.selectOption('38');
   await expect(opcodes).toContainText('38 and 30 select different targets');
   await opcodes.locator('summary').first().click();
   await opcodes.locator('summary').last().click();
@@ -416,7 +437,7 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
     if (code === '2a') await expect(lab).toContainText('W2 flip → 2E');
     if (code === '3e') await expect(lab).toContainText('300, 264, 228, 192, 156, 120, 84, 48');
     await expect(opcodes.locator('pre')).toContainText('capture');
-    await expect(opcodes.locator('.handling')).toContainText(code === '39' ? 'Experimental BANK' : 'stops on this byte');
+    await expect(opcodes.locator('.handling')).toContainText(['33','37','38','39','3d','3e'].includes(code) ? 'runs by default' : 'stops on this byte');
     await expect(opcodes.locator('pre')).toContainText(['2a','2b','32','34','3a','3c'].includes(code) ? 'unresolved bus' : 'retire');
   }
   await expect(opcodes).toContainText('did not return within 96');

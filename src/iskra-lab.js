@@ -27,12 +27,14 @@ export function mount(root, module, machine) {
         <div class="lab-bar">
           <button id="lab-load">Assemble &amp; load</button>
           <label><input id="lab-wrap" type="checkbox"> Wrap at FF</label>
+          <label><input id="lab-experimental" type="checkbox"> Experimental mnemonics</label>
           <button id="lab-import">Open .asm</button><input id="lab-file" type="file" hidden>
           <button id="lab-save">Save .asm</button>
         </div>
         <div id="lab-error" role="alert"></div>
         <p id="lab-dirty"></p>
         <details><summary>Assembly reference &amp; symbols</summary>
+          <p>Both modes execute six inferred aliases. Enable experimental mnemonics for RET.33, PAGE.37, DISPATCH.38, BANK.39, BCDADD.3D and BCDSUB.3E. A question mark flags an inferred Soviet equivalent.</p>
           <p>Start at $0000. Use $ for hex, 0o for octal and a semicolon for comments. CALL checks the bank, CALL13 encodes the low 13 bits. Branch labels must share a page.</p>
           <a target="_blank" rel="noopener" href="https://github.com/ddanila/iskra-1256/blob/main/docs/assembly.md">Source guide ↗</a>
           <pre id="lab-symbols"></pre>
@@ -90,6 +92,7 @@ export function mount(root, module, machine) {
     source: stock() ? "" : source.value,
     name: mode.value,
     wrap: el("wrap").checked,
+    experimental: el("experimental").checked,
   });
   const dirty = () =>
     !loaded || JSON.stringify(snapshot()) !== JSON.stringify(loaded);
@@ -317,7 +320,7 @@ export function mount(root, module, machine) {
   for (const id of ["run", "pause", "step", "reset", "send"])
     el(id).onclick = () => send(id === "send" ? "key" : id);
   for (const id of ["space", "address", "format"]) el(id).oninput = memory;
-  for (const id of ["source", "mode", "wrap"]) el(id).oninput = update;
+  for (const id of ["source", "mode", "wrap", "experimental"]) el(id).oninput = update;
   el("load").onclick = () => load();
   el("bin").onclick = () => save("iskra.bin", rom);
   el("mask").onclick = () => save("iskra.map", kind);
@@ -337,6 +340,7 @@ export function mount(root, module, machine) {
   select.onchange = () => {
     const item = machine.assembly[select.selectedIndex];
     mode.value = item.mode;
+    el("experimental").checked = !!item.experimental;
     source.value = item.source;
     update();
   };

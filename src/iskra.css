@@ -1062,3 +1062,21 @@ summary {
 #p7-explorer .audit-detail summary {
   font-size: inherit;
 }
+
+.opcode-map {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(30px, 1fr));
+  overflow-x: auto;
+  gap: 3px;
+  max-width: 720px;
+  padding: 3px;
+}
+.opcode-map button {
+  padding: 6px 0;
+  font: 13px monospace;
+  color: #b6d6c3;
+  background: #20342c;
+}
+.opcode-map .experimental { color: #ffe0a2; background: #593f16; }
+.opcode-map .guarded { color: #ffd1c2; background: #632a24; }
+.opcode-map button[aria-pressed="true"] { outline: 2px solid currentColor; }

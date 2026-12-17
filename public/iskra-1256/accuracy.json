@@ -1,10 +1,2316 @@
 {
-  "research": "e8d8da87570ab6e747e66d9c6444515824f6b57a",
-  "core": "b0c6b9291fa429408ba558015cd16204f6de08ef",
+  "research": "179507a1b27c80c82701cc3b45a8cebf8c7fe5c2",
+  "core": "abba5dea87d8cd0d8ede78d2c9c572e6d91bf41a",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
-  "sha256": "1d96218a1e5d02440b09f0f79443ce2190dcd007d1c4f1c71abc1fee8a55e883",
+  "sha256": "e8b95a6e78e42fac465d8c6f00e9111109c174e5ab82f12ec1a187e88a1682e9",
   "schematics": "40e49b3179ac1166a57a04dc1a2707f0773bb647",
-  "manifest": "72baa00a28350ea989d378cdeb561e374f2a9f8d4393a5a9a7a4ad81d1c3bc86",
+  "manifest": "553c8a3d7aa8a5d1dddccb82ab183ad7fa172a05b27a5111381f7a044b912b64",
+  "encodings": [
+    {
+      "opcode": "00",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "01",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "02",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "03",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "04",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "05",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "06",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "07",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "08",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "09",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0A",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0B",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0C",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0D",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0E",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "0F",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "10",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "11",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "12",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "13",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "14",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "15",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "16",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "17",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "18",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "19",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1A",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1B",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1C",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1D",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1E",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "1F",
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": "2",
+      "effect": "push return, jump using bank latch",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "20",
+      "name": "XORI",
+      "manual": "ДС",
+      "form": "imm",
+      "size": "2",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "21",
+      "name": "ANDI",
+      "manual": "∧",
+      "form": "imm",
+      "size": "2",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "22",
+      "name": "ORI",
+      "manual": "∨",
+      "form": "imm",
+      "size": "2",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "23",
+      "name": "ADDI",
+      "manual": "+С",
+      "form": "imm",
+      "size": "2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2.6"
+    },
+    {
+      "opcode": "24",
+      "name": "ADD",
+      "manual": "+Я",
+      "form": "direct",
+      "size": "2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "3.4"
+    },
+    {
+      "opcode": "25",
+      "name": "ST",
+      "manual": "↑Я",
+      "form": "direct",
+      "size": "2",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.2"
+    },
+    {
+      "opcode": "26",
+      "name": "TABLE",
+      "manual": "ТАБ",
+      "form": "none",
+      "size": "1",
+      "effect": "ACC = ROM[page:ACC]",
+      "microseconds": "3.4"
+    },
+    {
+      "opcode": "27",
+      "name": "XCHG",
+      "manual": "Обмен",
+      "form": "none",
+      "size": "1",
+      "effect": "output = ACC, ACC = input",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "28",
+      "name": "POLL",
+      "manual": "Опрос",
+      "form": "none",
+      "size": "1",
+      "effect": "w2 = device request, clear ACC",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "29",
+      "name": "IO",
+      "manual": "Вызов",
+      "form": "none",
+      "size": "1",
+      "effect": "command ACC, return device status",
+      "microseconds": "1.6-5"
+    },
+    {
+      "opcode": "2A",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "2B",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "2C",
+      "name": "BNW1",
+      "manual": "УП0",
+      "form": "branch",
+      "size": "2",
+      "effect": "conditional page branch, clear ACC",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "2D",
+      "name": "BW1",
+      "manual": "УП1",
+      "form": "branch",
+      "size": "2",
+      "effect": "conditional page branch, clear ACC",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "2E",
+      "name": "BW2",
+      "manual": "УП2",
+      "form": "branch",
+      "size": "2",
+      "effect": "conditional page branch, clear ACC",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "2F",
+      "name": "JMP",
+      "manual": "БП",
+      "form": "branch",
+      "size": "2",
+      "effect": "jump in current page",
+      "microseconds": "2.8"
+    },
+    {
+      "opcode": "30",
+      "name": "DISPATCH",
+      "manual": "ПК",
+      "form": "page",
+      "size": "2",
+      "effect": "jump via inline table indexed by ACC, clear ACC",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "31",
+      "name": "BANK",
+      "manual": "УСП",
+      "form": "none",
+      "size": "1",
+      "effect": "select opposite ROM half for calls",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "32",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "33",
+      "name": "RET.33",
+      "manual": "ВВ?",
+      "form": "none",
+      "size": "1",
+      "effect": "experimental RET alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "34",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "35",
+      "name": "BCDADD",
+      "manual": "ЦСЛ",
+      "form": "none",
+      "size": "1",
+      "effect": "packed add, w2 carry, clear ACC",
+      "microseconds": "6.3-50"
+    },
+    {
+      "opcode": "36",
+      "name": "BCDSUB",
+      "manual": "ЦВЧ",
+      "form": "none",
+      "size": "1",
+      "effect": "packed subtract, w2 no borrow, clear ACC",
+      "microseconds": "6.3-50"
+    },
+    {
+      "opcode": "37",
+      "name": "PAGE.37",
+      "manual": "УСМ?",
+      "form": "none",
+      "size": "1",
+      "effect": "experimental PAGE alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "38",
+      "name": "DISPATCH.38",
+      "manual": "ПК?",
+      "form": "page",
+      "size": "2",
+      "effect": "experimental DISPATCH alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "39",
+      "name": "BANK.39",
+      "manual": "УСП?",
+      "form": "none",
+      "size": "1",
+      "effect": "experimental BANK alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "3A",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "3B",
+      "name": "RET",
+      "manual": "ВВ",
+      "form": "none",
+      "size": "1",
+      "effect": "pop PC and restore bank",
+      "microseconds": "1.6"
+    },
+    {
+      "opcode": "3C",
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": "1",
+      "effect": "trap",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "3D",
+      "name": "BCDADD.3D",
+      "manual": "ЦСЛ?",
+      "form": "none",
+      "size": "1",
+      "effect": "experimental BCDADD alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "3E",
+      "name": "BCDSUB.3E",
+      "manual": "ЦВЧ?",
+      "form": "none",
+      "size": "1",
+      "effect": "experimental BCDSUB alias",
+      "microseconds": "-"
+    },
+    {
+      "opcode": "3F",
+      "name": "PAGE",
+      "manual": "УСМ",
+      "form": "none",
+      "size": "1",
+      "effect": "RAM page = ACC, clear ACC",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "40",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "41",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "42",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "43",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "44",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "45",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "46",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "47",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "48",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "49",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4A",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4B",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4C",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4D",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4E",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "4F",
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "50",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "51",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "52",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "53",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "54",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "55",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "56",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "57",
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "58",
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "59",
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5A",
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5B",
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5C",
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5D",
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5E",
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "5F",
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": "1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "60",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "61",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "62",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "63",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "64",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "65",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "66",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "67",
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "68",
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "69",
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6A",
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6B",
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6C",
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6D",
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6E",
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "6F",
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "1.3"
+    },
+    {
+      "opcode": "70",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "71",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "72",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "73",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "74",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "75",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "76",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "77",
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "78",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "79",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7A",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7B",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7C",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7D",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7E",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "7F",
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "80",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "81",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "82",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "83",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "84",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "85",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "86",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "87",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "88",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "89",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8A",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8B",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8C",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8D",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8E",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "8F",
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "90",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "91",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "92",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "93",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "94",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "95",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "96",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "97",
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "98",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "99",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9A",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9B",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9C",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9D",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9E",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "9F",
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "A0",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A1",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A2",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A3",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A4",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A5",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A6",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A7",
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "A8",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "A9",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AA",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AB",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AC",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AD",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AE",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "AF",
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "B0",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B1",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B2",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B3",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B4",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B5",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B6",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B7",
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "B8",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "B9",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BA",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BB",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BC",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BD",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BE",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "BF",
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "microseconds": "4"
+    },
+    {
+      "opcode": "C0",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C1",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C2",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C3",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C4",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C5",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C6",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C7",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C8",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "C9",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CA",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CB",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CC",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CD",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CE",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "CF",
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D0",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D1",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D2",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D3",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D4",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D5",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D6",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D7",
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "D8",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "D9",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DA",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DB",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DC",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DD",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DE",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "DF",
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "E0",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E1",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E2",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E3",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E4",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E5",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E6",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E7",
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "E8",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "E9",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "EA",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "EB",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "EC",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "ED",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "EE",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "EF",
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "F0",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F1",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F2",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F3",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F4",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F5",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F6",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F7",
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "2"
+    },
+    {
+      "opcode": "F8",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "F9",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FA",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FB",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FC",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FD",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FE",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    },
+    {
+      "opcode": "FF",
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": "1",
+      "effect": "store ACC, clear ACC",
+      "microseconds": "3.6"
+    }
+  ],
   "circuit": {
     "library": [
       {
@@ -4271,7 +6577,7 @@
       "sameLines": [
         "3b"
       ],
-      "handling": "trap"
+      "handling": "experimental alias"
     },
     "34": {
       "pins": [
@@ -4291,7 +6597,7 @@
       "sameLines": [
         "3f"
       ],
-      "handling": "trap"
+      "handling": "experimental alias"
     },
     "38": {
       "pins": [
@@ -4302,7 +6608,7 @@
       "sameLines": [
         "30"
       ],
-      "handling": "trap"
+      "handling": "experimental alias"
     },
     "39": {
       "pins": [
@@ -4313,7 +6619,7 @@
       "sameLines": [
         "31"
       ],
-      "handling": "experimental BANK"
+      "handling": "experimental alias"
     },
     "3a": {
       "pins": [
@@ -4342,7 +6648,7 @@
       "sameLines": [
         "35"
       ],
-      "handling": "trap"
+      "handling": "experimental alias"
     },
     "3e": {
       "pins": [
@@ -4353,7 +6659,7 @@
       "sameLines": [
         "36"
       ],
-      "handling": "trap"
+      "handling": "experimental alias"
     }
   },
   "undocumented": {
@@ -5194,6 +7500,42 @@
           ]
         }
       },
+      "validation": {
+        "sites": {
+          "p7": 343,
+          "trainer": 280
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "02FA",
+            "session": "manual-rounding",
+            "alias": "33",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "27FF",
+            "session": "manual-rounding",
+            "alias": "33",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "160C",
+            "session": "assignment",
+            "alias": "33",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "2289",
+            "session": "assignment",
+            "alias": "33",
+            "reconstructed": false
+          }
+        ]
+      },
       "deep": {
         "count": 489,
         "alternatives": [],
@@ -5752,6 +8094,42 @@
           ]
         }
       },
+      "validation": {
+        "sites": {
+          "p7": 97,
+          "trainer": 37
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "0002",
+            "session": "manual-rounding",
+            "alias": "37",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "217E",
+            "session": "manual-rounding",
+            "alias": "37",
+            "reconstructed": true
+          },
+          {
+            "image": "trainer",
+            "address": "2281",
+            "session": "assignment",
+            "alias": "37",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "086D",
+            "session": "assignment",
+            "alias": "37",
+            "reconstructed": false
+          }
+        ]
+      },
       "deep": {
         "count": 489,
         "alternatives": [],
@@ -6026,6 +8404,42 @@
           ]
         }
       },
+      "validation": {
+        "sites": {
+          "p7": 55,
+          "trainer": 177
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "1840",
+            "session": "manual-rounding",
+            "alias": "38",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "2A25",
+            "session": "manual-rounding",
+            "alias": "38",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "0003",
+            "session": "assignment",
+            "alias": "38",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "236B",
+            "session": "assignment",
+            "alias": "38",
+            "reconstructed": false
+          }
+        ]
+      },
       "deep": {
         "count": 489,
         "alternatives": [],
@@ -6287,6 +8701,245 @@
             "0161"
           ]
         }
+      },
+      "validation": {
+        "sites": {
+          "p7": 155,
+          "trainer": 57
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "001C",
+            "session": "manual-rounding",
+            "alias": "39",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "219A",
+            "session": "manual-rounding",
+            "alias": "39",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "21CB",
+            "session": "manual-rounding",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "trainer",
+            "address": "0F8E",
+            "session": "assignment",
+            "alias": "39",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "21B9",
+            "session": "assignment",
+            "alias": "39",
+            "reconstructed": false
+          },
+          {
+            "image": "p7",
+            "address": "21C2",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21F5",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "22C4",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "23EC",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "207E",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21F2",
+            "session": "manual-index",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21E2",
+            "session": "manual-errors",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "204D",
+            "session": "manual-zero-step",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "2050",
+            "session": "manual-zero-step",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20C0",
+            "session": "manual-zero-step",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20C3",
+            "session": "manual-zero-step",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20EF",
+            "session": "manual-branch",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20D4",
+            "session": "manual-array",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "205C",
+            "session": "manual-delimiter",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "205F",
+            "session": "manual-convert",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "214C",
+            "session": "manual-convert",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20F2",
+            "session": "manual-calls",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20EA",
+            "session": "manual-calls",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21CE",
+            "session": "manual-calls",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "22C7",
+            "session": "manual-editor",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "22CA",
+            "session": "manual-editor",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "22D8",
+            "session": "manual-editor",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "22DB",
+            "session": "manual-editor",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "23D7",
+            "session": "manual-boundaries",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "20FB",
+            "session": "manual-boundaries",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "2070",
+            "session": "probe-080",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21DA",
+            "session": "probe-259",
+            "alias": "39",
+            "reconstructed": true
+          },
+          {
+            "image": "p7",
+            "address": "21DD",
+            "session": "probe-259",
+            "alias": "39",
+            "reconstructed": true
+          }
+        ]
       },
       "deep": {
         "count": 489,
@@ -7078,6 +9731,28 @@
           "possible": []
         }
       },
+      "validation": {
+        "sites": {
+          "p7": 3,
+          "trainer": 3
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "1129",
+            "session": "manual-rounding",
+            "alias": "3d",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "0738",
+            "session": "product",
+            "alias": "3d",
+            "reconstructed": false
+          }
+        ]
+      },
       "deep": {
         "count": 489,
         "alternatives": [],
@@ -7476,6 +10151,28 @@
             "311D"
           ]
         }
+      },
+      "validation": {
+        "sites": {
+          "p7": 2,
+          "trainer": 2
+        },
+        "overlays": [
+          {
+            "image": "p7",
+            "address": "1125",
+            "session": "manual-rounding",
+            "alias": "3e",
+            "reconstructed": false
+          },
+          {
+            "image": "trainer",
+            "address": "03EA",
+            "session": "sum",
+            "alias": "3e",
+            "reconstructed": false
+          }
+        ]
       },
       "deep": {
         "count": 489,
@@ -8227,7 +10924,7 @@
     "p7 W2 alternative": 69,
     "trainer tested": 164,
     "trainer W2 alternative": 4,
-    "directed tested": 64
+    "directed tested": 128
   },
   "timing": {
     "p7 boot": {

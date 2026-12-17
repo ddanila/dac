@@ -797,13 +797,16 @@ function probeTiming(container, {trace, alternatives, feedback, paths}) {
   }
 }
 
-function opcodeEvidence({ undocumented, decodeAudit }) {
+function opcodeEvidence({ undocumented, decodeAudit, encodings }) {
   const panel = document.createElement("section");
   panel.id = "opcode-evidence";
   panel.innerHTML = `
     <h2>Undocumented opcodes</h2>
     <p>Table 12 lists 244 instruction bytes. Six others share control signals with listed instructions. Six remain unresolved. Neither firmware executed any of these twelve bytes in the catalog runs.</p>
-    <label>Inspect a byte <select></select></label>
+    <p>250 executable encodings · 244 documented · 6 experimental (amber) · 6 guarded (red)</p>
+    <div class="opcode-map" role="group" aria-label="Opcode map. Use arrow keys to inspect bytes."></div>
+    <p class="encoding-detail" aria-live="polite"></p>
+    <label>Undocumented byte details <select></select></label>
     <div aria-live="polite">
       <strong></strong>
       <p class="trial"></p>
@@ -832,9 +835,49 @@ function opcodeEvidence({ undocumented, decodeAudit }) {
   for (const code of Object.keys(undocumented).sort()) {
     select.append(new Option(code.toUpperCase() + " · " + undocumented[code].description, code));
   }
+  const grid = panel.querySelector(".opcode-map");
+  const describe = (index) => {
+    const row = encodings[index];
+    const button = grid.children[index];
+    const previous = grid.querySelector('[aria-pressed="true"]');
+    if (previous) {
+      previous.tabIndex = -1;
+      previous.setAttribute("aria-pressed", "false");
+    }
+    button.tabIndex = 0;
+    button.setAttribute("aria-pressed", "true");
+    panel.querySelector(".encoding-detail").textContent =
+      button.title + (row.form === "unknown" ? "" : " · " + row.size + " byte" + (row.size === "1" ? "" : "s") + " · " + row.effect);
+  };
+  encodings.forEach((row, index) => {
+    const button = document.createElement("button");
+    const code = row.opcode.toLowerCase();
+    const status = !decodeAudit[code] ? "documented" : undocumented[code].peer ? "experimental" : "guarded";
+    button.textContent = row.opcode;
+    button.className = status;
+    button.tabIndex = -1;
+    button.onkeydown = (event) => {
+      const delta = {ArrowLeft:-1, ArrowRight:1, ArrowUp:-16, ArrowDown:16}[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const next = grid.children[(index + delta + 256) % 256];
+      next.click();
+      next.focus();
+    };
+    button.title = [row.opcode, status, row.name, row.manual].join(" · ");
+    button.setAttribute("aria-label", button.title);
+    button.onclick = () => {
+      if (decodeAudit[code]) {
+        select.value = code;
+        update();
+      } else describe(index);
+    };
+    grid.append(button);
+  });
   select.value = "38";
   const update = () => {
     const code = select.value;
+    describe(parseInt(code, 16));
     const row = undocumented[code];
     const label = code.toUpperCase();
     const peer = row.peer?.toUpperCase();
@@ -857,7 +900,8 @@ function opcodeEvidence({ undocumented, decodeAudit }) {
       : `The timing circuit returned to its starting phase after ${low} half cycles with signal 234 either high or low.`;
     panel.querySelector(".handling").textContent = decodeAudit[code].handling === "trap"
       ? "The playable CPU stops on this byte. The disassembler preserves it as .byte."
-      : "Experimental BANK remains enabled. The disassembler preserves it as .byte.";
+      : `Experimental ${encodings[parseInt(code,16)].name} runs by default. The lab preserves .byte unless experimental mnemonics are enabled. ` +
+        `${row.validation.overlays.length} temporary overlays passed in both engines. Catalog sessions reached ${row.validation.sites.p7} П7 and ${row.validation.sites.trainer} trainer sites for the documented instruction.`;
     panel.querySelector("pre").textContent = row.trace.join("\n");
     const lab = panel.querySelector(".probe-lab");
     const {deep} = row;

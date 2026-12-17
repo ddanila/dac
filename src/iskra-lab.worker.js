@@ -83,6 +83,8 @@ function execute(single = false) {
           "Limit",
         ][result - 3],
       );
+    if (result === 8) return pause("DISPATCH.38 page exceeds 3F at " + hex(pc));
+    if (result === 9) return pause("Invalid packed decimal digit at " + hex(pc));
     if (result === 7) printed = true;
     history[count++ & 255] = pc;
     if (single) return pause("Stepped");
@@ -109,7 +111,7 @@ self.onmessage = ({ data: d }) => {
         throw Error("Source must be under 1 MiB with no NUL bytes");
       memory.set(bytes, c.lab_source());
       memory[c.lab_source() + bytes.length] = 0;
-      const result = c.lab_load(d.mode, d.trainer, d.wrap);
+      const result = c.lab_load_mode(d.mode, d.trainer, d.wrap, d.experimental);
       if (result < 0)
         throw Error(
           "Line " + c.lab_error_line() + " · " + string(c.lab_error()),

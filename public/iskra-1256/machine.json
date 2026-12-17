@@ -1,51 +1,95 @@
 {
-  "research": "e8d8da87570ab6e747e66d9c6444515824f6b57a",
-  "core": "b0c6b9291fa429408ba558015cd16204f6de08ef",
+  "research": "179507a1b27c80c82701cc3b45a8cebf8c7fe5c2",
+  "core": "abba5dea87d8cd0d8ede78d2c9c572e6d91bf41a",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
-  "sha256": "1d96218a1e5d02440b09f0f79443ce2190dcd007d1c4f1c71abc1fee8a55e883",
+  "sha256": "e8b95a6e78e42fac465d8c6f00e9111109c174e5ab82f12ec1a187e88a1682e9",
   "experimental": 455,
   "unresolved": 57,
   "assembly": [
     {
       "id": "01-registers",
+      "experimental": false,
       "source": "; Registers and carry\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI $FF\n    ST B0\n    ADD B0\n    ADDK 1\ndone: JMP done\n",
       "mode": "standalone"
     },
     {
       "id": "02-count",
+      "experimental": false,
       "source": "; Count to ten\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\nloop:\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI 10\n    BNW1 loop\ndone: JMP done\n",
       "mode": "standalone"
     },
     {
       "id": "03-hello",
+      "experimental": false,
       "source": "; Hello on device 5\n; Select the CRT, then send HELLO using command 9.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $48\n    CALL put\n    ADDI $45\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4F\n    CALL put\ndone: JMP done\n\nput:\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n",
       "mode": "standalone"
     },
     {
       "id": "04-glyphs",
+      "experimental": false,
       "source": "; БОСГИ character chart\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $20\n    ST B0\nloop:\n    ADD B0\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI $80\n    BNW1 loop\ndone: JMP done\n",
       "mode": "standalone"
     },
     {
       "id": "05-bcd",
+      "experimental": false,
       "source": "; Packed decimal\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI $59\n    ST [0]\n    ADDI $73\n    ST [16]\n    BCDADD\ndone: JMP done\n",
       "mode": "standalone"
     },
     {
       "id": "06-table",
+      "experimental": false,
       "source": "; Lookup and dispatch\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI index\n    TABLE\n    DISPATCH 0\n    .byte first, second\nfirst:\n    ADDI 12\n    JMP done\nsecond:\n    ADDI 42\ndone: JMP done\nindex: .byte 1\n",
       "mode": "standalone"
     },
     {
       "id": "07-bank",
+      "experimental": false,
       "source": "; Cross-bank call\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL remote\ndone: JMP done\n.org $2100\nremote:\n    ADDI 42\n    RET\n",
       "mode": "standalone"
     },
     {
       "id": "08-p7",
+      "experimental": false,
       "source": "; Inspect the reconstructed П7 reset path\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n    ST A0\n    SUBK.ST 1\ndone: PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.org $216A\ncopy_tail:\n    ADD B6\n    ST A0\n    ADD BC\n    ST A4\n",
       "mode": "overlay"
+    },
+    {
+      "id": "09-alias-33",
+      "experimental": true,
+      "source": "; Experimental RET.33\nCALL sub\ndone: JMP done\nsub: ADDI 42\nRET.33\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "10-alias-37",
+      "experimental": true,
+      "source": "; Experimental PAGE.37\nADDI 7\nPAGE.37\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "11-alias-38",
+      "experimental": true,
+      "source": "; Experimental DISPATCH.38\nDISPATCH.38 0\n.byte target\ntarget: ADDI 42\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "12-alias-39",
+      "experimental": true,
+      "source": "; Experimental BANK.39\nBANK.39\nCALL remote\ndone: JMP done\n.org $2100\nremote: ADDI 42\nRET\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "13-alias-3d",
+      "experimental": true,
+      "source": "; Experimental BCDADD.3D\nADDI $59\nST [0]\nADDI $73\nST [16]\nBCDADD.3D\ndone: JMP done\n",
+      "mode": "standalone"
+    },
+    {
+      "id": "14-alias-3e",
+      "experimental": true,
+      "source": "; Experimental BCDSUB.3E\nADDI $59\nST [0]\nADDI $18\nST [16]\nBCDSUB.3E\ndone: JMP done\n",
+      "mode": "standalone"
     }
   ],
   "keys": {
