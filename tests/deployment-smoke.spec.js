@@ -142,7 +142,7 @@ test('Iskra replays a pasted listing and validates it before clearing RAM', asyn
 test('Iskra identifies restored sessions and runs their reviewed examples', async ({page}) => {
   await page.goto('/iskra-1256.html');
   const program = page.locator('#program');
-  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(4);
+  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(11);
   for (const [id, source, note, result] of [
     ['workbook-error', /djvu.online/, 'А20', /12\.570[\s\S]*0\.056[\s\S]*0\.45/],
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
@@ -157,6 +157,27 @@ test('Iskra identifies restored sessions and runs their reviewed examples', asyn
   }
   await program.selectOption('library-03');
   await expect(page.locator('#restoration')).toBeHidden();
+});
+
+test('Iskra runs Life, prints both surveys and displays titration curves', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  await page.selectOption('#program', 'life');
+  await expect(page.locator('#ram')).toHaveValue('8');
+  await page.click('#play');
+  await expect(page.locator('#screen')).toContainText(/\*\s+\*\s+\*[\s\S]*OCTAHOB/);
+  for (const id of ['survey1', 'survey2']) {
+    await page.selectOption('#program', id);
+    await expect(page.locator('#ram')).toHaveValue('4');
+    await page.click('#play');
+    await expect(page.locator('#paper')).toBeVisible();
+    await expect(page.locator('#paper')).toContainText(/132 .*1\.089.*-0\.786/);
+    await page.click('#clear-paper');
+  }
+  for (const [id, value] of [['acid', '11.39'], ['base', '2.60'], ['redox', '1.534'], ['complex', '18.120']]) {
+    await page.selectOption('#program', 'workbook-' + id);
+    await page.click('#play');
+    await expect(page.locator('#screen')).toContainText('1.500 ' + value);
+  }
 });
 
 test('Iskra boots expanded RAM, reloads a program tape and steers Treasure Island', async ({page}) => {

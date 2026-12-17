@@ -422,6 +422,7 @@ el("clear-paper").onclick = () => {
 };
 el("mooring").onclick = () => {
   const contacts = sessionContacts(machine.mooring, false);
+  automaticRam = false;
   el("ram").value = "64";
   el("printer").open = true;
   power(contacts);
@@ -439,13 +440,20 @@ el("restore").onclick = () => {
 };
 el("play").onclick = () => {
   const item = selected();
+  if (item.printer) {
+    el("printer").open = true;
+    el("printer").scrollIntoView({ block: "center" });
+  }
   if (!item.inputs || inputs.value === item.inputs.join("\n"))
     return power(item.contacts);
   try {
     const values = inputs.value.trim().split("\n");
     if (values.length !== item.inputs.length)
       throw Error("Enter " + item.inputs.length + " numbers, one per line.");
-    if (item.id.startsWith("workbook-") && values[0] !== item.inputs[0])
+    if (
+      ["workbook-fit", "workbook-error"].includes(item.id) &&
+      values[0] !== item.inputs[0]
+    )
       throw Error(
         "Keep the sample count at " +
           item.inputs[0] +
@@ -465,7 +473,15 @@ el("play").onclick = () => {
     el("message").textContent = error.message;
   }
 };
+let automaticRam = false;
+el("ram").addEventListener("change", () => {
+  automaticRam = false;
+});
 program.onchange = () => {
+  const ram = el("ram");
+  if (automaticRam) ram.value = "4";
+  automaticRam = ram.value === "4" && selected().ramKiB > 4;
+  if (automaticRam) ram.value = String(selected().ramKiB);
   const {
     id,
     lines,
