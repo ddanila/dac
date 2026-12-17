@@ -392,6 +392,17 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('81 museum sessions');
   await expect(panel).toContainText('22FF');
   await expect(panel).toContainText('1806');
+  await expect(panel).toContainText('18F7');
+  await expect(panel).toContainText('Undocumented opcode 39');
+  const replay = panel.locator('#decimal-replay');
+  const choices = replay.locator('option');
+  await expect(choices).toHaveCount(73);
+  for (const [pc, restore, repeat] of [['1125','1128','1120'], ['07A1','07A4','079C']]) {
+    const value = await choices.filter({hasText:pc}).first().getAttribute('value');
+    await replay.locator('select').selectOption(value);
+    await expect(replay.locator('code').first()).toHaveText(restore);
+    await expect(replay.locator('code').last()).toContainText(repeat);
+  }
   await expect(panel.locator('a').first()).toHaveAttribute('href', /blob\/[0-9a-f]{40}\/docs\/accuracy.md$/);
   await expect(page.locator('#state')).toHaveAttribute('data-mode', 'ready');
   await page.route('**/iskra-1256/accuracy.json*', route => route.fulfill({body:'{}'}));

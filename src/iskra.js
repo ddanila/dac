@@ -447,7 +447,7 @@ document.addEventListener("keydown", (event) => {
     event.ctrlKey ||
     event.altKey ||
     event.metaKey ||
-    event.target.closest("#machine-code") ||
+    event.target.closest("#machine-code, #accuracy") ||
     event.target.matches(
       "input,textarea,select,summary,button:not(#racket,#play)",
     )
@@ -469,7 +469,7 @@ for (const [i, symbol] of Array.from("↖↑↗←■→↙↓↘").entries()) {
 }
 document.addEventListener("keydown", (event) => {
   if (
-    event.target.closest("#machine-code") ||
+    event.target.closest("#machine-code, #accuracy") ||
     el("island").hidden ||
     event.ctrlKey ||
     event.metaKey ||
@@ -696,6 +696,47 @@ async function asset(name, digest) {
   throw Error("Could not load the matching Iskra " + name);
 }
 
+// Inspect recorded paths without changing either emulated machine.
+function decimalReplay(traces) {
+  const box = document.createElement("div");
+  box.id = "decimal-replay";
+  const label = document.createElement("label");
+  label.textContent = "Compare a decimal subtraction";
+  const select = document.createElement("select");
+  select.id = "trace-choice";
+  label.htmlFor = select.id;
+  const output = document.createElement("div");
+  output.setAttribute("aria-live", "polite");
+  const hex = (n, width = 4) => n.toString(16).toUpperCase().padStart(width, "0");
+  for (const [index, t] of traces.entries()) {
+    const image = t.pc === 0x1125 ? "П7" : "П10 + П9";
+    select.add(new Option(`${index + 1} · ${image} · ${t.session} · ${hex(t.pc)}`, index));
+  }
+  const render = () => {
+    const t = traces[select.selectedIndex];
+    const description = document.createElement("p");
+    description.textContent = `At ${hex(t.pc + 1)}, W2 determines whether to subtract again. The manual path matches the recorded run through return to ${hex(t.returnPC)}. The alternative is a simulation.`;
+    const paths = [
+      ["Manual §1.10 · copy W1", t.manual],
+      ["Alternative · full-width no-borrow", t.fullWidth],
+    ];
+    output.replaceChildren(description, ...paths.map(([name, path]) => {
+      const row = document.createElement("p");
+      const heading = document.createElement("strong");
+      heading.textContent = name;
+      const code = document.createElement("code");
+      code.textContent = path.branches.map(pc => hex(pc)).join(" → ");
+      row.append(heading, document.createElement("br"), code,
+        document.createElement("br"), `Decimal field ${path.result} · ACC ${hex(path.acc, 2)}`);
+      return row;
+    }));
+  };
+  select.addEventListener("change", render);
+  render();
+  box.append(label, select, output);
+  return box;
+}
+
 function accuracyPanel() {
   const panel = el("accuracy");
   const content = el("evidence");
@@ -714,15 +755,20 @@ function accuracyPanel() {
         )
       ) throw Error("Different build");
       const { p7, sparse, trainer } = data.cold;
-      const { coverage, timing, decimal } = data;
+      const { coverage, timing, flagTrials, decimalLoops, decodeAudit } = data;
+      const combined = flagTrials["48"];
       const number = (n) => n.toLocaleString("en-US");
       const notes = [
         ["One CPU, two ROM images",
           `${data.sessions} museum sessions retired ${number(data.retired)} instructions across ${data.opcodes} of 244 listed encodings. FORTRAN IV and ALGOL 60 share the trainer ROM. ${number(data.vectors)} separate HDL checks passed for arithmetic, logic and branch conditions.`],
         ["Cold starts",
           `The П7 comparison reached ${number(p7.captures)} instruction captures and ${number(p7.transactions)} RAM events before stopping at ${p7.pc}. With reconstructed bytes disabled, it stops at ${sparse.pc.toUpperCase()}. The trainer reaches ${trainer.pc}, where the circuit model lacks the dispatch control signal.`],
-        ["Open questions",
-          `П7 flags first differ at ${p7.flags.w2.first} (W2) and ${p7.flags.w1.first} (W1). A reset exposes a branch difference at 1806. In ${decimal["p7 W2 alternative"] + decimal["trainer W2 alternative"]} sampled decimal subtractions W2 differs from full-width no-borrow. The museum keeps the existing flag behavior.`],
+        ["Reset branch at 1806",
+          `The baseline circuit kept the old W2 after reading RAM. Clocking the flags on that read sent ${Object.keys(combined.resets).length} reset runs to 18F7, matching the emulator. With low carry enabled too, all ${combined.powerRuns} П7 cold starts agree on known flags through ${p7.pc}. The exact clock timing remains open.`],
+        ["Decimal flags",
+          `The manual specifies copying W1 to W2 when subtracting with РгО2. We replayed ${decimalLoops.byPC["1125"]} П7 cases and ${decimalLoops.byPC["07a1"]} trainer cases. Using full-width no-borrow changed the returned accumulator in ${decimalLoops.differentAcc} cases. The emulator already follows the manual.`],
+        ["Undocumented opcode 39",
+          `39 shares decoder signals with ${decodeAudit["39"].sameLines.join(", ")} (BANK). Both passed bank selection, call and return tests. Neither firmware exercised 39. It remains experimental, and ${Object.values(decodeAudit).filter(d => d.handling === "trap").length} other unlisted encodings still stop execution.`],
         ["П7 reconstruction",
           `Catalog sessions read ${coverage.catalog} of ${coverage.experimental} reconstructed bytes. Additional probes bring that to ${coverage.experimental - coverage.unreached.length}. The ${coverage.holes} missing bytes remain guarded, including binary output at 22FF. A read alone cannot establish the original value.`],
         ["Timing",
@@ -735,7 +781,10 @@ function accuracyPanel() {
       file.href = import.meta.env.BASE_URL + "iskra-1256/accuracy.json?v=" + import.meta.env.VITE_ISKRA_ACCURACY;
       file.textContent = "Measurement data (JSON)";
       const sources = document.createElement("div");
-      sources.append(link, document.createElement("br"), file);
+      const flags = document.createElement("a");
+      flags.href = link.href.replace("accuracy.md", "flags.md");
+      flags.textContent = "Flag circuits and replay method ↗";
+      sources.append(link, document.createElement("br"), flags, document.createElement("br"), file);
       content.replaceChildren(...notes.map(([title, text]) => {
         const block = document.createElement("div");
         const heading = document.createElement("h2");
@@ -744,7 +793,7 @@ function accuracyPanel() {
         body.textContent = text;
         block.append(heading, body);
         return block;
-      }), sources);
+      }), sources, decimalReplay(data.decimalTraces));
     } catch {
       content.textContent = "No matching measurements are available for this build.";
       loading = false;
