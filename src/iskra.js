@@ -100,6 +100,7 @@ function setBusy(busy, error = "") {
 
 function render({
   cells,
+  raster,
   width,
   height,
   x,
@@ -142,7 +143,7 @@ function render({
     const rows = [];
     for (let r = 0; r < height; r++) {
       const row = cells.subarray(r * 64, r * 64 + width);
-      rows.push(Array.from(row, (byte) => machine.glyphs[byte]).join(""));
+      rows.push(Array.from(row, (byte) => machine.screenGlyphs[byte]).join(""));
     }
     prompt = rows[y][x - 1];
     const screen = el("screen");
@@ -171,7 +172,7 @@ function render({
       }
     }
     currentRow = rows[y].slice(0, x);
-    draw(el("dots"), rows, width, x, y, done && !error);
+    draw(el("dots"), raster, width);
   }
   if (done) {
     setBusy(false, error);
@@ -496,7 +497,7 @@ el("list").onclick = () => send("LIST");
 el("example").onclick = () => send("372*123⇒A00");
 el("manual").onclick = () => {
   const item = selected();
-  power(item.contacts.slice(0, item.start), true);
+  power(item.contacts.slice(0, item.start), item.id === "factory-keyboard");
 };
 el("restore").onclick = () => {
   inputs.value = selected().inputs.join("\n");
@@ -598,7 +599,9 @@ program.onchange = () => {
   el("replies").hidden = !replies;
   el("replies").open = false;
   inputs.value = replies?.join("\n") || "";
-  el("manual").hidden = id !== "factory-keyboard";
+  el("manual").hidden = id !== "factory-keyboard" && id !== "factory-06";
+  el("manual").textContent =
+    id === "factory-06" ? "Start manual display test" : "Start manual key test";
   const note =
     {
       "factory-07": " The reported size follows your RAM selection.",

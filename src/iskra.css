@@ -269,8 +269,8 @@ summary {
   height: 100%;
   background: radial-gradient(
     ellipse at 42% 42%,
-    #3b5148,
-    #273931 72%,
+    #34483e,
+    #21352d 72%,
     #14221b
   );
   box-shadow:
@@ -300,7 +300,7 @@ summary {
   inset: 8% 5%;
   width: 90%;
   height: 84%;
-  filter: drop-shadow(0 0 0.27cqw #79fa93a6);
+  filter: drop-shadow(0 0 0.18cqw #79fa93a6);
 }
 #screen {
   position: absolute;

@@ -282,3 +282,40 @@ test('Iskra trainer accepts edited data, source and physical keys', async ({page
   await expect(screen).toContainText('A=7.00000');
   await expect(screen).not.toContainText('ERROR');
 });
+
+test('Iskra Д15 display test draws the published Ю at both sizes', async ({page}) => {
+  await page.goto('/iskra-1256.html?program=factory-06');
+  const screen = page.locator('#screen');
+  await expect(screen).toHaveText(':');
+  await page.locator('#manual').click();
+  await expect(screen).toContainText('F09');
+  const advance = () => page.locator('[data-switch="82"]').click();
+  for (const width of [64,32]) {
+    await advance();
+    await expect(screen).toContainText('Ю А Б Ц Д Е Ф Г');
+    const matrix = await page.locator('#dots').evaluate((canvas, width) => {
+      const rows = document.querySelector('#screen').textContent.split('\n');
+      const y = rows.findIndex(row => row.includes('Ю'));
+      const x = rows[y].indexOf('Ю');
+      const dx = canvas.width / (8 * width), dy = canvas.height / (12 * rows.length);
+      const ctx = canvas.getContext('2d');
+      return Array.from({length:7}, (_, j) => {
+        let bits = 0;
+        for (let i=0; i<5; ++i) {
+          const alpha = ctx.getImageData((x*8+i+2)*dx, (y*12+j+2.5)*dy, 1, 1).data[3];
+          bits = 2*bits + Number(alpha > 128);
+        }
+        return bits;
+      });
+    }, width);
+    expect(matrix).toEqual([23,21,21,29,21,21,23]);
+    await advance();
+    await expect(screen).toContainText('H'.repeat(width));
+  }
+  await page.locator('#restart').click();
+  await expect(screen).toHaveText(':');
+  await page.locator('#play').click();
+  await expect(screen).toContainText('OCTAHOB');
+  await page.locator('a[href$="bosgi.svg"]').click();
+  await expect(page.locator('svg > g')).toHaveCount(96);
+});

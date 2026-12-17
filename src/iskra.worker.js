@@ -6,12 +6,18 @@ const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
 
 function frame(done, error = "") {
   const cells = new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64);
+  const raster = new Uint8Array(
+    cpu.memory.buffer,
+    cpu.raster(done && !error ? 1 : 0),
+    cpu.width() * cpu.height() * 12,
+  );
   const count = cpu.take_print();
   postMessage({
     paper: count
       ? new Uint8Array(cpu.memory.buffer, cpu.print_data(), count)
       : null,
     cells,
+    raster,
     width: cpu.width(),
     height: cpu.height(),
     x: cpu.x(),
