@@ -959,3 +959,106 @@ summary {
   display: block;
   font: 14px/1.5 monospace;
 }
+
+#p7-explorer {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border-block: 1px solid var(--rule);
+  padding: 16px 0;
+}
+#p7-explorer summary {
+  font-size: 19px;
+}
+.audit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: 24px;
+  margin: 18px 0;
+}
+.audit-layout canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  image-rendering: pixelated;
+  cursor: crosshair;
+}
+.audit-layout canvas:focus-visible {
+  outline: 3px solid #679eea;
+  outline-offset: 2px;
+}
+.audit-legend, .audit-links, .audit-layout form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.audit-legend, .audit-links {
+  margin-top: 12px;
+}
+.audit-legend span::before {
+  content: "";
+  display: inline-block;
+  background: var(--chip);
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.audit-layout button, .audit-layout input {
+  border: 1px solid #566962;
+  border-radius: 4px;
+  padding: 7px;
+  background: #212827;
+  color: #d3ecbc;
+}
+.audit-layout input, .audit-layout code, .audit-bits button {
+  font: 14px/1.45 monospace;
+}
+.audit-byte h3, .audit-detail strong {
+  color: #f4f4e8;
+}
+.audit-layout code {
+  display: block;
+  color: #b7efc7;
+}
+.audit-info {
+  overflow-wrap: anywhere;
+}
+.audit-bits {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0,1fr));
+  gap: 4px;
+  margin: 16px 0 12px;
+}
+.audit-bits button {
+  white-space: pre;
+  padding: 6px 0;
+}
+.audit-bits [aria-pressed="true"] {
+  background: var(--green);
+  color: #151b1b;
+}
+@media (max-width: 790px) {
+  .audit-layout {
+    grid-template-columns: minmax(0,1fr);
+    gap: 14px;
+  }
+  .audit-layout canvas {
+    max-width: 340px;
+    margin: auto;
+  }
+}
+.audit-bits [data-result] {
+  border-bottom: 3px solid #9996da;
+}
+.audit-bits [data-result="visible"], .audit-bits [data-result="guard"] {
+  border-bottom-color: #e3a15c;
+}
+.audit-bits [data-result="same"] {
+  border-bottom-color: #abe1bf;
+}
+.audit-bits [data-result="budget"] {
+  border-bottom-color: #e88085;
+}
+#p7-explorer .audit-detail summary {
+  font-size: inherit;
+}

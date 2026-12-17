@@ -455,3 +455,39 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('No matching measurements');
   await expect(page.locator('#state')).toHaveAttribute('data-mode', 'ready');
 });
+
+test('Iskra П7 evidence map stays isolated and separates raw bytes from synthetic trials', async ({page}) => {
+  let loads = 0;
+  page.on('request', request => {
+    if (request.url().includes('/p7-audit.json')) loads++;
+  });
+  await page.goto('iskra-1256.html#accuracy');
+  const panel = page.locator('#p7-explorer');
+  await expect(panel).toBeVisible();
+  expect(loads).toBe(0);
+  await panel.locator('summary').click();
+  const address = panel.locator('input');
+  await expect(address).toHaveValue('216A');
+  await expect(panel).toContainText('First 25 · cut 25');
+  await expect(panel.locator('.audit-byte')).toContainText('86');
+  await expect(panel.locator('.audit-bits button')).toHaveCount(8);
+  await panel.locator('canvas').press('ArrowRight');
+  await expect(address).toHaveValue('216B');
+  await panel.locator('select').selectOption('coverage');
+  await panel.locator('select').selectOption('effect');
+  await panel.getByText('F03 gap').click();
+  await expect(panel.locator('.audit-byte')).toContainText('22FF · ??');
+  await expect(panel).toContainText('First C1 · cut C1');
+  for (const [pc, text] of [['0040','First F0 · cut 5E'], ['21F8','Synthetic one-step'], ['225A','Other values preserving fast state']]) {
+    await address.fill(pc);
+    await address.press('Enter');
+    await expect(panel).toContainText(text);
+  }
+  await address.fill('206b');
+  await address.press('Enter');
+  await panel.locator('[data-bit="5"]').click();
+  await expect(panel).toContainText('detailed trace differs');
+  await page.setViewportSize({width:390,height:844});
+  expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(page.locator('#state')).toHaveAttribute('data-mode', 'ready');
+});

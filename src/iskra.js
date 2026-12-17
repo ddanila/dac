@@ -1001,6 +1001,32 @@ function circuitBoot({ boots, matrix }) {
   return panel;
 }
 
+function romExplorer(core) {
+  const panel = document.createElement("details");
+  panel.id = "p7-explorer";
+  panel.innerHTML = "<summary>П7 ROM evidence explorer</summary><section></section>";
+  const body = panel.querySelector("section");
+  let loading = false;
+  panel.addEventListener("toggle", async () => {
+    if (!panel.open || loading) return;
+    loading = true;
+    body.textContent = "Loading ROM evidence…";
+    try {
+      const digest = import.meta.env.VITE_ISKRA_AUDIT;
+      const [bytes, module] = await Promise.all([
+        asset("p7-audit.json", digest), import("./iskra-audit.js"),
+      ]);
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      if (data.version !== 1 || data.core !== core || data.wasm !== machine.sha256) throw Error("Different core");
+      module.explore(body, data, digest);
+    } catch {
+      body.textContent = "Evidence unavailable. Reopen this section to retry.";
+      loading = false;
+    }
+  });
+  return panel;
+}
+
 function accuracyPanel() {
   const panel = el("accuracy");
   const content = el("evidence");
@@ -1066,7 +1092,7 @@ function accuracyPanel() {
         body.textContent = text;
         block.append(heading, body);
         return block;
-      }), sources, libraryComparison(data.circuit.library), circuitBoot(data.circuit), opcodeEvidence(data), decimalReplay(data.decimalTraces));
+      }), sources, romExplorer(data.core), libraryComparison(data.circuit.library), circuitBoot(data.circuit), opcodeEvidence(data), decimalReplay(data.decimalTraces));
     } catch {
       content.textContent = "No matching measurements are available for this build.";
       loading = false;
