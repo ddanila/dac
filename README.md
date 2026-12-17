@@ -3,8 +3,10 @@
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
 The 4 KiB exhibit runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
-The library includes 17 mathematical examples, 34 programming lessons
-and five factory diagnostics. Choose КЛАВ to replay all 214 key codes or
+The library includes 17 mathematical examples, 34 programming lessons,
+five factory diagnostics and three restored sessions. Under **Restored software**,
+try measurement statistics, linear calibration or 99 Bottles. Open **Source &
+correction notes** for the changes and remaining uncertainties. Choose КЛАВ to replay all 214 key codes or
 follow the highlighted keys manually. Under **Paste or edit a program**, run
 a local keyboard session or a consecutively numbered listing. For example,
 paste the following and leave numbered mode off.

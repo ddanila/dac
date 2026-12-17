@@ -313,6 +313,12 @@ el("play").onclick = () => {
     const values = inputs.value.trim().split("\n");
     if (values.length !== item.inputs.length)
       throw Error("Enter " + item.inputs.length + " numbers, one per line.");
+    if (item.id.startsWith("workbook-") && values[0] !== item.inputs[0])
+      throw Error(
+        "Keep the sample count at " +
+          item.inputs[0] +
+          " or use the program editor to change the dataset size.",
+      );
     const contacts = item.contacts.slice(0, item.start);
     for (let value of values) {
       value = value.trim().replace(/^[-−](.+)$/, "$1ЗН");
@@ -328,7 +334,20 @@ el("play").onclick = () => {
   }
 };
 program.onchange = () => {
-  const { id, lines, expected, inputs: replies } = selected();
+  const {
+    id,
+    lines,
+    expected,
+    inputs: replies,
+    corrections,
+    source,
+    url,
+  } = selected();
+  el("restoration").hidden = !corrections;
+  el("restoration").open = false;
+  el("source").textContent = source || "";
+  el("source").href = url || "";
+  el("corrections").textContent = corrections || "";
   el("listing").textContent = lines.join("\n");
   el("replies").hidden = !replies;
   el("replies").open = false;
@@ -390,13 +409,14 @@ async function load() {
     ["library-", "Д14 · Mathematical library"],
     ["manual-", "Programming lessons"],
     ["factory-", "Д15 · Factory diagnostics"],
+    ["restored", "Restored software"],
   ]) {
     const group = document.createElement("optgroup");
     group.label = label;
     for (const item of machine.programs)
-      if (item.id.startsWith(prefix))
+      if (prefix === "restored" ? item.corrections : item.id.startsWith(prefix))
         group.append(new Option(item.title, item.id));
-    program.append(group);
+    if (group.children.length) program.append(group);
   }
   program.value = "library-03";
   program.onchange();
