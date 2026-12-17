@@ -1,3 +1,4 @@
+import { evidenceBrowser } from "./iskra-evidence.js";
 import { mountJourney } from "./iskra-journey.js";
 import "./iskra-explorer.css";
 const hex = (n, w = 4) => Number(n).toString(16).padStart(w, "0").toUpperCase();
@@ -56,6 +57,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     lines,
     items,
     openRecording,
+    evidence,
     selected;
   const title = (pc) => "$" + hex(pc) + " " + (data.names[pc] || "");
   const goto = (pc) => button(title(pc), () => show(pc));
@@ -67,10 +69,12 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     message.textContent = inspect(kind, data, pc, variable) || "";
   }
   function watch(a) {
-    return button("Watch " + (data.variables[a] || "") + " $" + hex(a), () =>
+    const names = data.aliases?.[a] || [];
+    const label = names.length > 1 ? "" : data.variables[a] || names[0] || "";
+    return button("Watch " + label + " $" + hex(a), () =>
       action("watch", 0, {
         value: +a,
-        name: data.variables[a] || "RAM",
+        name: label || "RAM",
         length: 1,
       }),
     );
@@ -194,6 +198,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       text.append(row);
     }
     article.append(text);
+    evidence.show(article, pc, r);
     related("Transfers", data.edges[pc]);
     related("Incoming", (r || block)?.sources);
     for (const [src, selector, value] of data.readers[pc] || []) {
@@ -426,6 +431,10 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       !data.blocks[direct]
     )
       list.append(goto(direct));
+    if (ram && data.ramIndex) {
+      const a = parseInt(ram[1], 16);
+      list.append(evidence.ram(a, data.aliases[a]?.join(", ")));
+    }
     let count = 0;
     for (const [pc, record, index] of items) {
       if (module.value && data.loc[pc][0] !== +module.value) continue;
@@ -497,6 +506,15 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         watch,
         action,
       });
+      evidence = evidenceBrowser(data, fetchBytes, {
+        node,
+        button,
+        hex,
+        goto,
+        replay: openRecording,
+        watch,
+        view,
+      });
       const { entries, unknown } = data.review;
       const summary = $(".fw-summary");
       summary.replaceChildren(
@@ -556,6 +574,8 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       }
       map.append(node("h3", "RAM · page zero"));
       for (const a of Object.keys(data.variables)) map.append(watch(a));
+      for (const [addr, names] of Object.entries(data.aliases || {}))
+        map.append(evidence.ram(+addr, names.join(", ")));
       filter();
       show(pc, false);
     } catch (e) {

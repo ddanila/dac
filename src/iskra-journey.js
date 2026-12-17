@@ -10,6 +10,12 @@ const operators = {
   fraction: "9.1 + 3",
   negative: "3 − 9",
   carry: "9 + 1",
+  square: "9 ^ 2",
+  power: "9 ^ 3",
+  exp: "9 EXP",
+  "sqrt-negative": "(3 − 9) SQR",
+  "dimension-123": "DIMENSION X(123)",
+  "dimension-257": "DIMENSION X(257)",
 };
 function label(name) {
   const language = name.startsWith("f-")

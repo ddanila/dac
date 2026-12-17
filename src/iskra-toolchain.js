@@ -179,7 +179,7 @@ function expand(entry, read, backend) {
           (t) =>
             vars.get(upper(t)) ??
             (t.startsWith(".") &&
-            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|bosgi|iskra7?|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
+            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|nibbles|bosgi|iskra7?|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
               t,
             )
               ? ".__M" + id + "_" + t.slice(1)
@@ -262,7 +262,17 @@ function expand(entry, read, backend) {
         );
         trace.pop();
       } else {
-        if (key === ".BOSGI" || key === ".ISKRA" || key === ".ISKRA7") {
+        if (key === ".NIBBLES") {
+          if (!/^"(?:[a-f0-9]{2} *)+"$/i.test(operand))
+            stop("Use quoted pairs of hexadecimal digits, high nibble first.");
+          const pairs = operand.match(/[a-f0-9]{2}/gi);
+          text =
+            (label ? label + ": " : "") +
+            ".byte " +
+            pairs.map((pair) => "$" + pair).join(",");
+          if (text.length > 1023)
+            stop("Split long nibble sequences across lines");
+        } else if (key === ".BOSGI" || key === ".ISKRA" || key === ".ISKRA7") {
           text = (label ? label + ": " : "") + encodeText(key, operand, stop);
           if (text.length > 1023) stop("Split long encoded text across lines");
         }
@@ -323,7 +333,7 @@ export function format(source) {
     const directive = op.startsWith(".");
     const token = directive ? op.toLowerCase() : "    " + upper(op);
     let args = expression(rest);
-    if (/^\.(?:include|iskra7?|bosgi)$/i.test(op)) args = rest;
+    if (/^\.(?:include|iskra7?|nibbles|bosgi)$/i.test(op)) args = rest;
     if (/^\.macro$/i.test(op)) args = rest.replace(/\s*,\s*/g, ", ");
     if (/^\$[a-f0-9]+$/i.test(args))
       args =

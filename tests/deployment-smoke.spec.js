@@ -634,7 +634,7 @@ test('Iskra named helpers expose the observed caller, net changes and unresolved
   await panel.locator('.fw-list button').first().click();
   await expect(article).toContainText('index $04');
   await page.getByLabel('Firmware image').selectOption('trainer');
-  await expect(panel.locator('.fw-summary')).toContainText('691 entry points');
+  await expect(panel.locator('.fw-summary')).toContainText('695 entry points');
   await page.getByLabel('Search firmware').fill('20A2');
   await panel.locator('.fw-list').getByText('$20A2 copy_pointer').click();
   await expect(article).toContainText('high selector pair');
@@ -674,5 +674,53 @@ test('Iskra recorded calculations link verified source, RAM and comparison paths
   await expect(journey.locator('.path-cards > div')).toHaveCount(2);
   await stage.selectOption({label:'Assignment'});
   await expect(journey).toContainText('$00D0');
+  await expect(page.locator('#screen')).toHaveText(':');
+});
+
+test('Iskra links array bounds to ROM tables, physical RAM and paired calls',async ({page})=>{
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2300#machine-code');
+  const panel=page.locator('#lab-research');
+  const article=panel.locator('article');
+  const cards=panel.locator('.path-cards');
+  await expect(article.locator('h3')).toContainText('hundreds_low');
+  await expect(article.locator('code')).toContainText('64 C8 2C 90 F4 58 BC 20 84');
+  await article.getByText(/Table accesses/).click();
+  await article.getByText(/f-dimension-257 · #/).first().click();
+  await expect(cards).toContainText('$2346');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Bound'});
+  await expect(cards).toContainText('$2351');
+  const search=panel.getByLabel('Search firmware');
+  await search.fill('RAM 007F');
+  const ram=panel.locator('.fw-list .fw-access');
+  await ram.locator('summary').click();
+  const write=ram.locator('div > div').filter({hasText:'$2349'}).last();
+  await expect(write).toContainText('dimension_low');
+  await write.getByText(/f-dimension-123/).click();
+  await expect(cards).toContainText('$2349');
+  await search.fill('decode_dimension');
+  await panel.locator('.fw-list').getByText('$2312 decode_dimension').click();
+  await article.getByText(/Register use/).click();
+  await expect(article.locator('table').first()).toContainText('Input');
+  await expect(page.locator('#screen')).toHaveText(':');
+});
+
+test('Iskra opens power grammar evidence on a narrow screen and rejects damaged RAM data', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/ram-p7.bin*',route=>route.fulfill({body:'broken'}),{times:2});
+  await page.goto('/iskra-1256.html?firmware=p7&pc=2E07#machine-code');
+  const panel=page.locator('#lab-research');
+  const article=panel.locator('article');
+  await expect(article.locator('h3')).toContainText('power_digit_test');
+  await article.getByText(/Table accesses/).click();
+  await article.getByText(/(power|square) · #/).first().click();
+  await panel.getByLabel('Trace program').selectOption('square');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Exponent'});
+  await expect(panel.locator('.path-cards')).toContainText('$2E09');
+  await panel.getByLabel('Search firmware').fill('RAM 004E');
+  const ram=panel.locator('.fw-list .fw-access');
+  await ram.locator('summary').click();
+  await ram.getByText('Retry').click();
+  await expect(ram).toContainText('physical address');
+  expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(page.locator('#screen')).toHaveText(':');
 });

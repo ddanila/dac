@@ -113,3 +113,19 @@
   overflow: auto;
   font: 13px/1.6 monospace;
 }
+#lab-research .fw-access {
+  margin: 0.45rem 0;
+  overflow-wrap: anywhere;
+}
+#lab-research .fw-access[open] {
+  max-height: 22rem;
+  overflow: auto;
+}
+#lab-research .fw-access summary {
+  cursor: pointer;
+}
+#lab-research .fw-access button,
+#lab-research .fw-access td {
+  margin: 0.2rem;
+  padding: 0.25rem;
+}

@@ -192,6 +192,12 @@ python3 tools/assembler.py xref examples/assembly/02-count.asm --json
 </tr>
 </tbody>
 </table>
+<h2 id="packed-selectors">Packed selectors</h2>
+<p><code>.nibbles "697F 0B E0"</code> emits <code>69 7F 0B E0</code> in hex. Each pair gives
+the high nibble followed by the low nibble. Spaces between pairs are optional.
+The assembler rejects partial bytes, non-hexadecimal characters and empty
+strings. There is no padding. See <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/p7/39_scientific.asm">the П7 arithmetic selector stream</a>.
+The directive describes the packing. Each reader determines how the fields are used.</p>
 <h2 id="encoding-text">Encoding text</h2>
 <p>The project assembler supports three explicit Unicode string directives.
 Choose the one that matches the bytes a routine expects. All three emit
