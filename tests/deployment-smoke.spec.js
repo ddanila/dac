@@ -385,3 +385,17 @@ test('Iskra plays four photographed listings through the ROM', async ({page}) =>
   await expect(page.locator('#racket')).toHaveText('Serve', {timeout: 12000});
   await expect(page.locator('#message')).toBeEmpty();
 });
+
+test('Iskra presents matching CPU measurements independently of boot', async ({page}) => {
+  await page.goto('iskra-1256.html#accuracy');
+  const panel = page.locator('#evidence');
+  await expect(panel).toContainText('81 museum sessions');
+  await expect(panel).toContainText('22FF');
+  await expect(panel).toContainText('1806');
+  await expect(panel.locator('a').first()).toHaveAttribute('href', /blob\/[0-9a-f]{40}\/docs\/accuracy.md$/);
+  await expect(page.locator('#state')).toHaveAttribute('data-mode', 'ready');
+  await page.route('**/iskra-1256/accuracy.json*', route => route.fulfill({body:'{}'}));
+  await page.reload();
+  await expect(panel).toContainText('No matching measurements');
+  await expect(page.locator('#state')).toHaveAttribute('data-mode', 'ready');
+});

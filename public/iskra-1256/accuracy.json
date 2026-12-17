@@ -1,0 +1,544 @@
+{
+  "research": "b28b99d87abddc86fba844bc4ccd4d71a3103f04",
+  "core": "26d32f88d949729db9428ac28e54183a335b04ce",
+  "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
+  "sha256": "561cbd38553762a3b013825119350ee14217f21ead19f5222fc8e4123575f6d3",
+  "schematics": "40e49b3179ac1166a57a04dc1a2707f0773bb647",
+  "manifest": "09c07543147738e8478fd87ab0dab05d7ecfabb07d2b5f9145bd00eeb68be60f",
+  "version": 1,
+  "sessions": 81,
+  "retired": 210104124,
+  "coverage": {
+    "experimental": 455,
+    "holes": 57,
+    "unreached": [
+      "21f8",
+      "21f9"
+    ],
+    "catalog": 420
+  },
+  "cold": {
+    "p7": {
+      "reason": "unverified_bus_controls",
+      "pc": "2170",
+      "edge": 26199,
+      "captures": 1198,
+      "transactions": 1092,
+      "masked": 7,
+      "flags": {
+        "w1": {
+          "first": "0006",
+          "count": 653,
+          "circuit": 0,
+          "functional": 1,
+          "recent": [
+            [
+              "0000",
+              "f0",
+              "ff",
+              "ff",
+              "1"
+            ],
+            [
+              "0001",
+              "58",
+              "ff",
+              "ff",
+              "17"
+            ],
+            [
+              "0002",
+              "3f",
+              "ff",
+              "ff",
+              "33"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "45"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "78"
+            ],
+            [
+              "0005",
+              "58",
+              "00",
+              "ff",
+              "95"
+            ],
+            [
+              "0006",
+              "2e",
+              "ff",
+              "ff",
+              "111"
+            ]
+          ]
+        },
+        "w2": {
+          "first": "0005",
+          "count": 321,
+          "circuit": 1,
+          "functional": 0,
+          "recent": [
+            [
+              "0002",
+              "3f",
+              "ff",
+              "ff",
+              "33"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "45"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "78"
+            ],
+            [
+              "0005",
+              "58",
+              "00",
+              "ff",
+              "95"
+            ],
+            [
+              "0006",
+              "2e",
+              "ff",
+              "ff",
+              "111"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "135"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "168"
+            ],
+            [
+              "0005",
+              "58",
+              "01",
+              "ff",
+              "185"
+            ]
+          ]
+        }
+      },
+      "recent": [
+        [
+          "0794",
+          "31",
+          "ff",
+          "ff",
+          "26068"
+        ],
+        [
+          "0795",
+          "01",
+          "ff",
+          "ff",
+          "26080"
+        ],
+        [
+          "216a",
+          "86",
+          "ff",
+          "ff",
+          "26104"
+        ],
+        [
+          "216b",
+          "f0",
+          "ff",
+          "ff",
+          "26121"
+        ],
+        [
+          "216c",
+          "8c",
+          "ff",
+          "ff",
+          "26137"
+        ],
+        [
+          "216d",
+          "f4",
+          "ff",
+          "ff",
+          "26154"
+        ],
+        [
+          "216e",
+          "24",
+          "ff",
+          "ff",
+          "26170"
+        ],
+        [
+          "2170",
+          "70",
+          "ff",
+          "ff",
+          "26199"
+        ]
+      ],
+      "incomplete": [
+        [
+          3,
+          24,
+          0,
+          255,
+          1
+        ]
+      ]
+    },
+    "sparse": {
+      "reason": "firmware hole",
+      "pc": "216a",
+      "edge": 26104,
+      "captures": 1193,
+      "transactions": 1087,
+      "masked": 7,
+      "flags": {
+        "w1": {
+          "first": "0006",
+          "count": 653,
+          "circuit": 0,
+          "functional": 1,
+          "recent": [
+            [
+              "0000",
+              "f0",
+              "ff",
+              "ff",
+              "1"
+            ],
+            [
+              "0001",
+              "58",
+              "ff",
+              "ff",
+              "17"
+            ],
+            [
+              "0002",
+              "3f",
+              "ff",
+              "ff",
+              "33"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "45"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "78"
+            ],
+            [
+              "0005",
+              "58",
+              "00",
+              "ff",
+              "95"
+            ],
+            [
+              "0006",
+              "2e",
+              "ff",
+              "ff",
+              "111"
+            ]
+          ]
+        },
+        "w2": {
+          "first": "0005",
+          "count": 321,
+          "circuit": 1,
+          "functional": 0,
+          "recent": [
+            [
+              "0002",
+              "3f",
+              "ff",
+              "ff",
+              "33"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "45"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "78"
+            ],
+            [
+              "0005",
+              "58",
+              "00",
+              "ff",
+              "95"
+            ],
+            [
+              "0006",
+              "2e",
+              "ff",
+              "ff",
+              "111"
+            ],
+            [
+              "0003",
+              "f8",
+              "ff",
+              "ff",
+              "135"
+            ],
+            [
+              "0004",
+              "b0",
+              "ff",
+              "ff",
+              "168"
+            ],
+            [
+              "0005",
+              "58",
+              "01",
+              "ff",
+              "185"
+            ]
+          ]
+        }
+      },
+      "recent": [
+        [
+          "0056",
+          "23",
+          "ff",
+          "ff",
+          "25964"
+        ],
+        [
+          "0058",
+          "25",
+          "eb",
+          "ff",
+          "25988"
+        ],
+        [
+          "005a",
+          "6e",
+          "ff",
+          "ff",
+          "26016"
+        ],
+        [
+          "005b",
+          "c1",
+          "fc",
+          "ff",
+          "26028"
+        ],
+        [
+          "005c",
+          "07",
+          "ff",
+          "ff",
+          "26044"
+        ],
+        [
+          "0794",
+          "31",
+          "ff",
+          "ff",
+          "26068"
+        ],
+        [
+          "0795",
+          "01",
+          "ff",
+          "ff",
+          "26080"
+        ],
+        [
+          "216a",
+          "??",
+          "ff",
+          "ff",
+          "26104"
+        ]
+      ],
+      "address": 8554
+    },
+    "trainer": {
+      "reason": "P4_D27_M2",
+      "pc": "0003",
+      "edge": 49,
+      "captures": 3,
+      "transactions": 2,
+      "masked": 9,
+      "flags": {},
+      "recent": [
+        [
+          "0000",
+          "c0",
+          "ff",
+          "ff",
+          "1"
+        ],
+        [
+          "0001",
+          "25",
+          "ff",
+          "ff",
+          "17"
+        ],
+        [
+          "0003",
+          "30",
+          "ff",
+          "ff",
+          "45"
+        ]
+      ],
+      "incomplete": [
+        [
+          1,
+          4,
+          22,
+          255,
+          1
+        ],
+        [
+          2,
+          5,
+          64,
+          255,
+          1
+        ]
+      ]
+    }
+  },
+  "opcodes": 214,
+  "vectors": 8576,
+  "decimal": {
+    "p7 tested": 3285,
+    "p7 W2 alternative": 69,
+    "trainer tested": 164,
+    "trainer W2 alternative": 4,
+    "directed tested": 64
+  },
+  "timing": {
+    "p7 boot": {
+      "retired": 9958,
+      "manualUs": [
+        23512.5,
+        23532.9
+      ],
+      "polls": 1,
+      "blocked": 1,
+      "requested": 0,
+      "armed": 1,
+      "consumed": 0,
+      "idleFive": 0,
+      "otherTrainerWait": 0,
+      "keyboardIRQ": 0
+    },
+    "trainer boot": {
+      "retired": 745,
+      "manualUs": [
+        1826.7,
+        1850.5
+      ],
+      "polls": 2,
+      "blocked": 2,
+      "requested": 0,
+      "armed": 1,
+      "consumed": 0,
+      "idleFive": 1,
+      "otherTrainerWait": 1,
+      "keyboardIRQ": 0
+    },
+    "factory-03": {
+      "retired": 6417749,
+      "manualUs": [
+        16136966.8,
+        22808172.4
+      ],
+      "polls": 167,
+      "blocked": 12,
+      "requested": 11,
+      "armed": 226,
+      "consumed": 11,
+      "idleFive": 0,
+      "otherTrainerWait": 0,
+      "keyboardIRQ": 11
+    },
+    "factory-keyboard": {
+      "retired": 4295760,
+      "manualUs": [
+        10365216.0,
+        10411993.0
+      ],
+      "polls": 1356,
+      "blocked": 28,
+      "requested": 27,
+      "armed": 503,
+      "consumed": 241,
+      "idleFive": 0,
+      "otherTrainerWait": 0,
+      "keyboardIRQ": 241
+    },
+    "pong": {
+      "retired": 2442671,
+      "manualUs": [
+        5626914.9,
+        5674283.1
+      ],
+      "polls": 1309,
+      "blocked": 98,
+      "requested": 98,
+      "armed": 1150,
+      "consumed": 100,
+      "idleFive": 0,
+      "otherTrainerWait": 0,
+      "keyboardIRQ": 100
+    }
+  }
+}

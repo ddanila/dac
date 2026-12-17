@@ -28,6 +28,11 @@ export default defineConfig({
     },
   }],
   define: {
+    "import.meta.env.VITE_ISKRA_ACCURACY": JSON.stringify(
+      createHash("sha256")
+        .update(readFileSync(new URL("./public/iskra-1256/accuracy.json", import.meta.url)))
+        .digest("hex"),
+    ),
     "import.meta.env.VITE_ISKRA_MANIFEST": JSON.stringify(
       createHash("sha256")
         .update(readFileSync(new URL("./public/iskra-1256/machine.json", import.meta.url)))

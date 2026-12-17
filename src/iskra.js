@@ -696,6 +696,65 @@ async function asset(name, digest) {
   throw Error("Could not load the matching Iskra " + name);
 }
 
+function accuracyPanel() {
+  const panel = el("accuracy");
+  const content = el("evidence");
+  let loading = false;
+  const show = async () => {
+    if (!panel.open || loading) return;
+    loading = true;
+    try {
+      const bytes = await asset("accuracy.json", import.meta.env.VITE_ISKRA_ACCURACY);
+      const data = JSON.parse(new TextDecoder().decode(bytes));
+      if (
+        data.version !== 1 ||
+        data.manifest !== import.meta.env.VITE_ISKRA_MANIFEST ||
+        ["research", "core", "hardware", "sha256"].some(
+          (key) => data[key] !== machine[key],
+        )
+      ) throw Error("Different build");
+      const { p7, sparse, trainer } = data.cold;
+      const { coverage, timing, decimal } = data;
+      const number = (n) => n.toLocaleString("en-US");
+      const notes = [
+        ["One CPU, two ROM images",
+          `${data.sessions} museum sessions retired ${number(data.retired)} instructions across ${data.opcodes} of 244 listed encodings. FORTRAN IV and ALGOL 60 share the trainer ROM. ${number(data.vectors)} separate HDL checks passed for arithmetic, logic and branch conditions.`],
+        ["Cold starts",
+          `The П7 comparison reached ${number(p7.captures)} instruction captures and ${number(p7.transactions)} RAM events before stopping at ${p7.pc}. With reconstructed bytes disabled, it stops at ${sparse.pc.toUpperCase()}. The trainer reaches ${trainer.pc}, where the circuit model lacks the dispatch control signal.`],
+        ["Open questions",
+          `П7 flags first differ at ${p7.flags.w2.first} (W2) and ${p7.flags.w1.first} (W1). A reset exposes a branch difference at 1806. In ${decimal["p7 W2 alternative"] + decimal["trainer W2 alternative"]} sampled decimal subtractions W2 differs from full-width no-borrow. The museum keeps the existing flag behavior.`],
+        ["П7 reconstruction",
+          `Catalog sessions read ${coverage.catalog} of ${coverage.experimental} reconstructed bytes. Additional probes bring that to ${coverage.experimental - coverage.unreached.length}. The ${coverage.holes} missing bytes remain guarded, including binary output at 22FF. A read alone cannot establish the original value.`],
+        ["Timing",
+          `The Д15 timing test and its keyboard entry retired ${number(timing["factory-03"].retired)} instructions. The manual gives an estimated ${timing["factory-03"].manualUs.map((v) => (v / 1e6).toFixed(2)).join("–")} seconds before refresh and external waits. The trainer still waits for a repeated five-instruction polling loop.`],
+      ];
+      const link = document.createElement("a");
+      link.href = "https://github.com/ddanila/iskra-1256/blob/" + data.research + "/docs/accuracy.md";
+      link.textContent = "Methods and limitations ↗";
+      const file = document.createElement("a");
+      file.href = import.meta.env.BASE_URL + "iskra-1256/accuracy.json?v=" + import.meta.env.VITE_ISKRA_ACCURACY;
+      file.textContent = "Measurement data (JSON)";
+      const sources = document.createElement("div");
+      sources.append(link, document.createElement("br"), file);
+      content.replaceChildren(...notes.map(([title, text]) => {
+        const block = document.createElement("div");
+        const heading = document.createElement("h2");
+        const body = document.createElement("p");
+        heading.textContent = title;
+        body.textContent = text;
+        block.append(heading, body);
+        return block;
+      }), sources);
+    } catch {
+      content.textContent = "No matching measurements are available for this build.";
+      loading = false;
+    }
+  };
+  panel.addEventListener("toggle", show);
+  if (location.hash === "#accuracy") panel.open = true;
+  show();
+}
+
 async function load() {
   const data = await asset("machine.json", import.meta.env.VITE_ISKRA_MANIFEST);
   machine = JSON.parse(new TextDecoder().decode(data));
@@ -710,6 +769,7 @@ async function load() {
   )
     throw Error("This Iskra build needs a newer emulator module");
   module = compiled;
+  accuracyPanel();
   const panel = el("machine-code");
   const openLab = async () => {
     if (!panel.open) return;

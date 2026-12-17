@@ -838,3 +838,27 @@ summary {
 #racket:active {
   background: #e6ffbd;
 }
+
+#accuracy {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#accuracy > summary {
+  font-size: 22px;
+}
+#evidence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 24px 36px;
+  margin: 24px 0;
+  color: var(--light);
+  font-size: 15px;
+  line-height: 1.55;
+}
+#evidence h2 {
+  font-size: 18px;
+  color: #f4f4e8;
+}
+#evidence p {
+  margin: 6px 0;
+}
