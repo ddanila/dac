@@ -1,11 +1,742 @@
 {
-  "research": "9ffb4c6728419bd4f802425b8ae026b198586ec0",
-  "core": "82a437e0ffeb6969e9658c6949bc5992ba5d1901",
+  "research": "1b91e5594082501264145168c82977579a16c979",
+  "core": "d4482567e0a5309990909cb201ec3cb1bfe51046",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "sha256": "1d96218a1e5d02440b09f0f79443ce2190dcd007d1c4f1c71abc1fee8a55e883",
   "schematics": "40e49b3179ac1166a57a04dc1a2707f0773bb647",
-  "manifest": "2ae64402ce17bcbe1557d9ff0e78cb8a844b124a07c84ab2f9ce81c621dab2a1",
+  "manifest": "2d88b5c8fafbefa8733652063b498634678a6a4ed364b6a3d328abccde05c3eb",
   "circuit": {
+    "library": [
+      {
+        "id": "life",
+        "retired": 25176858,
+        "contacts": 1858,
+        "matched": true,
+        "displayBytes": 5815,
+        "printerBytes": 0,
+        "sha256": "8be6c5cd1fe057c63312ecafb4aeee7270547d3ee3c3ec5083406554e4eb21eb"
+      },
+      {
+        "id": "manual-53",
+        "retired": 15048801,
+        "contacts": 83,
+        "matched": true,
+        "displayBytes": 1575,
+        "printerBytes": 0,
+        "sha256": "9eb6bb8d08c4163ce0dba57ff5c5ecb2509bd8f652164e56b4956f3f49314555"
+      },
+      {
+        "id": "manual-49",
+        "retired": 15023759,
+        "contacts": 76,
+        "matched": true,
+        "displayBytes": 1603,
+        "printerBytes": 0,
+        "sha256": "015eed7b0bec728e539fa9269960ac05e8a4f02ea6debb48b2d187d37c1883aa"
+      },
+      {
+        "id": "survey1",
+        "retired": 11897126,
+        "contacts": 4016,
+        "matched": true,
+        "displayBytes": 7441,
+        "printerBytes": 2035,
+        "sha256": "4592813d123a50e4b6ca99f490c2caa54f515eaca3392cf8141cfd96386b4625"
+      },
+      {
+        "id": "survey2",
+        "retired": 10507614,
+        "contacts": 3738,
+        "matched": true,
+        "displayBytes": 6801,
+        "printerBytes": 2035,
+        "sha256": "09c75c36f4b36e93a132aec9547acbc69272f03267fc1b8eadcfe50cc16d0f51"
+      },
+      {
+        "id": "workbook-acid",
+        "retired": 9247394,
+        "contacts": 3853,
+        "matched": true,
+        "displayBytes": 6901,
+        "printerBytes": 0,
+        "sha256": "f0336ca94ee0b3364a2c78726999bd4e586773682192ca0b5bd341aecbc35ef7"
+      },
+      {
+        "id": "workbook-base",
+        "retired": 9234686,
+        "contacts": 3851,
+        "matched": true,
+        "displayBytes": 6897,
+        "printerBytes": 0,
+        "sha256": "1f68388e87d60436312af36907e9dc2e724966e4fbf6d970c769910837fef263"
+      },
+      {
+        "id": "treasure-island",
+        "retired": 9211761,
+        "contacts": 3058,
+        "matched": true,
+        "displayBytes": 6361,
+        "printerBytes": 0,
+        "sha256": "2a45ef3f8d87857c5fe9a6113d3cada76b61daa0b4533f20f0fd573318d47d0c"
+      },
+      {
+        "id": "dryer",
+        "retired": 7796910,
+        "contacts": 1429,
+        "matched": true,
+        "displayBytes": 1940,
+        "printerBytes": 0,
+        "sha256": "ae6087b4bc93f2879bde4be8839bef7353a038369909264d8c057c2e4d787656"
+      },
+      {
+        "id": "bottles-adapted",
+        "retired": 7712116,
+        "contacts": 444,
+        "matched": true,
+        "displayBytes": 14837,
+        "printerBytes": 0,
+        "sha256": "6453f63da4756d628034cf7d6b8a1720c99308b8196d7faaef1801d65cf8c14b"
+      },
+      {
+        "id": "workbook-redox",
+        "retired": 7105503,
+        "contacts": 2677,
+        "matched": true,
+        "displayBytes": 4996,
+        "printerBytes": 0,
+        "sha256": "0470f134e0c2b84209555ef1c4ee36f17dfeb22a5a8374ff82f97040dbb30c64"
+      },
+      {
+        "id": "workbook-complex",
+        "retired": 6444252,
+        "contacts": 2200,
+        "matched": true,
+        "displayBytes": 4254,
+        "printerBytes": 0,
+        "sha256": "3e6e48bfe4cde394e66683f56996c310c96b0ea08309f9ab1d96640dfc863123"
+      },
+      {
+        "id": "bega",
+        "retired": 5889515,
+        "contacts": 2220,
+        "matched": true,
+        "displayBytes": 9171,
+        "printerBytes": 0,
+        "sha256": "8e117e0a686fcd6727dbc4f82b83c1bfb234ae092099deb39eb846b84435d422"
+      },
+      {
+        "id": "piton",
+        "retired": 5671305,
+        "contacts": 2691,
+        "matched": true,
+        "displayBytes": 4546,
+        "printerBytes": 0,
+        "sha256": "09c03cb60a652ea76e08db38d44086e42baa2b05ec5d6918746c825d45597a13"
+      },
+      {
+        "id": "factory-01",
+        "retired": 4859536,
+        "contacts": 784,
+        "matched": true,
+        "displayBytes": 1858,
+        "printerBytes": 0,
+        "sha256": "28cb495b991066c3cb1557778ce4f95ff78ec55af7106353976b5bf75b57cac7"
+      },
+      {
+        "id": "calibration1",
+        "retired": 4557966,
+        "contacts": 1021,
+        "matched": true,
+        "displayBytes": 1385,
+        "printerBytes": 0,
+        "sha256": "aadabf58d3babd686ae01c31fa0286cf985866299c58fe44d4ef3d72ad02f90c"
+      },
+      {
+        "id": "factory-keyboard",
+        "retired": 4295760,
+        "contacts": 502,
+        "matched": true,
+        "displayBytes": 2209,
+        "printerBytes": 0,
+        "sha256": "fbde47d7b68501c9dbb83b62ce8af76dd4572e2a0caa94d839d5dbdc20ca000a"
+      },
+      {
+        "id": "ochko",
+        "retired": 4084710,
+        "contacts": 2297,
+        "matched": true,
+        "displayBytes": 3981,
+        "printerBytes": 0,
+        "sha256": "efdcc73ec362bc3d5de85f868a87d62c6094ad169262eec2144d47fc1208a28e"
+      },
+      {
+        "id": "calibration2",
+        "retired": 3960640,
+        "contacts": 900,
+        "matched": true,
+        "displayBytes": 1219,
+        "printerBytes": 0,
+        "sha256": "6112ccb10750f933db742e314c25a6dc1453946c9d27a6346ccc00354a590483"
+      },
+      {
+        "id": "workbook-error",
+        "retired": 3844246,
+        "contacts": 1670,
+        "matched": true,
+        "displayBytes": 3075,
+        "printerBytes": 0,
+        "sha256": "9c974157bc48e8d14fead5e4fcdb83ce006e312269e2a377047d789af7afabb2"
+      },
+      {
+        "id": "boiler",
+        "retired": 3624665,
+        "contacts": 870,
+        "matched": true,
+        "displayBytes": 1279,
+        "printerBytes": 0,
+        "sha256": "52e93d05f5346d245a3a5a3f197c22652afae9abde354196c62cba1679cfa457"
+      },
+      {
+        "id": "factory-06",
+        "retired": 3503315,
+        "contacts": 800,
+        "matched": true,
+        "displayBytes": 4478,
+        "printerBytes": 0,
+        "sha256": "0b419c583ff73c2905e9d0174e95b2f6ca27da5d25b0a3e0e6ee4ce893658da6"
+      },
+      {
+        "id": "workbook-fit",
+        "retired": 2623250,
+        "contacts": 1072,
+        "matched": true,
+        "displayBytes": 2695,
+        "printerBytes": 0,
+        "sha256": "fee66a3e60e6ea29eba6817dfd426057412f40744388391b7bc29a7304f21a71"
+      },
+      {
+        "id": "pong",
+        "retired": 2442671,
+        "contacts": 1149,
+        "matched": true,
+        "displayBytes": 2108,
+        "printerBytes": 0,
+        "sha256": "23f48067ced02579fd4ae276b2e094e5bd71a70e39ebf7d38de311a5733dacfe"
+      },
+      {
+        "id": "library-14",
+        "retired": 1292828,
+        "contacts": 383,
+        "matched": true,
+        "displayBytes": 756,
+        "printerBytes": 0,
+        "sha256": "b640967a635d0ddd0e029b78e4271e0c3e38aa12affd2a401e4f144f2ca27a24"
+      },
+      {
+        "id": "library-17",
+        "retired": 1279162,
+        "contacts": 401,
+        "matched": true,
+        "displayBytes": 792,
+        "printerBytes": 0,
+        "sha256": "c7dacc900903db17da405e6f9efaf96724f64c4970cbc96051cf1e9c206c150e"
+      },
+      {
+        "id": "adc",
+        "retired": 1260624,
+        "contacts": 438,
+        "matched": true,
+        "displayBytes": 955,
+        "printerBytes": 0,
+        "sha256": "b86721ff3d64fe052cc682b1d5a23586e871a98e86a1f5d85fbd1bb4d6b71623"
+      },
+      {
+        "id": "library-07",
+        "retired": 1115374,
+        "contacts": 300,
+        "matched": true,
+        "displayBytes": 618,
+        "printerBytes": 0,
+        "sha256": "6ca14fa4ac92f0d9346951c786e4a2ed8de456e23d2ffe1edc3d58d4d0d8bf02"
+      },
+      {
+        "id": "library-06",
+        "retired": 1063576,
+        "contacts": 442,
+        "matched": true,
+        "displayBytes": 696,
+        "printerBytes": 0,
+        "sha256": "414eee192b199d66df17b7ce11ffde605ccf6f1c7f0cfa0cfbd655273e2c0de7"
+      },
+      {
+        "id": "library-02",
+        "retired": 1017192,
+        "contacts": 405,
+        "matched": true,
+        "displayBytes": 666,
+        "printerBytes": 0,
+        "sha256": "cacc720f94d4011f7288c6d4c9e7abadc20786a16bb101a24b4a535f995c6ddc"
+      },
+      {
+        "id": "library-01",
+        "retired": 936524,
+        "contacts": 114,
+        "matched": true,
+        "displayBytes": 203,
+        "printerBytes": 0,
+        "sha256": "1c446b8876a489264ca0acb2e2293dc176deef02013572199895f87bd7105eec"
+      },
+      {
+        "id": "factory-02",
+        "retired": 892730,
+        "contacts": 437,
+        "matched": true,
+        "displayBytes": 759,
+        "printerBytes": 0,
+        "sha256": "cc0323d9f532881f48238dd9e3306fb7c7447beb78e2186c127c020ca06fecc4"
+      },
+      {
+        "id": "library-04",
+        "retired": 863356,
+        "contacts": 313,
+        "matched": true,
+        "displayBytes": 520,
+        "printerBytes": 0,
+        "sha256": "6542ac470b3956caaa48eb9bce6c722af4885c8124181816c1d6806223b9d666"
+      },
+      {
+        "id": "library-15",
+        "retired": 842311,
+        "contacts": 296,
+        "matched": true,
+        "displayBytes": 544,
+        "printerBytes": 0,
+        "sha256": "59b269f139bcce0dd8ec956eecad1235729112896b1cb5245a00b251a88d0c71"
+      },
+      {
+        "id": "manual-numbers",
+        "retired": 799143,
+        "contacts": 221,
+        "matched": true,
+        "displayBytes": 568,
+        "printerBytes": 0,
+        "sha256": "2cb6f17948ca337d9f0612c23a03ceb2a760f9a7a45f962160713a3ca45211bc"
+      },
+      {
+        "id": "factory-04",
+        "retired": 794204,
+        "contacts": 206,
+        "matched": true,
+        "displayBytes": 1703,
+        "printerBytes": 0,
+        "sha256": "f1e7d997a2da67b85a3040698cfe91768b36028d5bfa5f7a155e5838da94b0a7"
+      },
+      {
+        "id": "library-16",
+        "retired": 778481,
+        "contacts": 274,
+        "matched": true,
+        "displayBytes": 466,
+        "printerBytes": 0,
+        "sha256": "1ba5e70a1fd4a96274ae88a56a3ccdf97fa9d18e0098ecd4ba9b20fec43ffe7c"
+      },
+      {
+        "id": "library-13",
+        "retired": 737068,
+        "contacts": 252,
+        "matched": true,
+        "displayBytes": 420,
+        "printerBytes": 0,
+        "sha256": "6c4eefe10e90558b9c96e928f7e3d1dde06bc402fc6afca5f1dfa052218827df"
+      },
+      {
+        "id": "library-05",
+        "retired": 718246,
+        "contacts": 246,
+        "matched": true,
+        "displayBytes": 398,
+        "printerBytes": 0,
+        "sha256": "0026c448b8856b13494a47b28199579da344566cf14524c539944dbaaf0a0089"
+      },
+      {
+        "id": "manual-table",
+        "retired": 680744,
+        "contacts": 139,
+        "matched": true,
+        "displayBytes": 577,
+        "printerBytes": 0,
+        "sha256": "b1e4534fea2de8d8d1955c997ecddd9d932d8c9895d054d71e9a62d35efd9dd9"
+      },
+      {
+        "id": "factory-07",
+        "retired": 628830,
+        "contacts": 389,
+        "matched": true,
+        "displayBytes": 726,
+        "printerBytes": 0,
+        "sha256": "bdb3eee03e7fed8d4982ddb00fbe9e561e16f6c8274c4b5e1c80cc3feacd4612"
+      },
+      {
+        "id": "manual-56",
+        "retired": 569220,
+        "contacts": 265,
+        "matched": true,
+        "displayBytes": 665,
+        "printerBytes": 0,
+        "sha256": "cf6966879e12ede40c4daf8186a41043b2664658ad71bbdd161a557435127eb5"
+      },
+      {
+        "id": "manual-binary",
+        "retired": 554790,
+        "contacts": 93,
+        "matched": true,
+        "displayBytes": 190,
+        "printerBytes": 0,
+        "sha256": "0b08fdf6f12727858e0577c7003430c86f59be28f7ea4e765ac0fe3c12ef38fc"
+      },
+      {
+        "id": "library-03",
+        "retired": 521186,
+        "contacts": 217,
+        "matched": true,
+        "displayBytes": 380,
+        "printerBytes": 0,
+        "sha256": "70350ab617bc3c397bb5644607f905e4e0745171a1376657f078db9b5177bdc9"
+      },
+      {
+        "id": "manual-boundaries",
+        "retired": 512886,
+        "contacts": 130,
+        "matched": true,
+        "displayBytes": 553,
+        "printerBytes": 0,
+        "sha256": "cc7d14f2df7883e0b20ab19adb14b73f3b9db7b8965df1adffb42a32e02863c3"
+      },
+      {
+        "id": "manual-editor",
+        "retired": 500987,
+        "contacts": 109,
+        "matched": true,
+        "displayBytes": 605,
+        "printerBytes": 0,
+        "sha256": "13738264f12e1d5705d719971601d3c7a2f444002c5497ad887931d122ba5ab1"
+      },
+      {
+        "id": "manual-pack",
+        "retired": 499451,
+        "contacts": 149,
+        "matched": true,
+        "displayBytes": 412,
+        "printerBytes": 0,
+        "sha256": "27e476247666b45afbe082dd151c3fedc3822aa3e75b546ae6b4426436bbdd09"
+      },
+      {
+        "id": "library-09",
+        "retired": 469761,
+        "contacts": 137,
+        "matched": true,
+        "displayBytes": 405,
+        "printerBytes": 0,
+        "sha256": "c4b0d895055c61bfa31ca5e74150abf29b1fd80ac3ffb610be0010f621171652"
+      },
+      {
+        "id": "library-12",
+        "retired": 424535,
+        "contacts": 125,
+        "matched": true,
+        "displayBytes": 214,
+        "printerBytes": 0,
+        "sha256": "47c2492cff603042b3c2dd0f93e487c2eb038e2aeda04281ca402b307d535830"
+      },
+      {
+        "id": "library-11",
+        "retired": 421979,
+        "contacts": 161,
+        "matched": true,
+        "displayBytes": 273,
+        "printerBytes": 0,
+        "sha256": "ee6a7f9167e5483ab473aee5b7a842d5671d039abc52f7ed7345756eae8c7dab"
+      },
+      {
+        "id": "library-08",
+        "retired": 419780,
+        "contacts": 179,
+        "matched": true,
+        "displayBytes": 311,
+        "printerBytes": 0,
+        "sha256": "fe90f28797fb539a7a66005214535bade0b6b6137617fe8d349df372f5177761"
+      },
+      {
+        "id": "manual-58",
+        "retired": 402717,
+        "contacts": 98,
+        "matched": true,
+        "displayBytes": 391,
+        "printerBytes": 0,
+        "sha256": "9fee8ff78f0488fb8b356859ee31c4b8839b3d6200f6c1c1575453ebe530bbab"
+      },
+      {
+        "id": "library-10",
+        "retired": 394100,
+        "contacts": 138,
+        "matched": true,
+        "displayBytes": 245,
+        "printerBytes": 0,
+        "sha256": "193ae10ed0dd25425e4be0ad7cf14c614145bc2cb75afec890500654f48f65e1"
+      },
+      {
+        "id": "manual-plot",
+        "retired": 372394,
+        "contacts": 67,
+        "matched": true,
+        "displayBytes": 292,
+        "printerBytes": 0,
+        "sha256": "f17f27bbf0ee0bf34ab19a5709a26ae8f54e896ba5d954925db43083c33468d4"
+      },
+      {
+        "id": "manual-32",
+        "retired": 310121,
+        "contacts": 72,
+        "matched": true,
+        "displayBytes": 180,
+        "printerBytes": 0,
+        "sha256": "172156bcee87617ae17ccfdde66149f938598978b954b8505f56dd961f2a06d2"
+      },
+      {
+        "id": "sum",
+        "retired": 275931,
+        "contacts": 49,
+        "matched": true,
+        "displayBytes": 145,
+        "printerBytes": 0,
+        "sha256": "c08468863c28514d7e0518cc85445d088db730bc8a05476a436ac5d4274bb202"
+      },
+      {
+        "id": "manual-calls",
+        "retired": 251220,
+        "contacts": 86,
+        "matched": true,
+        "displayBytes": 159,
+        "printerBytes": 0,
+        "sha256": "0986db923d6a4edd0f83e66456912f41fedb8034c4bb4956834cef059cbe69e8"
+      },
+      {
+        "id": "manual-exponent",
+        "retired": 237366,
+        "contacts": 105,
+        "matched": true,
+        "displayBytes": 224,
+        "printerBytes": 0,
+        "sha256": "80e828251fb0c961f5279814a49e41fb796c926e56d1e2cda589463da4364a72"
+      },
+      {
+        "id": "manual-28",
+        "retired": 232969,
+        "contacts": 61,
+        "matched": true,
+        "displayBytes": 127,
+        "printerBytes": 0,
+        "sha256": "004888647859e88b50e5cedbe778e03329740e77faf37faec194c3daeb6dc118"
+      },
+      {
+        "id": "manual-48",
+        "retired": 226613,
+        "contacts": 49,
+        "matched": true,
+        "displayBytes": 188,
+        "printerBytes": 0,
+        "sha256": "bda6b4d7dfbd1b3e4595975d4588c7d167d297b06925001c5947edee4981cec6"
+      },
+      {
+        "id": "manual-convert",
+        "retired": 215546,
+        "contacts": 97,
+        "matched": true,
+        "displayBytes": 175,
+        "printerBytes": 0,
+        "sha256": "aedbf3b536352f7d3ed27763b81d6a658bd8b2c681c0a670872e398d534707c1"
+      },
+      {
+        "id": "manual-trap",
+        "retired": 206772,
+        "contacts": 119,
+        "matched": true,
+        "displayBytes": 238,
+        "printerBytes": 0,
+        "sha256": "f009c5fd6db977674653eaea42329e42edca21c0b09639d206e02c567b8e65aa"
+      },
+      {
+        "id": "manual-59",
+        "retired": 201813,
+        "contacts": 106,
+        "matched": true,
+        "displayBytes": 176,
+        "printerBytes": 0,
+        "sha256": "d60953727ede5c71917608bb111e6b873234e2b221df8d2817b0cbe444a1a560"
+      },
+      {
+        "id": "manual-buffer",
+        "retired": 189048,
+        "contacts": 82,
+        "matched": true,
+        "displayBytes": 149,
+        "printerBytes": 0,
+        "sha256": "816020e94309348db1fecb5b343391596e2f6749f897c1d7f668a38757080de5"
+      },
+      {
+        "id": "manual-delimiter",
+        "retired": 182035,
+        "contacts": 72,
+        "matched": true,
+        "displayBytes": 170,
+        "printerBytes": 0,
+        "sha256": "8c47b537d6b79ba4bb97033631e97d720c9b2218ad006d0f5b924bd61a81640a"
+      },
+      {
+        "id": "manual-find",
+        "retired": 177756,
+        "contacts": 94,
+        "matched": true,
+        "displayBytes": 159,
+        "printerBytes": 0,
+        "sha256": "00555315a173d90e3e07821f0295d7759236bfea669ab5f5bc391849899b8a35"
+      },
+      {
+        "id": "manual-array",
+        "retired": 176793,
+        "contacts": 53,
+        "matched": true,
+        "displayBytes": 127,
+        "printerBytes": 0,
+        "sha256": "efdcf83c04bc2b72fb5fae3285bf8b58a5fa9592bdc6c6fdf071875401144d9b"
+      },
+      {
+        "id": "manual-branch",
+        "retired": 163832,
+        "contacts": 62,
+        "matched": true,
+        "displayBytes": 110,
+        "printerBytes": 0,
+        "sha256": "0f86d70f8cccfd2cb32df6ebb1446a1d08306e74f182a54c98169c939bc59047"
+      },
+      {
+        "id": "manual-strings",
+        "retired": 157300,
+        "contacts": 72,
+        "matched": true,
+        "displayBytes": 132,
+        "printerBytes": 0,
+        "sha256": "996a1c9916bd78f704bbb11e3efabb0a7871e6a87e3c93c8dc2187a83a3186ea"
+      },
+      {
+        "id": "manual-input",
+        "retired": 148471,
+        "contacts": 61,
+        "matched": true,
+        "displayBytes": 103,
+        "printerBytes": 0,
+        "sha256": "571749504164adebfe8e6339f11acb981561d44d5ac8dcff141a74c373a52807"
+      },
+      {
+        "id": "manual-power",
+        "retired": 143942,
+        "contacts": 22,
+        "matched": true,
+        "displayBytes": 67,
+        "printerBytes": 0,
+        "sha256": "289ba9883020f8f9514fe7d6ecd904f23db64cd7713a2ff55a2824be01ac0a66"
+      },
+      {
+        "id": "double",
+        "retired": 142737,
+        "contacts": 30,
+        "matched": true,
+        "displayBytes": 109,
+        "printerBytes": 0,
+        "sha256": "80e19ae613b89d1417a47fb698ce83249ec2487fc45e51d0bdafe1a8ae0882df"
+      },
+      {
+        "id": "manual-zero-step",
+        "retired": 132920,
+        "contacts": 29,
+        "matched": true,
+        "displayBytes": 122,
+        "printerBytes": 0,
+        "sha256": "59edde8981d217fd5e8ce44eabd5018e5ceebd109747ed1b683a860269d1aecf"
+      },
+      {
+        "id": "manual-errors",
+        "retired": 131588,
+        "contacts": 35,
+        "matched": true,
+        "displayBytes": 150,
+        "printerBytes": 0,
+        "sha256": "78483dd5b8e29bf7c990f65177f42b60e25a676686e6aa53c654b9916ae31631"
+      },
+      {
+        "id": "manual-tabs",
+        "retired": 126258,
+        "contacts": 80,
+        "matched": true,
+        "displayBytes": 145,
+        "printerBytes": 0,
+        "sha256": "3577ba259c81dfd6a49ab1e4f60873166a73eb8e00ddeb29f2a298986c473eb2"
+      },
+      {
+        "id": "product",
+        "retired": 124958,
+        "contacts": 33,
+        "matched": true,
+        "displayBytes": 105,
+        "printerBytes": 0,
+        "sha256": "5e0e16bb01162c3a28138c4c4fcb7a7ba0b7b8707f830b9c0eec531f0ccba830"
+      },
+      {
+        "id": "manual-shift",
+        "retired": 108906,
+        "contacts": 48,
+        "matched": true,
+        "displayBytes": 84,
+        "printerBytes": 0,
+        "sha256": "98335d0f7586d6c26ae0edcc1de266813c783395b6339640704e3eb8c6ce3717"
+      },
+      {
+        "id": "manual-index",
+        "retired": 99406,
+        "contacts": 28,
+        "matched": true,
+        "displayBytes": 68,
+        "printerBytes": 0,
+        "sha256": "05eab6ecdc8c3bab882871f0b749db1bf4ba33844394283ebb20d888670c5d41"
+      },
+      {
+        "id": "manual-05",
+        "retired": 73382,
+        "contacts": 16,
+        "matched": true,
+        "displayBytes": 35,
+        "printerBytes": 0,
+        "sha256": "e5585b81a93bb1ce6c09a278e8f538f5e04d828f9240c7f3f8ebee87c89130b9"
+      },
+      {
+        "id": "assignment",
+        "retired": 71169,
+        "contacts": 15,
+        "matched": true,
+        "displayBytes": 61,
+        "printerBytes": 0,
+        "sha256": "c3bc7edcea01174fdb75c69448104553894310fc404011aebab0eb0653f87ee6"
+      },
+      {
+        "id": "manual-rounding",
+        "retired": 66734,
+        "contacts": 21,
+        "matched": true,
+        "displayBytes": 42,
+        "printerBytes": 0,
+        "sha256": "ab8e71edc5d38903601582a288a62bd687abce0deea3d4368e5955a142f252a1"
+      }
+    ],
     "boots": {
       "p7": {
         "idle": [

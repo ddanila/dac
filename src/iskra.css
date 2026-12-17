@@ -884,12 +884,14 @@ summary {
   overflow-wrap: anywhere;
 }
 
+#circuit-library,
 #circuit-boot {
   grid-column: 1 / -1;
   min-width: 0;
   border-top: 1px solid var(--rule);
   padding-top: 18px;
 }
+#circuit-library select,
 #circuit-boot select {
   max-width: 100%;
   margin: 8px 0;

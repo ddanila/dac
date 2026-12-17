@@ -737,6 +737,44 @@ function decimalReplay(traces) {
   return box;
 }
 
+function libraryComparison(results) {
+  const panel = document.createElement("section");
+  panel.id = "circuit-library";
+  const number = (n) => n.toLocaleString("en-US");
+  const matches = results.filter((r) => r.matched).length;
+  const total = results.reduce((sum, r) => sum + r.retired, 0);
+  panel.innerHTML = `
+    <h2>Software library comparison</h2>
+    <p>${matches} of ${results.length} sessions matched across ${number(total)} instructions. Both CPUs replayed the same contacts. Checks covered register and RAM activity, keyboard waits, CRT and printer output, and final RAM contents.</p>
+    <label>Inspect a session <select></select></label>
+    <p aria-live="polite"></p>
+    <p>These are recorded runs. The circuit model uses experimental decimal correction and a second RAM bank for 8 KiB sessions. Both CPUs share keyboard and display components.</p>`;
+  const select = panel.querySelector("select");
+  const byId = new Map(results.map((r) => [r.id, r]));
+  for (const [label, programs] of [["П7", machine.programs], ["П10 + П9", machine.trainer.programs]]) {
+    const group = document.createElement("optgroup");
+    group.label = label;
+    for (const item of programs) {
+      if (!byId.has(item.id)) throw Error("Missing session comparison");
+      group.append(new Option(item.title, item.id));
+    }
+    select.append(group);
+  }
+  const update = () => {
+    const row = byId.get(select.value);
+    panel.querySelector("[aria-live]").textContent = [
+      row.matched ? "Matched" : "Difference",
+      number(row.retired) + " instructions",
+      number(row.contacts) + " contacts",
+      number(row.displayBytes) + " CRT bytes",
+      number(row.printerBytes) + " printer bytes",
+    ].join(" · ");
+  };
+  select.addEventListener("change", update);
+  update();
+  return panel;
+}
+
 function circuitBoot({ boots, matrix }) {
   const panel = document.createElement("section");
   panel.id = "circuit-boot";
@@ -866,7 +904,7 @@ function accuracyPanel() {
         body.textContent = text;
         block.append(heading, body);
         return block;
-      }), sources, circuitBoot(data.circuit), decimalReplay(data.decimalTraces));
+      }), sources, libraryComparison(data.circuit.library), circuitBoot(data.circuit), decimalReplay(data.decimalTraces));
     } catch {
       content.textContent = "No matching measurements are available for this build.";
       loading = false;

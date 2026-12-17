@@ -394,6 +394,13 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('1806');
   await expect(panel).toContainText('18F7');
   await expect(panel).toContainText('Undocumented opcode 39');
+  const library = panel.locator('#circuit-library');
+  await expect(library).toContainText('81 of 81 sessions matched across 210,104,124 instructions');
+  await expect(library.locator('option')).toHaveCount(81);
+  await library.locator('select').selectOption('life');
+  await expect(library).toContainText('Matched · 25,176,858 instructions');
+  await library.locator('select').selectOption('survey1');
+  await expect(library).toContainText('Matched · 11,897,126 instructions');
   const boot = panel.locator('#circuit-boot');
   await expect(boot).toContainText('33 of 39');
   await expect(boot.locator('code')).toHaveText(['183A','01',':1','02BA']);
