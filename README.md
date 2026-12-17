@@ -4,10 +4,11 @@
 The exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
 The library includes 17 mathematical examples, 34 programming lessons,
-five factory diagnostics and eleven restored sessions. Under **Restored software**,
-try Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), six analytical chemistry
+five factory diagnostics and twelve restored sessions. Under **Restored software**,
+try the simulated Искра 015-11 two-channel capture, Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), six analytical chemistry
 examples, 99 Bottles or Treasure Island. The titration formulas are experimental
 readings of damaged text. See the correction notes for each example.
+The 1988 capture subroutine reads two synthetic 512-byte blocks. The museum caller displays nine pairs of raw test codes. Selecting the example enables the device on the next cold start.
 In Treasure Island, steer with 1–9 or the arrow keys. The program treats 5 as stationary.
 The Memory & cassette section loads logical .tap files and saves programs.
 The printer study exercises device 12 with the partial 1987 mooring transcription.

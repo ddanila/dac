@@ -199,6 +199,7 @@ function power(contacts = [], manual = false, tape) {
     reset: true,
     contacts,
     kib: Number(el("ram").value),
+    adc: el("adc").checked,
     tape,
   });
 }
@@ -478,6 +479,7 @@ el("ram").addEventListener("change", () => {
   automaticRam = false;
 });
 program.onchange = () => {
+  el("adc").checked = !!selected().adc;
   const ram = el("ram");
   if (automaticRam) ram.value = "4";
   automaticRam = ram.value === "4" && selected().ramKiB > 4;

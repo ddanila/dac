@@ -142,7 +142,7 @@ test('Iskra replays a pasted listing and validates it before clearing RAM', asyn
 test('Iskra identifies restored sessions and runs their reviewed examples', async ({page}) => {
   await page.goto('/iskra-1256.html');
   const program = page.locator('#program');
-  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(11);
+  await expect(program.locator('optgroup[label="Restored software"] option')).toHaveCount(12);
   for (const [id, source, note, result] of [
     ['workbook-error', /djvu.online/, 'А20', /12\.570[\s\S]*0\.056[\s\S]*0\.45/],
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
@@ -157,6 +157,19 @@ test('Iskra identifies restored sessions and runs their reviewed examples', asyn
   }
   await program.selectOption('library-03');
   await expect(page.locator('#restoration')).toBeHidden();
+});
+
+test('Iskra replays two synthetic ADC channels only with device 32 attached', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  await page.selectOption('#program', 'adc');
+  await expect(page.locator('#adc')).toBeChecked();
+  await page.click('#play');
+  await expect(page.locator('#screen')).toContainText(/0\s+0\s+510[\s\S]*128\s+256\s+254[\s\S]*255\s+510\s+0/);
+  await page.uncheck('#adc');
+  await page.click('#play');
+  await expect(page.locator('#screen')).toContainText('OШИБKA 44');
+  await page.selectOption('#program', 'library-03');
+  await expect(page.locator('#adc')).not.toBeChecked();
 });
 
 test('Iskra runs Life, prints both surveys and displays titration curves', async ({page}) => {
