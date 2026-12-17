@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iskra-1256 assembly · DAC</title>
+<style>
+:root{color-scheme:dark;--mint:#b5edbf;--line:#354840}
+body{margin:auto;max-width:980px;padding:0 5vw 6rem;background:#111917;color:#dfe9df;font:17px/1.62 system-ui,sans-serif}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:3rem;padding:1.5rem 0;border-bottom:1px solid var(--line);font-size:.92em;letter-spacing:.03em}
+h1,h2,h3{line-height:1.15;text-wrap:balance;color:#f2f7ec}
+h1{font-size:clamp(2rem,5vw,3.8rem);letter-spacing:-.045em}
+h2{font-size:1.7em;margin-top:3em;border-top:1px solid var(--line);padding-top:1.2em}
+h3{margin-top:2em}
+p,li{max-width:78ch}
+a{color:var(--mint);text-underline-offset:.2em}
+a:hover{color:white}
+code{font: .92em ui-monospace,Menlo,monospace;color:#ffe1a6}
+pre{overflow:auto;background:#08110f;border:1px solid var(--line);border-radius:8px;padding:1.25em;line-height:1.5}
+pre code{color:#c4e7ca}
+table{display:block;overflow:auto;border-collapse:collapse;font-size:.92em}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:.65em .8em;vertical-align:top}
+th{background:#21332d;color:#b5edbf}td:first-child{min-width:6em}
+tr:hover{background:#1b2926}
+#iskra-1256-instruction-reference{margin-top:2em}
+@media print{*{color:black!important;background:white!important}body{font-size:10pt}pre{white-space:pre-wrap}tr{break-inside:avoid}nav{display:none}}
+</style>
+<nav><a href="../iskra-1256.html#machine-code">← DAC · Machine code lab</a><a href="#documented-instructions">Opcode index ↓</a></nav>
+<main>
+<h1 id="iskra-1256-assembly">Iskra-1256 assembly</h1>
+<p>Write a program, inspect the ROM it generates and step through the machine one instruction at a time. The same C assembler runs on the command line and in the <a href="../iskra-1256.html#machine-code">DAC machine code lab</a>.</p>
+<p><strong>Learn</strong> · <a href="#first-program">First program</a> · <a href="#machine">Machine</a> · <a href="#language">Language</a> · <a href="#ram">RAM</a> · <a href="#projects">Projects</a></p>
+<p><strong>Look up</strong> · <a href="#instructions">Instructions</a> · <a href="#firmware">Firmware</a> · <a href="#diagnostics">Diagnostics</a> · <a href="#debugger">Debugger</a></p>
+<h2 id="first-program">First program</h2>
+<p><a href="../iskra-1256.html?lesson=02-count#machine-code">Open Count to ten in the lab</a>. Press <strong>Run</strong>. Execution stops before the instruction at <code>done</code>. The watch for <code>COUNTER</code> should read <code>0A</code> at RAM address <code>0020</code>.</p>
+<pre><code class="language-asm">.reg counter, B0
+.equ LIMIT, 10
+
+start:
+.loop:
+    ADD      counter
+    ADDK.ST  1
+    ADD      counter
+    XORI     LIMIT
+    BNW1     .loop
+done:
+    JMP      done
+</code></pre>
+<p>The lab starts with zero-filled RAM and a clear accumulator. The first ADD selects the cell. ADDK.ST adds one, stores into that cell and clears ACC. Reading the cell again lets XORI compare it with LIMIT. A zero result sets W1. The conditional branch clears ACC on both paths. The final self-jump gives the debugger a stable stopping point.</p>
+<p>Change LIMIT to 12, press <strong>Assemble &amp; load</strong>, then <strong>Run</strong>. The result should now be <code>0C</code>. Loading starts a fresh machine. Editing alone leaves the previous one intact.</p>
+<h3 id="command-line">Command line</h3>
+<p>Use a checkout with the pinned submodules, Make, a C11 compiler, Python 3.9+ and Node.js 20+. Run from the research repository root. The command builds the native encoder on demand.</p>
+<pre><code class="language-sh">git submodule update --init --recursive
+make assembler
+python3 tools/assembler.py lint examples/assembly/02-count.asm --strict
+python3 tools/assembler.py assemble examples/assembly/02-count.asm -o build/asm/count
+python3 tools/assembler.py symbols examples/assembly/02-count.asm
+python3 tools/assembler.py xref examples/assembly/02-count.asm --json
+</code></pre>
+<p>The output prefix gives you a 16 KiB <code>.bin</code>, matching <code>.valid</code> byte map, annotated <code>.lst</code>, versioned <code>.map.json</code> and <code>.xref.json</code>. Keep the first two together. A zero at an unknown ROM address must still trap.</p>
+<h2 id="machine">Machine</h2>
+<p>The CPU fetches instructions from ROM. RAM stores data. Numbers below are hexadecimal.</p>
+<pre><code class="language-text">ROM reader offsets                    RAM addresses
+0000 ─ power on                       0000 ─ decimal workspace
+0100 ─ reset                          0018 ─ A0 … A7
+       bank 0                         0020 ─ B0 … BF
+2000 ─ bank 1                         0030 ─ other page-zero cells
+                                      0100 ─ paged access via [An]
+3FFF ─ last ROM byte                  0FFF ─ end of 4 KiB
+</code></pre>
+<p>The 8-bit accumulator ACC, two flags W1 and W2, RAM page register and ROM call-bank latch are separate. Arithmetic uses W1 for the low half and W2 for the whole byte. Logical operations set W1 for zero. See the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/flags.md">flag study</a> for the limits of the hardware evidence.</p>
+<table>
+<thead>
+<tr>
+<th>Transfer</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>JMP, BW1, BNW1, BW2</td>
+<td>The target and opcode share the same 256-byte ROM page. A numeric byte can denote the offset. A label denotes a full reader address.</td>
+</tr>
+<tr>
+<td>CALL target</td>
+<td>Push the next PC onto the 16-entry return stack. The bank latch supplies target bit 13.</td>
+</tr>
+<tr>
+<td>BANK</td>
+<td>Select the half opposite the instruction’s physical half. Consecutive BANK instructions in that half select the same bank.</td>
+</tr>
+<tr>
+<td>RET</td>
+<td>Pop the return address and restore the bank from it.</td>
+</tr>
+<tr>
+<td>CALL13 value</td>
+<td>Encode the low 13 bits explicitly when the bank is intentionally left to the running machine.</td>
+</tr>
+<tr>
+<td>TABLE</td>
+<td>Fetch a byte from the current ROM page indexed by ACC.</td>
+</tr>
+<tr>
+<td>DISPATCH page</td>
+<td>Use ACC to index the table immediately after the instruction. Combine the table byte with the supplied six-bit page.</td>
+</tr>
+</tbody>
+</table>
+<p>Sequential fetch wraps within the page. A two-byte instruction beginning at offset FF needs <code>--wrap</code>. Its operand occupies offset 00 on that page. Overlap is always an error. For a different page, move the destination or deliberately design a subroutine or dispatch. The assembler never inserts transfers or changes timing.</p>
+<p><a href="../iskra-1256.html?lesson=19-symbols#machine-code">Try a cross-bank call</a>. Step through BANK, CALL and RET and watch BANK, PC and the stack.</p>
+<h2 id="language">Language</h2>
+<p>Names use ASCII letters, digits and underscores, beginning with a letter or underscore. Dots separate name components. Names are case insensitive. A name can contain up to 47 characters after qualification. A semicolon begins a comment. UTF-8 comments are preserved.</p>
+<p><code>start:</code> defines a global label. <code>.again:</code> defines a local under the preceding global label. Reference it as <code>.again</code> in that scope or <code>start.again</code> elsewhere. Labels and constants can refer forward. Layout sizes and addresses must be known when used. Define register aliases before their first use.</p>
+<table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>42</code>, <code>$2A</code>, <code>0o52</code>, <code>0b101010</code>, <code>'*'</code></td>
+<td>Five representations of the same byte. Character literals contain one printable ASCII character.</td>
+</tr>
+<tr>
+<td><code>$</code></td>
+<td>Current ROM output address</td>
+</tr>
+<tr>
+<td><code>lo(x)</code>, <code>hi(x)</code></td>
+<td>Low byte and next byte</td>
+</tr>
+<tr>
+<td><code>page(x)</code>, <code>bank(x)</code></td>
+<td>Bits 8–15 and ROM bit 13</td>
+</tr>
+<tr>
+<td><code>sizeof(name)</code></td>
+<td>Declared byte count, one for scalar symbols</td>
+</tr>
+<tr>
+<td><code>(x + 1) * 2</code></td>
+<td>Checked signed 32-bit arithmetic with integer division</td>
+</tr>
+</tbody>
+</table>
+<p>From highest to lowest precedence, use parentheses and functions, unary minus and complement, multiplication/division/remainder, addition/subtraction, shifts, ordered comparisons, equality, bitwise AND, XOR and OR. Operators are <code>- ~</code>, <code>* / %</code>, <code>+ -</code>, <code>&lt;&lt; &gt;&gt;</code>, <code>&lt; &lt;= &gt; &gt;=</code>, <code>== !=</code>, <code>&amp;</code>, <code>^</code> and <code>|</code>. Comparisons return zero or one.</p>
+<table>
+<thead>
+<tr>
+<th>Directive</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.equ LIMIT, 10</code></td>
+<td>Define a constant</td>
+</tr>
+<tr>
+<td><code>.org $2100</code></td>
+<td>Move output and set the assumed call bank from the address</td>
+</tr>
+<tr>
+<td><code>.bank 1</code></td>
+<td>Declare the expected latch at a join. Emits no instruction.</td>
+</tr>
+<tr>
+<td><code>.byte lo(first), lo(second)</code></td>
+<td>Emit literal bytes</td>
+</tr>
+<tr>
+<td><code>.fill 8, $FF</code></td>
+<td>Emit eight known bytes</td>
+</tr>
+<tr>
+<td><code>.hole 8</code></td>
+<td>Reserve eight unknown ROM locations</td>
+</tr>
+<tr>
+<td><code>.assert sizeof(samples) == 4</code></td>
+<td>Fail if the expression is zero</td>
+</tr>
+<tr>
+<td><code>.kind 1</code> or <code>.kind 2</code></td>
+<td>Mark ordinary or reconstructed output</td>
+</tr>
+<tr>
+<td><code>.expect $2080, $0D</code></td>
+<td>Require an existing base byte before applying an overlay</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ram">RAM</h2>
+<p><a href="../iskra-1256.html?lesson=15-variables#machine-code">Try the array lesson</a>. Allocation does not write RAM or emit startup instructions.</p>
+<pre><code class="language-asm">.ram $40, $7F
+.var samples, 4
+.var result = $42
+
+start:
+    ADDI     42
+    ST       [samples + 3]
+    ADD      [samples + sizeof(samples) - 1]
+    ST       [result]
+done:
+    JMP      done
+</code></pre>
+<p>Fixed allocations take priority even when declared later. The allocator tries addresses in ascending order in the current inclusive range. Here the four-byte array cannot fit below <code>result</code>, so it occupies <code>$43–$46</code>. Each subsequent variable uses the first free contiguous space large enough for it. A new <code>.ram</code> directive changes the active range.</p>
+<table>
+<thead>
+<tr>
+<th>Declaration</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.reg count, B0</code></td>
+<td><code>ADD count</code> selects physical register B0</td>
+</tr>
+<tr>
+<td><code>.reg ptr, A2</code></td>
+<td><code>ADD [ptr]</code> reads through A2 and the current RAM page</td>
+</tr>
+<tr>
+<td><code>.var total = $42</code></td>
+<td><code>ST [total]</code> addresses a fixed byte directly</td>
+</tr>
+<tr>
+<td><code>.var table[16] = $80</code></td>
+<td><code>ADD [table + 5]</code> reads a fixed array element</td>
+</tr>
+<tr>
+<td><code>.var scratch</code></td>
+<td>Reserve a single byte in the active range</td>
+</tr>
+<tr>
+<td><code>.var scratch, 8</code></td>
+<td>Reserve eight contiguous bytes</td>
+</tr>
+</tbody>
+</table>
+<p>Direct byte addresses must fit in page zero. Only A registers support indirection. A register and indirect forms support nibble selection where the instruction table specifies it. ADD and ST have direct forms. SUB has no direct form.</p>
+<p>Automatic allocation below <code>$30</code> requires explicit <code>.ram $00, $2F, workspace</code> acknowledgement. Fixed declarations can intentionally name hardware work cells. The allocator cannot infer scratch space used by stock firmware. Review any overlay against the firmware first.</p>
+<p><a href="../iskra-1256.html?lesson=18-page#machine-code">Try paged RAM</a>. To write <code>$0123</code>, store <code>lo(destination)</code> into A2, load <code>page(destination)</code> into ACC, execute PAGE, then use <code>ST [A2]</code>. The command-line flag <code>--kib</code> accepts 4, 8, 16, 32 or 64. The DAC lab uses 4 KiB.</p>
+<h2 id="projects">Projects</h2>
+<p><a href="../iskra-1256.html?lesson=16-macros#machine-code">Try a macro</a> or <a href="../iskra-1256.html?lesson=17-library#machine-code">open a two-file CRT program</a>.</p>
+<pre><code class="language-asm">.macro send character
+    ADDI     character
+    CALL     put
+.endmacro
+
+.equ STARS, 3
+start:
+    ADDI     5
+    XCHG
+    IO
+    ANDI     0
+.if STARS &gt; 0
+.repeat STARS
+    SEND     '*'
+.endrepeat
+.else
+    SEND     '-'
+.endif
+done:
+    JMP      done
+
+.include &quot;lib/crt.inc&quot;
+</code></pre>
+<p>Save the example beside the <a href="https://github.com/ddanila/iskra-1256/blob/main/examples/assembly/lib/crt.inc">lib directory</a>. A macro takes comma-separated arguments and substitutes whole parameter tokens. Parenthesize expression arguments when needed. Declare the macro before calling it. Put a label on its own line before a call. Local labels in each expansion get unique names. Use a global routine label before a local loop.</p>
+<p>Includes are relative to the importing file and must stay within the entry file’s directory tree. Conditional and repeat counts use previously defined constants. Cyclic includes, recursive macros, expansion beyond 32 nesting levels and projects of 1 MiB or more are rejected. The browser workspace uses <code>main.asm</code> as its entry and a JSON object mapping relative names to source text for <strong>Save project</strong>.</p>
+<h2 id="instructions">Instructions</h2>
+<p>Use the <a href="#iskra-1256-instruction-reference">instruction tables</a> to look up all 44 documented families, covering 244 byte encodings. Each row gives the ASCII spelling, Soviet equivalent, addressing form, effect and nominal time from 3.030.002 ТО. The functional CPU counts instructions. The timings are reference values.</p>
+<p>The CPU accepts six <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/undocumented.md">experimental aliases</a>. Default disassembly preserves them as raw bytes. Pass <code>--experimental</code> or tick <strong>Experimental mnemonics</strong> to use their names. The remaining six encodings stay guarded.</p>
+<h2 id="firmware">Firmware</h2>
+<p>Recover a symbolic program with its source map.</p>
+<pre><code class="language-sh">python3 tools/assembler.py disassemble build/asm/count.bin --valid build/asm/count.valid --symbols build/asm/count.map.json -o build/asm/read
+python3 tools/assembler.py assemble build/asm/read.asm -o build/asm/rebuilt
+cmp build/asm/count.bin build/asm/rebuilt.bin
+cmp build/asm/count.valid build/asm/rebuilt.valid
+</code></pre>
+<p>The disassembler uses the supplied instruction starts, names, registers and variable locations. A binary alone cannot recover comments, macro boundaries or original identifier names. The generated cross-reference file lists control transfers. Supply <code>--firmware p7</code> or <code>--firmware trainer</code> for <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/symbols.json">reviewed names</a> and <code>--flow</code> for measured roles and transfers.</p>
+<p>With the project environment and WASI SDK installed, run the full catalog profiler and round-trip checks.</p>
+<pre><code class="language-sh">make firmware-listings RESTORED=1 WASI_CC=build/sdk/bin/wasm32-wasip1-clang
+make check-browser RESTORED=1 WASI_CC=build/sdk/bin/wasm32-wasip1-clang
+</code></pre>
+<p>Inspect <code>build/asm/p7.asm</code>, <code>trainer.asm</code> and <code>sparse.asm</code>. The first two use execution profiles. Sparse П7 uses static analysis. A generated L label identifies an address. Executed and inferred instructions are distinguished. Conflicting uses, tables, wrapped operands and unclassified bytes remain literal. Ambiguous banked calls keep CALL13. The program and validity map must both round-trip.</p>
+<p>The <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/p7.asm">handwritten П7 reconstruction</a> supplies 455 experimental bytes. It checks retained operands at 2080 and 2280 and preserves 15,872 retained bytes and 57 holes. The audit uses emitted fragment origins. To try the <a href="../iskra-1256.html?lesson=08-p7#machine-code">overlay lesson</a> locally, provide <code>--base build/functional/p7.bin --valid build/functional/valid.bin</code>.</p>
+<h2 id="diagnostics">Diagnostics</h2>
+<pre><code class="language-sh">python3 tools/assembler.py lint examples/assembly/15-variables.asm --json
+python3 tools/assembler.py format examples/assembly/15-variables.asm --check
+python3 tools/assembler.py format examples/assembly/15-variables.asm --write
+</code></pre>
+<p>Lint emits file, line, column, code, message and available expansion locations. Fix the earliest error first. Recovery can cause secondary errors. Warnings are advisory unless you pass <code>--strict</code>. Suppress a specific warning with <code>--disable W100</code> or a comment <code>; lint-disable W100</code> on the same or preceding line.</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1001</td>
+<td>Include, macro or conditional expansion failed</td>
+</tr>
+<tr>
+<td>E2000, E2001</td>
+<td>Syntax, range, layout or symbol error</td>
+</tr>
+<tr>
+<td>E2103, E2104</td>
+<td>Branch outside current page or call outside assumed bank</td>
+</tr>
+<tr>
+<td>E2200</td>
+<td>Invalid RAM declaration, register or variable use</td>
+</tr>
+<tr>
+<td>E3001, E3002</td>
+<td>Unsafe formatter change or failed overlay expectation</td>
+</tr>
+<tr>
+<td>W100, W103</td>
+<td>Unused symbol or repeated directive</td>
+</tr>
+<tr>
+<td>W104, W105</td>
+<td>Repeated numeric RAM address or suspicious retained-cell store</td>
+</tr>
+<tr>
+<td>W201, W202</td>
+<td>Invalid transfer destination or no static path from startup</td>
+</tr>
+<tr>
+<td>W203, W204</td>
+<td>Possible stack exhaustion or fall-through into an operand or hole</td>
+</tr>
+<tr>
+<td>W205, W206</td>
+<td>Wrapped operand or inconsistent incoming call bank</td>
+</tr>
+<tr>
+<td>W301, W302</td>
+<td>Overlay missing an expectation or changing unguarded retained data</td>
+</tr>
+</tbody>
+</table>
+<p>Control-flow warnings describe possible paths. Indirect dispatch, alternate entry points and data-dependent execution limit static analysis. The formatter uses four spaces, uppercase mnemonics, lowercase directives and aligned comments. It preserves symbol spelling and numeric bases. Without a flag it writes to standard output. It reassembles both versions and checks a second formatting pass before accepting edits.</p>
+<h2 id="debugger">Debugger</h2>
+<ol>
+<li>Open the <a href="../iskra-1256.html#machine-code">lab</a>. Choose standalone, either stock image or a temporary overlay. Press <strong>Assemble &amp; load</strong> or <strong>Load firmware</strong>.</li>
+<li>Enter hexadecimal breakpoints or names such as <code>START.LOOP, DONE</code>. A breakpoint stops before execution. <strong>Step</strong> retires one instruction. <strong>Reset</strong> restarts the loaded ROM.</li>
+<li>Open <strong>Assembly reference &amp; symbols</strong>. Filter by name and select a definition or reference. Inspect the watches and the RAM or ROM viewer. Click a diagnostic to jump to its source.</li>
+<li>Use <strong>Disassemble ROM</strong> to inspect and save the current merged image. The letter U denotes a temporary user byte. The recovered source treats it as an ordinary byte.</li>
+<li>The trace retains up to 256 retired instructions. The lab has its own CPU, memory, CRT, empty cassette and immediate printer. Export your project before reloading the page.</li>
+</ol>
+<h1 id="iskra-1256-instruction-reference">Iskra-1256 instruction reference</h1>
+<p><a href="#iskra-1256-assembly">Programmer’s guide</a> · <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/logic-unit.md">Logic-unit manual</a></p>
+<p>Generated by <code>make asm-reference</code> from the C decoder. Each range is inclusive. The Soviet column follows 3.030.002 ТО, table 12. Times are nominal microseconds.</p>
+<h2 id="documented-instructions">Documented instructions</h2>
+<table>
+<thead>
+<tr>
+<th>Hex</th>
+<th>ASCII</th>
+<th>Soviet</th>
+<th>Operand</th>
+<th style="text-align: right;">Bytes</th>
+<th>Effect</th>
+<th style="text-align: right;">µs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>00–1F</td>
+<td><code>CALL13</code></td>
+<td>ПВ</td>
+<td>13-bit address</td>
+<td style="text-align: right;">2</td>
+<td>push return, jump using bank latch</td>
+<td style="text-align: right;">2.6</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>XORI</code></td>
+<td>ДС</td>
+<td>byte</td>
+<td style="text-align: right;">2</td>
+<td>ACC logic, w1 zero, w2 clear</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>ANDI</code></td>
+<td>∧</td>
+<td>byte</td>
+<td style="text-align: right;">2</td>
+<td>ACC logic, w1 zero, w2 clear</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>ORI</code></td>
+<td>∨</td>
+<td>byte</td>
+<td style="text-align: right;">2</td>
+<td>ACC logic, w1 zero, w2 clear</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>ADDI</code></td>
+<td>+С</td>
+<td>byte</td>
+<td style="text-align: right;">2</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">2.6</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>ADD</code></td>
+<td>+Я</td>
+<td>[$00]–[$FF]</td>
+<td style="text-align: right;">2</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">3.4</td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>ST</code></td>
+<td>↑Я</td>
+<td>[$00]–[$FF]</td>
+<td style="text-align: right;">2</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">3.2</td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>TABLE</code></td>
+<td>ТАБ</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>ACC = ROM[page:ACC]</td>
+<td style="text-align: right;">3.4</td>
+</tr>
+<tr>
+<td>27</td>
+<td><code>XCHG</code></td>
+<td>Обмен</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>output = ACC, ACC = input</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>28</td>
+<td><code>POLL</code></td>
+<td>Опрос</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>w2 = device request, clear ACC</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>IO</code></td>
+<td>Вызов</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>command ACC, return device status</td>
+<td style="text-align: right;">1.6-5</td>
+</tr>
+<tr>
+<td>2C</td>
+<td><code>BNW1</code></td>
+<td>УП0</td>
+<td>same-page target</td>
+<td style="text-align: right;">2</td>
+<td>conditional page branch, clear ACC</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>2D</td>
+<td><code>BW1</code></td>
+<td>УП1</td>
+<td>same-page target</td>
+<td style="text-align: right;">2</td>
+<td>conditional page branch, clear ACC</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>2E</td>
+<td><code>BW2</code></td>
+<td>УП2</td>
+<td>same-page target</td>
+<td style="text-align: right;">2</td>
+<td>conditional page branch, clear ACC</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>2F</td>
+<td><code>JMP</code></td>
+<td>БП</td>
+<td>same-page target</td>
+<td style="text-align: right;">2</td>
+<td>jump in current page</td>
+<td style="text-align: right;">2.8</td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>DISPATCH</code></td>
+<td>ПК</td>
+<td>0–63</td>
+<td style="text-align: right;">2</td>
+<td>jump via inline table indexed by ACC, clear ACC</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>31</td>
+<td><code>BANK</code></td>
+<td>УСП</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>select opposite ROM half for calls</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>35</td>
+<td><code>BCDADD</code></td>
+<td>ЦСЛ</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>packed add, w2 carry, clear ACC</td>
+<td style="text-align: right;">6.3-50</td>
+</tr>
+<tr>
+<td>36</td>
+<td><code>BCDSUB</code></td>
+<td>ЦВЧ</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>packed subtract, w2 no borrow, clear ACC</td>
+<td style="text-align: right;">6.3-50</td>
+</tr>
+<tr>
+<td>3B</td>
+<td><code>RET</code></td>
+<td>ВВ</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>pop PC and restore bank</td>
+<td style="text-align: right;">1.6</td>
+</tr>
+<tr>
+<td>3F</td>
+<td><code>PAGE</code></td>
+<td>УСМ</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>RAM page = ACC, clear ACC</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>40–4F</td>
+<td><code>SUB</code></td>
+<td>−В</td>
+<td>B0–BF</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>50–57</td>
+<td><code>SUB.L</code></td>
+<td>−МА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>58–5B</td>
+<td><code>SUBK.ST</code></td>
+<td>−К↑</td>
+<td>1–4</td>
+<td style="text-align: right;">1</td>
+<td>arithmetic, store to retained cell on page 0, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>5C–5F</td>
+<td><code>ADDK.ST</code></td>
+<td>+К↑</td>
+<td>1–4</td>
+<td style="text-align: right;">1</td>
+<td>arithmetic, store to retained cell on page 0, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>60–67</td>
+<td><code>SUB.H</code></td>
+<td>−СА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>68–6B</td>
+<td><code>SUBK</code></td>
+<td>−К</td>
+<td>1–4</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>6C–6F</td>
+<td><code>ADDK</code></td>
+<td>+К</td>
+<td>1–4</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">1.3</td>
+</tr>
+<tr>
+<td>70–77</td>
+<td><code>SUB</code></td>
+<td>−А</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>78–7F</td>
+<td><code>SUB</code></td>
+<td>−(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>ACC -= value, w1/w2 no borrow</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>80–8F</td>
+<td><code>ADD</code></td>
+<td>+В</td>
+<td>B0–BF</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>90–97</td>
+<td><code>ADD.L</code></td>
+<td>+МА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>98–9F</td>
+<td><code>ADD.L</code></td>
+<td>+М(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>A0–A7</td>
+<td><code>ADD.H</code></td>
+<td>+СА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>A8–AF</td>
+<td><code>ADD.H</code></td>
+<td>+С(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>B0–B7</td>
+<td><code>ADD</code></td>
+<td>+А</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>B8–BF</td>
+<td><code>ADD</code></td>
+<td>+(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>ACC += value, w1 nibble carry, w2 byte carry</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>C0–CF</td>
+<td><code>ST</code></td>
+<td>↑В</td>
+<td>B0–BF</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>D0–D7</td>
+<td><code>ST.L</code></td>
+<td>↑МА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>D8–DF</td>
+<td><code>ST.L</code></td>
+<td>↑М(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+<tr>
+<td>E0–E7</td>
+<td><code>ST.H</code></td>
+<td>↑СА</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>E8–EF</td>
+<td><code>ST.H</code></td>
+<td>↑С(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+<tr>
+<td>F0–F7</td>
+<td><code>ST</code></td>
+<td>↑А</td>
+<td>A0–A7</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>F8–FF</td>
+<td><code>ST</code></td>
+<td>↑(А)</td>
+<td>[A0]–[A7]</td>
+<td style="text-align: right;">1</td>
+<td>store ACC, clear ACC</td>
+<td style="text-align: right;">3.6</td>
+</tr>
+</tbody>
+</table>
+<h2 id="experimental-aliases">Experimental aliases</h2>
+<p>Use <code>--experimental</code> to enable these spellings. The question mark indicates an inferred notation.</p>
+<table>
+<thead>
+<tr>
+<th>Hex</th>
+<th>ASCII</th>
+<th>Soviet</th>
+<th>Operand</th>
+<th style="text-align: right;">Bytes</th>
+<th>Effect</th>
+<th style="text-align: right;">µs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>33</td>
+<td><code>RET.33</code></td>
+<td>ВВ?</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>experimental RET alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>37</td>
+<td><code>PAGE.37</code></td>
+<td>УСМ?</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>experimental PAGE alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>38</td>
+<td><code>DISPATCH.38</code></td>
+<td>ПК?</td>
+<td>0–63</td>
+<td style="text-align: right;">2</td>
+<td>experimental DISPATCH alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>39</td>
+<td><code>BANK.39</code></td>
+<td>УСП?</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>experimental BANK alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>3D</td>
+<td><code>BCDADD.3D</code></td>
+<td>ЦСЛ?</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>experimental BCDADD alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+<tr>
+<td>3E</td>
+<td><code>BCDSUB.3E</code></td>
+<td>ЦВЧ?</td>
+<td>—</td>
+<td style="text-align: right;">1</td>
+<td>experimental BCDSUB alias</td>
+<td style="text-align: right;">-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="guarded-bytes">Guarded bytes</h2>
+<p>2A, 2B, 32, 34, 3A, 3C. Preserve these with <code>.byte</code>. Execution stops on an unresolved opcode.</p>
+<h2 id="reading-the-encoding">Reading the encoding</h2>
+<p><code>CALL label</code> checks the bank and emits CALL13. For example, the low address $1234 gives bytes 12 34. The bank latch chooses $1234 or $3234. ADD B3 is 83. ADD [A3] is BB. ADD [$43] is 24 43. A K field stores the requested value minus one.</p>
+</main>
+</html>

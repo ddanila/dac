@@ -156,3 +156,121 @@
   box-shadow: inset 3px 0 #f4a580;
   color: #ffc495;
 }
+
+#lab-editor {
+  display: grid;
+  grid-template-columns: 4.5ch minmax(0, 1fr);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: #0c1413;
+  overflow: hidden;
+  isolation: isolate;
+}
+#lab-editor #lab-source,
+#lab-editor pre,
+#lab-listing {
+  grid-area: 1/2;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 8px;
+  border: none;
+  tab-size: 4;
+  font:
+    13px/20px ui-monospace,
+    Menlo,
+    monospace;
+  font-variant-ligatures: none;
+  white-space: pre;
+  box-sizing: border-box;
+}
+#lab-editor pre {
+  pointer-events: none;
+  overflow: hidden;
+  max-height: none;
+  height: 100%;
+  width: 100%;
+  contain: size;
+  border-radius: 0;
+}
+#lab-editor #lab-source {
+  color: transparent;
+  caret-color: white;
+  background-color: transparent;
+  background-image: none;
+  z-index: 1;
+}
+#lab-source::selection {
+  background: #7ab99866;
+}
+#lab-editor #lab-numbers {
+  grid-column: 1;
+  text-align: right;
+  color: #90a29c;
+  background: #18221f;
+  padding-inline: 2px 6px;
+}
+#lab-highlight .note {
+  color: #9eaca5;
+}
+#lab-highlight .label {
+  color: #f2d89e;
+}
+#lab-highlight .instruction {
+  color: #a7e4ba;
+}
+#lab-highlight .directive {
+  color: #acccfa;
+}
+#lab-highlight .number {
+  color: #ffc49c;
+}
+#lab-editor #lab-highlight {
+  background-image: linear-gradient(#324534, #324534);
+  background-size: 100% 20px;
+  background-position: 0 var(--current-line, -40px);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-attachment: local;
+}
+#lab #lab-hint {
+  font-size: 12px;
+  white-space: pre-wrap;
+  max-height: 105px;
+  color: #ccddc7;
+}
+#lab #lab-hint:empty {
+  display: none;
+}
+#lab-listing {
+  display: block;
+  width: 100%;
+  min-height: 340px;
+  resize: vertical;
+  background: #0c1413;
+  color: #d5e5cf;
+}
+#lab :is(#lab-symbols, #lab-refs, #lab-issues) {
+  max-height: 230px;
+  overflow: auto;
+}
+#lab :is(#lab-symbols, #lab-refs, #lab-issues, #lab-location) button {
+  display: block;
+  text-align: left;
+  font:
+    13px/1.5 ui-monospace,
+    Menlo,
+    monospace;
+  margin: 3px 0;
+  color: var(--green);
+  overflow-wrap: anywhere;
+}
+#lab #lab-issues .error {
+  color: #ffb598;
+}
+#lab #lab-issues .warning {
+  color: #ecd69b;
+}
+#lab #lab-search {
+  width: 100%;
+  margin-top: 5px;
+}

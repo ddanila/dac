@@ -1,94 +1,2867 @@
 {
-  "research": "7439b8c467d16edb71dda9f4d78ed688c17c3212",
-  "core": "e3bbc0434cfb2237f59c72bcf991c9e06bd97c49",
+  "instructions": [
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "CALL13",
+      "manual": "ПВ",
+      "form": "call",
+      "size": 2,
+      "template": "CALL13",
+      "effect": "push return, jump using bank latch",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "XORI",
+      "manual": "ДС",
+      "form": "imm",
+      "size": 2,
+      "template": "XORI",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "ANDI",
+      "manual": "∧",
+      "form": "imm",
+      "size": 2,
+      "template": "ANDI",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "ORI",
+      "manual": "∨",
+      "form": "imm",
+      "size": 2,
+      "template": "ORI",
+      "effect": "ACC logic, w1 zero, w2 clear",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "ADDI",
+      "manual": "+С",
+      "form": "imm",
+      "size": 2,
+      "template": "ADDI",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2.6",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+Я",
+      "form": "direct",
+      "size": 2,
+      "template": "ADD",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "3.4",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑Я",
+      "form": "direct",
+      "size": 2,
+      "template": "ST",
+      "effect": "store ACC, clear ACC",
+      "time": "3.2",
+      "experimental": false
+    },
+    {
+      "name": "TABLE",
+      "manual": "ТАБ",
+      "form": "none",
+      "size": 1,
+      "template": "TABLE",
+      "effect": "ACC = ROM[page:ACC]",
+      "time": "3.4",
+      "experimental": false
+    },
+    {
+      "name": "XCHG",
+      "manual": "Обмен",
+      "form": "none",
+      "size": 1,
+      "template": "XCHG",
+      "effect": "output = ACC, ACC = input",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "POLL",
+      "manual": "Опрос",
+      "form": "none",
+      "size": 1,
+      "template": "POLL",
+      "effect": "w2 = device request, clear ACC",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "IO",
+      "manual": "Вызов",
+      "form": "none",
+      "size": 1,
+      "template": "IO",
+      "effect": "command ACC, return device status",
+      "time": "1.6-5",
+      "experimental": false
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $2A",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $2B",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": "BNW1",
+      "manual": "УП0",
+      "form": "branch",
+      "size": 2,
+      "template": "BNW1",
+      "effect": "conditional page branch, clear ACC",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "BW1",
+      "manual": "УП1",
+      "form": "branch",
+      "size": 2,
+      "template": "BW1",
+      "effect": "conditional page branch, clear ACC",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "BW2",
+      "manual": "УП2",
+      "form": "branch",
+      "size": 2,
+      "template": "BW2",
+      "effect": "conditional page branch, clear ACC",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "JMP",
+      "manual": "БП",
+      "form": "branch",
+      "size": 2,
+      "template": "JMP",
+      "effect": "jump in current page",
+      "time": "2.8",
+      "experimental": false
+    },
+    {
+      "name": "DISPATCH",
+      "manual": "ПК",
+      "form": "page",
+      "size": 2,
+      "template": "DISPATCH",
+      "effect": "jump via inline table indexed by ACC, clear ACC",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "BANK",
+      "manual": "УСП",
+      "form": "none",
+      "size": 1,
+      "template": "BANK",
+      "effect": "select opposite ROM half for calls",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $32",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": "RET.33",
+      "manual": "ВВ?",
+      "form": "none",
+      "size": 1,
+      "template": "RET.33",
+      "effect": "experimental RET alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $34",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": "BCDADD",
+      "manual": "ЦСЛ",
+      "form": "none",
+      "size": 1,
+      "template": "BCDADD",
+      "effect": "packed add, w2 carry, clear ACC",
+      "time": "6.3-50",
+      "experimental": false
+    },
+    {
+      "name": "BCDSUB",
+      "manual": "ЦВЧ",
+      "form": "none",
+      "size": 1,
+      "template": "BCDSUB",
+      "effect": "packed subtract, w2 no borrow, clear ACC",
+      "time": "6.3-50",
+      "experimental": false
+    },
+    {
+      "name": "PAGE.37",
+      "manual": "УСМ?",
+      "form": "none",
+      "size": 1,
+      "template": "PAGE.37",
+      "effect": "experimental PAGE alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": "DISPATCH.38",
+      "manual": "ПК?",
+      "form": "page",
+      "size": 2,
+      "template": "DISPATCH.38",
+      "effect": "experimental DISPATCH alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": "BANK.39",
+      "manual": "УСП?",
+      "form": "none",
+      "size": 1,
+      "template": "BANK.39",
+      "effect": "experimental BANK alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $3A",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": "RET",
+      "manual": "ВВ",
+      "form": "none",
+      "size": 1,
+      "template": "RET",
+      "effect": "pop PC and restore bank",
+      "time": "1.6",
+      "experimental": false
+    },
+    {
+      "name": ".byte",
+      "manual": "-",
+      "form": "unknown",
+      "size": 1,
+      "template": ".byte $3C",
+      "effect": "trap",
+      "time": "-",
+      "experimental": false
+    },
+    {
+      "name": "BCDADD.3D",
+      "manual": "ЦСЛ?",
+      "form": "none",
+      "size": 1,
+      "template": "BCDADD.3D",
+      "effect": "experimental BCDADD alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": "BCDSUB.3E",
+      "manual": "ЦВЧ?",
+      "form": "none",
+      "size": 1,
+      "template": "BCDSUB.3E",
+      "effect": "experimental BCDSUB alias",
+      "time": "-",
+      "experimental": true
+    },
+    {
+      "name": "PAGE",
+      "manual": "УСМ",
+      "form": "none",
+      "size": 1,
+      "template": "PAGE",
+      "effect": "RAM page = ACC, clear ACC",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B0",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B2",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B3",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B4",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B5",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B6",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B7",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B8",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB B9",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BA",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BB",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BC",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BD",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BE",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−В",
+      "form": "reg",
+      "size": 1,
+      "template": "SUB BF",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A0",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A2",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A3",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A4",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A5",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A6",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.L",
+      "manual": "−МА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.L A7",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK.ST 1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK.ST 2",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK.ST 3",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUBK.ST",
+      "manual": "−К↑",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK.ST 4",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK.ST 1",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK.ST 2",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK.ST 3",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADDK.ST",
+      "manual": "+К↑",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK.ST 4",
+      "effect": "arithmetic, store to retained cell on page 0, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A0",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A2",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A3",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A4",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A5",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A6",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB.H",
+      "manual": "−СА",
+      "form": "short",
+      "size": 1,
+      "template": "SUB.H A7",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK 1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK 2",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK 3",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "SUBK",
+      "manual": "−К",
+      "form": "small",
+      "size": 1,
+      "template": "SUBK 4",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK 1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK 2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK 3",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "ADDK",
+      "manual": "+К",
+      "form": "small",
+      "size": 1,
+      "template": "ADDK 4",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "1.3",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A0",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A1",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A2",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A3",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A4",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A5",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A6",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−А",
+      "form": "short",
+      "size": 1,
+      "template": "SUB A7",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A0]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A1]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A2]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A3]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A4]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A5]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A6]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "SUB",
+      "manual": "−(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "SUB [A7]",
+      "effect": "ACC -= value, w1/w2 no borrow",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B0",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B3",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B4",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B5",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B6",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B7",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B8",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD B9",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BA",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BB",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BC",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BD",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BE",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+В",
+      "form": "reg",
+      "size": 1,
+      "template": "ADD BF",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A0",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A3",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A4",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A5",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A6",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+МА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.L A7",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A0]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A1]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A2]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A3]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A4]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A5]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A6]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.L",
+      "manual": "+М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.L [A7]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A0",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A3",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A4",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A5",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A6",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+СА",
+      "form": "short",
+      "size": 1,
+      "template": "ADD.H A7",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A0]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A1]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A2]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A3]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A4]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A5]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A6]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD.H",
+      "manual": "+С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD.H [A7]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A0",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A1",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A2",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A3",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A4",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A5",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A6",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+А",
+      "form": "short",
+      "size": 1,
+      "template": "ADD A7",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A0]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A1]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A2]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A3]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A4]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A5]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A6]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ADD",
+      "manual": "+(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ADD [A7]",
+      "effect": "ACC += value, w1 nibble carry, w2 byte carry",
+      "time": "4",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B0",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B1",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B2",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B3",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B4",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B5",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B6",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B7",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B8",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST B9",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BA",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BB",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BC",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BD",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BE",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑В",
+      "form": "reg",
+      "size": 1,
+      "template": "ST BF",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A0",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A1",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A2",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A3",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A4",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A5",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A6",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑МА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.L A7",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A0]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A1]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A2]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A3]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A4]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A5]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A6]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.L",
+      "manual": "↑М(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.L [A7]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A0",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A1",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A2",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A3",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A4",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A5",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A6",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑СА",
+      "form": "short",
+      "size": 1,
+      "template": "ST.H A7",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A0]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A1]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A2]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A3]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A4]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A5]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A6]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST.H",
+      "manual": "↑С(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST.H [A7]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A0",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A1",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A2",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A3",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A4",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A5",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A6",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑А",
+      "form": "short",
+      "size": 1,
+      "template": "ST A7",
+      "effect": "store ACC, clear ACC",
+      "time": "2",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A0]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A1]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A2]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A3]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A4]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A5]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A6]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    },
+    {
+      "name": "ST",
+      "manual": "↑(А)",
+      "form": "indirect",
+      "size": 1,
+      "template": "ST [A7]",
+      "effect": "store ACC, clear ACC",
+      "time": "3.6",
+      "experimental": false
+    }
+  ],
+  "firmwareSymbols": {
+    "p7": [
+      {
+        "name": "power_on",
+        "type": "label",
+        "value": 0,
+        "confidence": "observed",
+        "evidence": "observed · Cold start in circuit boot"
+      },
+      {
+        "name": "reset_line",
+        "type": "label",
+        "value": 256,
+        "confidence": "observed",
+        "evidence": "observed · Reset vector in circuit boot"
+      },
+      {
+        "name": "decimal_loop",
+        "type": "label",
+        "value": 4384,
+        "confidence": "observed",
+        "evidence": "observed · Flags study, BCD subtraction at 1125"
+      },
+      {
+        "name": "keyboard_poll",
+        "type": "label",
+        "value": 6202,
+        "confidence": "observed",
+        "evidence": "observed · POLL and BW2 at 183A–183B"
+      },
+      {
+        "name": "key_ready",
+        "type": "label",
+        "value": 6219,
+        "confidence": "observed",
+        "evidence": "observed · Taken keyboard branch from 183B"
+      },
+      {
+        "name": "binary_format",
+        "type": "label",
+        "value": 8256,
+        "confidence": "hypothesis",
+        "evidence": "hypothesis · П7 reconstruction, F02 selector"
+      },
+      {
+        "name": "copy_tail",
+        "type": "label",
+        "value": 8554,
+        "confidence": "hypothesis",
+        "evidence": "hypothesis · П7 reconstruction, editor and power-on path"
+      },
+      {
+        "name": "warm_prompt",
+        "type": "label",
+        "value": 8674,
+        "confidence": "hypothesis",
+        "evidence": "hypothesis · П7 reconstructed warm prompt"
+      },
+      {
+        "name": "next_statement",
+        "type": "label",
+        "value": 8677,
+        "confidence": "hypothesis",
+        "evidence": "hypothesis · П7 reconstructed statement path"
+      },
+      {
+        "name": "tape_entry_3600",
+        "type": "label",
+        "value": 13824,
+        "confidence": "inferred",
+        "evidence": "inferred · Media study, call from 20DE"
+      },
+      {
+        "name": "tape_entry_3f00",
+        "type": "label",
+        "value": 16128,
+        "confidence": "inferred",
+        "evidence": "inferred · Media study, call from 20E0"
+      },
+      {
+        "name": "tape_entry_3677",
+        "type": "label",
+        "value": 13943,
+        "confidence": "inferred",
+        "evidence": "inferred · Media study, call from 20E4"
+      },
+      {
+        "name": "tape_entry_3f7e",
+        "type": "label",
+        "value": 16254,
+        "confidence": "inferred",
+        "evidence": "inferred · Media study, call from 20E6"
+      }
+    ],
+    "trainer": [
+      {
+        "name": "power_on",
+        "type": "label",
+        "value": 0,
+        "confidence": "observed",
+        "evidence": "observed · Trainer cold start in circuit boot"
+      },
+      {
+        "name": "boot_dispatch",
+        "type": "label",
+        "value": 3,
+        "confidence": "observed",
+        "evidence": "observed · Inline table byte at 0005 selects 1640"
+      },
+      {
+        "name": "reset_line",
+        "type": "label",
+        "value": 256,
+        "confidence": "observed",
+        "evidence": "observed · Trainer reset vector"
+      },
+      {
+        "name": "decimal_loop",
+        "type": "label",
+        "value": 1948,
+        "confidence": "observed",
+        "evidence": "observed · Flags study, BCD subtraction at 07A1"
+      },
+      {
+        "name": "read_keyboard",
+        "type": "label",
+        "value": 3072,
+        "confidence": "inferred",
+        "evidence": "inferred · Called from 0F25, device 1 input through B1"
+      },
+      {
+        "name": "select_crt",
+        "type": "label",
+        "value": 3090,
+        "confidence": "inferred",
+        "evidence": "inferred · Device 5 selection at 0C14 and 0C1F"
+      },
+      {
+        "name": "keyboard_poll",
+        "type": "label",
+        "value": 3856,
+        "confidence": "observed",
+        "evidence": "observed · Trainer five-instruction polling loop"
+      },
+      {
+        "name": "key_ready",
+        "type": "label",
+        "value": 3877,
+        "confidence": "observed",
+        "evidence": "observed · Taken branch at 0F11 calls 0C00"
+      },
+      {
+        "name": "boot_entry",
+        "type": "label",
+        "value": 5696,
+        "confidence": "observed",
+        "evidence": "observed · Boot dispatch destination calls 1607"
+      }
+    ]
+  },
+  "research": "96a151e67bb9ed8edf71dfdec07c8fa9c9cf42d6",
+  "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
-  "sha256": "2b19672359fd3a5f254ab02f08e62d67f5ff471073072bad25a2d90723196d49",
+  "sha256": "1c36eff49b7863a97e24a250dabfe894381c9361fecb6b4e0282dff0624b240d",
   "experimental": 455,
   "unresolved": 57,
   "assembly": [
     {
       "id": "01-registers",
       "experimental": false,
-      "source": "; Registers and carry\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI $FF\n    ST B0\n    ADD B0\n    ADDK 1\ndone: JMP done\n",
+      "source": "; Registers and carry\n.reg saved, B0\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI     $FF\n    ST       saved\n    ADD      saved\n    ADDK     1\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "02-count",
       "experimental": false,
-      "source": "; Count to ten\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\nloop:\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI 10\n    BNW1 loop\ndone: JMP done\n",
+      "source": "; Count to ten\n.reg counter, B0\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\n.equ LIMIT, 10\nstart:\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     LIMIT\n    BNW1     .loop\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "03-hello",
       "experimental": false,
-      "source": "; Hello on device 5\n; Select the CRT, then send HELLO using command 9.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $48\n    CALL put\n    ADDI $45\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4C\n    CALL put\n    ADDI $4F\n    CALL put\ndone: JMP done\n\nput:\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n",
+      "source": "; Hello on device 5\n; Select the CRT, then send HELLO using command 9.\n.equ CRT, 5\n.equ WRITE, 9\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n    ADDI     'H'\n    CALL     put\n    ADDI     'E'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'O'\n    CALL     put\ndone:\n    JMP      done\n\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "04-glyphs",
       "experimental": false,
-      "source": "; БОСГИ character chart\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI 5\n    XCHG\n    IO\n    ANDI 0\n    ADDI $20\n    ST B0\nloop:\n    ADD B0\n    XCHG\n    ADDI 9\n    IO\n    ANDI 0\n    ADD B0\n    ADDK.ST 1\n    ADD B0\n    XORI $80\n    BNW1 loop\ndone: JMP done\n",
+      "source": "; БОСГИ character chart\n.reg character, B0\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI     5\n    XCHG\n    IO\n    ANDI     0\n    ADDI     $20\n    ST       character\nloop:\n    ADD      character\n    XCHG\n    ADDI     9\n    IO\n    ANDI     0\n    ADD      character\n    ADDK.ST  1\n    ADD      character\n    XORI     $80\n    BNW1     loop\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "05-bcd",
       "experimental": false,
-      "source": "; Packed decimal\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI $59\n    ST [0]\n    ADDI $73\n    ST [16]\n    BCDADD\ndone: JMP done\n",
+      "source": "; Packed decimal\n.var left[8] = 0\n.var right[8] = $10\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "06-table",
       "experimental": false,
-      "source": "; Lookup and dispatch\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI index\n    TABLE\n    DISPATCH 0\n    .byte first, second\nfirst:\n    ADDI 12\n    JMP done\nsecond:\n    ADDI 42\ndone: JMP done\nindex: .byte 1\n",
+      "source": "; Lookup and dispatch\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI     lo(index)\n    TABLE\n    DISPATCH page(first)\n.byte lo(first), lo(second)\nfirst:\n    ADDI     12\n    JMP      done\nsecond:\n    ADDI     42\ndone:\n    JMP      done\nindex:\n.byte 1\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "07-bank",
       "experimental": false,
-      "source": "; Cross-bank call\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL remote\ndone: JMP done\n.org $2100\nremote:\n    ADDI 42\n    RET\n",
+      "source": "; Cross-bank call\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "08-p7",
       "experimental": false,
-      "source": "; Inspect the reconstructed П7 reset path\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n    ST A0\n    SUBK.ST 1\ndone: PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.org $216A\ncopy_tail:\n    ADD B6\n    ST A0\n    ADD BC\n    ST A4\n",
+      "source": "; Inspect the reconstructed П7 reset path\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n.expect 2, $3F\n    ST       A0\n    SUBK.ST  1\ndone:\n    PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.expect $216A, $86\n.expect $216B, $F0\n.expect $216C, $8C\n.expect $216D, $F4\n.org $216A\ncopy_tail:\n    ADD      B6\n    ST       A0\n    ADD      BC\n    ST       A4\n",
+      "files": {},
       "mode": "overlay"
     },
     {
       "id": "09-alias-33",
       "experimental": true,
-      "source": "; Experimental RET.33\nCALL sub\ndone: JMP done\nsub: ADDI 42\nRET.33\n",
+      "source": "; Experimental RET.33\n    CALL     sub\ndone:\n    JMP      done\nsub:\n    ADDI     42\n    RET.33\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "10-alias-37",
       "experimental": true,
-      "source": "; Experimental PAGE.37\nADDI 7\nPAGE.37\ndone: JMP done\n",
+      "source": "; Experimental PAGE.37\n    ADDI     7\n    PAGE.37\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "11-alias-38",
       "experimental": true,
-      "source": "; Experimental DISPATCH.38\nDISPATCH.38 0\n.byte target\ntarget: ADDI 42\ndone: JMP done\n",
+      "source": "; Experimental DISPATCH.38\n    DISPATCH.38 page(target)\n.byte lo(target)\ntarget:\n    ADDI     42\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "12-alias-39",
       "experimental": true,
-      "source": "; Experimental BANK.39\nBANK.39\nCALL remote\ndone: JMP done\n.org $2100\nremote: ADDI 42\nRET\n",
+      "source": "; Experimental BANK.39\n    BANK.39\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "13-alias-3d",
       "experimental": true,
-      "source": "; Experimental BCDADD.3D\nADDI $59\nST [0]\nADDI $73\nST [16]\nBCDADD.3D\ndone: JMP done\n",
+      "source": "; Experimental BCDADD.3D\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD.3D\ndone:\n    JMP      done\n",
+      "files": {},
       "mode": "standalone"
     },
     {
       "id": "14-alias-3e",
       "experimental": true,
-      "source": "; Experimental BCDSUB.3E\nADDI $59\nST [0]\nADDI $18\nST [16]\nBCDSUB.3E\ndone: JMP done\n",
+      "source": "; Experimental BCDSUB.3E\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $18\n    ST       [right]\n    BCDSUB.3E\ndone:\n    JMP      done\n",
+      "files": {},
+      "mode": "standalone"
+    },
+    {
+      "id": "15-variables",
+      "experimental": false,
+      "source": "; Variable allocation and arrays\n; The fixed cell splits the range. The array starts at $43.\n.ram $40, $7F\n.var samples, 4\n.var result = $42\nstart:\n    ADDI     42\n    ST       [samples + 3]\n    ADD      [samples + sizeof(samples) - 1]\n    ST       [result]\ndone:\n    JMP      done\n",
+      "files": {},
+      "mode": "standalone"
+    },
+    {
+      "id": "16-macros",
+      "experimental": false,
+      "source": "; Repeated macro with private labels\n.reg counter, B0\n.macro count_to limit\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     limit\n    BNW1     .loop\n.endmacro\n\nstart:\n    COUNT_TO 3\n    COUNT_TO 6\ndone:\n    JMP      done\n",
+      "files": {},
+      "mode": "standalone"
+    },
+    {
+      "id": "17-library",
+      "experimental": false,
+      "source": "; Include a CRT routine\n.equ CRT, 5\n.equ STARS, 3\nstart:\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n.if STARS > 0\n.repeat STARS\n    ADDI     '*'\n    CALL     put\n.endrepeat\n.else\n    ADDI     '-'\n    CALL     put\n.endif\ndone:\n    JMP      done\n\n.include \"lib/crt.inc\"\n",
+      "files": {
+        "lib/crt.inc": "; Send one character in ACC to the selected CRT.\n.equ WRITE, 9\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n"
+      },
+      "mode": "standalone"
+    },
+    {
+      "id": "18-page",
+      "experimental": false,
+      "source": "; Write outside RAM page zero\n.reg pointer, A2\n.var destination = $0123\nstart:\n    ADDI     lo(destination)\n    ST       pointer\n    ADDI     page(destination)\n    PAGE\n    ADDI     42\n    ST       [pointer]\ndone:\n    JMP      done\n",
+      "files": {},
+      "mode": "standalone"
+    },
+    {
+      "id": "19-symbols",
+      "experimental": false,
+      "source": "; Follow a named call across banks\n; Disassemble this ROM to inspect the latch and call target.\n    BANK\n    CALL     twice\ndone:\n    JMP      done\n\n.org $2100\ntwice:\n    ADDI     21\n    ADDI     21\n    RET\n",
+      "files": {},
       "mode": "standalone"
     }
   ],

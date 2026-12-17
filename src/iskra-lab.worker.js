@@ -1,4 +1,13 @@
 // One private Wasm instance per lab. No shared CPU state with the exhibit.
+import {
+  disassemble,
+  formatted,
+  project,
+  wasm,
+  stage,
+} from "./iskra-toolchain.js";
+import profiles from "./iskra-flow.json";
+let listing, isa, catalog, analysis;
 let c, memory, lines, rom, kind, symbols, timer, breaks, lastBreak;
 let running = false,
   count = 0,
@@ -17,10 +26,17 @@ function instruction(pc) {
     const a = next(pc, i);
     return kind[a] ? hex(rom[a], 2) : "??";
   }).join(" ");
-  const text = string(c.lab_decode(pc)),
+  const text = listing.decoded[pc] || string(c.lab_decode(pc)),
     label = string(c.lab_manual(pc));
   return (
-    hex(pc) + "  " + bytes.padEnd(5) + "  " + text.padEnd(16) + " " + label
+    hex(pc) +
+    "  " +
+    bytes.padEnd(5) +
+    "  " +
+    text.padEnd(16) +
+    " " +
+    label +
+    (listing.labels[pc] ? "  · " + listing.labels[pc] : "")
   );
 }
 
@@ -49,6 +65,7 @@ function frame(loaded = false) {
     ram: view(c.lab_ram(), state[15]),
     rom: loaded ? rom : null,
     kind: loaded ? kind : null,
+    metadata: loaded ? analysis : null,
     symbols: loaded ? symbols : null,
     width,
     raster: view(c.raster(!running), width * c.height() * 12),
@@ -84,7 +101,8 @@ function execute(single = false) {
         ][result - 3],
       );
     if (result === 8) return pause("DISPATCH.38 page exceeds 3F at " + hex(pc));
-    if (result === 9) return pause("Invalid packed decimal digit at " + hex(pc));
+    if (result === 9)
+      return pause("Invalid packed decimal digit at " + hex(pc));
     if (result === 7) printed = true;
     history[count++ & 255] = pc;
     if (single) return pause("Stepped");
@@ -96,6 +114,8 @@ function execute(single = false) {
 self.onmessage = ({ data: d }) => {
   try {
     if (d.module) {
+      isa = d.isa;
+      catalog = d.catalog;
       c = new WebAssembly.Instance(d.module).exports;
       c._initialize();
       memory = new Uint8Array(c.memory.buffer);
@@ -103,24 +123,95 @@ self.onmessage = ({ data: d }) => {
       rom = view(c.lab_rom(), 16384);
       kind = view(c.lab_kind(), 16384);
     }
-    if (d.action === "load") {
-      clearTimeout(timer);
-      running = false;
-      const bytes = new TextEncoder().encode(d.source);
-      if (bytes.length >= c.lab_capacity() || bytes.includes(0))
-        throw Error("Source must be under 1 MiB with no NUL bytes");
-      memory.set(bytes, c.lab_source());
-      memory[c.lab_source() + bytes.length] = 0;
-      const result = c.lab_load_mode(d.mode, d.trainer, d.wrap, d.experimental);
-      if (result < 0)
+    if (d.action === "disassemble") {
+      postMessage({ listing: listing.source });
+      return;
+    }
+    if (["load", "format", "lint"].includes(d.action)) {
+      const options = {
+        ...d,
+        instructions: ["CALL", ...isa.map((i) => i.name)],
+        overlay: d.mode === 2,
+        base:
+          d.mode === 2
+            ? {
+                bytes: view(c.lab_base(d.trainer), 16384),
+                kind: d.trainer
+                  ? new Uint8Array(16384).fill(1)
+                  : view(c.lab_base_kind(), 16384),
+              }
+            : undefined,
+        lint: true,
+        multiple: true,
+      };
+      const read = (name) =>
+        Object.hasOwn(d.files, name) ? d.files[name] : undefined;
+      const run = d.action === "format" ? formatted : project;
+      const result =
+        d.mode === 1
+          ? { source: "", rows: [], defs: [], issues: [], xref: {} }
+          : run(
+              "main.asm",
+              read,
+              (text) => wasm(c, text, options),
+              options,
+              d.file,
+            );
+      const failure = result.issues.find((i) => i.severity === "error");
+      if (d.action !== "load" || failure) {
+        postMessage({
+          analysis: true,
+          id: d.id,
+          action: d.action,
+          file: d.file,
+          formatted: result.formatted,
+          issues: result.issues,
+          defs: result.defs,
+          xref: result.xref,
+        });
+        return;
+      }
+      stage(c, result.source);
+      const loaded = c.lab_load_mode(d.mode, d.trainer, d.wrap, d.experimental);
+      if (loaded < 0)
         throw Error(
           "Line " + c.lab_error_line() + " · " + string(c.lab_error()),
         );
-      if (result > 0)
-        throw Error("Expected byte mismatch at " + hex(result - 1));
-      symbols = {};
-      for (let i = 0; c.lab_symbol(i); i++)
-        symbols[string(c.lab_symbol(i))] = c.lab_value(i);
+      if (loaded > 0)
+        throw Error("Expected byte mismatch at " + hex(loaded - 1));
+      const image = d.trainer ? "trainer" : "p7";
+      const names = new Set(result.defs.map((x) => x.name.toUpperCase()));
+      const defs = d.mode
+        ? [
+            ...result.defs,
+            ...catalog[image].filter(
+              (s) =>
+                !names.has(s.name.toUpperCase()) && !result.lines?.[s.value],
+            ),
+          ]
+        : result.defs;
+      listing = disassemble(rom, kind, isa, {
+        defs,
+        experimental: d.experimental,
+        rows: result.rows,
+        lines: result.lines,
+        starts: d.mode ? undefined : result.starts,
+        ...(d.mode === 1 ? profiles[image] : {}),
+      });
+      symbols = Object.fromEntries(
+        defs
+          .filter((s) => s.type === "label")
+          .map((s) => [s.name.toUpperCase(), s.value]),
+      );
+      const xref = result.xref;
+      for (const s of defs)
+        if (s.evidence)
+          xref[s.name] = listing.references
+            .filter((r) => r.target === s.value)
+            .map((r) => ({ address: r.pc }));
+      analysis = { defs, rows: result.rows, xref, issues: result.issues };
+      clearTimeout(timer);
+      running = false;
       count = 0;
       lastBreak = null;
       reason = "Loaded";
@@ -143,8 +234,6 @@ self.onmessage = ({ data: d }) => {
     frame();
     execute();
   } catch (error) {
-    clearTimeout(timer);
-    running = false;
-    postMessage({ error: error.message });
+    postMessage({ error: error.message, id: d.id, action: d.action });
   }
 };
