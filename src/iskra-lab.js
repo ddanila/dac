@@ -51,7 +51,13 @@ export function mount(root, module, machine) {
         <pre id="lab-stack"></pre>
       </section>
       <section>
-        <canvas id="lab-screen" width="1536" height="576" aria-label="Lab CRT"></canvas>
+        <button id="lab-enlarge" aria-label="Enlarge lab CRT" title="Enlarge lab CRT">
+          <canvas id="lab-screen" width="1536" height="576" aria-label="Lab CRT"></canvas>
+        </button>
+        <dialog id="lab-dialog" aria-label="Enlarged lab CRT">
+          <canvas id="lab-large" width="1536" height="576"></canvas>
+          <form method="dialog" class="lab-bar"><button>Close CRT</button></form>
+        </dialog>
         <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button></div>
         <h3>Memory</h3>
         <div class="lab-bar">
@@ -91,6 +97,7 @@ export function mount(root, module, machine) {
 
   function update() {
     source.hidden = stock();
+    if (dirty()) source.style.removeProperty("--current-line");
     el("load").textContent = stock() ? "Load firmware" : "Assemble & load";
     el("dirty").textContent = dirty()
       ? "Changes pending. Debug controls use the last loaded ROM."
@@ -186,6 +193,11 @@ export function mount(root, module, machine) {
     out.textContent = rows.join("\n");
   }
 
+  el("enlarge").onclick = () => {
+    el("dialog").showModal();
+    if (current) draw(el("large"), current.raster, current.width);
+  };
+
   function frame(d) {
     const s = d.state;
     el("status").textContent =
@@ -247,6 +259,10 @@ export function mount(root, module, machine) {
     el("location").textContent = line
       ? "Line " + line + " · " + loaded.source.split("\n")[line - 1]
       : "Select an instruction to toggle a breakpoint.";
+    source.style.setProperty(
+      "--current-line",
+      line && !dirty() ? (line - 1) * 20 + "px" : "-40px",
+    );
     if (line && !dirty() && !d.running && document.activeElement !== source) {
       const rows = source.value.split("\n");
       const start =
@@ -255,6 +271,7 @@ export function mount(root, module, machine) {
       source.scrollTop = Math.max(0, (line - 5) * 20);
     }
     draw(el("screen"), d.raster, d.width);
+    if (el("dialog").open) draw(el("large"), d.raster, d.width);
     el("paper").textContent = (
       el("paper").textContent +
       Array.from(d.paper, (b) =>

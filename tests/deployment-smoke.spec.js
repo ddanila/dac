@@ -334,6 +334,9 @@ test('Iskra machine code lab keeps the exhibit isolated', async ({page}) => {
   await expect(page.locator('#lab-trace')).toContainText('RET');
   expect(await page.locator('#lab-screen').evaluate(c =>
     c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean))).toBe(true);
+  await page.click('#lab-enlarge');
+  await expect(page.locator('#lab-dialog')).toBeVisible();
+  await page.click('#lab-dialog button');
   await page.fill('#lab-source','ADDI 256');
   await page.click('#lab-load');
   await expect(page.locator('#lab-error')).toContainText('Line 1');

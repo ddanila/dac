@@ -49,6 +49,12 @@
   width: 100%;
   min-height: 305px;
   resize: vertical;
+  background-image: linear-gradient(#324534, #324534);
+  background-size: 100% 20px;
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  background-position: 0 var(--current-line, -40px);
+  background-attachment: local;
 }
 #lab input#lab-break {
   display: block;
@@ -97,7 +103,23 @@
   background: #324534;
   color: #d4ffbe;
 }
-#lab-screen {
+#lab-enlarge {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+#lab-dialog {
+  width: min(94vw, 1280px);
+  background: #151b1b;
+  color: inherit;
+  border: 1px solid var(--rule);
+}
+#lab-dialog::backdrop {
+  background: #000b;
+}
+#lab-screen,
+#lab-large {
+  padding: 10px;
   display: block;
   width: 100%;
   background: #051510;
