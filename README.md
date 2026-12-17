@@ -1,7 +1,16 @@
 # DAC — Danila’s Archive of Computing
 
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
-The exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
+In the same exhibit, switch to the [programming trainer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer).
+The original П10 and П9 firmware runs five FORTRAN IV and three ALGOL 60 examples.
+Try the [boiler](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=boiler),
+the [dryer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=dryer)
+or the [ALGOL loop](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=sum).
+The engineering and calibration examples have abbreviated reports.
+Dryer gas ratios and humidity remain uncertain. Switching configurations
+clears RAM and changes the 007-30 keyboard legends and library.
+
+The standard exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
 The library includes 17 mathematical examples, 34 programming lessons,
 five factory diagnostics and twelve restored sessions. Under **Restored software**,

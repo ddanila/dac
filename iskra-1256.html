@@ -16,6 +16,14 @@
     <main>
       <div class="title">
         <h1>Iskra-1256</h1>
+        <div class="configuration">
+          <label for="configuration">Configuration</label>
+          <select id="configuration" disabled aria-describedby="switch-note">
+            <option value="standard">Standard · П7</option>
+            <option value="trainer">Trainer · FORTRAN IV / ALGOL 60</option>
+          </select>
+          <small id="switch-note">Switching clears RAM.</small>
+        </div>
         <p>
           USSR &nbsp; / &nbsp; 1982 reference &nbsp; / &nbsp;
           <span id="memory">4</span> KiB RAM
@@ -82,7 +90,7 @@
               >
             </div>
           </div>
-          <details id="printer">
+          <details id="printer" data-standard>
             <summary>
               Printer · device 12 <span id="paper-state"></span>
             </summary>
@@ -112,7 +120,7 @@
                 /><button class="run" type="submit">Enter ↵</button>
               </div>
 
-              <div class="options">
+              <div class="options" data-standard>
                 <label
                   ><input id="assist" type="checkbox" checked /> Append
                   <code>⇒A00</code> to calculations</label
@@ -122,7 +130,18 @@
           </form>
         </section>
         <aside>
-          <section>
+          <section data-trainer hidden>
+            <h2>Programming trainer</h2>
+            <p>
+              П10 + П9 · Start with a FORTRAN multiplication or choose an ALGOL
+              loop below. A blank CRT is ready for source code.
+            </p>
+            <p>
+              For manual entry, finish with <code>END$$</code> and press
+              <strong>DISPLAY</strong> when RUN appears.
+            </p>
+          </section>
+          <section data-standard>
             <h2>First calculation</h2>
             <p>
               Type <code>372*123</code> and press Enter, or use the replica
@@ -147,7 +166,8 @@
             <select id="program" disabled></select>
             <details id="replies" hidden>
               <summary>Edit example inputs</summary>
-              <label for="inputs"
+              <label data-trainer hidden for="inputs" id="input-guide"></label>
+              <label data-standard for="inputs"
                 >One number per prompt. Use −2 or 2ЗН for negative
                 values.</label
               >
@@ -170,7 +190,13 @@
             </details>
             <details id="workbench">
               <summary>Paste or edit a program</summary>
-              <p>
+              <p data-trainer hidden>
+                Enter a PROGRAM or BEGIN block through END. The editor appends
+                $$ and DISPLAY. For a full replay include
+                <code>END$$&lt;DISPLAY&gt;</code> followed by space-separated
+                numbers.
+              </p>
+              <p data-standard>
                 Start stored lines with <code>#</code> and put
                 <code>СЧЕТ</code> on its own line. Add one reply per line or
                 type at the question mark. The assignment helper is off during
@@ -184,7 +210,7 @@
                 autocapitalize="off"
                 placeholder="#2^21=&gt;А00&#10;#ПЕЧАТЬ(А00,)&#10;СЧЕТ"
               ></textarea>
-              <label
+              <label data-standard
                 ><input id="numbered" type="checkbox" /> Numbered listing
                 starting at 1. Add СЧЕТ automatically.</label
               >
@@ -200,7 +226,7 @@
             </details>
           </section>
           <section>
-            <h2>Memory &amp; cassette</h2>
+            <h2>Memory<span data-standard> &amp; cassette</span></h2>
             <label for="ram">RAM on next cold start</label>
             <select id="ram">
               <option value="4">4 KiB · original</option>
@@ -210,11 +236,11 @@
               <option value="48">48 KiB</option>
               <option value="64">64 KiB</option>
             </select>
-            <label>
+            <label data-standard>
               <input type="checkbox" id="adc" />
               Simulate 015-11 on next cold start
             </label>
-            <details id="cassette">
+            <details id="cassette" data-standard>
               <summary>005-33 · logical tape</summary>
               <p>
                 <a href="./iskra-1256/island.tap" download
@@ -238,7 +264,7 @@
               </p>
             </details>
           </section>
-          <section>
+          <section data-standard>
             <h2>Printer study · 1987</h2>
             <p>
               РД 31.33.10-87 models wind loads on mooring lines. Run 359
@@ -268,13 +294,23 @@
       <section class="notes">
         <div>
           <h2>At the keyboard</h2>
-          <p>
+          <p data-trainer hidden>
+            Tap SHIFT to use a lower legend once or SHIFT LOCK to hold it. Use
+            the Latin letters for variables. The line field sends trainer
+            keywords and CR/LF. In ALGOL use ВВОД( and ВЫВОД( for input and
+            output.
+          </p>
+          <p data-trainer hidden>
+            At !0003 RUN, DISPLAY continues execution. !0017 STOP is normal
+            completion. RESET cold-starts this configuration.
+          </p>
+          <p data-standard>
             Each key sends a switch contact to the computer. Tap НИЖНИЙ РЕГИСТР
             for one lower legend or ФИКСАЦИЯ to lock it. RESET restarts the
             firmware with RAM retained. Cold restart clears memory. Magnify keys
             to scroll through the full keyboard on a small screen.
           </p>
-          <p>
+          <p data-standard>
             The colon is the ready prompt. Press Enter to send a line. Use
             <code>=&gt;</code> for assignment, <code>#</code> for a program
             line, <code>PRINT</code> for ПЕЧАТЬ and <code>RUN</code> for СЧЕТ. A
@@ -284,7 +320,19 @@
         </div>
         <div>
           <h2>Inside the reconstruction</h2>
-          <p>
+          <p data-trainer hidden>
+            The original П10 and П9 firmware runs in the same CPU emulator.
+            Keyboard legends follow the 007-30 manual, execution 3. Key
+            positions are approximate. The physical ROM selection circuit is
+            still under study.
+          </p>
+          <p data-trainer hidden>
+            <a
+              href="https://github.com/ddanila/iskra-1256/blob/main/docs/trainer.md"
+              >Trainer experiments and restoration notes ↗</a
+            >
+          </p>
+          <p data-standard>
             The C core runs locally in WebAssembly. Two surviving П7 reads share
             a damaged address line. <span id="limits"></span> The 007-30
             keyboard follows

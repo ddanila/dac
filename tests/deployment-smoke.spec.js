@@ -226,3 +226,59 @@ test('Iskra prints independently of the CRT and clears paper', async ({page}) =>
   await page.click('#clear-paper');
   await expect(page.locator('#paper')).toBeEmpty();
 });
+
+test('Iskra switches ROMs and keyboard legends and runs the trainer library', async ({page}) => {
+  await page.goto('/iskra-1256.html');
+  const screen = page.locator('#screen');
+  await expect(screen).toHaveText(':');
+  await page.locator('#configuration').selectOption('trainer');
+  await expect(page.locator('#cassette')).toBeHidden();
+  await expect(page.locator('#keys button')).toHaveCount(110);
+  await expect(page.locator('[data-switch="100"]')).toHaveText('PROGRAMBEGIN');
+  const examples = {
+    product: '45756.0', sum: 'A=55.0000', double: 'A=42.0000',
+    calibration1: '2.3810', calibration2: '2.3438',
+    boiler: '861.6', dryer: '1668.0100', assignment: 'A:=1',
+  };
+  for (const [id, result] of Object.entries(examples)) {
+    await page.locator('#program').selectOption(id);
+    await page.locator('#play').click();
+    await expect(page.locator('#state')).toHaveText('Ready');
+    await expect(screen).toContainText(result);
+    await expect(screen).toContainText('!0017 STOP');
+    await expect(screen).not.toContainText('ERROR');
+  }
+  await page.locator('#configuration').selectOption('standard');
+  await expect(screen).toHaveText(':');
+  await expect(page.locator('#program')).toHaveValue('library-03');
+  await page.locator('#example').click();
+  await expect(screen).toContainText('45756.000');
+});
+
+test('Iskra trainer accepts edited data, source and physical keys', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&program=double');
+  await expect(page.locator('#program')).toHaveValue('double');
+  await page.locator('#replies summary').click();
+  await page.locator('#inputs').fill('13');
+  await page.locator('#play').click();
+  const screen = page.locator('#screen');
+  await expect(screen).toContainText('A=26.0000');
+  await page.locator('#workbench summary').click();
+  await page.locator('#copy-listing').click();
+  const draft = page.locator('#draft');
+  await draft.fill((await draft.inputValue()).replace('*2', '*3'));
+  await page.locator('#run-draft').click();
+  await expect(screen).toContainText('A=39.0000');
+  await page.locator('#restart').click();
+  const tap = sw => page.locator('[data-switch="'+sw+'"]').click();
+  await tap(109);
+  await tap(100);
+  await expect(screen).toContainText("'BEGIN'");
+  const line = page.locator('#line');
+  await line.fill('REAL A;A:=7;ВЫВОД(A) END$$');
+  await line.press('Enter');
+  await expect(screen).toContainText('!0003 RUN');
+  await tap(84);
+  await expect(screen).toContainText('A=7.00000');
+  await expect(screen).not.toContainText('ERROR');
+});

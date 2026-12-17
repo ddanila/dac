@@ -7,8 +7,11 @@ const program = el("program");
 let machine, module, worker, tokens, prompt, returnFocus;
 let currentRow = "";
 let sweep = null;
+const configuration = el("configuration");
+let trainer = false;
+const catalog = () => (trainer ? machine.trainer : machine);
 const selected = () =>
-  machine.programs.find((item) => item.id === program.value);
+  catalog().programs.find((item) => item.id === program.value);
 const inputs = el("inputs");
 const meaning = {
   1: "Check the statement syntax and assignment.",
@@ -41,12 +44,14 @@ function guide() {
     key.title;
 }
 const controls = el("keys");
-const clearModifiers = keyboard(controls, press);
+let clearModifiers = keyboard(controls, press);
 function keysBusy(busy, error = false) {
   for (const key of controls.children) {
     key.disabled =
       !worker ||
-      (busy && !["108", "79"].includes(key.dataset.switch)) ||
+      (busy &&
+        key.dataset.switch !== "108" &&
+        (trainer || key.dataset.switch !== "79")) ||
       (error && key.dataset.switch !== "108");
   }
 }
@@ -62,6 +67,7 @@ el("zoom").onclick = () => {
   el("zoom").textContent = magnified ? "Fit keyboard" : "Magnify keys";
 };
 function setBusy(busy, error = "") {
+  configuration.disabled = busy || !module;
   el("message").textContent = error;
   el("state").textContent = error
     ? "Stopped"
@@ -191,11 +197,14 @@ function power(contacts = [], manual = false, tape) {
   worker = new Worker(new URL("./iskra.worker.js", import.meta.url), {
     type: "module",
   });
-  worker.onmessage = (event) => render(event.data);
+  worker.onmessage = (event) => {
+    if (event.target === worker) render(event.data);
+  };
   worker.onerror = () =>
     setBusy(false, "Could not run the machine. Try a cold restart.");
   worker.postMessage({
     module,
+    trainer,
     reset: true,
     contacts,
     kib: Number(el("ram").value),
@@ -204,8 +213,50 @@ function power(contacts = [], manual = false, tape) {
   });
 }
 
+function trainerContacts(source) {
+  const keys = machine.trainer.keys;
+  const result = [];
+  let quoted = false;
+  const text = source.toUpperCase().replaceAll("−", "-").replaceAll("×", "*");
+  for (let i = 0; i < text.length; ) {
+    const token = quoted
+      ? text[i]
+      : tokens.find((key) => text.startsWith(key, i));
+    if (!Object.hasOwn(keys, token))
+      throw Error(
+        "Unknown trainer key “" +
+          text[i] +
+          "” on line " +
+          text.slice(0, i).split("\n").length +
+          ".",
+      );
+    result.push(keys[token].toString(16));
+    if (token === "'") quoted = !quoted;
+    i += token.length;
+  }
+  return result;
+}
+
+function trainerDraft(text) {
+  const source = text.trim().replaceAll("\r", "");
+  if (!source) throw Error("Enter a program first.");
+  const end = source.indexOf("$$");
+  if (end < 0) return trainerContacts(source + "$$<DISPLAY>");
+  const body = source.slice(0, end + 2);
+  const rest = source
+    .slice(end + 2)
+    .trim()
+    .replace(/^<DISPLAY>/i, "")
+    .trim();
+  return trainerContacts(body + "<DISPLAY>" + (rest ? rest + " " : ""));
+}
+
 // Match the native console's longest key legend, except inside quotes.
 function encode(text) {
+  if (trainer) {
+    const command = text.endsWith("$$") || /<(DISPLAY|RUN)>$/i.test(text);
+    return trainerContacts(command ? text : text + "\n");
+  }
   let quoted = false;
   const keys = [];
   let s = text
@@ -273,11 +324,19 @@ function sessionContacts(source, numbered) {
 }
 el("copy-listing").onclick = () => {
   el("draft").value = selected().lines.join("\n");
+  if (trainer && selected().inputs)
+    el("draft").value +=
+      "$$<DISPLAY>" + inputs.value.trim().split(/\s+/).join(" ");
   el("numbered").checked = false;
 };
 el("run-draft").onclick = () => {
   try {
-    power(sessionContacts(el("draft").value, el("numbered").checked));
+    const text = el("draft").value;
+    power(
+      trainer
+        ? trainerDraft(text)
+        : sessionContacts(text, el("numbered").checked),
+    );
   } catch (error) {
     el("message").textContent = error.message;
   }
@@ -298,6 +357,7 @@ function send(text) {
 
 function calculation(text) {
   return (
+    !trainer &&
     assist.checked &&
     /^(?:[\d.()+*/^\s-]|[AА]\d\d|PI|SQR|SIN|COS|TAN|ARC|HIP|ABS|INT|LN|EXP|ЗН|×|÷|−)+$/i.test(
       text,
@@ -313,6 +373,7 @@ el("console").onsubmit = (event) => {
   send(text);
 };
 function press(sw, lower) {
+  if (trainer && sw === 108) return power();
   if (sw === 108) {
     line.value = "";
     sweep = null;
@@ -401,6 +462,7 @@ el("tape").onchange = async (event) => {
     if (file.size < 512 || file.size % 256 || file.size > 1048576)
       throw Error("Choose a complete Iskra program in 256-byte zones.");
     const tape = new Uint8Array(await file.arrayBuffer());
+    if (trainer) return;
     if (tape[0] !== 1 || !tape.some((v, i) => i % 256 === 0 && v === 28))
       throw Error("Missing Iskra program header or closing zone.");
     power(encode("ВВОДП(,)"), false, tape);
@@ -461,6 +523,31 @@ el("play").onclick = () => {
           " or use the program editor to change the dataset size.",
       );
     const contacts = item.contacts.slice(0, item.start);
+    if (trainer) {
+      const numbers = values.map((value) =>
+        value.trim().replaceAll("−", "-").toUpperCase(),
+      );
+      if (
+        numbers.some(
+          (value) => !/^-?(?:\d+\.?\d*|\.\d+)(?:E[+-]?\d+)?$/.test(value),
+        )
+      )
+        throw Error("Use one number per line, for example 2.5 or 1.1E6.");
+      if (item.id.startsWith("calibration")) {
+        const n = Number(item.inputs[0]);
+        const mIndex = 1 + 2 * n;
+        const m = Number(item.inputs[mIndex]);
+        if (Number(numbers[0]) !== n || Number(numbers[mIndex]) !== m)
+          throw Error(
+            "Keep N = " +
+              n +
+              " and M = " +
+              m +
+              " or change the dataset in the program editor.",
+          );
+      }
+      return power(contacts.concat(trainerContacts(numbers.join(" ") + " ")));
+    }
     for (let value of values) {
       value = value.trim().replace(/^[-−](.+)$/, "$1ЗН");
       if (!/^(?:\d+\.?\d*|\.\d+)(?:ЗН)?$/.test(value))
@@ -493,6 +580,15 @@ program.onchange = () => {
     source,
     url,
   } = selected();
+  const urlState = new URL(location.href);
+  if (trainer) urlState.searchParams.set("mode", "trainer");
+  else urlState.searchParams.delete("mode");
+  if (id !== (trainer ? "product" : "library-03"))
+    urlState.searchParams.set("program", id);
+  else urlState.searchParams.delete("program");
+  history.replaceState(null, "", urlState);
+  el("input-guide").textContent =
+    "One number per line. " + (selected().inputGuide || "");
   el("restoration").hidden = !corrections;
   el("restoration").open = false;
   el("source").textContent = source || "";
@@ -540,7 +636,7 @@ async function asset(name, digest) {
 async function load() {
   const data = await asset("machine.json", import.meta.env.VITE_ISKRA_MANIFEST);
   machine = JSON.parse(new TextDecoder().decode(data));
-  tokens = Object.keys(machine.keys).sort((a, b) => b.length - a.length);
+
   const compiled = await WebAssembly.compile(
     await asset("iskra.wasm", machine.sha256),
   );
@@ -556,20 +652,64 @@ async function load() {
     " bytes are experimental. The machine stops if it needs any of the " +
     machine.unresolved +
     " unknown bytes.";
-  for (const [prefix, label] of [
-    ["library-", "Д14 · Mathematical library"],
-    ["manual-", "Programming lessons"],
-    ["factory-", "Д15 · Factory diagnostics"],
-    ["restored", "Restored software"],
-  ]) {
+  const params = new URLSearchParams(location.search);
+  configuration.value =
+    params.get("mode") === "trainer" ? "trainer" : "standard";
+  configuration.disabled = false;
+  configuration.onchange = () => configure();
+  configure(params.get("program"));
+}
+
+const drafts = { standard: "", trainer: "" };
+const placeholder = el("draft").placeholder;
+function configure(requested) {
+  drafts[trainer ? "trainer" : "standard"] = el("draft").value;
+  trainer = configuration.value === "trainer";
+  el("draft").value = drafts[configuration.value];
+  el("draft").placeholder = trainer
+    ? "BEGIN\nREAL A;\nA:=1;\nВЫВОД(A)\nEND"
+    : placeholder;
+  line.placeholder = trainer ? "PROGRAM or BEGIN" : "372*123";
+  document
+    .querySelectorAll("[data-trainer]")
+    .forEach((node) => (node.hidden = !trainer));
+  document
+    .querySelectorAll("[data-standard]")
+    .forEach((node) => (node.hidden = trainer));
+  clearModifiers = keyboard(controls, press, trainer);
+  tokens = Object.keys(catalog().keys).sort((a, b) => b.length - a.length);
+  program.replaceChildren();
+  const groups = trainer
+    ? [
+        ["FORTRAN IV", "FORTRAN IV"],
+        ["ALGOL 60", "ALGOL 60"],
+      ]
+    : [
+        ["library-", "Д14 · Mathematical library"],
+        ["manual-", "Programming lessons"],
+        ["factory-", "Д15 · Factory diagnostics"],
+        ["restored", "Restored software"],
+      ];
+  for (const [prefix, label] of groups) {
     const group = document.createElement("optgroup");
     group.label = label;
-    for (const item of machine.programs)
-      if (prefix === "restored" ? item.corrections : item.id.startsWith(prefix))
+    for (const item of catalog().programs)
+      if (
+        trainer
+          ? item.language === prefix
+          : prefix === "restored"
+            ? item.corrections
+            : item.id.startsWith(prefix)
+      )
         group.append(new Option(item.title, item.id));
     if (group.children.length) program.append(group);
   }
-  program.value = "library-03";
+  program.value = catalog().programs.some((item) => item.id === requested)
+    ? requested
+    : trainer
+      ? "product"
+      : "library-03";
+  automaticRam = false;
   program.onchange();
   power();
 }

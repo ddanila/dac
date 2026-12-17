@@ -785,3 +785,44 @@ summary {
 #printer button {
   padding: 6px 10px;
 }
+
+.configuration {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: 100%;
+}
+.configuration label,
+.configuration small {
+  color: var(--light);
+  font-size: 13px;
+}
+#configuration {
+  width: auto;
+  max-width: 100%;
+  color: var(--green);
+}
+#keys.trainer .rail span {
+  font-size: 0.69cqw;
+  line-height: 1.15;
+  padding: 0;
+  text-align: center;
+}
+#keys.trainer .rail small {
+  inset: auto 0 0;
+  font-size: 0.66cqw;
+}
+#keys.trainer .compact span,
+#keys.trainer .compact small {
+  font-size: 0.55cqw;
+  letter-spacing: -0.035em;
+}
+#keys.trainer .rail.compact span,
+#keys.trainer .rail.compact small {
+  font-size: 0.53cqw;
+  line-height: 1.65;
+}
+#keys.trainer .wide span {
+  font-size: 0.82cqw;
+}

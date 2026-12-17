@@ -53,7 +53,41 @@ key(11, 1165, 740, ".", "round");
   key([85, 81, 83, 80, 84][i], 1380, 526 + i * 53.5, label, "red"),
 );
 
-export function keyboard(panel, dispatch) {
+// 007-30 execution 3, appendix I. Switch codes and labels come from
+// the table. Positions are a reconstruction on the same chassis.
+const trainerLabels = new Map();
+function legends(first, labels) {
+  labels.split(" ").forEach((label, i) => trainerLabels.set(first + i, label));
+}
+legends(17, ";|+ 1|TRUE 2|NOT 3|# 4|$ 5|OR 6|AND 7|' 8|( 9|) 0|FALSE −|=");
+legends(29, ":|* .|> ,|< /|? _ COMMENT");
+legends(35, "D-RUN TRAN EDIT ERASE LIST TAPE SUPPRES RECORD ( )");
+legends(45, "Й|J Ц|C У|U К|K Е|E Н|N Г|G Ш|[ Щ|] З|Z Х|H");
+legends(56, "Ф|F Ы|Y В|W А|A П|P Р|R О|O Л|L Д|D Ж|V Э|EQUIV");
+legends(67, "Ч|IMPL С|S М|M И|I Т|T Ь|X Б|B Ю|@ Я|Q");
+legends(76, "EXEC TRACE RUN DEBUG LINE DELETE CR/LF CHAR DISPLAY RECALL");
+legends(
+  86,
+  "UNTIL DO CALL|WHILE WRITE(|ВЫВОД( READ(|ВВОД( GOTO SUBROUTINE|PROCEDURE FUNCTION|VALUE RETURN|SWITCH STOP|LABEL DIMENSION|ARRAY EXTERNAL|REAL COMMON|INTEGER FORMAT(|BOOLEAN PROGRAM|BEGIN END IF THEN CONTINUE|ELSE FOR := STEP",
+);
+trainerLabels.set(109, "SHIFT");
+trainerLabels.set(110, "SHIFT LOCK");
+function trainerKey(key) {
+  const { sw } = key;
+  if (!trainerLabels.has(sw)) return key;
+  const [main, lower] = trainerLabels.get(sw).split("|");
+  const cap = { ...key, main, lower };
+  if (sw >= 86 && sw <= 107) {
+    cap.x = 170 + (sw - 86) * 55;
+    cap.style = lower ? "rail function" : "rail";
+  }
+  return cap;
+}
+
+export function keyboard(panel, dispatch, trainer = false) {
+  panel.replaceChildren();
+  panel.classList.toggle("trainer", trainer);
+  const layout = trainer ? switches.map(trainerKey) : switches.slice();
   let shift = false,
     locked = false;
   const buttons = new Map();
@@ -66,7 +100,7 @@ export function keyboard(panel, dispatch) {
     shift = locked = false;
     modifiers();
   }
-  for (const { sw, x, y, main, lower, style, w } of switches.sort(
+  for (const { sw, x, y, main, lower, style, w } of layout.sort(
     (a, b) => a.y - b.y || a.x - b.x,
   )) {
     const button = document.createElement("button");
@@ -77,6 +111,8 @@ export function keyboard(panel, dispatch) {
     button.className = style;
     button.setAttribute("aria-label", label);
     button.title = "S" + sw + " · " + label + (lower ? " / " + lower : "");
+    if (trainer && Math.max(main.length, lower?.length || 0) > 5)
+      button.classList.add("compact");
     if (main.length > 2) button.classList.add("word");
     if (main.includes(" ")) button.classList.add("double");
     button.style.left = (x - 70 - w / 2) / 14 + "%";

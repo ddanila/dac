@@ -35,6 +35,7 @@ self.onmessage = async ({ data }) => {
     if (data.module) {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
+      cpu.trainer_mode(data.trainer ? 1 : 0);
       cpu.adc_demo(data.adc ? 1 : 0);
       if (cpu.configure(data.kib)) throw Error("Invalid memory size");
     }
