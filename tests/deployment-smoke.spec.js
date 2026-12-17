@@ -394,15 +394,27 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await expect(panel).toContainText('1806');
   await expect(panel).toContainText('18F7');
   await expect(panel).toContainText('Undocumented opcode 39');
+  await expect(panel).toContainText('intermittent A6');
+  await expect(panel).toContainText('A6 was disconnected');
+  await expect(panel).toContainText('7,576 in the second');
   const opcodes = panel.locator('#opcode-evidence');
   const select = opcodes.locator('select');
   await expect(opcodes.locator('option')).toHaveCount(12);
   await expect(opcodes).toContainText('38 and 30 select different targets');
   await opcodes.locator('summary').first().click();
   await opcodes.locator('summary').last().click();
+  const lab = opcodes.locator('.probe-lab');
+  await lab.locator('summary').click();
+  await expect(lab.locator('svg')).toHaveCount(6);
+  await lab.locator('input').press('Home');
+  await expect(lab.locator('output')).toContainText('PC 31FF');
   for (const code of ['2a','2b','32','33','34','37','38','39','3a','3c','3d','3e']) {
     await select.selectOption(code);
     await expect(opcodes.locator('.roles')).toContainText('0 instructions');
+    await expect(lab).toContainText('489 sequences per model');
+    if (code === '33') await expect(opcodes).toContainText('3308 · Speculative path only');
+    if (code === '2a') await expect(lab).toContainText('W2 flip → 2E');
+    if (code === '3e') await expect(lab).toContainText('300, 264, 228, 192, 156, 120, 84, 48');
     await expect(opcodes.locator('pre')).toContainText('capture');
     await expect(opcodes.locator('.handling')).toContainText(code === '39' ? 'Experimental BANK' : 'stops on this byte');
     await expect(opcodes.locator('pre')).toContainText(['2a','2b','32','34','3a','3c'].includes(code) ? 'unresolved bus' : 'retire');

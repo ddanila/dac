@@ -737,6 +737,66 @@ function decimalReplay(traces) {
   return box;
 }
 
+// Samples come from the research runner. Never step the visitor's CPU.
+function probeTiming(container, {trace, alternatives, feedback, paths}) {
+  const ticks = trace.map(line => line.split(" "));
+  const slider = container.querySelector("input");
+  slider.max = ticks.length;
+  slider.value = 2;
+  const chart = container.querySelector(".probe-signals");
+  chart.replaceChildren();
+  const events = tick => parseInt(tick[9], 16);
+  for (const [label, high] of [
+    ["ROM request", t => t[6] === "1"],
+    ["AP count", t => events(t) & 2],
+    ["W1", t => t[5][0] === "2"],
+    ["W2", t => t[5][1] === "2"],
+    ["RAM call", t => events(t) & 4096],
+    ["Retire", t => events(t) & 0x800000],
+  ]) {
+    const name = document.createElement("span");
+    name.textContent = label;
+    const wave = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    wave.setAttribute("viewBox", `0 0 ${ticks.length} 16`);
+    wave.setAttribute("preserveAspectRatio", "none");
+    const path = document.createElementNS(wave.namespaceURI, "path");
+    path.setAttribute("d", "M0 13 " + ticks.map(t => `V${high(t) ? 3 : 13}h1`).join(""));
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    wave.append(path);
+    chart.append(name, wave);
+  }
+  slider.oninput = () => {
+    const [edge, period, phase, pc, acc, flags, request, sp, bank] = ticks[slider.value - 1];
+    const x = (slider.value - 0.5) * 100 / ticks.length;
+    chart.style.setProperty("--tick", x + "%");
+    container.querySelector("output").textContent =
+      `Tick ${edge}/${ticks.length} · P${+period+1}.t${+phase+1} · PC ${pc} · ACC ${acc} · SP ${sp} · bank ${bank} · ROM ${request} · W1/W2 ${flags}`;
+  };
+  slider.oninput();
+  const notes = container.querySelector(".probe-notes");
+  notes.replaceChildren();
+  const note = text => {
+    const line = document.createElement("p");
+    line.textContent = text;
+    notes.append(line);
+  };
+  if (feedback.length) {
+    note(`Assuming carry on 225 clears the П5 latch, offsets 0–7 take ${feedback.join(", ")} free-running half cycles. Both models agree on this prediction. Measure 225 and 234 at IV.t2 to check it. The chart includes C memory service ticks on a separate time scale.`);
+    note("The sequence 58 followed by this byte with initial ACC 10 writes 0F at address zero. Both decimal paths stop on that invalid digit.");
+  }
+  if (alternatives.length) {
+    note("Injected changes after the probe show what to measure on hardware. Each pair gives the original result first, then the changed result.");
+    for (const change of alternatives) note(change);
+  }
+  const pins = container.querySelector(".probe-pins");
+  pins.replaceChildren();
+  for (const pin of paths) {
+    const line = document.createElement("li");
+    line.textContent = `${pin.board} (${pin.variant}) · ${pin.source} → ${pin.sink} · ${pin.condition} · ${pin.evidence}`;
+    pins.append(line);
+  }
+}
+
 function opcodeEvidence({ undocumented, decodeAudit }) {
   const panel = document.createElement("section");
   panel.id = "opcode-evidence";
@@ -753,6 +813,16 @@ function opcodeEvidence({ undocumented, decodeAudit }) {
     <details><summary>Firmware occurrences</summary>
       <div class="roles"></div>
       <p>Counts refer to known locations. Possible instruction addresses come from following both sides of branches and assuming calls return. Some lead into data.</p>
+    </details>
+    <details class="probe-lab"><summary>Experimental sequence at 31FF</summary>
+      <p class="sequence-result"></p>
+      <p>The trace starts with ACC 07 and a pending keyboard request. Move the marker to inspect a C tick. In the readout, 1 means low and 2 means high for W1 and W2.</p>
+      <div class="probe-signals" aria-hidden="true"></div>
+      <input type="range" min="1" aria-label="Experimental tick">
+      <output></output>
+      <div class="probe-notes"></div>
+      <p>Selected signal paths and drawing variants</p>
+      <ul class="probe-pins"></ul>
     </details>
     <details><summary>Edge trace at 12FF</summary>
       <p>One trial with accumulator 01. Columns show edge, period and phase, ROM addresses, accumulator, W1/W2, stack pointer, bank, RAM page, raw M2/F and events. Flag values 1 and 2 mean low and high.</p>
@@ -789,6 +859,14 @@ function opcodeEvidence({ undocumented, decodeAudit }) {
       ? "The playable CPU stops on this byte. The disassembler preserves it as .byte."
       : "Experimental BANK remains enabled. The disassembler preserves it as .byte.";
     panel.querySelector("pre").textContent = row.trace.join("\n");
+    const lab = panel.querySelector(".probe-lab");
+    const {deep} = row;
+    lab.querySelector(".sequence-result").textContent =
+      `${deep.count} sequences per model · ${deep.edges.toLocaleString("en-US")} C ticks · ${deep.waits.toLocaleString("en-US")} held ticks. ` +
+      (peer ? `Selected control signals match ${deep.control}.` :
+        `With open outputs assumed unloaded, both this byte and ${deep.control} advance PC once and preserve ACC, W1 and W2. W0 clears.`) +
+      " The formal check covers selected controls. Physical behavior remains unverified.";
+    probeTiming(lab, deep);
     const roles = panel.querySelector(".roles");
     roles.replaceChildren();
     for (const [image, r] of [["П7", row.rom.p7], ["П10 + П9", row.rom.trainer]]) {
@@ -796,6 +874,18 @@ function opcodeEvidence({ undocumented, decodeAudit }) {
       line.textContent = `${image} · ${r.known} locations (${r.reconstructed} reconstructed), ${r.executed} instructions, ${r.operand} operands, ${r.lookup} table reads, ${r.unobserved} unobserved.` +
         (r.possible.length ? " Possible addresses include " + r.possible.join(", ") + "." : "");
       roles.append(line);
+      for (const w of r.witnesses) {
+        const path = document.createElement("p");
+        path.textContent = `${w.pc} · ${w.returnedPath ? "Matched call path" : "Speculative path only"} · ${w.path.join(" → ")}. Nearby bytes, centered on ${label} · ${w.context}.` +
+          (w.dispatch.length ? " Possible table reads (dispatch + ACC) · " + w.dispatch.join(", ") : "");
+        roles.append(path);
+      }
+      if (r.witnesses.length) {
+        const limits = document.createElement("p");
+        limits.textContent = `Paths show address/bank=byte. The second search starts at power and Reset, follows recorded dispatch targets and requires matching returns. It stops before stack wrap at ${r.walk.depthCuts} call sites` +
+          (r.walk.holes.length ? " and at ROM gaps " + r.walk.holes.join(", ") : "") + ". Missing paths may still exist.";
+        roles.append(limits);
+      }
     }
   };
   select.addEventListener("change", update);
@@ -930,6 +1020,7 @@ function accuracyPanel() {
       ) throw Error("Different build");
       const { p7, sparse, trainer } = data.cold;
       const { coverage, timing, flagTrials, decimalLoops, decodeAudit } = data;
+      const [firstRead, cutRead] = data.acquisitions;
       const combined = flagTrials["48"];
       const number = (n) => n.toLocaleString("en-US");
       const notes = [
@@ -943,6 +1034,8 @@ function accuracyPanel() {
           `The manual specifies copying W1 to W2 when subtracting with РгО2. We replayed ${decimalLoops.byPC["1125"]} П7 cases and ${decimalLoops.byPC["07a1"]} trainer cases. Using full-width no-borrow changed the returned accumulator in ${decimalLoops.differentAcc} cases. The emulator already follows the manual.`],
         ["Undocumented opcode 39",
           `39 shares decoder signals with ${decodeAudit["39"].sameLines.join(", ")} (BANK). Both passed bank selection, call and return tests. Neither firmware exercised 39. It remains experimental, and ${Object.values(decodeAudit).filter(d => d.handling === "trap").length} other unlisted encodings still stop execution.`],
+        ["Two faulty П7 reads",
+          `The first read (${firstRead.file}) had ${firstRead.reportedA6} A6. For the second (${cutRead.file}), A6 was ${cutRead.reportedA6}. Comparing addresses that differ only in bit 6 gives ${number(firstRead.differingPairs)} differing pairs in the first file and ${number(cutRead.differingPairs)} in the second. Both repeat all 512 pairs at 2000–23FF. Neither verifies the missing half.`],
         ["П7 reconstruction",
           `Catalog sessions read ${coverage.catalog} of ${coverage.experimental} reconstructed bytes. Additional probes bring that to ${coverage.experimental - coverage.unreached.length}. The ${coverage.holes} missing bytes remain guarded, including binary output at 22FF. A read alone cannot establish the original value.`],
         ["Timing",

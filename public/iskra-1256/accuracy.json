@@ -1,10 +1,10 @@
 {
-  "research": "721e294eb4298d86919896e5c0395d725fbf2d9a",
-  "core": "6457363535ea0b6859329f373c3b0d6343050a1d",
+  "research": "e8d8da87570ab6e747e66d9c6444515824f6b57a",
+  "core": "b0c6b9291fa429408ba558015cd16204f6de08ef",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "sha256": "1d96218a1e5d02440b09f0f79443ce2190dcd007d1c4f1c71abc1fee8a55e883",
   "schematics": "40e49b3179ac1166a57a04dc1a2707f0773bb647",
-  "manifest": "a804ff2882bc1ae0fcf7f4e0d8431703da6d7c2293d973b869a5dba5902e152d",
+  "manifest": "72baa00a28350ea989d378cdeb561e374f2a9f8d4393a5a9a7a4ad81d1c3bc86",
   "circuit": {
     "library": [
       {
@@ -4386,6 +4386,16 @@
           "operand": 14,
           "lookup": 11,
           "unobserved": 4,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4395,8 +4405,203 @@
           "operand": 10,
           "lookup": 11,
           "unobserved": 10,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [],
           "possible": []
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.1/X12:38",
+            "sink": "П4+П5 D1",
+            "condition": "131 low",
+            "bytes": "2A 2B",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D1(+4).10",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "2A",
+            "evidence": "visible"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D1(+30).10",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "2A",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "2B"
       }
     },
     "2b": {
@@ -4428,6 +4633,16 @@
           "operand": 6,
           "lookup": 10,
           "unobserved": 4,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4437,8 +4652,203 @@
           "operand": 9,
           "lookup": 16,
           "unobserved": 11,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [],
           "possible": []
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.1/X12:38",
+            "sink": "П4+П5 D1",
+            "condition": "131 low",
+            "bytes": "2A 2B",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D1(+4).11",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "2B",
+            "evidence": "visible"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D1(+30).11",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "2B",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "2A"
       }
     },
     "32": {
@@ -4470,6 +4880,16 @@
           "operand": 33,
           "lookup": 12,
           "unobserved": 13,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4479,8 +4899,194 @@
           "operand": 8,
           "lookup": 6,
           "unobserved": 9,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [],
           "possible": []
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):11",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "32 3A",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "3A"
       }
     },
     "33": {
@@ -4516,6 +5122,39 @@
           "operand": 31,
           "lookup": 7,
           "unobserved": 13,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [
+            {
+              "pc": "3308",
+              "returnedPath": false,
+              "path": [
+                "1023/1=13",
+                "3308/1=33"
+              ],
+              "dispatch": [],
+              "context": "AA 13 CF 90 30 33 0B 04 13 C3 90",
+              "reconstructed": false
+            },
+            {
+              "pc": "3318",
+              "returnedPath": false,
+              "path": [
+                "0920/1=13",
+                "3318/1=33"
+              ],
+              "dispatch": [],
+              "context": "CB 13 C3 90 30 33 E5 1B 85 30 33",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "3308",
             "3318"
@@ -4528,10 +5167,192 @@
           "operand": 6,
           "lookup": 2,
           "unobserved": 11,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "0E83",
+              "returnedPath": false,
+              "path": [
+                "1899/0=B6",
+                "189A/0=02",
+                "189C/0=08",
+                "189E/0=B2",
+                "189F/0=0E",
+                "0E83/0=33"
+              ],
+              "dispatch": [],
+              "context": "2F EC 30 31 32 33 34 35 36 37 38",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "0E83"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 31F7 07 22 0 7 1 8",
+          "7 0 1 31F7 07 22 0 7 1 0",
+          "8 0 2 31F7 07 22 0 7 1 0",
+          "9 0 2 31F8 07 22 0 7 1 2",
+          "10 0 2 31F8 07 22 0 7 1 0",
+          "11 0 2 12F8 07 22 0 7 0 10",
+          "12 0 0 12F8 07 22 1 6 0 800080"
+        ],
+        "edges": 29240,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):12",
+            "sink": "D27/D32",
+            "condition": "return",
+            "bytes": "33",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "3B"
       }
     },
     "34": {
@@ -4563,6 +5384,16 @@
           "operand": 14,
           "lookup": 6,
           "unobserved": 7,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4572,12 +5403,252 @@
           "operand": 8,
           "lookup": 3,
           "unobserved": 11,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "0133",
+              "returnedPath": false,
+              "path": [
+                "2110/0=01",
+                "0130/0=E9",
+                "0131/0=9F",
+                "0132/0=E7",
+                "0133/0=34"
+              ],
+              "dispatch": [
+                "01F7+3A"
+              ],
+              "context": "E7 09 E9 9F E7 34 9E 17 9D 9F A2",
+              "reconstructed": false
+            },
+            {
+              "pc": "0581",
+              "returnedPath": false,
+              "path": [
+                "1881/0=15",
+                "1883/0=03",
+                "1885/0=F7",
+                "1886/0=B6",
+                "1887/0=05",
+                "0581/0=34"
+              ],
+              "dispatch": [
+                "05A6+D9",
+                "05AA+D5",
+                "05F2+8D",
+                "05F5+8A",
+                "05F8+87",
+                "05FC+83"
+              ],
+              "context": "82 41 63 98 81 34 88 09 40 97 49",
+              "reconstructed": false
+            },
+            {
+              "pc": "0E84",
+              "returnedPath": false,
+              "path": [
+                "189F/0=0E",
+                "18A1/0=2C",
+                "18A3/0=C6",
+                "18A4/0=B2",
+                "18A5/0=0E",
+                "0E84/0=34"
+              ],
+              "dispatch": [],
+              "context": "EC 30 31 32 33 34 35 36 37 38 39",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "0133",
             "0581",
             "0E84"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):7",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "34 3C",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "3C"
       }
     },
     "37": {
@@ -4609,6 +5680,28 @@
           "operand": 35,
           "lookup": 7,
           "unobserved": 9,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [
+            {
+              "pc": "1A4A",
+              "returnedPath": false,
+              "path": [
+                "2307/0=1A",
+                "1A4A/0=37"
+              ],
+              "dispatch": [],
+              "context": "05 40 05 2C 05 37 05 4B 07 62 3B",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "1A4A"
           ]
@@ -4620,11 +5713,204 @@
           "operand": 25,
           "lookup": 3,
           "unobserved": 12,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "0140",
+              "returnedPath": false,
+              "path": [
+                "26A4/0=2D",
+                "26A6/0=01",
+                "013F/0=7D",
+                "0140/0=37"
+              ],
+              "dispatch": [
+                "01F7+47"
+              ],
+              "context": "9F 17 9D DE 7D 37 18 59 01 BD 58",
+              "reconstructed": false
+            },
+            {
+              "pc": "275C",
+              "returnedPath": false,
+              "path": [
+                "06E2/1=07",
+                "275C/1=37"
+              ],
+              "dispatch": [],
+              "context": "31 68 2D 6B 24 37 20 00 2D 75 24",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "0140",
             "275C"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 00 22 0 7 1 8000",
+          "7 0 1 3100 00 22 0 7 1 0",
+          "8 0 2 3100 00 22 0 7 1 0",
+          "9 0 2 3100 00 22 0 7 1 0",
+          "10 0 2 3100 00 22 0 7 1 0",
+          "11 0 2 3100 00 22 0 7 1 0",
+          "12 0 0 3100 00 22 1 7 1 800000"
+        ],
+        "edges": 29361,
+        "waits": 4032,
+        "transactions": 547,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):4",
+            "sink": "D7/D6",
+            "condition": "RSO",
+            "bytes": "37",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "3F"
       }
     },
     "38": {
@@ -4659,6 +5945,16 @@
           "operand": 16,
           "lookup": 9,
           "unobserved": 4,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4668,12 +5964,251 @@
           "operand": 54,
           "lookup": 5,
           "unobserved": 141,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "003A",
+              "returnedPath": false,
+              "path": [
+                "1620/0=00",
+                "0038/0=55",
+                "0039/0=56",
+                "003A/0=38"
+              ],
+              "dispatch": [
+                "0003+35",
+                "00A0+98",
+                "00F2+46",
+                "00FA+3E",
+                "00FD+3B"
+              ],
+              "context": "10 00 13 55 56 38 54 54 54 50 52",
+              "reconstructed": false
+            },
+            {
+              "pc": "0044",
+              "returnedPath": false,
+              "path": [
+                "2A30/0=00",
+                "0044/0=38"
+              ],
+              "dispatch": [
+                "0003+3F",
+                "00A0+A2",
+                "00F2+50",
+                "00FA+48",
+                "00FD+45"
+              ],
+              "context": "52 38 38 53 51 38 38 4E 4D 4C 4C",
+              "reconstructed": false
+            },
+            {
+              "pc": "225F",
+              "returnedPath": false,
+              "path": [
+                "225A/0=2E",
+                "225D/0=00",
+                "225F/1=38"
+              ],
+              "dispatch": [],
+              "context": "2E 5D 3B 00 ED 38 F2 3F BA 01 EB",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "003A",
             "0044",
             "225F"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 4",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3108 07 22 0 7 1 0",
+          "19 1 1 3108 07 22 0 7 1 0",
+          "20 1 2 3108 07 22 0 7 1 0",
+          "21 1 2 3108 07 22 0 7 1 0",
+          "22 1 2 3108 07 22 0 7 1 0",
+          "23 1 2 3108 07 22 0 7 1 0",
+          "24 2 0 3108 07 22 1 7 1 0",
+          "25 2 0 3108 07 22 1 7 1 0",
+          "26 2 0 3142 00 22 1 7 1 100000",
+          "27 2 0 3142 00 22 1 7 1 0",
+          "28 2 1 3142 00 22 1 7 1 0",
+          "29 2 1 3142 00 22 0 7 1 0",
+          "30 2 1 2142 00 22 0 7 1 0",
+          "31 2 1 2142 00 22 0 7 1 0",
+          "32 2 2 2142 00 22 0 7 1 0",
+          "33 2 2 2142 00 22 0 7 1 0",
+          "34 2 2 2142 00 22 0 7 1 0",
+          "35 2 2 2142 00 22 0 7 1 0",
+          "36 0 0 2142 00 22 1 7 1 800000"
+        ],
+        "edges": 41121,
+        "waits": 4032,
+        "transactions": 547,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):9",
+            "sink": "X8:28",
+            "condition": "227 at П3",
+            "bytes": "38",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "30"
       }
     },
     "39": {
@@ -4705,6 +6240,16 @@
           "operand": 20,
           "lookup": 11,
           "unobserved": 14,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4714,10 +6259,194 @@
           "operand": 18,
           "lookup": 11,
           "unobserved": 19,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "0161",
+              "returnedPath": false,
+              "path": [
+                "2AB2/0=01",
+                "01D2/0=78",
+                "01D3/0=AE",
+                "01D4/0=01",
+                "0160/0=C6",
+                "0161/0=39"
+              ],
+              "dispatch": [
+                "01F7+68"
+              ],
+              "context": "62 69 11 78 C6 39 72 78 11 69 6F",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "0161"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 0 100",
+          "8 0 2 3100 07 22 0 7 0 0",
+          "9 0 2 3100 07 22 0 7 0 0",
+          "10 0 2 3100 07 22 0 7 0 0",
+          "11 0 2 3100 07 22 0 7 0 0",
+          "12 0 0 3100 07 22 1 7 0 800000"
+        ],
+        "edges": 29240,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):10",
+            "sink": "УСП",
+            "condition": "I.t2",
+            "bytes": "39",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "31"
       }
     },
     "3a": {
@@ -4749,6 +6478,16 @@
           "operand": 37,
           "lookup": 11,
           "unobserved": 15,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4758,8 +6497,194 @@
           "operand": 15,
           "lookup": 6,
           "unobserved": 16,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [],
           "possible": []
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):11",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "32 3A",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "32"
       }
     },
     "3c": {
@@ -4791,6 +6716,16 @@
           "operand": 23,
           "lookup": 9,
           "unobserved": 3,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4800,10 +6735,212 @@
           "operand": 21,
           "lookup": 11,
           "unobserved": 13,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "013A",
+              "returnedPath": false,
+              "path": [
+                "3457/0=01",
+                "0138/0=A2",
+                "0139/0=E7",
+                "013A/0=3C"
+              ],
+              "dispatch": [
+                "01F7+41"
+              ],
+              "context": "17 9D 9F A2 E7 3C 9F 17 9D DE 7D",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "013A"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [
+          "extra count → 20 · PC 3102/3103 · ACC 27/27",
+          "ACC clear → 23 · PC 3102/3102 · ACC 28/21",
+          "W1 flip → 2D · PC 3121/3102 · ACC 00/00",
+          "W2 flip → 2E · PC 3121/3102 · ACC 00/00",
+          "I/O pulse → detected at boundary",
+          "RAM write → 24 · PC 3102/3102 · ACC 07/08",
+          "IRQ drop → detected at boundary"
+        ],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 0",
+          "4 0 1 3100 07 22 0 7 1 0",
+          "5 0 1 3100 07 22 0 7 1 0",
+          "6 0 1 3100 07 22 0 7 1 0",
+          "7 0 1 3100 07 22 0 7 1 0",
+          "8 0 2 3100 07 22 0 7 1 0",
+          "9 0 2 3100 07 22 0 7 1 0",
+          "10 0 2 3100 07 22 0 7 1 0",
+          "11 0 2 3100 07 22 0 7 1 0",
+          "12 1 0 3100 07 22 1 7 1 0",
+          "13 1 0 3100 07 22 1 7 1 0",
+          "14 1 0 3100 07 22 1 7 1 0",
+          "15 1 0 3100 07 22 1 7 1 0",
+          "16 1 1 3100 07 22 1 7 1 0",
+          "17 1 1 3100 07 22 0 7 1 0",
+          "18 1 1 3100 07 22 0 7 1 0",
+          "19 1 1 3100 07 22 0 7 1 0",
+          "20 1 2 3100 07 22 0 7 1 0",
+          "21 1 2 3100 07 22 0 7 1 0",
+          "22 1 2 3100 07 22 0 7 1 0",
+          "23 1 2 3100 07 22 0 7 1 0",
+          "24 0 0 3100 07 22 1 7 1 800000"
+        ],
+        "edges": 35120,
+        "waits": 3966,
+        "transactions": 514,
+        "feedback": [],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):7",
+            "sink": "open",
+            "condition": "low",
+            "bytes": "34 3C",
+            "evidence": "visible"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "34"
       }
     },
     "3d": {
@@ -4913,6 +7050,16 @@
           "operand": 13,
           "lookup": 9,
           "unobserved": 1,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -4922,8 +7069,257 @@
           "operand": 29,
           "lookup": 11,
           "unobserved": 8,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [],
           "possible": []
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 1000",
+          "4 0 0 3100 07 22 0 7 1 2000",
+          "5 0 0 3100 07 22 0 7 1 4000",
+          "6 0 0 3100 07 22 0 7 1 1000",
+          "7 0 0 3100 07 22 0 7 1 2000",
+          "8 0 0 3100 07 22 0 7 1 4000",
+          "9 0 0 3100 07 12 0 7 1 0",
+          "10 0 0 3100 07 11 0 7 1 0",
+          "11 0 0 3100 07 11 0 7 1 1000",
+          "12 0 0 3100 07 11 0 7 1 2000",
+          "13 0 0 3100 00 11 0 7 1 4000",
+          "14 0 0 3100 00 11 0 7 1 0",
+          "15 0 1 3100 00 11 0 7 1 0",
+          "16 0 1 3100 00 11 0 7 1 0",
+          "17 0 1 3100 00 11 0 7 1 0",
+          "18 0 1 3100 00 11 0 7 1 0",
+          "19 0 2 3100 00 11 0 7 1 0",
+          "20 0 2 3100 00 11 0 7 1 0",
+          "21 0 2 3100 00 11 0 7 1 0",
+          "22 0 2 3100 00 11 0 7 1 0",
+          "23 0 0 3100 00 11 1 7 1 800000"
+        ],
+        "edges": 56531,
+        "waits": 18852,
+        "transactions": 7957,
+        "feedback": [
+          300,
+          264,
+          228,
+          192,
+          156,
+          120,
+          84,
+          48
+        ],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):6",
+            "sink": "П5 D14.1",
+            "condition": "add",
+            "bytes": "3D",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D14.4:11",
+            "sink": "D26.2:4",
+            "condition": "231 and III.t3",
+            "bytes": "3D 3E",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.1:3",
+            "sink": "D23.3:11",
+            "condition": "IV.t2 and 225",
+            "bytes": "3D 3E",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D23.3:8",
+            "sink": "D26.2:5",
+            "condition": "inverted feedback",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.2:6",
+            "sink": "D23.3:10",
+            "condition": "feedback",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.2:6",
+            "sink": "X10:34",
+            "condition": "ТгЦ",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:34",
+            "sink": "D23.2",
+            "condition": "234",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:37",
+            "sink": "arithmetic",
+            "condition": "231",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "35"
       }
     },
     "3e": {
@@ -5033,6 +7429,16 @@
           "operand": 9,
           "lookup": 9,
           "unobserved": 1,
+          "walk": {
+            "states": 191044,
+            "depthCuts": 292,
+            "holes": [
+              "22F1",
+              "22FF",
+              "23C5"
+            ]
+          },
+          "witnesses": [],
           "possible": []
         },
         "trainer": {
@@ -5042,10 +7448,277 @@
           "operand": 6,
           "lookup": 9,
           "unobserved": 9,
+          "walk": {
+            "states": 118380,
+            "depthCuts": 55,
+            "holes": []
+          },
+          "witnesses": [
+            {
+              "pc": "311D",
+              "returnedPath": false,
+              "path": [
+                "1188/1=11",
+                "311D/1=3E"
+              ],
+              "dispatch": [
+                "310E+0D",
+                "3119+02",
+                "3125+F6",
+                "3138+E3",
+                "31EE+2D"
+              ],
+              "context": "2F 30 30 72 24 3E 20 00 2D 33 25",
+              "reconstructed": false
+            }
+          ],
           "possible": [
             "311D"
           ]
         }
+      },
+      "deep": {
+        "count": 489,
+        "alternatives": [],
+        "trace": [
+          "1 0 0 31FF 07 22 1 7 1 1",
+          "2 0 0 3100 07 22 0 7 1 2",
+          "3 0 0 3100 07 22 0 7 1 1000",
+          "4 0 0 3100 07 22 0 7 1 2000",
+          "5 0 0 3100 07 22 0 7 1 4000",
+          "6 0 0 3100 07 22 0 7 1 1000",
+          "7 0 0 3100 07 22 0 7 1 2000",
+          "8 0 0 3100 07 22 0 7 1 4000",
+          "9 0 0 3100 07 22 0 7 1 0",
+          "10 0 0 3100 07 22 0 7 1 0",
+          "11 0 0 3100 07 22 0 7 1 1000",
+          "12 0 0 3100 07 22 0 7 1 2000",
+          "13 0 0 3100 00 22 0 7 1 4000",
+          "14 0 0 3100 00 22 0 7 1 0",
+          "15 0 1 3100 00 22 0 7 1 0",
+          "16 0 1 3100 00 22 0 7 1 0",
+          "17 0 1 3100 00 22 0 7 1 0",
+          "18 0 1 3100 00 22 0 7 1 0",
+          "19 0 2 3100 00 22 0 7 1 0",
+          "20 0 2 3100 00 22 0 7 1 0",
+          "21 0 2 3100 00 22 0 7 1 0",
+          "22 0 2 3100 00 22 0 7 1 0",
+          "23 0 0 3100 00 22 1 7 1 800000"
+        ],
+        "edges": 56531,
+        "waits": 18852,
+        "transactions": 7957,
+        "feedback": [
+          300,
+          264,
+          228,
+          192,
+          156,
+          120,
+          84,
+          48
+        ],
+        "paths": [
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D26.2/X12:43",
+            "sink": "П4 D3",
+            "condition": "132 low",
+            "bytes": "32 33 34 37 38 39 3A 3C 3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D3(+25):5",
+            "sink": "П5 D14.1",
+            "condition": "subtract",
+            "bytes": "3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D14.4:11",
+            "sink": "D26.2:4",
+            "condition": "231 and III.t3",
+            "bytes": "3D 3E",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.1:3",
+            "sink": "D23.3:11",
+            "condition": "IV.t2 and 225",
+            "bytes": "3D 3E",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D23.3:8",
+            "sink": "D26.2:5",
+            "condition": "inverted feedback",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.2:6",
+            "sink": "D23.3:10",
+            "condition": "feedback",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "D26.2:6",
+            "sink": "X10:34",
+            "condition": "ТгЦ",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:34",
+            "sink": "D23.2",
+            "condition": "234",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "РгМ[3]",
+            "sink": "D4",
+            "condition": "select 6 or 7 disabled",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D25.3",
+            "sink": "D23.2",
+            "condition": "I.t1 count",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:37",
+            "sink": "arithmetic",
+            "condition": "231",
+            "bytes": "3D 3E",
+            "evidence": "traced"
+          },
+          {
+            "board": "П11",
+            "variant": "interface",
+            "source": "device request",
+            "sink": "external reply",
+            "condition": "wait",
+            "bytes": "*",
+            "evidence": "modeled"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.2",
+            "sink": "W0",
+            "condition": "end I.t1",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D33.1",
+            "sink": "X7:48",
+            "condition": "ТгР release",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П4",
+            "variant": "1+2",
+            "source": "D34.2",
+            "sink": "X8:40",
+            "condition": "RSO gate",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:41",
+            "sink": "RSO drivers",
+            "condition": "enable",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:9",
+            "sink": "address drivers",
+            "condition": "ТгР",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П2",
+            "variant": "1",
+            "source": "X4:28",
+            "sink": "memory request",
+            "condition": "call",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X6:32",
+            "sink": "W clock",
+            "condition": "232",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П3",
+            "variant": "356",
+            "source": "X5:36",
+            "sink": "РгСМ clock",
+            "condition": "136",
+            "bytes": "*",
+            "evidence": "traced"
+          },
+          {
+            "board": "П5",
+            "variant": "1+2",
+            "source": "X10:8",
+            "sink": "П6 X12:10",
+            "condition": "ROM clear",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          },
+          {
+            "board": "П6",
+            "variant": "1+2",
+            "source": "D16.2",
+            "sink": "ROM request",
+            "condition": "end t3",
+            "bytes": "*",
+            "evidence": "hypothesis"
+          }
+        ],
+        "control": "36"
       }
     }
   },
@@ -5061,6 +7734,54 @@
     ],
     "catalog": 420
   },
+  "acquisitions": [
+    {
+      "file": "p7-utp.bin",
+      "reportedA6": "intermittent",
+      "differingPairs": 0,
+      "bySelection": {
+        "0000": 0,
+        "0400": 0,
+        "0800": 0,
+        "0C00": 0,
+        "1000": 0,
+        "1400": 0,
+        "1800": 0,
+        "1C00": 0,
+        "2000": 0,
+        "2400": 0,
+        "2800": 0,
+        "2C00": 0,
+        "3000": 0,
+        "3400": 0,
+        "3800": 0,
+        "3C00": 0
+      }
+    },
+    {
+      "file": "p7-utp-cut.bin",
+      "reportedA6": "disconnected",
+      "differingPairs": 7576,
+      "bySelection": {
+        "0000": 508,
+        "0400": 509,
+        "0800": 505,
+        "0C00": 501,
+        "1000": 504,
+        "1400": 507,
+        "1800": 503,
+        "1C00": 499,
+        "2000": 0,
+        "2400": 505,
+        "2800": 509,
+        "2C00": 509,
+        "3000": 503,
+        "3400": 501,
+        "3800": 505,
+        "3C00": 508
+      }
+    }
+  ],
   "cold": {
     "p7": {
       "reason": "unverified_bus_controls",
