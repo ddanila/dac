@@ -191,3 +191,95 @@ export function mountCoverage(host, data) {
   };
   show(0x3a9d);
 }
+
+export function mountPowers(host, { powers, cases, boots }) {
+  host.innerHTML = `
+    <h3>Why does 0**(−1) give two answers?</h3>
+    <p>The ROM tests W2 after XORI $80. The fast core clears W2. The circuit samples the carry, which follows the exponent sign here. Only the carry path reaches the FORTRAN shortcut that clears the digits. We have no physical trainer result to confirm it.</p>
+    <p>${count(powers.total)} power tests · ${powers.visible} different outputs · ${powers.timing} different instruction counts · ${boots} startup and Reset checks</p>
+    <label>Recorded expression <select aria-label="Recorded expression"></select></label>
+    <p class="w2-note"></p>
+    <p>Each row shows the state after the instruction. B3 holds the exponent sign here. RAM $38 distinguishes FORTRAN from ALGOL, $3D stores the result mode and bit 4 of $44 selects the real arithmetic path.</p>
+    <div class="tc-grid"></div>
+    <details><summary>Source and competing flag rules</summary>
+      <div class="tc-grid"><pre></pre><pre></pre></div>
+      <p>For a short FORTRAN test, enter PROGRAM, A=0**(-1) and END on separate lines. The fast core reports an error. The circuit stops normally. WRITE in the longer example makes the zero visible.</p>
+      <p>We compared 441 integer powers with FORTRAN 77 integer division as a guide to this earlier dialect. Clearing W2 agrees in ${powers.f[0]} cases. Sampling carry agrees in ${powers.f[1]}. It misses exactly the negative powers of −1, 0 and 1. For undefined powers we counted any diagnostic as agreement.</p>
+    </details>
+    <p><a href="?mode=trainer&firmware=trainer&pc=3A9D#machine-code">Inspect BW2 at $3A9D ↗</a> · <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/w2.md">Read the circuit study ↗</a></p>`;
+  const select = host.querySelector("select");
+  for (const r of cases)
+    select.add(
+      new Option(
+        (r.lang === "f" ? "FORTRAN" : "ALGOL") +
+          " · " +
+          r.expr +
+          " · " +
+          r.mode,
+        r.id,
+      ),
+    );
+  const grid = host.querySelector(".tc-grid");
+  const rules = [
+    "Clear",
+    "Carry",
+    "Hold",
+    "Inverted carry",
+    "Edge latch",
+    "Unknown",
+  ];
+  function draw() {
+    const row = cases[select.selectedIndex];
+    const ref = row.reference === "domain" ? "Domain error" : row.reference;
+    host.querySelector(".w2-note").textContent =
+      ref == null
+        ? "Additional probe outside the integer grid"
+        : "Language comparison · " + ref;
+    grid.replaceChildren();
+    for (const [label, side] of [
+      ["Fast core", row.fast],
+      ["Circuit", row.edge],
+    ]) {
+      const col = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = label + " · " + count(side.steps) + " instructions";
+      const pre = document.createElement("pre");
+      const lines = [side.out, ""];
+      if (side.uses.length) {
+        const [, , , a, b, , low, high, w1, w2, next] = side.uses[0].split(" ");
+        lines.push(
+          `A=$${a}   XORI $${b}`,
+          `W1=${w1 - 1}   W2=${w2 - 1}   BW2 → $${next.toUpperCase()}`,
+        );
+        if (side.clocks.length) {
+          const [, sample, latch] = side.clocks[0].split(" ");
+          lines.push(
+            `C4_n=${low - 1}   C8_n=${high - 1}`,
+            `Sample tick ${sample} → latch ${latch}`,
+          );
+        }
+        lines.push("", "PC    ACC W1 W2   B3  38  3D  44");
+        for (const event of side.trace) {
+          const [, , pc, , acc, lo, hi, ...cells] = event.split(" ");
+          lines.push(
+            `${pc}   ${acc}  ${lo - 1}  ${hi - 1}   ${cells.join("  ")}`.toUpperCase(),
+          );
+        }
+      } else lines.push("This path bypasses the W2 test.");
+      pre.textContent = lines.join("\n");
+      col.append(title, pre);
+      grid.append(col);
+    }
+    const [source, results] = host
+      .querySelector("details")
+      .querySelectorAll("pre");
+    source.textContent = row.source + "$$" + row.commands;
+    results.textContent = row.rules
+      ? row.rules
+          .map((v, i) => rules[i] + " · " + v.split("\n").at(-1).trim())
+          .join("\n")
+      : "No rule consumed";
+  }
+  select.onchange = draw;
+  draw();
+}

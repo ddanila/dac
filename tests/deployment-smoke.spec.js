@@ -268,6 +268,25 @@ test('Iskra switches ROMs and keyboard legends and runs the trainer library', as
   await expect(screen).toContainText('45756.000');
 });
 
+test('Iskra compares recorded power traces without running a user program', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer#w2');
+  const panel = page.locator('#w2');
+  const columns = panel.locator(':scope > .tc-grid pre');
+  await expect(columns.first()).toContainText('0115 ERROR');
+  await expect(columns.first()).toContainText('BW2 → $3A9F');
+  await expect(columns.last()).toContainText('BW2 → $3AAE');
+  await expect(columns.last()).toContainText('C8_n=1');
+  const choice = panel.getByLabel('Recorded expression');
+  await choice.selectOption('a-literal-0**(-1)');
+  await expect(columns.last()).toContainText('0115 ERROR');
+  await choice.selectOption('f-literal-1/(2**3)');
+  await expect(columns.first()).toContainText('0.0');
+  await choice.selectOption('f-literal-0**(-1.)');
+  await expect(columns.last()).toContainText('bypasses');
+  await panel.locator('summary').click();
+  await expect(panel.locator('details pre').first()).toContainText('A=0**(-1.)');
+});
+
 test('Iskra trainer accepts edited data, source and physical keys', async ({page}) => {
   await page.goto('/iskra-1256.html?mode=trainer&program=double');
   await expect(page.locator('#program')).toHaveValue('double');

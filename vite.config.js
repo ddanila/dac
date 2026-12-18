@@ -38,6 +38,11 @@ export default defineConfig({
         .update(readFileSync(new URL("./public/iskra-1256/trainer-coverage.json", import.meta.url)))
         .digest("hex"),
     ),
+    "import.meta.env.VITE_ISKRA_W2": JSON.stringify(
+      createHash("sha256")
+        .update(readFileSync(new URL("./public/iskra-1256/w2.json", import.meta.url)))
+        .digest("hex"),
+    ),
     "import.meta.env.VITE_ISKRA_AUDIT": JSON.stringify(
       createHash("sha256")
         .update(readFileSync(new URL("./public/iskra-1256/p7-audit.json", import.meta.url)))

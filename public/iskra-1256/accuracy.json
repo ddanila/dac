@@ -1,10 +1,10 @@
 {
-  "research": "63e8941e7aa8b50e8e823f80f2541ae692bcf05d",
+  "research": "c87bd74845f705324b652e3a4ec5086a63c9862d",
   "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "sha256": "1c36eff49b7863a97e24a250dabfe894381c9361fecb6b4e0282dff0624b240d",
   "schematics": "825079511cb51b6bc2f705879f27660e129edee6",
-  "manifest": "16eea647137302666643c2a49aa10f397f13b65eb4cbbd0c1ce3527af6dd712a",
+  "manifest": "c7364bae5cf4af5f2d8c8e84dafec3b9901a46b16e0e691568067efcabf342f6",
   "encodings": [
     {
       "opcode": "00",

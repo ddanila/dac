@@ -19267,32 +19267,32 @@
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining",
+        "name": "route_integer_power",
         "value": 14995
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining.store_bit_four",
+        "name": "route_integer_power.store_power_mode",
         "value": 15011
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining.addi_0e",
+        "name": "route_integer_power.report_digit_limit",
         "value": 15018
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining.check_power_mode",
+        "name": "route_integer_power.check_negative_exponent",
         "value": 15022
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining.addi_10",
+        "name": "route_integer_power.use_real_result",
         "value": 15027
       },
       {
         "type": "label",
-        "name": "divide_and_check_remaining.call",
+        "name": "route_integer_power.check_fortran_base",
         "value": 15031
       },
       {
@@ -19892,7 +19892,7 @@
       }
     ]
   },
-  "research": "63e8941e7aa8b50e8e823f80f2541ae692bcf05d",
+  "research": "c87bd74845f705324b652e3a4ec5086a63c9862d",
   "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",

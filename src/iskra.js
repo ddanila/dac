@@ -1180,16 +1180,28 @@ async function load() {
     coverage.dataset.loaded = "1";
     const host = el("trainer-results");
     try {
-      const [{ mountCoverage }, bytes] = await Promise.all([
+      const [{ mountCoverage, mountPowers }, bytes] = await Promise.all([
         import("./iskra-trainer-coverage.js"),
         asset("trainer-coverage.json", import.meta.env.VITE_ISKRA_TRAINER),
       ]);
       mountCoverage(host, JSON.parse(new TextDecoder().decode(bytes)));
+      const powers = document.createElement("section");
+      powers.id = "w2";
+      host.append(powers);
+      try {
+        const report = await asset("w2.json", import.meta.env.VITE_ISKRA_W2);
+        mountPowers(powers, JSON.parse(new TextDecoder().decode(report)));
+      } catch (error) {
+        powers.textContent = "Power traces unavailable. " + error.message;
+        delete coverage.dataset.loaded;
+      }
+      if (location.hash === "#w2") powers.scrollIntoView();
     } catch (error) {
       host.textContent = error.message + ". Close and reopen to retry.";
       delete coverage.dataset.loaded;
     }
   };
+  if (location.hash === "#w2") coverage.open = true;
   const panel = el("machine-code");
   const openLab = async () => {
     if (!panel.open) return;

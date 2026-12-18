@@ -1169,3 +1169,15 @@ summary {
   overflow: auto;
   margin-bottom: 12px;
 }
+
+#w2 {
+  scroll-margin-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+#w2 select {
+  max-width: 100%;
+}
+#w2 > .tc-grid pre {
+  max-height: 34em;
+  font-size: clamp(11px, 2.8vw, 14px);
+}
