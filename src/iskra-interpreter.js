@@ -1,3 +1,4 @@
+import { numberExamples } from "./iskra-decimal.js";
 // All observations belong to the selected recording. No lab state is read here.
 export function interpreter(root, data, { node, button, hex, show, watch }) {
   const record = data.interpreter;
@@ -5,7 +6,7 @@ export function interpreter(root, data, { node, button, hex, show, watch }) {
   const { runs, layout } = record;
   const native = data.image === "p7";
   const panel = node("details", "");
-  panel.className = "fw-decoder";
+  panel.className = "fw-decoder fw-records";
   const select = node("select", "");
   select.setAttribute("aria-label", "Interpreter recording");
   for (const name of Object.keys(runs)) select.add(new Option(name, name));
@@ -36,6 +37,7 @@ export function interpreter(root, data, { node, button, hex, show, watch }) {
     box,
   );
   root.append(panel);
+  numberExamples(root, data, { node, button, show });
   const rom = (pc) => button("$" + hex(pc), () => show(pc));
   const byte = (v) => "$" + hex(v, 2);
   function render() {

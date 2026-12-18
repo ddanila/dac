@@ -902,7 +902,7 @@ test('Iskra program contrasts connect sign tokens, operator priorities and calle
 
 test('Iskra decodes recorded program tokens, grammar descriptors and array bounds', async ({page}) => {
   await page.goto('/iskra-1256.html?firmware=p7&pc=2530#machine-code');
-  const panel=page.locator('.fw-decoder');
+  const panel=page.locator('.fw-records');
   await panel.getByText(/Inside the interpreter/).click();
   await expect(panel).toContainText('RAM $0FFE = $14');
   await panel.getByLabel('Interpreter recording').selectOption('sub');
@@ -917,4 +917,36 @@ test('Iskra decodes recorded program tokens, grammar descriptors and array bound
   await expect(panel).toContainText('RAM $007F = $01');
   await panel.getByLabel('Filter decoded fields').fill('Push');
   await expect(panel).toContainText('Byte stack');
+});
+
+test('Iskra live layouts follow the stock ROM at verified breakpoints', async ({page}) => {
+  const {layoutChecks}=await import('./iskra-layouts.js');
+  await layoutChecks();
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3E84#machine-code');
+  await page.selectOption('#lab-mode','trainer');
+  await page.click('#lab-load');
+  await expect(page.locator('#lab-status')).toContainText('trainer · Loaded');
+  const layout=page.locator('#lab-layout');
+  await layout.locator('summary').click();
+  await layout.getByLabel('Layout breakpoint').selectOption('2564');
+  await layout.getByRole('button',{name:'Set breakpoint'}).click();
+  await page.click('#lab-run');
+  await expect(page.locator('#lab-status')).toContainText('Breakpoint at 2564');
+  await expect(layout).toContainText('ROM $1680');
+  await layout.getByRole('button',{name:'Show bytes'}).click();
+  await expect(page.locator('#lab-address')).toHaveValue('0018');
+  await page.click('#lab-step');
+  await expect(layout).toContainText('Raw memory only');
+});
+
+test('Iskra numerical comparisons show the stored intermediate values', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3E84#machine-code');
+  const panel=page.locator('.fw-numbers');
+  await panel.getByText(/Decimal arithmetic/).click();
+  await expect(panel).toContainText('Stored value · 0.028595');
+  await expect(panel).toContainText('reproduced the stored answer');
+  await panel.getByLabel('Arithmetic recording').selectOption('a-edge-0');
+  await expect(panel).toContainText('Negative zero');
+  await panel.getByLabel('Arithmetic recording').selectOption('f-17');
+  await expect(panel).toContainText('Ordered math selectors · 95');
 });

@@ -1,3 +1,4 @@
+import { inspector } from "./iskra-decimal.js";
 import { draw } from "./iskra-display.js";
 import "./iskra-lab.css";
 
@@ -93,6 +94,7 @@ export function mount(root, module, machine, asset) {
           <select id="lab-format" aria-label="Display format"><option>Hex</option><option>Octal</option><option>Characters</option></select>
         </div>
         <pre id="lab-watches" hidden></pre>
+        <details id="lab-layout"><summary>Live data structures</summary></details>
         <pre id="lab-memory"></pre>
         <p>R retained · E experimental · U user · ? unknown</p>
         <div class="lab-bar"><button id="lab-bin">Save ROM</button><button id="lab-mask">Save byte map</button></div>
@@ -527,7 +529,13 @@ export function mount(root, module, machine, asset) {
     if (current) draw(el("large"), current.raster, current.width);
   };
 
+  const displayLayout = inspector(el("layout"), bp, (addr) => {
+    el("space").value = "RAM";
+    el("address").value = hex(addr);
+    memory();
+  });
   function frame(d) {
+    displayLayout(loaded.name, d, rom);
     const s = d.state;
     el("status").textContent =
       loaded.name +
@@ -786,7 +794,10 @@ export function mount(root, module, machine, asset) {
           if (data.research !== machine.research || data.image !== image)
             throw Error("Firmware revision mismatch");
           if (image === "trainer") {
-            const profile = await asset("trainer-coverage.json", import.meta.env.VITE_ISKRA_TRAINER);
+            const profile = await asset(
+              "trainer-coverage.json",
+              import.meta.env.VITE_ISKRA_TRAINER,
+            );
             data.coverage = JSON.parse(new TextDecoder().decode(profile));
           }
           return data;
