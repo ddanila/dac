@@ -899,3 +899,22 @@ test('Iskra program contrasts connect sign tokens, operator priorities and calle
   await panel.getByRole('button',{name:'$3959',exact:true}).first().click();
   await expect(article.locator('h3')).toContainText('3959');
 });
+
+test('Iskra decodes recorded program tokens, grammar descriptors and array bounds', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=2530#machine-code');
+  const panel=page.locator('.fw-decoder');
+  await panel.getByText(/Inside the interpreter/).click();
+  await expect(panel).toContainText('RAM $0FFE = $14');
+  await panel.getByLabel('Interpreter recording').selectOption('sub');
+  await expect(panel).toContainText('RAM $0FFE = $15');
+  await panel.getByRole('button',{name:'$2537',exact:true}).first().click();
+  await expect(page.locator('#lab-research article h3')).toContainText('2537');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2564#machine-code');
+  await panel.getByText(/Inside the interpreter/).click();
+  await expect(panel).toContainText('Grammar descriptors');
+  await panel.getByLabel('Interpreter recording').selectOption('f-dimension-257');
+  await panel.getByText(/Decimal bound conversions/).click();
+  await expect(panel).toContainText('RAM $007F = $01');
+  await panel.getByLabel('Filter decoded fields').fill('Push');
+  await expect(panel).toContainText('Byte stack');
+});

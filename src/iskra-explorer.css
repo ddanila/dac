@@ -177,3 +177,29 @@
   background: rgba(209, 157, 41, 0.13);
   box-shadow: inset 3px 0 #b78627;
 }
+.fw-decoder {
+  margin-block: 12px;
+}
+.fw-decoder .fw-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 12px;
+}
+.fw-decoder pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-height: 16em;
+  overflow-y: auto;
+}
+.fw-decoder details > div {
+  max-height: 26rem;
+  overflow: auto;
+}
+.fw-decoder details {
+  margin: 8px 0;
+}
+.fw-decoder input,
+.fw-decoder select {
+  max-width: 100%;
+}

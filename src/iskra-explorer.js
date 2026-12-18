@@ -1,3 +1,4 @@
+import { interpreter } from "./iskra-interpreter.js";
 import { algorithms } from "./iskra-algorithms.js";
 import { recoveryView } from "./iskra-recovery.js";
 import { readingGuide } from "./iskra-guide.js";
@@ -41,6 +42,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
  <input type="search" aria-label="Search firmware" placeholder="0914, ПЕЧАТЬ, BCDSUB, RAM 004E">
  </div>
  <div class="fw-journey"></div>
+ <div class="fw-interpreter"></div>
  <div class="fw-contrasts"></div>
  <div class="fw-summary"></div>
  <div role="status"></div>
@@ -63,6 +65,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     items,
     recovery,
     openRecording,
+    openInterpreter,
     evidence,
     selected;
   const title = (pc) => "$" + hex(pc) + " " + (data.names[pc] || "");
@@ -195,6 +198,20 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       }
     }
     if (r?.contract) article.append(node("p", r.contract));
+    if (openInterpreter && r?.examples) {
+      const detail = node("details", "");
+      detail.append(
+        node(
+          "summary",
+          "Interpreter recordings · " + Object.keys(r.examples).length,
+        ),
+      );
+      for (const [name, count] of Object.entries(r.examples))
+        detail.append(
+          button(name + " × " + count, () => openInterpreter(name)),
+        );
+      article.append(detail);
+    }
     if (r?.effects) {
       const { flags, pages } = r.effects;
       const touched = Object.entries(pages)
@@ -539,6 +556,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     image.value = id;
     $(".fw-journey").replaceChildren();
     $(".fw-contrasts").replaceChildren();
+    $(".fw-interpreter").replaceChildren();
     data = null;
     selected = undefined;
     article.replaceChildren();
@@ -569,6 +587,16 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
           hex,
         }),
       );
+      openInterpreter = interpreter($(".fw-interpreter"), data, {
+        node,
+        button,
+        hex,
+        watch,
+        show(pc) {
+          show(pc);
+          article.scrollIntoView({ block: "start" });
+        },
+      });
       openRecording = mountJourney(host, data, fetchBytes, {
         node,
         button,
