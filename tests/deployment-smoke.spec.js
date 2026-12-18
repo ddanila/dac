@@ -1000,7 +1000,7 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(page.locator('#rom-address')).toHaveValue('0950');
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
-  await expect(page.locator('#rom-count')).toHaveText('132 matches');
+  await expect(page.locator('#rom-count')).toHaveText('288 matches');
   await page.click('#rom-play');
   await expect(page.locator('#rom-play')).toBeEnabled();
   await expect(page.locator('#rom-screen')).not.toBeEmpty();
@@ -1036,6 +1036,19 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await expect(page.locator('#rom-info')).toContainText('15 contacts');
   await page.click('#rom-play');
   await expect(page.locator('#rom-screen')).toContainText('!0015 PAUSE');
+  const dictionary = page.locator('#rom-dictionary');
+  await dictionary.getByText('62 of 63 entries observed',{exact:false}).click();
+  await expect(dictionary.locator('option')).toHaveCount(63);
+  await dictionary.getByRole('button',{name:'Caller $15B6'}).click();
+  await expect(detail).toContainText('select_diagnostic_token');
+  await dictionary.getByRole('button',{name:'Replay dictionary-eof'}).click();
+  await expect(dictionary.locator('#rom-output')).toContainText('!0022 END OF FILE');
+  await page.selectOption('#rom-token',String(0xdf));
+  await expect(dictionary.locator('#rom-evidence')).toContainText('0 complete lookups');
+  await dictionary.getByRole('button',{name:'Length $0B94'}).click();
+  await expect(page.locator('#rom-address')).toHaveValue('0B94');
+  await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
+  await expect(dictionary.locator('#rom-evidence')).toContainText('301 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);

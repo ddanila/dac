@@ -56,6 +56,14 @@ export async function mountAudit(host, machine, module, asset, trainer) {
         <div><h4 id="rom-control-title"></h4><pre id="rom-control" aria-live="polite"></pre></div>
       </div>
     </section>
+    <details id="rom-dictionary" hidden>
+      <summary id="rom-coverage"></summary>
+      <p>A complete lookup reads the length, offset and every spelling byte in order. The editor also reads lengths on their own.</p>
+      <label>Dictionary entry <select id="rom-token"></select></label>
+      <div id="rom-evidence" aria-live="polite"></div>
+      <div class="tc-controls" id="rom-slots"></div>
+      <pre id="rom-output" aria-live="polite"></pre>
+    </details>
     <div class="tc-grid"><div>
       <div class="tc-key" id="rom-key"></div>
       <canvas id="rom-map" width="1024" height="1024" tabindex="0" aria-label="ROM bytes, 128 per row. Use arrows to move or enter a hexadecimal address."></canvas>
@@ -174,6 +182,7 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     data=images[el("image").selectedIndex];
     el("jumps").hidden=data.image!=="p7";
     showWords();
+    showDictionary();
     pc=data.image==="p7" ? 0x1a3a : 0x094f;
     el("filter").value="all";
     el("origin").value="";
@@ -219,8 +228,10 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     el("origin").value="";
     pc=address;
     filter();
-    el("run").value=id;
-    describe();
+    if (id) {
+      el("run").value=id;
+      describe();
+    }
     el("address").focus();
   }
   function compare(button,pair) {
@@ -240,6 +251,67 @@ export async function mountAudit(host, machine, module, asset, trainer) {
   el("compare").onclick=()=>compare(el("compare"),[
     ["jump-skipped",el("negative")],["jump-taken",el("positive")]
   ]);
+  let dictionaryWorker;
+  function showDictionary() {
+    dictionaryWorker?.terminate();
+    el("dictionary").hidden=data.image!=="trainer";
+    if (el("dictionary").hidden) return;
+    const entries=data.dictionary;
+    const token=t=>"$"+hex(t).slice(2);
+    el("coverage").textContent="Trainer dictionary · "+entries.filter(e=>e.count).length+
+      " of "+entries.length+" entries observed";
+    const picker=el("token");
+    picker.replaceChildren(...entries.map(e=>new Option(
+      token(e.token)+" · "+e.text.trim()+(e.count?"":" · unseen"),String(e.token))));
+    picker.value="207";
+    picker.onchange=()=>{
+      dictionaryWorker?.terminate();
+      el("output").textContent="";
+      const e=entries[picker.selectedIndex];
+      const info=el("evidence"), controls=el("slots");
+      info.replaceChildren(node("p",count(e.lengths)+" length reads · "+count(e.selections)+
+        " selections · "+count(e.offsets)+" offset reads · "+count(e.count)+" complete lookups"),
+        node("p",e.first?"First complete lookup in "+e.first+".":"No complete lookup in these sessions."));
+      controls.replaceChildren();
+      function button(title,action) {
+        const b=node("button",title);
+        b.onclick=action;
+        controls.append(b);
+        return b;
+      }
+      function address(label,pc) {
+        button(label+" $"+hex(pc),()=>inspect(pc,e.replays[0]));
+      }
+      address("Length",e.lengthSlot);
+      address("Offset",e.offsetSlot);
+      address("Text",e.start);
+      address("Last byte",e.start+e.size-1);
+      for(const caller of Object.keys(e.callers))
+        button("Caller $"+hex(Number(caller)),()=>inspect(Number(caller),
+          e.replays.includes(e.callers[caller])?e.callers[caller]:null)).title=e.callers[caller];
+      for(const t of e.shared) {
+        const other=entries.find(x=>x.token===t);
+        button("Shares text with "+other.text.trim(),()=>{
+          picker.value=String(t);
+          picker.onchange();
+        });
+      }
+      if(e.token===0xcf) {
+        info.append(node("p","TAPE with an empty virtual cassette returns 4,089 zero bytes. "+
+          "The branch at $15B2 falls through to diagnostic $12. The physical tape response remains unknown."));
+        address("Branch",0x15b2);
+      }
+      if(e.token===0xdf) info.append(node("p","PROGRAM reads the same P and R. Neither PR directory slot was read."));
+      if(e.replays.length) {
+        const run=data.discoveries.find(r=>r.id===e.replays[0]);
+        const play=button("Replay "+run.id,()=>{
+          play.disabled=true;
+          dictionaryWorker=replay(run,el("output"),()=>{play.disabled=false;});
+        });
+      }
+    };
+    picker.onchange();
+  }
   function showWords() {
     const pause=data.image==="trainer";
     const id=pause?"word-pause":"word-print";
