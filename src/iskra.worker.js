@@ -64,14 +64,24 @@ self.onmessage = async ({ data }) => {
     const input = data.reset ? ["power", ...data.contacts] : data.contacts;
     let last = performance.now();
     for (const token of input) {
+      // A trainer key may request contact 4E after one 6,000-instruction
+      // paced slice. The ROM polls the keyboard at its own boundaries.
+      const timed = token.endsWith("@6000");
+      if (token.includes("@") && (!data.trainer || !/^[0-9a-f]{2}@6000$/.test(token)))
+        throw Error("Invalid trainer contact schedule");
       const [key, delay] = token.split("+");
       let code =
         key === "power" ? -1 : key === "reset" ? -2 : parseInt(key, 16);
       flight = code >= 0 && code !== 0x4e && !!cpu.rally_idle();
-      cpu.pace(flight ? 1 : 0);
+      cpu.pace(flight || timed ? 1 : 0);
       // Keep race redraws visible while still loading the listing at full speed.
       const delayMs = flight ? 32 : game === "bega" ? 140 : 0;
       let status = cpu.slice(code, Number(delay || 0));
+      if (timed) {
+        cpu.pace(0);
+        if (status !== 1) throw Error("Trainer stopped before the scheduled key");
+        status = cpu.slice(-4, 0);
+      }
       while (status === 1) {
         frame(false);
         await new Promise((resolve) => setTimeout(resolve, delayMs));

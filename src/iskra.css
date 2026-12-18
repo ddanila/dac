@@ -1199,4 +1199,4 @@ summary {
 #rom-map:focus-visible { outline: 2px solid var(--green); }
 #rom-byte button { padding: 4px 8px; margin: 2px; font-family: monospace; }
 #rom-byte { overflow-wrap: anywhere; }
-#rom-screen:empty, #rom-jumps pre:empty { display: none; }
+#rom-screen:empty, #rom-jumps pre:empty, #rom-words pre:empty { display: none; }

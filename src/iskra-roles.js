@@ -46,6 +46,16 @@ export async function mountAudit(host, machine, module, asset, trainer) {
         </div>
       </div>
     </section>
+    <section id="rom-words">
+      <h3 id="rom-word-title"></h3>
+      <p id="rom-explanation"></p>
+      <div class="tc-controls" id="rom-path"></div>
+      <button id="rom-word-compare"></button>
+      <div class="tc-grid">
+        <div><h4 id="rom-hit-title"></h4><pre id="rom-hit" aria-live="polite"></pre></div>
+        <div><h4 id="rom-control-title"></h4><pre id="rom-control" aria-live="polite"></pre></div>
+      </div>
+    </section>
     <div class="tc-grid"><div>
       <div class="tc-key" id="rom-key"></div>
       <canvas id="rom-map" width="1024" height="1024" tabindex="0" aria-label="ROM bytes, 128 per row. Use arrows to move or enter a hexadecimal address."></canvas>
@@ -61,6 +71,7 @@ export async function mountAudit(host, machine, module, asset, trainer) {
   const el = key => host.querySelector("#rom-" + key);
   const canvas = el("map"), ctx = canvas.getContext("2d");
   let data, pc, matches, incoming, worker;
+  const comparisons = new Set();
   const node = (tag,text) => {
     const item = document.createElement(tag);
     item.textContent = text;
@@ -152,11 +163,17 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     el("play").disabled=false;
     el("screen").textContent="";
     const r=data.discoveries[el("run").selectedIndex];
-    el("info").textContent=r.ramKiB+" KiB · "+r.contacts.length+" contacts · "+count(r.retired)+" recorded retirements";
+    const keys=r.contacts.length+r.contacts.filter(k=>k.includes("@")||k.includes("+")).length;
+    el("info").textContent=r.ramKiB+" KiB · "+keys+" contacts · "+count(r.retired)+" recorded retirements";
   }
   function change() {
+    for(const cpu of comparisons) cpu.terminate();
+    comparisons.clear();
+    for(const key of ["hit","control","negative","positive"]) el(key).textContent="";
+    el("compare").disabled=false;
     data=images[el("image").selectedIndex];
     el("jumps").hidden=data.image!=="p7";
+    showWords();
     pc=data.image==="p7" ? 0x1a3a : 0x094f;
     el("filter").value="all";
     el("origin").value="";
@@ -197,28 +214,54 @@ export async function mountAudit(host, machine, module, asset, trainer) {
       el("play").disabled=false;
     });
   };
-  const jumps=[["skipped",0x1a45,"negative"],["taken",0x1a3a,"positive"]];
-  for(const [name,address] of jumps) {
-    el(name).onclick=()=>{
-      el("filter").value="all";
-      el("origin").value="";
-      pc=address;
-      filter();
-      el("run").value="jump-"+name;
-      describe();
-      el("address").focus();
-    };
+  function inspect(address,id) {
+    el("filter").value="all";
+    el("origin").value="";
+    pc=address;
+    filter();
+    el("run").value=id;
+    describe();
+    el("address").focus();
   }
-  el("compare").onclick=()=>{
-    el("compare").disabled=true;
-    let pending=jumps.length;
-    for(const [name,,screen] of jumps) {
-      const run=data.discoveries.find(r=>r.id==="jump-"+name);
-      replay(run, el(screen), ()=>{
-        if (!--pending) el("compare").disabled=false;
+  function compare(button,pair) {
+    button.disabled=true;
+    let pending=pair.length;
+    for(const [id,screen] of pair) {
+      const run=data.discoveries.find(r=>r.id===id);
+      const cpu=replay(run,screen,()=>{
+        comparisons.delete(cpu);
+        if (!--pending) button.disabled=false;
       });
+      comparisons.add(cpu);
     }
-  };
+  }
+  el("skipped").onclick=()=>inspect(0x1a45,"jump-skipped");
+  el("taken").onclick=()=>inspect(0x1a3a,"jump-taken");
+  el("compare").onclick=()=>compare(el("compare"),[
+    ["jump-skipped",el("negative")],["jump-taken",el("positive")]
+  ]);
+  function showWords() {
+    const pause=data.image==="trainer";
+    const id=pause?"word-pause":"word-print";
+    el("word-title").textContent=pause?"What makes the trainer say PAUSE?":"How ПЕЧАТЬ changes a listing";
+    el("explanation").textContent=pause
+      ? "Both runs start A=2**3. with CHAR. In the first, a second key arrives after 6,000 instructions. The next keyboard poll selects diagnostic 0015 and token $CA. Without the key the program reaches STOP."
+      : "Both programs contain two СТОП statements. ПРОГР 1 shows the first. Adding ПЕЧАТЬ makes the parser read the whole word and list both statements. The echo of the key comes from a separate table at $0366.";
+    el("hit-title").textContent=pause?"CHAR with a second key · PAUSE":"ПРОГР 1 ПЕЧАТЬ · Both lines";
+    el("control-title").textContent=pause?"CHAR alone · STOP":"ПРОГР 1 · First line";
+    const path=pause
+      ? [["Branch",0xf47],["Token",0xd8e],["Length",0xb7f],["Offset",0xbc9],["Reader",0xa07],["PAUSE",0xa29]]
+      : [["Parser",0x2a42],["Reader",0x28de],["ПЕЧАТЬ",0x28a3],["Call",0x6fb],["Listing",0x1d3]];
+    el("path").replaceChildren(...path.map(([label,address])=>{
+      const button=node("button",label+" $"+hex(address));
+      button.onclick=()=>inspect(address,id);
+      return button;
+    }));
+    const button=el("word-compare");
+    button.disabled=false;
+    button.textContent=pause?"Compare PAUSE and STOP":"Compare listings";
+    button.onclick=()=>compare(button,[[id,el("hit")],[pause?"word-stop":"word-line",el("control")]]);
+  }
   el("run").onchange=describe;
   el("address").onchange=e=>select(/^[0-3]?[0-9a-f]{1,3}$/i.test(e.target.value) ? parseInt(e.target.value,16) : pc);
   el("image").onchange=change;
