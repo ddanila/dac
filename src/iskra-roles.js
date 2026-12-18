@@ -29,6 +29,23 @@ export async function mountAudit(host, machine, module, asset, trainer) {
       </select></label>
     </div>
     <p id="rom-totals"></p>
+    <section id="rom-jumps">
+      <h3>One digit changes the jump</h3>
+      <p>Run a stored conditional jump with <code>СЧЕТ 1 СТОП</code>. The machine shows whether it took the jump to М01. At $1827 the firmware subtracts B4 from zero. The result selects either the whole message or its last eight characters.</p>
+      <button id="rom-compare">Replay both jumps</button>
+      <div class="tc-grid">
+        <div>
+          <h4>1 = 2 · НЕ ВЫПОЛНЕН</h4>
+          <p>B4 = 1 · $182A calls <button id="rom-skipped">$1A45</button> · reads $0507–0511</p>
+          <pre id="rom-negative" aria-live="polite"></pre>
+        </div>
+        <div>
+          <h4>1 = 1 · ВЫПОЛНЕН</h4>
+          <p>B4 = 0 · $182E calls <button id="rom-taken">$1A3A</button> · reads $050A–0511</p>
+          <pre id="rom-positive" aria-live="polite"></pre>
+        </div>
+      </div>
+    </section>
     <div class="tc-grid"><div>
       <div class="tc-key" id="rom-key"></div>
       <canvas id="rom-map" width="1024" height="1024" tabindex="0" aria-label="ROM bytes, 128 per row. Use arrows to move or enter a hexadecimal address."></canvas>
@@ -139,6 +156,7 @@ export async function mountAudit(host, machine, module, asset, trainer) {
   }
   function change() {
     data=images[el("image").selectedIndex];
+    el("jumps").hidden=data.image!=="p7";
     pc=data.image==="p7" ? 0x1a3a : 0x094f;
     el("filter").value="all";
     el("origin").value="";
@@ -152,19 +170,16 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     describe();
     filter();
   }
-  el("play").onclick=()=>{
-    describe();
-    const r=data.discoveries[el("run").selectedIndex];
-    el("play").disabled=true;
-    el("screen").textContent="Replaying…";
-    worker=new Worker(new URL("./iskra.worker.js",import.meta.url),{type:"module"});
+  function replay(r, screen, done) {
+    screen.textContent="Replaying…";
+    const cpu=new Worker(new URL("./iskra.worker.js",import.meta.url),{type:"module"});
     const finish=text=>{
-      el("screen").textContent=text;
-      el("play").disabled=false;
-      worker.terminate();
+      screen.textContent=text;
+      cpu.terminate();
+      done();
     };
-    worker.onerror=()=>finish("Replay failed.");
-    worker.onmessage=({data:f})=>{
+    cpu.onerror=()=>finish("Replay failed.");
+    cpu.onmessage=({data:f})=>{
       if(!f.done)return;
       if(f.error)return finish(f.error);
       const lines=[];
@@ -172,7 +187,37 @@ export async function mountAudit(host, machine, module, asset, trainer) {
         lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
       finish(lines.join("\n").trimEnd());
     };
-    worker.postMessage({module,trainer:data.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    return cpu;
+  }
+  el("play").onclick=()=>{
+    describe();
+    el("play").disabled=true;
+    worker=replay(data.discoveries[el("run").selectedIndex], el("screen"), ()=>{
+      el("play").disabled=false;
+    });
+  };
+  const jumps=[["skipped",0x1a45,"negative"],["taken",0x1a3a,"positive"]];
+  for(const [name,address] of jumps) {
+    el(name).onclick=()=>{
+      el("filter").value="all";
+      el("origin").value="";
+      pc=address;
+      filter();
+      el("run").value="jump-"+name;
+      describe();
+      el("address").focus();
+    };
+  }
+  el("compare").onclick=()=>{
+    el("compare").disabled=true;
+    let pending=jumps.length;
+    for(const [name,,screen] of jumps) {
+      const run=data.discoveries.find(r=>r.id==="jump-"+name);
+      replay(run, el(screen), ()=>{
+        if (!--pending) el("compare").disabled=false;
+      });
+    }
   };
   el("run").onchange=describe;
   el("address").onchange=e=>select(/^[0-3]?[0-9a-f]{1,3}$/i.test(e.target.value) ? parseInt(e.target.value,16) : pc);

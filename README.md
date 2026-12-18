@@ -40,9 +40,9 @@ display bytes from the last contact. The separate
 produces the pinned machine files in `public/iskra-1256/`.
 
 [Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
-to compare the historical workloads with 153 additional circuit-checked
-sessions. Start at П7 $1A3A and replay trap-1 to see ВЫПОЛНЕН. The
-trainer’s format-repeat session reaches the FORTRAN format loop at $3444.
+to compare the historical workloads with 156 additional circuit-checked
+sessions. Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45
+with ВЫПОЛНЕН at $1A3A. The trainer’s format-repeat session reaches the FORTRAN format loop at $3444.
 The replay runs in a separate worker. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
 explains the evidence limits and how to regenerate `roles-p7.json` and
 `roles-trainer.json`. These maps pin the revised assembly independently
