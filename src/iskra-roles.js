@@ -1,0 +1,193 @@
+const hex = n => n.toString(16).padStart(4, "0").toUpperCase();
+const count = n => n.toLocaleString("en-US");
+const palette = ["#586260", "#b8d692", "#71bcd7", "#df8dae", "#e7b367", "#df8dae", "#df8dae", "#df8dae"];
+const roles = [[1,"Instruction"], [2,"Operand"], [4,"Table read"]];
+const provenance = ["Missing", "Retained", "Reconstructed"];
+
+export async function mountAudit(host, machine, module, asset, trainer) {
+  const versions = import.meta.env.VITE_ISKRA_ROLES;
+  const images = await Promise.all(["p7","trainer"].map(async image => {
+    const bytes = await asset("roles-" + image + ".json", versions[image]);
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (data.image !== image || data.wasm !== machine.sha256 || data.roles.length !== 16384)
+      throw Error("Firmware coverage revision mismatch");
+    return data;
+  }));
+  host.innerHTML = `
+    <p>Each square is one ROM byte. A recorded instruction ran in the emulator. Unseen bytes may still be executable. Reconstructed bytes remain experimental.</p>
+    <div class="tc-controls">
+      <label>Firmware<select id="rom-image"><option>П7</option><option>П10 + П9 trainer</option></select></label>
+      <label>Show<select id="rom-filter">
+        <option value="all">All roles</option><option value="baseline">Baseline map</option><option value="new">New evidence</option>
+        <option value="1">Instructions</option><option value="2">Operands</option><option value="4">Table reads</option>
+        <option value="mixed">Overlapping roles</option><option value="zero">Unseen</option>
+        <option value="issues">Source conflicts</option><option value="branch">One-sided branches</option>
+        <option value="text">Unread text</option><option value="static">Unexecuted instructions</option>
+      </select></label>
+      <label>Provenance<select id="rom-origin"><option value="">All bytes</option>
+        <option value="1">Retained</option><option value="2">Reconstructed</option><option value="0">Missing</option>
+      </select></label>
+    </div>
+    <p id="rom-totals"></p>
+    <div class="tc-grid"><div>
+      <div class="tc-key" id="rom-key"></div>
+      <canvas id="rom-map" width="1024" height="1024" tabindex="0" aria-label="ROM bytes, 128 per row. Use arrows to move or enter a hexadecimal address."></canvas>
+      <div class="tc-controls"><button id="rom-prev">Previous</button><button id="rom-next">Next match</button><span id="rom-count"></span></div>
+    </div><div>
+      <label>Address (hex) <input id="rom-address" size="5" maxlength="4" spellcheck="false"></label>
+      <section id="rom-byte" aria-live="polite"></section>
+      <h3>Replay a discovery</h3>
+      <p>The replay starts a separate machine and leaves your current program running.</p>
+      <div class="tc-controls"><select aria-label="Recorded session" id="rom-run"></select><button id="rom-play">Replay</button></div>
+      <p id="rom-info"></p><pre id="rom-screen" aria-live="polite"></pre>
+    </div></div>`;
+  const el = key => host.querySelector("#rom-" + key);
+  const canvas = el("map"), ctx = canvas.getContext("2d");
+  let data, pc, matches, incoming, worker;
+  const node = (tag,text) => {
+    const item = document.createElement(tag);
+    item.textContent = text;
+    return item;
+  };
+  for (const [i,title] of ["Unseen","Instruction","Operand","Overlap","Table read"].entries()) {
+    const key = node("span",title);
+    key.style.borderBottom = "4px solid " + palette[i];
+    el("key").append(key);
+  }
+
+  function draw() {
+    ctx.fillStyle = "#101716";
+    ctx.fillRect(0,0,1024,1024);
+    const map = el("filter").value==="baseline" ? data.baseline : data.roles;
+    for(const i of matches) {
+      ctx.fillStyle = palette[map[i]];
+      ctx.fillRect(i%128*8, (i>>7)*8, 7,7);
+    }
+    const x = pc%128*8, y = (pc>>7)*8;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#111";
+    ctx.strokeRect(x-4,y-4,16,16);
+    ctx.strokeStyle = "white";
+    ctx.strokeRect(x-2,y-2,12,12);
+  }
+
+  function select(address) {
+    pc = Math.max(0,Math.min(16383,address));
+    el("address").value = hex(pc);
+    draw();
+    const [file,line,source,label] = data.source[pc];
+    const role = Number(data.roles[pc]);
+    const byte = data.mask[pc] === "0" ? "—" : "$"+data.rom.slice(pc*2,pc*2+2).toUpperCase();
+    const detail = el("byte");
+    detail.replaceChildren(node("h3","$"+hex(pc)+" · "+byte+" · "+provenance[data.mask[pc]]),
+      node("pre",(label ? label+"\n" : "")+source));
+    const link = node("a",data.paths[file]+" · line "+line+" ↗");
+    link.href = "https://github.com/ddanila/iskra-1256/blob/"+data.revision+"/firmware/"+data.paths[file]+"#L"+line;
+    link.target="_blank";
+    link.rel="noopener";
+    detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
+    if (el("filter").value==="baseline") {
+      const earlier=roles.filter(([bit])=>data.baseline[pc]&bit).map(([,name])=>name);
+      detail.append(node("p","Baseline · "+(earlier.join(", ")||"Unseen")+". Counts and witnesses include the expanded search."));
+    }
+    let witness;
+    for(const [bit,name] of roles) if(role&bit) {
+      const id = data.runs[data.witness[pc][bit]];
+      detail.append(node("div",name+" · "+id+(data.baseline[pc]&bit?" · baseline":" · new")));
+      if (data.discoveries.some(r => r.id===id)) witness=id;
+    }
+    if (witness && el("run").value!==witness) {
+      el("run").value=witness;
+      describe();
+    }
+    for (const [name,addresses] of [["Transfers from",incoming[pc]],["Transfers to",data.edges[pc]],["Table readers",data.readers[pc]],["Static references",data.static[pc]]]) {
+      if (!addresses?.length) continue;
+      const row = node("p",name+" ");
+      for (const dest of addresses) {
+        const button = node("button",hex(dest));
+        button.onclick=()=>select(dest);
+        row.append(button);
+      }
+      detail.append(row);
+    }
+  }
+
+  function filter() {
+    const origin=el("origin").value, key=el("filter").value;
+    matches=[];
+    for (let i=0;i<16384;i++) {
+      if (origin && data.mask[i]!==origin) continue;
+      const r=Number(data.roles[i]), notes=data.issues[i]||[];
+      if (key==="all" || key==="baseline" || (r&Number(key)) ||
+          (key==="new" && data.roles[i]!==data.baseline[i]) ||
+          (key==="mixed" && (r&(r-1))) || (key==="zero" && !r) ||
+          (key==="issues" && notes.some(n=>/^(executed |operand in |read as data)/.test(n))) ||
+          (key==="branch" && notes.includes("one successor")) ||
+          (key==="text" && notes.includes("unread text")) ||
+          (key==="static" && notes.includes("unexecuted instruction"))) matches.push(i);
+    }
+    el("count").textContent=count(matches.length)+" matches";
+    el("prev").disabled=el("next").disabled=!matches.length;
+    select(matches.includes(pc)||!matches.length ? pc : matches[0]);
+  }
+  function describe() {
+    worker?.terminate();
+    el("play").disabled=false;
+    el("screen").textContent="";
+    const r=data.discoveries[el("run").selectedIndex];
+    el("info").textContent=r.ramKiB+" KiB · "+r.contacts.length+" contacts · "+count(r.retired)+" recorded retirements";
+  }
+  function change() {
+    data=images[el("image").selectedIndex];
+    pc=data.image==="p7" ? 0x1a3a : 0x094f;
+    el("filter").value="all";
+    el("origin").value="";
+    incoming={};
+    for (const [from,to] of Object.entries(data.edges))
+      for(const dest of to) (incoming[dest]??=[]).push(Number(from));
+    const total = s => s.replaceAll("0","").length;
+    const before=total(data.baseline), now=total(data.roles);
+    el("totals").textContent=count(before)+" baseline → "+count(now)+" of 16,384 bytes observed ("+(100*now/16384).toFixed(2)+"%) · "+data.runs.length+" sessions · "+count(now-before)+" newly reached bytes";
+    el("run").replaceChildren(...data.discoveries.map(r=>new Option(r.id,r.id)));
+    describe();
+    filter();
+  }
+  el("play").onclick=()=>{
+    describe();
+    const r=data.discoveries[el("run").selectedIndex];
+    el("play").disabled=true;
+    el("screen").textContent="Replaying…";
+    worker=new Worker(new URL("./iskra.worker.js",import.meta.url),{type:"module"});
+    const finish=text=>{
+      el("screen").textContent=text;
+      el("play").disabled=false;
+      worker.terminate();
+    };
+    worker.onerror=()=>finish("Replay failed.");
+    worker.onmessage=({data:f})=>{
+      if(!f.done)return;
+      if(f.error)return finish(f.error);
+      const lines=[];
+      for(let y=0;y<f.height;y++)
+        lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
+      finish(lines.join("\n").trimEnd());
+    };
+    worker.postMessage({module,trainer:data.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+  };
+  el("run").onchange=describe;
+  el("address").onchange=e=>select(/^[0-3]?[0-9a-f]{1,3}$/i.test(e.target.value) ? parseInt(e.target.value,16) : pc);
+  el("image").onchange=change;
+  el("filter").onchange=el("origin").onchange=filter;
+  el("next").onclick=()=>select(matches.find(i=>i>pc)??matches[0]);
+  el("prev").onclick=()=>select(matches.findLast(i=>i<pc)??matches.at(-1));
+  canvas.onclick=e=>{
+    const rect=canvas.getBoundingClientRect();
+    select(Math.floor((e.clientY-rect.top)*128/rect.height)*128+Math.floor((e.clientX-rect.left)*128/rect.width));
+  };
+  canvas.onkeydown=e=>{
+    const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-128,ArrowDown:128}[e.key];
+    if(step){e.preventDefault();select(pc+step);}
+  };
+  el("image").selectedIndex=Number(trainer);
+  change();
+}

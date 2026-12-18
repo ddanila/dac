@@ -2,14 +2,16 @@ import {execFileSync} from 'node:child_process';
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
-const revision = execFileSync("git", ["rev-parse", "HEAD"], {encoding:"utf8"}).trim();
+// Both metadata queries are noninteractive. Avoid creating a blocked stdin pipe.
+const gitOptions = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
+const revision = execFileSync("git", ["rev-parse", "HEAD"], gitOptions).trim();
 const pages = {museum: "index.html", iskra: "iskra-1256.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
 
 function preservationInfo() {
   // Include local changes too: two builds of the same commit can differ.
   const inputs = execFileSync("git", ["ls-files", "-z", "--cached", "--others",
     "--exclude-standard", "--", "src", "public", ...Object.values(pages),
-    "package.json", "package-lock.json", "vite.config.js"], {encoding:"utf8"});
+    "package.json", "package-lock.json", "vite.config.js"], gitOptions);
   const hash = createHash("sha256");
   for (const name of inputs.split("\0").filter(Boolean).sort()) {
     hash.update(name).update("\0").update(createHash("sha256").update(readFileSync(name)).digest());
@@ -28,6 +30,11 @@ export default defineConfig({
     },
   }],
   define: {
+    "import.meta.env.VITE_ISKRA_ROLES": JSON.stringify(
+      Object.fromEntries(["p7", "trainer"].map(image => [image, createHash("sha256")
+        .update(readFileSync(new URL("./public/iskra-1256/roles-" + image + ".json", import.meta.url)))
+        .digest("hex")]))
+    ),
     "import.meta.env.VITE_ISKRA_SOURCES": JSON.stringify(
       Object.fromEntries(["p7", "trainer"].map(image => [image, createHash("sha256")
         .update(readFileSync(new URL("./public/iskra-1256/" + image + ".json", import.meta.url)))

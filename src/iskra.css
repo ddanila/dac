@@ -1181,3 +1181,22 @@ summary {
   max-height: 34em;
   font-size: clamp(11px, 2.8vw, 14px);
 }
+
+#rom-audit {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+#rom-audit > summary { font-size: 22px; }
+#rom-results { max-width: 1060px; color: var(--light); }
+#rom-results select { display: block; max-width: 100%; }
+#rom-map {
+  display: block;
+  width: 100%;
+  margin: 14px 0;
+  cursor: crosshair;
+  image-rendering: pixelated;
+}
+#rom-map:focus-visible { outline: 2px solid var(--green); }
+#rom-byte button { padding: 4px 8px; margin: 2px; font-family: monospace; }
+#rom-byte { overflow-wrap: anywhere; }
+#rom-screen:empty { display: none; }

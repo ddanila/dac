@@ -37,7 +37,16 @@ The expected result is 2097152.0. In a session, prefix raw hexadecimal
 contact sequences with `@`. A trailing ` ~35` schedules ОСТАН after 35
 display bytes from the last contact. The separate
 [Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
-produces the four pinned files in `public/iskra-1256/`.
+produces the pinned machine files in `public/iskra-1256/`.
+
+[Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
+to compare the historical workloads with 153 additional circuit-checked
+sessions. Start at П7 $1A3A and replay trap-1 to see ВЫПОЛНЕН. The
+trainer’s format-repeat session reaches the FORTRAN format loop at $3444.
+The replay runs in a separate worker. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
+explains the evidence limits and how to regenerate `roles-p7.json` and
+`roles-trainer.json`. These maps pin the revised assembly independently
+of the older lab snapshots and require the same WebAssembly binary.
 
 [MON004 schematics and service documents](https://ddanila.github.io/dac/docs/mon004/)
 collects the located K7222 drawings, board parts lists and manuals, with explicit

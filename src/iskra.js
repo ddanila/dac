@@ -1175,6 +1175,19 @@ async function load() {
     throw Error("This Iskra build needs a newer emulator module");
   module = compiled;
   accuracyPanel();
+  const audit = el("rom-audit");
+  audit.ontoggle = async () => {
+    if (!audit.open || audit.dataset.loaded) return;
+    audit.dataset.loaded = "1";
+    try {
+      const { mountAudit } = await import("./iskra-roles.js");
+      await mountAudit(el("rom-results"), machine, module, asset, trainer);
+    } catch (error) {
+      el("rom-results").textContent = error.message + ". Close and reopen to retry.";
+      delete audit.dataset.loaded;
+    }
+  };
+  if (location.hash === "#rom-audit") audit.open = true;
   const coverage = el("trainer-coverage");
   coverage.ontoggle = async () => {
     if (!coverage.open || coverage.dataset.loaded) return;
