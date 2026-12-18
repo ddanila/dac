@@ -1,3 +1,4 @@
+import { algorithms } from "./iskra-algorithms.js";
 import { recoveryView } from "./iskra-recovery.js";
 import { readingGuide } from "./iskra-guide.js";
 import { evidenceBrowser } from "./iskra-evidence.js";
@@ -40,6 +41,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
  <input type="search" aria-label="Search firmware" placeholder="0914, ПЕЧАТЬ, BCDSUB, RAM 004E">
  </div>
  <div class="fw-journey"></div>
+ <div class="fw-contrasts"></div>
  <div class="fw-summary"></div>
  <div role="status"></div>
  <div class="fw-grid"><div><div class="fw-results"></div><div class="fw-list"></div></div><article></article></div>
@@ -154,11 +156,19 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       article.append(
         node(
           "p",
-          block.evidence + " · " + Object.keys(block.hits).length + " baseline sessions",
+          block.evidence +
+            " · " +
+            Object.keys(block.hits).length +
+            " baseline sessions",
         ),
       );
     if (data.review.naming?.literal.includes(pc))
-      article.append(node("p", "This label identifies an instruction or address. Its wider purpose is still under review."));
+      article.append(
+        node(
+          "p",
+          "This label identifies an instruction or address. Its wider purpose is still under review.",
+        ),
+      );
     if (r?.first) {
       const ids = Object.keys(r.first);
       const recordings = new Map(data.paths?.map((p) => [p.session, p.name]));
@@ -185,6 +195,30 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       }
     }
     if (r?.contract) article.append(node("p", r.contract));
+    if (r?.effects) {
+      const { flags, pages } = r.effects;
+      const touched = Object.entries(pages)
+        .map(([page, n]) => "$" + hex(page, 2) + " ×" + n)
+        .join(", ");
+      const effects = node("details", "");
+      effects.append(
+        node(
+          "summary",
+          "Net effects across " + r.invocations.length + " caller samples",
+        ),
+        node(
+          "p",
+          "W1 changed in " +
+            flags[0] +
+            " samples and W2 in " +
+            flags[1] +
+            ". RAM pages with changed bytes at return, including nested calls · " +
+            (touched || "none") +
+            ". One example per returning caller across all sessions.",
+        ),
+      );
+      article.append(effects);
+    }
     if (r?.acc)
       article.append(
         node(
@@ -226,10 +260,12 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     const isStandard = data.image === "p7";
     // Paired SIN, COS and square-root runs verify the column order at these readers.
     if (pc === data.columns[0]?.reader)
-      article.append(button("Compare verified decimal column reader", () => {
-        trail.push([data.image, pc]);
-        open(isStandard ? "trainer" : "p7", isStandard ? 0x05e6 : 0x3dbb);
-      }));
+      article.append(
+        button("Compare verified decimal column reader", () => {
+          trail.push([data.image, pc]);
+          open(isStandard ? "trainer" : "p7", isStandard ? 0x05e6 : 0x3dbb);
+        }),
+      );
     for (const [dest, length, relax, both, count] of data.peers[pc] || []) {
       const other = data.image === "p7" ? "trainer" : "p7";
       article.append(
@@ -481,7 +517,11 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       for (const [key, record] of Object.entries(data.blocks)) {
         const pc = +key;
         if (
-          !matches((title(pc) + " " + record.evidence + " " + view(pc)).toUpperCase(), q, pc)
+          !matches(
+            (title(pc) + " " + record.evidence + " " + view(pc)).toUpperCase(),
+            q,
+            pc,
+          )
         )
           continue;
         if (module.value && data.loc[pc][0] !== +module.value) continue;
@@ -498,6 +538,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     const request = ++token;
     image.value = id;
     $(".fw-journey").replaceChildren();
+    $(".fw-contrasts").replaceChildren();
     data = null;
     selected = undefined;
     article.replaceChildren();
@@ -516,6 +557,18 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         "/firmware/README.md";
       const host = node("div", "");
       $(".fw-journey").append(host);
+      $(".fw-contrasts").replaceChildren(
+        algorithms(data, {
+          node,
+          button,
+          show(pc) {
+            show(pc);
+            article.scrollIntoView({ block: "start" });
+          },
+          watch,
+          hex,
+        }),
+      );
       openRecording = mountJourney(host, data, fetchBytes, {
         node,
         button,
@@ -550,7 +603,9 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
             entries.dispatch +
             " dispatch actions · " +
             entries.unresolved +
-            " unresolved",
+            " unresolved · " +
+            data.review.contracts +
+            " routine contracts",
         ),
       );
       recovery = recoveryView(data, scope, { node, goto, view, hex, title });
@@ -558,15 +613,19 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       session.disabled = false;
       const naming = data.review.naming;
       if (naming) {
-        const pending = button(naming.literal.length + " labels under review", () => {
-          module.value = "";
-          session.value = "";
-          scope.value = "";
-          session.disabled = false;
-          query.value = "labels:open";
-          filter();
-        });
-        pending.title = "Show labels that still describe an instruction or address";
+        const pending = button(
+          naming.literal.length + " labels under review",
+          () => {
+            module.value = "";
+            session.value = "";
+            scope.value = "";
+            session.disabled = false;
+            query.value = "labels:open";
+            filter();
+          },
+        );
+        pending.title =
+          "Show labels that still describe an instruction or address";
         summary.append(pending, " ");
       }
       summary.append("Open questions ");

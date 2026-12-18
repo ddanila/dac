@@ -8526,7 +8526,7 @@ offset,source,emulator,first_file,cut_file,raw_equal_bits,partner,cut_pair_xor,p
 214C,reconstruction,31,17,17,FF,210C,00,17,1,00,F7,00,F7,D7,00,08,00,00
 214D,reconstruction,17,F6,F6,FF,210D,00,F6,1,00,FD,00,FF,FD,12,00,00,00
 214E,reconstruction,BE,D3,D3,FF,210E,00,D3,2,00,FF,00,FF,FF,00,00,00,00
-214F,reconstruction,23,F4,F4,FF,210F,00,F4,1,01,F6,08,FE,F6,00,01,00,00
+214F,reconstruction,23,F4,F4,FF,210F,00,F4,1,00,F6,08,FE,F6,00,01,00,00
 2150,reconstruction,0F,CF,CF,FF,2110,00,CF,2,00,FF,00,FF,FF,10,00,00,00
 2151,reconstruction,F0,25,25,FF,2111,00,25,1,20,DF,00,DF,DF,C0,20,00,00
 2152,reconstruction,3B,04,04,FF,2112,00,04,1,00,E6,11,F7,E6,20,08,00,00
@@ -8687,7 +8687,7 @@ offset,source,emulator,first_file,cut_file,raw_equal_bits,partner,cut_pair_xor,p
 21ED,reconstruction,4A,01,01,FF,21AD,00,01,2,00,00,00,FF,FF,00,00,00,00
 21EE,reconstruction,20,00,00,FF,21AE,00,00,1,00,68,10,FF,E7,00,00,00,00
 21EF,reconstruction,EF,6A,6A,FF,21AF,00,6A,2,00,00,00,FF,FF,00,00,00,00
-21F0,reconstruction,2C,A3,A3,FF,21B0,00,A3,1,00,EF,10,FF,EB,00,00,00,00
+21F0,reconstruction,2C,A3,A3,FF,21B0,00,A3,1,00,ED,10,FF,EB,00,00,00,00
 21F1,reconstruction,CE,2D,2D,FF,21B1,00,2D,2,00,1F,40,FF,BF,A8,00,00,00
 21F2,reconstruction,31,F5,F5,FF,21B2,00,F5,1,00,F4,00,F7,F7,C0,08,00,00
 21F3,reconstruction,01,24,24,FF,21B3,00,24,1,00,FF,00,FF,FF,00,00,00,00
@@ -8830,7 +8830,7 @@ offset,source,emulator,first_file,cut_file,raw_equal_bits,partner,cut_pair_xor,p
 227C,reconstruction,2F,31,31,FF,223C,00,31,1,00,00,FF,FF,00,00,00,00,00
 227D,reconstruction,E9,13,13,FF,223D,00,13,2,00,FF,00,FF,FF,00,00,00,00
 227E,unknown,,E2,E2,FF,223E,00,E2,0,00,00,00,00,00,00,00,FF,00
-227F,reconstruction,23,8D,8D,FF,223F,00,8D,1,01,D6,28,FE,D4,00,01,00,00
+227F,reconstruction,23,8D,8D,FF,223F,00,8D,1,00,D6,28,FE,D4,00,01,00,00
 2280,D6 assumed low,1F,1F,1F,FF,22C0,00,,0,00,00,00,00,00,00,00,FF,00
 2281,D6 assumed low,0F,0F,0F,FF,22C1,00,,0,00,00,00,00,00,00,00,FF,00
 2282,D6 assumed low,A2,A2,A2,FF,22C2,00,,0,00,00,00,00,00,00,00,FF,00

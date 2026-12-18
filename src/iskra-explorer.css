@@ -148,3 +148,32 @@
   border-bottom: 1px solid var(--rule);
   overflow-wrap: anywhere;
 }
+#lab-research .fw-algorithms {
+  margin-block: 12px;
+}
+.fw-algorithms > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.fw-algorithms section {
+  min-width: 0;
+}
+.fw-algorithms select {
+  max-width: 100%;
+}
+.fw-algorithms pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.fw-event {
+  border-top: 1px solid var(--rule);
+  padding: 6px 10px;
+}
+.fw-event small {
+  display: block;
+}
+.fw-unique {
+  background: rgba(209, 157, 41, 0.13);
+  box-shadow: inset 3px 0 #b78627;
+}

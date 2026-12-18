@@ -878,3 +878,24 @@ test('Iskra compares the verified column readers across the two images', async (
   await panel.getByText('Compare verified decimal column reader').click();
   await expect(panel.locator('article h3')).toContainText('$3DBB');
 });
+
+test('Iskra program contrasts connect sign tokens, operator priorities and caller effects', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=25FD#machine-code');
+  const panel = page.locator('.fw-algorithms');
+  await panel.locator('summary').click();
+  await expect(panel.locator('strong')).toHaveText(['Output 24.000000','Output 12.000000']);
+  await expect(panel.locator('.fw-unique').first()).toContainText('$2535');
+  await panel.getByRole('button',{name:'$159E',exact:true}).click();
+  await expect(page.locator('#lab-research article h3')).toContainText('159E');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2038#machine-code');
+  const article = page.locator('#lab-research article');
+  await expect(article).toContainText('ACC.H selects a pointer');
+  await expect(article).toContainText('Net effects across');
+  await panel.locator('summary').click();
+  await panel.getByLabel('Program algorithm').selectOption('a-gcd');
+  await panel.getByLabel('Compare with algorithm').selectOption('f-gcd');
+  await expect(panel.locator('strong')).toHaveText(['Output 6.00000','Output 0.600000E+01']);
+  await expect(panel).toContainText('Stack 0 ≥ input 0');
+  await panel.getByRole('button',{name:'$3959',exact:true}).first().click();
+  await expect(article.locator('h3')).toContainText('3959');
+});

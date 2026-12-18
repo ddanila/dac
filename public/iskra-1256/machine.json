@@ -2872,7 +2872,7 @@
         "evidence": "observed · A5 ← ROM[$0300 + B4] with ACC zero. ПЕЧАТЬ uses offsets $66 through $6B."
       },
       {
-        "name": "process_code_1e",
+        "name": "submit_editor_control",
         "type": "label",
         "value": 892,
         "confidence": "observed",
@@ -3264,7 +3264,7 @@
         "evidence": "observed · Enter the cursor offset ladder two steps before the sum"
       },
       {
-        "name": "bias_cursor_by_minus_one",
+        "name": "retreat_program_cursor",
         "type": "label",
         "value": 3010,
         "confidence": "observed",
@@ -3348,7 +3348,7 @@
         "evidence": "observed · Save A7 and BD at $35 and $36"
       },
       {
-        "name": "dispatch_program_nibble",
+        "name": "fetch_and_dispatch_program_byte",
         "type": "label",
         "value": 3617,
         "confidence": "observed",
@@ -3453,7 +3453,7 @@
         "evidence": "observed · Send the device number through XCHG and test the IO reply"
       },
       {
-        "name": "copy_b3_and_reset_index",
+        "name": "prepare_second_group_copy",
         "type": "label",
         "value": 4668,
         "confidence": "observed",
@@ -3796,7 +3796,7 @@
         "evidence": "observed · Check $60 before resuming the interpreter"
       },
       {
-        "name": "fetch_statement_byte",
+        "name": "dispatch_statement_byte",
         "type": "label",
         "value": 5415,
         "confidence": "observed",
@@ -4139,7 +4139,7 @@
         "evidence": "observed · Mask B3 with $80 as at trainer $00D5"
       },
       {
-        "name": "begin_long_clear",
+        "name": "select_long_digit_group",
         "type": "label",
         "value": 7197,
         "confidence": "observed",
@@ -4153,7 +4153,7 @@
         "evidence": "observed · Set A0 to $08"
       },
       {
-        "name": "begin_digit_clear",
+        "name": "select_first_digit_group",
         "type": "label",
         "value": 7200,
         "confidence": "observed",
@@ -4769,7 +4769,7 @@
         "evidence": "observed · Add selector thirteen on the COS probe"
       },
       {
-        "name": "test_b3_bit_six",
+        "name": "test_translation_class_bit",
         "type": "label",
         "value": 11260,
         "confidence": "observed",
@@ -6774,7 +6774,7 @@
       },
       {
         "type": "label",
-        "name": "load_a5_into_a2",
+        "name": "classify_output_character",
         "value": 2084
       },
       {
@@ -8114,7 +8114,7 @@
       },
       {
         "type": "label",
-        "name": "decimal_previous_program_byte",
+        "name": "dispatch_decimal_byte",
         "value": 4743
       },
       {
@@ -8124,7 +8124,7 @@
       },
       {
         "type": "label",
-        "name": "match_previous_separator_and_test_w1",
+        "name": "scan_decimal_separators",
         "value": 4772
       },
       {
@@ -8269,7 +8269,7 @@
       },
       {
         "type": "label",
-        "name": "load_pending_lines_into_a7",
+        "name": "restore_line_and_compare",
         "value": 5013
       },
       {
@@ -8674,7 +8674,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_subtract_high_a1",
+        "name": "unpack_decimal_pair",
         "value": 5897
       },
       {
@@ -9139,7 +9139,7 @@
       },
       {
         "type": "label",
-        "name": "load_saved_start_into_b0",
+        "name": "restore_math_registers",
         "value": 6858
       },
       {
@@ -9784,7 +9784,7 @@
       },
       {
         "type": "label",
-        "name": "test_expression_cell_then_test_a4_w2",
+        "name": "check_expression_and_field",
         "value": 7927
       },
       {
@@ -11019,7 +11019,7 @@
       },
       {
         "type": "label",
-        "name": "save_a0_then_add_expression_cell",
+        "name": "prepare_transfer_fields",
         "value": 12299
       },
       {
@@ -11129,7 +11129,7 @@
       },
       {
         "type": "label",
-        "name": "scan_to_separator_into_statement_flag",
+        "name": "save_separator_state",
         "value": 12538
       },
       {
@@ -11369,7 +11369,7 @@
       },
       {
         "type": "label",
-        "name": "format_previous_byte_across_banks",
+        "name": "dispatch_format_byte",
         "value": 13336
       },
       {
@@ -11524,7 +11524,7 @@
       },
       {
         "type": "label",
-        "name": "format_resume_previous_byte_across_banks",
+        "name": "read_reverse_format_index",
         "value": 13635
       },
       {
@@ -11554,7 +11554,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_format_previous_byte_across_banks",
+        "name": "decode_next_format_field",
         "value": 13700
       },
       {
@@ -12204,7 +12204,7 @@
       },
       {
         "type": "label",
-        "name": "translate_b5_twice_then_lookup_by_a4",
+        "name": "translate_digit_pair",
         "value": 15345
       },
       {
@@ -12219,7 +12219,7 @@
       },
       {
         "type": "label",
-        "name": "begin_lookup_by_b5_then_increment_a4",
+        "name": "advance_math_lookup",
         "value": 15351
       },
       {
@@ -12299,7 +12299,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_previous_byte_across_banks",
+        "name": "fetch_math_operand",
         "value": 15582
       },
       {
@@ -12314,7 +12314,7 @@
       },
       {
         "type": "label",
-        "name": "begin_increment_high_digit_and_step",
+        "name": "complete_high_digit",
         "value": 15597
       },
       {
@@ -12469,7 +12469,7 @@
       },
       {
         "type": "label",
-        "name": "save_b2_then_scientific_lookup_by_b5",
+        "name": "save_math_lookup_input",
         "value": 16076
       },
       {
@@ -12675,7 +12675,7 @@
         "evidence": "observed · Select the page from ACC and invoke the arithmetic helper"
       },
       {
-        "name": "begin_long_clear",
+        "name": "select_long_digit_group",
         "type": "label",
         "value": 206,
         "confidence": "observed",
@@ -12689,7 +12689,7 @@
         "evidence": "observed · Set A0 to $08"
       },
       {
-        "name": "begin_digit_clear",
+        "name": "select_first_digit_group",
         "type": "label",
         "value": 209,
         "confidence": "observed",
@@ -13522,7 +13522,7 @@
         "evidence": "observed · Select a pair by the high nibble and read its low byte"
       },
       {
-        "name": "add_low_digit",
+        "name": "advance_pointer_by_digit",
         "type": "label",
         "value": 8248,
         "confidence": "observed",
@@ -13536,7 +13536,7 @@
         "evidence": "observed · Packed selector $42 adds two to pointer four"
       },
       {
-        "name": "subtract_low_digit",
+        "name": "retreat_pointer_by_digit",
         "type": "label",
         "value": 8265,
         "confidence": "observed",
@@ -13690,7 +13690,7 @@
         "evidence": "observed · Switch banks to call $0D82 with the diagnostic code in ACC."
       },
       {
-        "name": "fetch_stack_pointer",
+        "name": "pop_stack_byte",
         "type": "label",
         "value": 8530,
         "confidence": "observed",
@@ -13711,7 +13711,7 @@
         "evidence": "observed · Read two successive stack bytes into the pair at A1"
       },
       {
-        "name": "emit_character_across_banks",
+        "name": "emit_encoded_byte",
         "type": "label",
         "value": 8583,
         "confidence": "observed",
@@ -13823,7 +13823,7 @@
         "evidence": "observed · Push the pair ending at $6B"
       },
       {
-        "name": "append_byte_at_pointer_nine",
+        "name": "append_translation_byte",
         "type": "label",
         "value": 8683,
         "confidence": "observed",
@@ -13858,7 +13858,7 @@
         "evidence": "observed · Fetch the byte addressed by $6A"
       },
       {
-        "name": "load_bf_from_pointer_two",
+        "name": "fetch_source_character",
         "type": "label",
         "value": 8753,
         "confidence": "observed",
@@ -14047,7 +14047,7 @@
         "evidence": "observed · Select the next workspace handler on page $25"
       },
       {
-        "name": "advance_and_dispatch",
+        "name": "advance_workspace_cursor",
         "type": "label",
         "value": 9087,
         "confidence": "observed",
@@ -14585,7 +14585,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_02",
+        "name": "route_decimal_mode",
         "value": 242
       },
       {
@@ -14755,12 +14755,12 @@
       },
       {
         "type": "label",
-        "name": "runtime_set_bits_09",
+        "name": "select_decimal_mode",
         "value": 733
       },
       {
         "type": "label",
-        "name": "dispatch_decimal_lookup_and_dispatch",
+        "name": "select_exponent_path",
         "value": 738
       },
       {
@@ -14820,7 +14820,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_dispatch_page_08",
+        "name": "route_digit_setup",
         "value": 877
       },
       {
@@ -15030,22 +15030,22 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_07",
+        "name": "route_limit_check",
         "value": 1258
       },
       {
         "type": "label",
-        "name": "runtime_dispatch_page_02",
+        "name": "route_decimal_mode_bits",
         "value": 1261
       },
       {
         "type": "label",
-        "name": "runtime_resume_dispatch_page_02",
+        "name": "route_sign_marker",
         "value": 1264
       },
       {
         "type": "label",
-        "name": "isolate_sign_from_be_dispatch_page_02",
+        "name": "route_group_copy",
         "value": 1267
       },
       {
@@ -15055,7 +15055,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_00",
+        "name": "return_to_decimal_lookup",
         "value": 1273
       },
       {
@@ -15080,7 +15080,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_08",
+        "name": "route_digit_fetch",
         "value": 1450
       },
       {
@@ -15105,7 +15105,7 @@
       },
       {
         "type": "label",
-        "name": "lookup_by_a1_dispatch_page_02",
+        "name": "route_counter_step",
         "value": 1528
       },
       {
@@ -15175,7 +15175,7 @@
       },
       {
         "type": "label",
-        "name": "dispatch_page_08",
+        "name": "route_arithmetic_tail",
         "value": 1663
       },
       {
@@ -15235,7 +15235,7 @@
       },
       {
         "type": "label",
-        "name": "begin_load_b2_into_a2",
+        "name": "exchange_decimal_operands",
         "value": 1769
       },
       {
@@ -15505,7 +15505,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_dispatch_page_07",
+        "name": "route_group_fill",
         "value": 2178
       },
       {
@@ -15540,7 +15540,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_dispatch_page_02",
+        "name": "route_arithmetic_error",
         "value": 2227
       },
       {
@@ -15670,7 +15670,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_dispatch_page_08",
+        "name": "route_group_clear",
         "value": 2428
       },
       {
@@ -16395,7 +16395,7 @@
       },
       {
         "type": "label",
-        "name": "restore_pointer_seventeen_to_fifteen",
+        "name": "restore_editor_pointer",
         "value": 4096
       },
       {
@@ -17235,12 +17235,12 @@
       },
       {
         "type": "label",
-        "name": "add_low_digit.carry",
+        "name": "advance_pointer_by_digit.carry",
         "value": 8255
       },
       {
         "type": "label",
-        "name": "subtract_low_digit.done",
+        "name": "retreat_pointer_by_digit.done",
         "value": 8275
       },
       {
@@ -17340,12 +17340,12 @@
       },
       {
         "type": "label",
-        "name": "pointers_editor_store_workspace_mode",
+        "name": "reset_editor_across_banks",
         "value": 8633
       },
       {
         "type": "label",
-        "name": "append_byte_at_pointer_nine.done",
+        "name": "append_translation_byte.done",
         "value": 8701
       },
       {
@@ -17590,7 +17590,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_dispatch_page_23",
+        "name": "resume_workspace_scan",
         "value": 9487
       },
       {
@@ -17665,7 +17665,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_24",
+        "name": "route_workspace_mode",
         "value": 9708
       },
       {
@@ -17980,12 +17980,12 @@
       },
       {
         "type": "label",
-        "name": "compare_numeric_mode_two",
+        "name": "check_numeric_execution_mode",
         "value": 10539
       },
       {
         "type": "label",
-        "name": "compare_numeric_mode_two.use_code",
+        "name": "check_numeric_execution_mode.use_code",
         "value": 10554
       },
       {
@@ -18135,7 +18135,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_begin_load_bf_from_pointer_four",
+        "name": "scan_tagged_bytes",
         "value": 10802
       },
       {
@@ -18180,7 +18180,7 @@
       },
       {
         "type": "label",
-        "name": "copy_pointer_then_read_pointer_four",
+        "name": "fetch_tag_and_advance",
         "value": 10852
       },
       {
@@ -18200,27 +18200,27 @@
       },
       {
         "type": "label",
-        "name": "sum_expression_bit_five_and_control_flags",
+        "name": "check_combined_bit_five",
         "value": 10886
       },
       {
         "type": "label",
-        "name": "sum_expression_bit_five_and_control_flags.done",
+        "name": "check_combined_bit_five.done",
         "value": 10897
       },
       {
         "type": "label",
-        "name": "execution_load_bf_from_pointer_four",
+        "name": "scan_execution_byte",
         "value": 10898
       },
       {
         "type": "label",
-        "name": "execution_load_bf_from_pointer_four.advance",
+        "name": "scan_execution_byte.advance",
         "value": 10925
       },
       {
         "type": "label",
-        "name": "execution_load_bf_from_pointer_four.done",
+        "name": "scan_execution_byte.done",
         "value": 10929
       },
       {
@@ -18395,7 +18395,7 @@
       },
       {
         "type": "label",
-        "name": "subtract_low_digit_with_82",
+        "name": "rewind_execution_pairs",
         "value": 11212
       },
       {
@@ -18415,12 +18415,12 @@
       },
       {
         "type": "label",
-        "name": "execution_append_pair_from_workspace",
+        "name": "append_workspace_and_resume",
         "value": 11284
       },
       {
         "type": "label",
-        "name": "execution_dispatch_page_23",
+        "name": "route_workspace_after_append",
         "value": 11286
       },
       {
@@ -18490,7 +18490,7 @@
       },
       {
         "type": "label",
-        "name": "store_selector_count_and_clear_workspace_mode",
+        "name": "reset_workspace_selector",
         "value": 11366
       },
       {
@@ -18555,7 +18555,7 @@
       },
       {
         "type": "label",
-        "name": "load_current_byte_into_execution_mode",
+        "name": "set_mode_from_current_byte",
         "value": 11481
       },
       {
@@ -18610,7 +18610,7 @@
       },
       {
         "type": "label",
-        "name": "execution_repeat_dispatch_page_23",
+        "name": "resume_workspace_execution",
         "value": 11548
       },
       {
@@ -18715,7 +18715,7 @@
       },
       {
         "type": "label",
-        "name": "compare_expression_bit_five_with_00",
+        "name": "check_expression_class",
         "value": 11746
       },
       {
@@ -19055,7 +19055,7 @@
       },
       {
         "type": "label",
-        "name": "test_b8_then_b6.dispatch_page_30",
+        "name": "test_b8_then_b6.copy_selector_pair",
         "value": 12569
       },
       {
@@ -19075,7 +19075,7 @@
       },
       {
         "type": "label",
-        "name": "execution_dispatch_page_2e",
+        "name": "route_selector_copy",
         "value": 12581
       },
       {
@@ -19240,7 +19240,7 @@
       },
       {
         "type": "label",
-        "name": "write_pointer_four_with_expression_bit_four",
+        "name": "write_expression_class",
         "value": 12772
       },
       {
@@ -19255,7 +19255,7 @@
       },
       {
         "type": "label",
-        "name": "dispatch_page_30",
+        "name": "route_selector_transfer",
         "value": 12782
       },
       {
@@ -19420,7 +19420,7 @@
       },
       {
         "type": "label",
-        "name": "read_numeric_mode",
+        "name": "check_numeric_output_mode",
         "value": 13087
       },
       {
@@ -19510,7 +19510,7 @@
       },
       {
         "type": "label",
-        "name": "resume_test_control_bit_five_and_test_w1",
+        "name": "check_control_class",
         "value": 13271
       },
       {
@@ -19610,7 +19610,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_read_previous_into_flags",
+        "name": "restore_flags_and_pointer",
         "value": 13499
       },
       {
@@ -19685,7 +19685,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_dispatch_page_29",
+        "name": "route_operand_evaluation",
         "value": 13609
       },
       {
@@ -19725,7 +19725,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_push_current_byte",
+        "name": "push_and_route_operand",
         "value": 13664
       },
       {
@@ -19840,7 +19840,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_dispatch_page_29",
+        "name": "route_operand_mode",
         "value": 13905
       },
       {
@@ -19850,7 +19850,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_dispatch_page_35",
+        "name": "route_operand_push",
         "value": 13910
       },
       {
@@ -20045,7 +20045,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_dispatch_page_35",
+        "name": "route_operand_state",
         "value": 14232
       },
       {
@@ -20060,7 +20060,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_38",
+        "name": "route_operand_flags",
         "value": 14256
       },
       {
@@ -20120,7 +20120,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_repeat_dispatch_page_29",
+        "name": "route_expression_mode",
         "value": 14347
       },
       {
@@ -20175,7 +20175,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_repeat_dispatch_page_35",
+        "name": "route_expression_sign",
         "value": 14409
       },
       {
@@ -20300,7 +20300,7 @@
       },
       {
         "type": "label",
-        "name": "begin_decrement_pair_66",
+        "name": "restore_stacked_operator",
         "value": 14683
       },
       {
@@ -20340,7 +20340,7 @@
       },
       {
         "type": "label",
-        "name": "dispatch_by_a5_high",
+        "name": "route_stacked_operator_class",
         "value": 14748
       },
       {
@@ -20365,7 +20365,7 @@
       },
       {
         "type": "label",
-        "name": "dispatch_by_a5_low",
+        "name": "route_stacked_operator_digit",
         "value": 14819
       },
       {
@@ -20515,7 +20515,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_dispatch_page_39",
+        "name": "route_scan_precedence",
         "value": 15114
       },
       {
@@ -20630,7 +20630,7 @@
       },
       {
         "type": "label",
-        "name": "fortran_dispatch_page_39",
+        "name": "route_operand_precedence",
         "value": 15362
       },
       {
@@ -20660,7 +20660,7 @@
       },
       {
         "type": "label",
-        "name": "fortran_dispatch_page_29",
+        "name": "route_stacked_mode",
         "value": 15458
       },
       {
@@ -20710,7 +20710,7 @@
       },
       {
         "type": "label",
-        "name": "fortran_repeat_dispatch_page_39",
+        "name": "route_fortran_expression",
         "value": 15569
       },
       {
@@ -20720,7 +20720,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_36",
+        "name": "route_fortran_pointer",
         "value": 15579
       },
       {
@@ -20770,7 +20770,7 @@
       },
       {
         "type": "label",
-        "name": "translator_dispatch_page_39",
+        "name": "route_translation_precedence",
         "value": 15656
       },
       {
@@ -20865,7 +20865,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_bw1_load_1_into_expression_flags",
+        "name": "choose_expression_flag",
         "value": 15787
       },
       {
@@ -21080,7 +21080,7 @@
       },
       {
         "type": "label",
-        "name": "resume_dispatch_page_39",
+        "name": "route_translated_selector",
         "value": 16249
       },
       {
@@ -21190,8 +21190,8 @@
       }
     ]
   },
-  "research": "00d81b5046a1a995b877bf67de24d7e38d6023d5",
-  "core": "f00a928e14b08cb03632d35a02b4dff82dc3a0c1",
+  "research": "53c0840f36fc81d7f6e56105458cb2bfe719a40f",
+  "core": "c4866aa8cf884ad9db96388e76cfe932aeaec5f3",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
   "sha256": "86daa0cb8991eba6ed5d7e03ba8a2102f181a317ab30313353442a0778d22389",
