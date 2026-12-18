@@ -5694,7 +5694,7 @@
       },
       {
         "type": "label",
-        "name": "rom_begin_read_workspace_byte_into_b3",
+        "name": "rom_decode_workspace_field",
         "value": 8985
       },
       {
@@ -6279,7 +6279,7 @@
       },
       {
         "type": "label",
-        "name": "emit_indexed_token.add_l_a3",
+        "name": "emit_indexed_token.check_indexed_suffix",
         "value": 915
       },
       {
@@ -6459,7 +6459,7 @@
       },
       {
         "type": "label",
-        "name": "check_editor_space.addk_1",
+        "name": "check_editor_space.set_editor_state",
         "value": 1257
       },
       {
@@ -6479,7 +6479,7 @@
       },
       {
         "type": "label",
-        "name": "editor_decimal_add_b2",
+        "name": "prepare_editor_destination",
         "value": 1274
       },
       {
@@ -6619,7 +6619,7 @@
       },
       {
         "type": "label",
-        "name": "begin_inner_limit.call",
+        "name": "begin_inner_limit.prompt",
         "value": 1698
       },
       {
@@ -6654,22 +6654,22 @@
       },
       {
         "type": "label",
-        "name": "begin_compare_cursor_offset",
+        "name": "check_cursor_offset",
         "value": 1745
       },
       {
         "type": "label",
-        "name": "begin_compare_cursor_offset.st_bf",
+        "name": "check_cursor_offset.save_and_reset_cursor",
         "value": 1751
       },
       {
         "type": "label",
-        "name": "begin_compare_cursor_offset.repeat",
+        "name": "check_cursor_offset.repeat",
         "value": 1754
       },
       {
         "type": "label",
-        "name": "begin_compare_cursor_offset.call",
+        "name": "check_cursor_offset.check_start",
         "value": 1772
       },
       {
@@ -6804,7 +6804,7 @@
       },
       {
         "type": "label",
-        "name": "test_low_digit.addi_92",
+        "name": "test_low_digit.emit_biased_byte",
         "value": 2131
       },
       {
@@ -6904,12 +6904,12 @@
       },
       {
         "type": "label",
-        "name": "load_long_digit_pair.ori_40",
+        "name": "load_long_digit_pair.mark_pair",
         "value": 2368
       },
       {
         "type": "label",
-        "name": "load_long_digit_pair.st_b3",
+        "name": "load_long_digit_pair.write_digit_pair",
         "value": 2370
       },
       {
@@ -7034,7 +7034,7 @@
       },
       {
         "type": "label",
-        "name": "fill_backwards.add_bf",
+        "name": "fill_backwards.compare_fill_limit",
         "value": 2799
       },
       {
@@ -7089,7 +7089,7 @@
       },
       {
         "type": "label",
-        "name": "save_previous_scan_mode.call",
+        "name": "save_previous_scan_mode.back_two",
         "value": 2870
       },
       {
@@ -7244,7 +7244,7 @@
       },
       {
         "type": "label",
-        "name": "start_input_transfer.call",
+        "name": "start_input_transfer.prepare_index",
         "value": 3155
       },
       {
@@ -7334,7 +7334,7 @@
       },
       {
         "type": "label",
-        "name": "compare_cursor_offset.st_bf",
+        "name": "compare_cursor_offset.save_result",
         "value": 3324
       },
       {
@@ -7414,7 +7414,7 @@
       },
       {
         "type": "label",
-        "name": "load_saved_start_into_a4.st_l_a3",
+        "name": "load_saved_start_into_a4.restore_mode_digit",
         "value": 3502
       },
       {
@@ -7429,7 +7429,7 @@
       },
       {
         "type": "label",
-        "name": "previous_program_byte_then_add_a7",
+        "name": "retreat_by_program_byte",
         "value": 3523
       },
       {
@@ -7714,7 +7714,7 @@
       },
       {
         "type": "label",
-        "name": "prepare_scan_window.add_a2",
+        "name": "prepare_scan_window.save_scan_bound",
         "value": 4087
       },
       {
@@ -7729,7 +7729,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_add_a0",
+        "name": "retreat_source_and_copy",
         "value": 4096
       },
       {
@@ -7774,7 +7774,7 @@
       },
       {
         "type": "label",
-        "name": "decimal_sequence.subk_1",
+        "name": "decimal_sequence.reduce_digit_bias",
         "value": 4247
       },
       {
@@ -7979,7 +7979,7 @@
       },
       {
         "type": "label",
-        "name": "check_return_stack_limit.call",
+        "name": "check_return_stack_limit.save_offset",
         "value": 4585
       },
       {
@@ -8349,7 +8349,7 @@
       },
       {
         "type": "label",
-        "name": "check_duplicate_subroutine.call",
+        "name": "check_duplicate_subroutine.check_page",
         "value": 5305
       },
       {
@@ -8419,7 +8419,7 @@
       },
       {
         "type": "label",
-        "name": "resume_add_l_a5",
+        "name": "toggle_argument_class",
         "value": 5470
       },
       {
@@ -8489,7 +8489,7 @@
       },
       {
         "type": "label",
-        "name": "subtract_b7_from_b6.addk_1",
+        "name": "subtract_b7_from_b6.adjust_operand_index",
         "value": 5587
       },
       {
@@ -8599,7 +8599,7 @@
       },
       {
         "type": "label",
-        "name": "add_path.sub_b4",
+        "name": "add_path.compare_signs",
         "value": 5768
       },
       {
@@ -8609,7 +8609,7 @@
       },
       {
         "type": "label",
-        "name": "add_path.st_b4",
+        "name": "add_path.clear_result_group",
         "value": 5783
       },
       {
@@ -8624,12 +8624,12 @@
       },
       {
         "type": "label",
-        "name": "check_first_digit.ori_09",
+        "name": "check_first_digit.check_group_boundary",
         "value": 5809
       },
       {
         "type": "label",
-        "name": "check_first_digit.st_via_a1",
+        "name": "check_first_digit.write_and_retreat",
         "value": 5816
       },
       {
@@ -8644,7 +8644,7 @@
       },
       {
         "type": "label",
-        "name": "resume_ori_40",
+        "name": "mark_exponent",
         "value": 5842
       },
       {
@@ -8749,7 +8749,7 @@
       },
       {
         "type": "label",
-        "name": "sum_a0_and_a0.add_b3",
+        "name": "sum_a0_and_a0.compare_digit",
         "value": 6026
       },
       {
@@ -8774,7 +8774,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_ori_40",
+        "name": "mark_group_before_fill",
         "value": 6080
       },
       {
@@ -8874,7 +8874,7 @@
       },
       {
         "type": "label",
-        "name": "select_keyboard.addk_4",
+        "name": "select_keyboard.read_input_status",
         "value": 6272
       },
       {
@@ -8889,12 +8889,12 @@
       },
       {
         "type": "label",
-        "name": "scan_input_operand.call",
+        "name": "scan_input_operand.read_index",
         "value": 6302
       },
       {
         "type": "label",
-        "name": "scan_input_operand.add_a2",
+        "name": "scan_input_operand.read_index_and_restore",
         "value": 6307
       },
       {
@@ -8914,7 +8914,7 @@
       },
       {
         "type": "label",
-        "name": "scan_input_operand.add_a1",
+        "name": "scan_input_operand.read_input_index",
         "value": 6340
       },
       {
@@ -8924,7 +8924,7 @@
       },
       {
         "type": "label",
-        "name": "scan_input_operand.sub_b2",
+        "name": "scan_input_operand.compare_input_limit",
         "value": 6355
       },
       {
@@ -8944,12 +8944,12 @@
       },
       {
         "type": "label",
-        "name": "scan_input_operand.addk_2",
+        "name": "scan_input_operand.prepare_carry",
         "value": 6376
       },
       {
         "type": "label",
-        "name": "scan_input_operand.subk_st_1",
+        "name": "scan_input_operand.retreat_and_retry",
         "value": 6388
       },
       {
@@ -8989,7 +8989,7 @@
       },
       {
         "type": "label",
-        "name": "test_input_digit_range.add_a5",
+        "name": "test_input_digit_range.route_input_selector",
         "value": 6461
       },
       {
@@ -9014,7 +9014,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_addk_3",
+        "name": "bias_input_mode",
         "value": 6488
       },
       {
@@ -9034,7 +9034,7 @@
       },
       {
         "type": "label",
-        "name": "sum_df_and_a5.call",
+        "name": "sum_df_and_a5.begin_output",
         "value": 6530
       },
       {
@@ -9114,27 +9114,27 @@
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_10.addk_1",
+        "name": "subtract_b1_from_10.carry_page",
         "value": 6825
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_10.add_bb",
+        "name": "subtract_b1_from_10.save_math_page",
         "value": 6826
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_10.sub_b8",
+        "name": "subtract_b1_from_10.check_offset",
         "value": 6838
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_10.addi_7f",
+        "name": "subtract_b1_from_10.check_page_limit",
         "value": 6843
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_10.add_b1",
+        "name": "subtract_b1_from_10.signal_failure",
         "value": 6854
       },
       {
@@ -9154,7 +9154,7 @@
       },
       {
         "type": "label",
-        "name": "fetch_and_check_string_length.call",
+        "name": "fetch_and_check_string_length.reset_index",
         "value": 6892
       },
       {
@@ -9164,7 +9164,7 @@
       },
       {
         "type": "label",
-        "name": "fetch_and_check_string_length.add_a5",
+        "name": "fetch_and_check_string_length.use_string_length",
         "value": 6901
       },
       {
@@ -9204,12 +9204,12 @@
       },
       {
         "type": "label",
-        "name": "test_a5_low.add_l_a5",
+        "name": "test_a5_low.check_digit_five",
         "value": 6951
       },
       {
         "type": "label",
-        "name": "test_a5_low.st_l_a5",
+        "name": "test_a5_low.save_selector",
         "value": 6956
       },
       {
@@ -9219,12 +9219,12 @@
       },
       {
         "type": "label",
-        "name": "test_a5_low.ori_0a",
+        "name": "test_a5_low.bias_math_digit",
         "value": 6972
       },
       {
         "type": "label",
-        "name": "test_a5_low.add_l_a1",
+        "name": "test_a5_low.route_digit_mode",
         "value": 6985
       },
       {
@@ -9264,7 +9264,7 @@
       },
       {
         "type": "label",
-        "name": "resume_add_b2",
+        "name": "clear_sign_for_statement",
         "value": 7046
       },
       {
@@ -9274,7 +9274,7 @@
       },
       {
         "type": "label",
-        "name": "editor_add_high_a5_then_add_b4",
+        "name": "decode_statement_index",
         "value": 7052
       },
       {
@@ -9324,7 +9324,7 @@
       },
       {
         "type": "label",
-        "name": "clear_long_and_test_bf_flag.add_b3",
+        "name": "clear_long_and_test_bf_flag.extract_magnitude",
         "value": 7109
       },
       {
@@ -9394,7 +9394,7 @@
       },
       {
         "type": "label",
-        "name": "restore_line_and_copy_tail.addi_07",
+        "name": "restore_line_and_copy_tail.set_row_count",
         "value": 7223
       },
       {
@@ -9404,12 +9404,12 @@
       },
       {
         "type": "label",
-        "name": "restore_line_and_copy_tail.call",
+        "name": "restore_line_and_copy_tail.save_position",
         "value": 7236
       },
       {
         "type": "label",
-        "name": "restore_line_and_copy_tail.add_b7",
+        "name": "restore_line_and_copy_tail.retreat_one_row",
         "value": 7243
       },
       {
@@ -9419,7 +9419,7 @@
       },
       {
         "type": "label",
-        "name": "restore_line_and_copy_tail.sub_a0",
+        "name": "restore_line_and_copy_tail.check_row_boundary",
         "value": 7264
       },
       {
@@ -9449,17 +9449,17 @@
       },
       {
         "type": "label",
-        "name": "save_target_a0.add_a4",
+        "name": "save_target_a0.check_target_size",
         "value": 7350
       },
       {
         "type": "label",
-        "name": "save_target_a0.add_a1",
+        "name": "save_target_a0.check_source_size",
         "value": 7353
       },
       {
         "type": "label",
-        "name": "save_target_a0.xori_01",
+        "name": "save_target_a0.require_one_byte",
         "value": 7354
       },
       {
@@ -9474,7 +9474,7 @@
       },
       {
         "type": "label",
-        "name": "process_computed_transfer.call",
+        "name": "process_computed_transfer.read_index",
         "value": 7394
       },
       {
@@ -9484,12 +9484,12 @@
       },
       {
         "type": "label",
-        "name": "resume_begin_copy_b3_and_reset_index",
+        "name": "validate_label_range",
         "value": 7404
       },
       {
         "type": "label",
-        "name": "resume_begin_copy_b3_and_reset_index.sub_h_a5",
+        "name": "validate_label_range.validate_label_nibble",
         "value": 7413
       },
       {
@@ -9554,12 +9554,12 @@
       },
       {
         "type": "label",
-        "name": "test_a1_high.st_b4",
+        "name": "test_a1_high.fetch_next_statement_byte",
         "value": 7574
       },
       {
         "type": "label",
-        "name": "test_a1_high.st",
+        "name": "test_a1_high.next_field",
         "value": 7580
       },
       {
@@ -9584,12 +9584,12 @@
       },
       {
         "type": "label",
-        "name": "prompts_math_previous_program_byte",
+        "name": "fetch_and_rewind_cursor",
         "value": 7607
       },
       {
         "type": "label",
-        "name": "prompts_math_previous_program_byte.add_bd",
+        "name": "fetch_and_rewind_cursor.save_page_and_retreat",
         "value": 7620
       },
       {
@@ -9599,7 +9599,7 @@
       },
       {
         "type": "label",
-        "name": "use_statement_default.add_a7",
+        "name": "use_statement_default.save_input_cursor",
         "value": 7638
       },
       {
@@ -9639,62 +9639,62 @@
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test",
+        "name": "emit_packed_decimal",
         "value": 7680
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.st_saved_editor_a1",
+        "name": "emit_packed_decimal.suppress_leading_zero",
         "value": 7691
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.sub_h_a2",
+        "name": "emit_packed_decimal.check_thousands",
         "value": 7693
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add_h_a2",
+        "name": "emit_packed_decimal.emit_thousands",
         "value": 7699
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add_saved_editor_a1",
+        "name": "emit_packed_decimal.check_zero_thousands",
         "value": 7704
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.sub_l_a2",
+        "name": "emit_packed_decimal.check_hundreds",
         "value": 7709
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add_l_a2",
+        "name": "emit_packed_decimal.emit_hundreds",
         "value": 7715
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.test_leading_digit",
+        "name": "emit_packed_decimal.check_zero_hundreds",
         "value": 7720
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.sub_h_a0",
+        "name": "emit_packed_decimal.check_tens",
         "value": 7725
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add_h_a0",
+        "name": "emit_packed_decimal.emit_tens",
         "value": 7728
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add",
+        "name": "emit_packed_decimal.check_zero_tens",
         "value": 7733
       },
       {
         "type": "label",
-        "name": "begin_leading_digit_test.add_l_a0",
+        "name": "emit_packed_decimal.emit_units",
         "value": 7738
       },
       {
@@ -9714,12 +9714,12 @@
       },
       {
         "type": "label",
-        "name": "test_via_a0_w1.addk_1",
+        "name": "test_via_a0_w1.include_carry",
         "value": 7811
       },
       {
         "type": "label",
-        "name": "test_via_a0_w1.addi_99",
+        "name": "test_via_a0_w1.complement_pair",
         "value": 7812
       },
       {
@@ -9774,7 +9774,7 @@
       },
       {
         "type": "label",
-        "name": "display_adc_add_be",
+        "name": "bias_display_operand",
         "value": 7901
       },
       {
@@ -9809,17 +9809,17 @@
       },
       {
         "type": "label",
-        "name": "test_digit_mode_three.addi_64",
+        "name": "test_digit_mode_three.include_hundred",
         "value": 7953
       },
       {
         "type": "label",
-        "name": "test_digit_mode_three.add_a1",
+        "name": "test_digit_mode_three.commit_byte",
         "value": 7955
       },
       {
         "type": "label",
-        "name": "receive_device_byte.addk_4",
+        "name": "receive_device_byte.read_device_status",
         "value": 8030
       },
       {
@@ -9834,17 +9834,17 @@
       },
       {
         "type": "label",
-        "name": "begin_previous_program_byte",
+        "name": "save_input_context",
         "value": 8093
       },
       {
         "type": "label",
-        "name": "begin_previous_program_byte.addi_ee",
+        "name": "save_input_context.prepare_input_buffer",
         "value": 8112
       },
       {
         "type": "label",
-        "name": "begin_previous_program_byte.add_b2",
+        "name": "save_input_context.save_input_position",
         "value": 8116
       },
       {
@@ -9889,7 +9889,7 @@
       },
       {
         "type": "label",
-        "name": "save_and_compare_destination.call",
+        "name": "save_and_compare_destination.retreat",
         "value": 8205
       },
       {
@@ -9904,12 +9904,12 @@
       },
       {
         "type": "label",
-        "name": "copy_a7_low_to_saved_start.sub_b4",
+        "name": "copy_a7_low_to_saved_start.compare_format",
         "value": 8234
       },
       {
         "type": "label",
-        "name": "copy_a7_low_to_saved_start.st_b5",
+        "name": "copy_a7_low_to_saved_start.save_format",
         "value": 8246
       },
       {
@@ -9919,12 +9919,12 @@
       },
       {
         "type": "label",
-        "name": "load_operand_cursor.addi_c0",
+        "name": "load_operand_cursor.set_operand_descriptor",
         "value": 8378
       },
       {
         "type": "label",
-        "name": "save_a0_then_addi_0e",
+        "name": "initialize_grammar_page",
         "value": 8448
       },
       {
@@ -9934,17 +9934,17 @@
       },
       {
         "type": "label",
-        "name": "statements_add_b1",
+        "name": "check_cursor_wrap",
         "value": 8508
       },
       {
         "type": "label",
-        "name": "statements_add_b1.add_a0",
+        "name": "check_cursor_wrap.retreat_copy_source",
         "value": 8586
       },
       {
         "type": "label",
-        "name": "statements_add_b1.add_b0",
+        "name": "check_cursor_wrap.read_source_byte",
         "value": 8592
       },
       {
@@ -9959,12 +9959,12 @@
       },
       {
         "type": "label",
-        "name": "statements_store_a0.add_b5",
+        "name": "statements_store_a0.save_grammar_page",
         "value": 8727
       },
       {
         "type": "label",
-        "name": "statements_store_a0.addi_12",
+        "name": "statements_store_a0.write_transfer_header",
         "value": 8746
       },
       {
@@ -9994,22 +9994,22 @@
       },
       {
         "type": "label",
-        "name": "begin_read_workspace_byte_into_b3",
+        "name": "decode_workspace_field",
         "value": 8985
       },
       {
         "type": "label",
-        "name": "begin_read_workspace_byte_into_b3.add_l_a5",
+        "name": "decode_workspace_field.write_low_nibble",
         "value": 9020
       },
       {
         "type": "label",
-        "name": "begin_read_workspace_byte_into_b3.sub_h_a2",
+        "name": "decode_workspace_field.check_high_nibble",
         "value": 9023
       },
       {
         "type": "label",
-        "name": "repeat_sub_l_a2",
+        "name": "check_binary_low_nibble",
         "value": 9094
       },
       {
@@ -10019,22 +10019,22 @@
       },
       {
         "type": "label",
-        "name": "add_l_a1",
+        "name": "write_binary_high_nibble",
         "value": 9104
       },
       {
         "type": "label",
-        "name": "addi_40",
+        "name": "mark_binary_group",
         "value": 9108
       },
       {
         "type": "label",
-        "name": "sub_a1",
+        "name": "check_binary_value",
         "value": 9113
       },
       {
         "type": "label",
-        "name": "read_binary_pair.sub_h_a2",
+        "name": "read_binary_pair.check_binary_prefix",
         "value": 9145
       },
       {
@@ -10089,7 +10089,7 @@
       },
       {
         "type": "label",
-        "name": "grammar_subtract_1.st_b3",
+        "name": "grammar_subtract_1.save_grammar_displacement",
         "value": 10479
       },
       {
@@ -10104,7 +10104,7 @@
       },
       {
         "type": "label",
-        "name": "fetch_program_pair.add_b5",
+        "name": "fetch_program_pair.advance_field",
         "value": 10737
       },
       {
@@ -10309,7 +10309,7 @@
       },
       {
         "type": "label",
-        "name": "grammar_add_a1",
+        "name": "select_indexed_token",
         "value": 11151
       },
       {
@@ -10359,12 +10359,12 @@
       },
       {
         "type": "label",
-        "name": "grammar_add_b1",
+        "name": "check_translation_cursor",
         "value": 11181
       },
       {
         "type": "label",
-        "name": "grammar_add_bf",
+        "name": "route_argument_class",
         "value": 11184
       },
       {
@@ -10479,7 +10479,7 @@
       },
       {
         "type": "label",
-        "name": "resume_st_b5",
+        "name": "write_translation_byte",
         "value": 11301
       },
       {
@@ -10489,7 +10489,7 @@
       },
       {
         "type": "label",
-        "name": "load_be_into_b7.add_bd",
+        "name": "load_be_into_b7.adjust_operand_page",
         "value": 11320
       },
       {
@@ -10619,27 +10619,27 @@
       },
       {
         "type": "label",
-        "name": "save_b4_then_sub_b4",
+        "name": "check_saved_offset",
         "value": 11524
       },
       {
         "type": "label",
-        "name": "save_b4_then_sub_b4.next_field",
+        "name": "check_saved_offset.next_field",
         "value": 11525
       },
       {
         "type": "label",
-        "name": "save_b4_then_sub_b4.advance_field",
+        "name": "check_saved_offset.advance_field",
         "value": 11538
       },
       {
         "type": "label",
-        "name": "save_b4_then_sub_b4.count_fields",
+        "name": "check_saved_offset.count_fields",
         "value": 11541
       },
       {
         "type": "label",
-        "name": "save_b4_then_sub_b4.done",
+        "name": "check_saved_offset.done",
         "value": 11545
       },
       {
@@ -10694,12 +10694,12 @@
       },
       {
         "type": "label",
-        "name": "translation_add_operator_flag",
+        "name": "check_operator_format",
         "value": 11606
       },
       {
         "type": "label",
-        "name": "translation_add_operator_flag.addk_1",
+        "name": "check_operator_format.assemble_format_byte",
         "value": 11614
       },
       {
@@ -10874,7 +10874,7 @@
       },
       {
         "type": "label",
-        "name": "add_l_a3",
+        "name": "check_grammar_wrap",
         "value": 12058
       },
       {
@@ -10929,17 +10929,17 @@
       },
       {
         "type": "label",
-        "name": "grammar_add_16_then_add_a1",
+        "name": "emit_code_and_check_boundary",
         "value": 12179
       },
       {
         "type": "label",
-        "name": "grammar_add_16_then_add_a1.pad_next_column",
+        "name": "emit_code_and_check_boundary.pad_next_column",
         "value": 12181
       },
       {
         "type": "label",
-        "name": "grammar_add_16_then_add_a1.done",
+        "name": "emit_code_and_check_boundary.done",
         "value": 12189
       },
       {
@@ -11034,7 +11034,7 @@
       },
       {
         "type": "label",
-        "name": "resume_sub_l_a2",
+        "name": "adjust_device_selector",
         "value": 12368
       },
       {
@@ -11049,12 +11049,12 @@
       },
       {
         "type": "label",
-        "name": "resume_sub_a2",
+        "name": "compare_buffer_start",
         "value": 12417
       },
       {
         "type": "label",
-        "name": "resume_sub_a2.sub_b3",
+        "name": "compare_buffer_start.compare_limit",
         "value": 12422
       },
       {
@@ -11069,22 +11069,22 @@
       },
       {
         "type": "label",
-        "name": "store_b5_and_clear_b5.st_b5",
+        "name": "store_b5_and_clear_b5.save_buffer_index",
         "value": 12448
       },
       {
         "type": "label",
-        "name": "store_b5_and_clear_b5.st",
+        "name": "store_b5_and_clear_b5.save_index",
         "value": 12459
       },
       {
         "type": "label",
-        "name": "store_b5_and_clear_b5.subk_1",
+        "name": "store_b5_and_clear_b5.retry_previous_index",
         "value": 12466
       },
       {
         "type": "label",
-        "name": "store_b5_and_clear_b5.addi_07",
+        "name": "store_b5_and_clear_b5.bias_index",
         "value": 12470
       },
       {
@@ -11114,12 +11114,12 @@
       },
       {
         "type": "label",
-        "name": "store_buffer_byte.st_l_a1",
+        "name": "store_buffer_byte.save_flag",
         "value": 12524
       },
       {
         "type": "label",
-        "name": "store_buffer_byte.add_a2",
+        "name": "store_buffer_byte.retreat_buffer",
         "value": 12525
       },
       {
@@ -11224,7 +11224,7 @@
       },
       {
         "type": "label",
-        "name": "resume_st_l_a0",
+        "name": "initialize_tape_digits",
         "value": 12884
       },
       {
@@ -11389,7 +11389,7 @@
       },
       {
         "type": "label",
-        "name": "test_a5_low_against_0c.call",
+        "name": "test_a5_low_against_0c.loop",
         "value": 13367
       },
       {
@@ -11414,7 +11414,7 @@
       },
       {
         "type": "label",
-        "name": "fetch_low_nibble.call",
+        "name": "fetch_low_nibble.fetch_byte",
         "value": 13407
       },
       {
@@ -11424,7 +11424,7 @@
       },
       {
         "type": "label",
-        "name": "fetch_low_nibble.sub_a0",
+        "name": "fetch_low_nibble.retreat_and_pad",
         "value": 13427
       },
       {
@@ -11474,7 +11474,7 @@
       },
       {
         "type": "label",
-        "name": "decode_format_index.call",
+        "name": "decode_format_index.pad_field",
         "value": 13540
       },
       {
@@ -11549,7 +11549,7 @@
       },
       {
         "type": "label",
-        "name": "call",
+        "name": "fetch_previous_format_byte",
         "value": 13698
       },
       {
@@ -11569,27 +11569,27 @@
       },
       {
         "type": "label",
-        "name": "store_format_field.addk_1",
+        "name": "store_format_field.save_field_count",
         "value": 13725
       },
       {
         "type": "label",
-        "name": "store_format_field.sub_bf",
+        "name": "store_format_field.check_field_count",
         "value": 13731
       },
       {
         "type": "label",
-        "name": "store_format_field.sub_a4",
+        "name": "store_format_field.check_field_width",
         "value": 13744
       },
       {
         "type": "label",
-        "name": "store_format_field.subk_1",
+        "name": "store_format_field.reduce_field_width",
         "value": 13756
       },
       {
         "type": "label",
-        "name": "store_format_field.add_a4",
+        "name": "store_format_field.compare_width",
         "value": 13759
       },
       {
@@ -11614,12 +11614,12 @@
       },
       {
         "type": "label",
-        "name": "store_format_field.sub_b4",
+        "name": "store_format_field.check_remaining_width",
         "value": 13784
       },
       {
         "type": "label",
-        "name": "store_format_field.add_b4",
+        "name": "store_format_field.adjust_field_bound",
         "value": 13800
       },
       {
@@ -11629,12 +11629,12 @@
       },
       {
         "type": "label",
-        "name": "store_format_field.sub",
+        "name": "store_format_field.check_width",
         "value": 13814
       },
       {
         "type": "label",
-        "name": "store_format_field.add_b2",
+        "name": "store_format_field.combine_widths",
         "value": 13817
       },
       {
@@ -11659,12 +11659,12 @@
       },
       {
         "type": "label",
-        "name": "add_bd",
+        "name": "save_media_page",
         "value": 13874
       },
       {
         "type": "label",
-        "name": "add_bd.call",
+        "name": "save_media_page.read_setting",
         "value": 13888
       },
       {
@@ -11674,7 +11674,7 @@
       },
       {
         "type": "label",
-        "name": "write_tape_variables.addk_3",
+        "name": "write_tape_variables.set_media_type",
         "value": 13967
       },
       {
@@ -11734,7 +11734,7 @@
       },
       {
         "type": "label",
-        "name": "scan_to_record_separator.call",
+        "name": "scan_to_record_separator.read_cursor",
         "value": 14155
       },
       {
@@ -11769,7 +11769,7 @@
       },
       {
         "type": "label",
-        "name": "read_tape_array.add_a5",
+        "name": "read_tape_array.compare_array_count",
         "value": 14248
       },
       {
@@ -11794,12 +11794,12 @@
       },
       {
         "type": "label",
-        "name": "store_adjusted_a2_in_a7.addk_1",
+        "name": "store_adjusted_a2_in_a7.carry_page",
         "value": 14311
       },
       {
         "type": "label",
-        "name": "store_adjusted_a2_in_a7.add_b3",
+        "name": "store_adjusted_a2_in_a7.select_page",
         "value": 14312
       },
       {
@@ -11859,12 +11859,12 @@
       },
       {
         "type": "label",
-        "name": "compare_operator_flag_with_1.st_bf",
+        "name": "compare_operator_flag_with_1.save_comparison",
         "value": 14434
       },
       {
         "type": "label",
-        "name": "operators_add_1",
+        "name": "bias_operator_selector",
         "value": 14436
       },
       {
@@ -11904,7 +11904,7 @@
       },
       {
         "type": "label",
-        "name": "resume_add_a0",
+        "name": "restore_operator_cursor",
         "value": 14529
       },
       {
@@ -11959,17 +11959,17 @@
       },
       {
         "type": "label",
-        "name": "save_b4_then_add_b4",
+        "name": "classify_hex_digit",
         "value": 14893
       },
       {
         "type": "label",
-        "name": "save_b4_then_add_b4.emit_digit",
+        "name": "classify_hex_digit.emit_digit",
         "value": 14899
       },
       {
         "type": "label",
-        "name": "save_b4_then_add_b4.adjust_hex_letter",
+        "name": "classify_hex_digit.adjust_hex_letter",
         "value": 14905
       },
       {
@@ -11999,7 +11999,7 @@
       },
       {
         "type": "label",
-        "name": "mask_pending_lines_with_01.addi_06",
+        "name": "mask_pending_lines_with_01.set_long_mode",
         "value": 14989
       },
       {
@@ -12014,7 +12014,7 @@
       },
       {
         "type": "label",
-        "name": "add_b2_then_andi_7f",
+        "name": "clear_math_sign",
         "value": 15070
       },
       {
@@ -12044,12 +12044,12 @@
       },
       {
         "type": "label",
-        "name": "lookup_digit_control.addi_19",
+        "name": "lookup_digit_control.set_digit_bounds",
         "value": 15159
       },
       {
         "type": "label",
-        "name": "lookup_digit_control.add_a6",
+        "name": "lookup_digit_control.save_position_page",
         "value": 15165
       },
       {
@@ -12059,7 +12059,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_add_1",
+        "name": "advance_math_mode",
         "value": 15210
       },
       {
@@ -12124,7 +12124,7 @@
       },
       {
         "type": "label",
-        "name": "resume_ori_09",
+        "name": "bias_math_position",
         "value": 15290
       },
       {
@@ -12139,7 +12139,7 @@
       },
       {
         "type": "label",
-        "name": "subtract_b1_from_07.addk_1",
+        "name": "subtract_b1_from_07.carry_math_page",
         "value": 15305
       },
       {
@@ -12249,7 +12249,7 @@
       },
       {
         "type": "label",
-        "name": "addi_07",
+        "name": "set_digit_group_mode",
         "value": 15440
       },
       {
@@ -12274,7 +12274,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_st_b2",
+        "name": "save_and_check_operand",
         "value": 15533
       },
       {
@@ -12384,7 +12384,7 @@
       },
       {
         "type": "label",
-        "name": "store_adjusted_bc_in_a7.add_ba",
+        "name": "store_adjusted_bc_in_a7.select_cursor_page",
         "value": 15906
       },
       {
@@ -12399,7 +12399,7 @@
       },
       {
         "type": "label",
-        "name": "check_cursor_bounds.subk_1",
+        "name": "check_cursor_bounds.reduce_bound",
         "value": 15920
       },
       {
@@ -12419,7 +12419,7 @@
       },
       {
         "type": "label",
-        "name": "scientific_add_bb",
+        "name": "prepare_math_position",
         "value": 15946
       },
       {
@@ -12444,7 +12444,7 @@
       },
       {
         "type": "label",
-        "name": "prepare_math_magnitude.sub_b4",
+        "name": "prepare_math_magnitude.compare_index",
         "value": 16051
       },
       {
@@ -12459,7 +12459,7 @@
       },
       {
         "type": "label",
-        "name": "resume_st_be",
+        "name": "save_and_select_math_digit",
         "value": 16062
       },
       {
@@ -12479,7 +12479,7 @@
       },
       {
         "type": "label",
-        "name": "mask_be_with_80.add_be",
+        "name": "mask_be_with_80.mask_math_operand",
         "value": 16087
       },
       {
@@ -13140,8 +13140,8 @@
         "name": "report_poll_error",
         "type": "label",
         "value": 3850,
-        "confidence": "inferred",
-        "evidence": "inferred · A static path adds $15 before entering the diagnostic formatter."
+        "confidence": "observed",
+        "evidence": "observed · Add $15 to the incoming diagnostic bias. Editor commands reach this tail with different offsets."
       },
       {
         "name": "keyboard_poll",
@@ -14535,7 +14535,7 @@
       },
       {
         "type": "label",
-        "name": "lookup_digit_pair.addi_19",
+        "name": "lookup_digit_pair.set_digit_bounds",
         "value": 129
       },
       {
@@ -14602,6 +14602,11 @@
         "type": "label",
         "name": "math_selectors",
         "value": 259
+      },
+      {
+        "type": "label",
+        "name": "send_console_setup_sequence",
+        "value": 277
       },
       {
         "type": "label",
@@ -14675,7 +14680,7 @@
       },
       {
         "type": "label",
-        "name": "resume_ori_e8",
+        "name": "bias_decimal_cursor",
         "value": 593
       },
       {
@@ -14715,7 +14720,12 @@
       },
       {
         "type": "label",
-        "name": "runtime_set_bits_7e.addi_07",
+        "name": "mark_decimal_sign",
+        "value": 646
+      },
+      {
+        "type": "label",
+        "name": "mark_decimal_sign.set_group_mode",
         "value": 650
       },
       {
@@ -14785,27 +14795,27 @@
       },
       {
         "type": "label",
-        "name": "extract_sign_then_add_a0",
+        "name": "extract_and_check_sign",
         "value": 830
       },
       {
         "type": "label",
-        "name": "extract_sign_then_add_a0.compare_exponents",
+        "name": "extract_and_check_sign.compare_exponents",
         "value": 844
       },
       {
         "type": "label",
-        "name": "extract_sign_then_add_a0.check_sign",
+        "name": "extract_and_check_sign.check_sign",
         "value": 850
       },
       {
         "type": "label",
-        "name": "extract_sign_then_add_a0.begin_digit_clear",
+        "name": "extract_and_check_sign.begin_digit_clear",
         "value": 856
       },
       {
         "type": "label",
-        "name": "extract_sign_then_add_a0.compare_pair",
+        "name": "extract_and_check_sign.compare_pair",
         "value": 861
       },
       {
@@ -14915,8 +14925,23 @@
       },
       {
         "type": "label",
+        "name": "route_decimal_result",
+        "value": 1021
+      },
+      {
+        "type": "label",
         "name": "move_exponent_to_be",
         "value": 1053
+      },
+      {
+        "type": "label",
+        "name": "check_exponent_range",
+        "value": 1072
+      },
+      {
+        "type": "label",
+        "name": "strip_exponent_sign",
+        "value": 1082
       },
       {
         "type": "label",
@@ -14930,7 +14955,17 @@
       },
       {
         "type": "label",
-        "name": "decimal_add_b2_then_add_b2",
+        "name": "unobserved_range_exit",
+        "value": 1111
+      },
+      {
+        "type": "label",
+        "name": "mark_negative_exponent",
+        "value": 1114
+      },
+      {
+        "type": "label",
+        "name": "prepare_exponent_group",
         "value": 1119
       },
       {
@@ -14940,7 +14975,7 @@
       },
       {
         "type": "label",
-        "name": "prepare_and_test_exponent.st_be",
+        "name": "prepare_and_test_exponent.check_group_limit",
         "value": 1167
       },
       {
@@ -14950,12 +14985,17 @@
       },
       {
         "type": "label",
+        "name": "commit_exponent",
+        "value": 1181
+      },
+      {
+        "type": "label",
         "name": "mask_b2_with_80",
         "value": 1184
       },
       {
         "type": "label",
-        "name": "mask_b2_with_80.addi_88",
+        "name": "mask_b2_with_80.prepare_signed_copy",
         "value": 1201
       },
       {
@@ -14975,7 +15015,7 @@
       },
       {
         "type": "label",
-        "name": "isolate_sign_from_be.add_be",
+        "name": "isolate_sign_from_be.mask_group_index",
         "value": 1236
       },
       {
@@ -15007,6 +15047,11 @@
         "type": "label",
         "name": "isolate_sign_from_be_dispatch_page_02",
         "value": 1267
+      },
+      {
+        "type": "label",
+        "name": "unobserved_exponent_exit",
+        "value": 1270
       },
       {
         "type": "label",
@@ -15045,12 +15090,12 @@
       },
       {
         "type": "label",
-        "name": "test_counter_parity.add_b1",
+        "name": "test_counter_parity.advance_group_count",
         "value": 1463
       },
       {
         "type": "label",
-        "name": "test_counter_parity.addi_06",
+        "name": "test_counter_parity.set_long_mode",
         "value": 1474
       },
       {
@@ -15115,7 +15160,7 @@
       },
       {
         "type": "label",
-        "name": "resume_ori_40",
+        "name": "mark_exponent_and_dispatch",
         "value": 1654
       },
       {
@@ -15155,7 +15200,7 @@
       },
       {
         "type": "label",
-        "name": "decimal_sequence.subk_1",
+        "name": "decimal_sequence.reduce_digit_bias",
         "value": 1729
       },
       {
@@ -15290,6 +15335,11 @@
       },
       {
         "type": "label",
+        "name": "compare_arithmetic_limit",
+        "value": 1903
+      },
+      {
+        "type": "label",
         "name": "scale_group_index_by_eight",
         "value": 1910
       },
@@ -15385,6 +15435,11 @@
       },
       {
         "type": "label",
+        "name": "route_arithmetic_result",
+        "value": 2041
+      },
+      {
+        "type": "label",
         "name": "entry_0808",
         "value": 2056
       },
@@ -15415,6 +15470,11 @@
       },
       {
         "type": "label",
+        "name": "check_exponent_and_sign",
+        "value": 2145
+      },
+      {
+        "type": "label",
         "name": "add_80_into_b2",
         "value": 2154
       },
@@ -15425,13 +15485,23 @@
       },
       {
         "type": "label",
+        "name": "return_from_sign_check",
+        "value": 2162
+      },
+      {
+        "type": "label",
         "name": "clear_exponent_sign",
         "value": 2163
       },
       {
         "type": "label",
-        "name": "arithmetic_add_1",
+        "name": "bias_digit_mode",
         "value": 2168
+      },
+      {
+        "type": "label",
+        "name": "resume_digit_page",
+        "value": 2170
       },
       {
         "type": "label",
@@ -15455,6 +15525,11 @@
       },
       {
         "type": "label",
+        "name": "bias_digit_pointer",
+        "value": 2195
+      },
+      {
+        "type": "label",
         "name": "clear_and_test_divisor",
         "value": 2211
       },
@@ -15475,7 +15550,7 @@
       },
       {
         "type": "label",
-        "name": "resume_add_l_a3",
+        "name": "check_digit_mode",
         "value": 2256
       },
       {
@@ -15495,12 +15570,12 @@
       },
       {
         "type": "label",
-        "name": "compute_arithmetic_limit_minus_one.addi_58",
+        "name": "compute_arithmetic_limit_minus_one.retry_bias",
         "value": 2287
       },
       {
         "type": "label",
-        "name": "arithmetic_save_a2_then_add_a2",
+        "name": "clear_and_align_digit_group",
         "value": 2293
       },
       {
@@ -15510,7 +15585,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_add_low_a3.add_l_a2",
+        "name": "arithmetic_add_low_a3.check_digit_fill",
         "value": 2313
       },
       {
@@ -15520,7 +15595,7 @@
       },
       {
         "type": "label",
-        "name": "arithmetic_add_low_a3.add_l_a3",
+        "name": "arithmetic_add_low_a3.check_rounding_mode",
         "value": 2324
       },
       {
@@ -15550,12 +15625,12 @@
       },
       {
         "type": "label",
-        "name": "test_against_00.call",
+        "name": "test_against_00.unverified_call",
         "value": 2377
       },
       {
         "type": "label",
-        "name": "test_against_00.st_a3",
+        "name": "test_against_00.clear_low_and_round",
         "value": 2379
       },
       {
@@ -15610,7 +15685,7 @@
       },
       {
         "type": "label",
-        "name": "save_b0_and_reset_page.call",
+        "name": "save_b0_and_reset_page.round_digit",
         "value": 2450
       },
       {
@@ -15995,6 +16070,11 @@
       },
       {
         "type": "label",
+        "name": "fetch_across_banks",
+        "value": 3068
+      },
+      {
+        "type": "label",
         "name": "send_output_character.send_device_byte",
         "value": 3122
       },
@@ -16085,6 +16165,11 @@
       },
       {
         "type": "label",
+        "name": "check_console_mode_two",
+        "value": 3357
+      },
+      {
+        "type": "label",
         "name": "restore_crt_position.advance_to_row",
         "value": 3373
       },
@@ -16165,6 +16250,21 @@
       },
       {
         "type": "label",
+        "name": "report_console_code_32",
+        "value": 3847
+      },
+      {
+        "type": "label",
+        "name": "report_console_code_30",
+        "value": 3848
+      },
+      {
+        "type": "label",
+        "name": "report_console_code_27",
+        "value": 3849
+      },
+      {
+        "type": "label",
         "name": "resume_console_poll",
         "value": 3854
       },
@@ -16175,8 +16275,23 @@
       },
       {
         "type": "label",
+        "name": "select_console_token_16",
+        "value": 3867
+      },
+      {
+        "type": "label",
         "name": "report_poll_status",
         "value": 3868
+      },
+      {
+        "type": "label",
+        "name": "select_console_token_12",
+        "value": 3870
+      },
+      {
+        "type": "label",
+        "name": "select_console_token_10",
+        "value": 3871
       },
       {
         "type": "label",
@@ -16210,8 +16325,188 @@
       },
       {
         "type": "label",
+        "name": "select_next_console_token",
+        "value": 3964
+      },
+      {
+        "type": "label",
+        "name": "set_mode_and_reset_pointers",
+        "value": 3970
+      },
+      {
+        "type": "label",
+        "name": "select_console_token_pair",
+        "value": 3979
+      },
+      {
+        "type": "label",
         "name": "compare_state_and_copy_pointer",
         "value": 3982
+      },
+      {
+        "type": "label",
+        "name": "route_workspace_command",
+        "value": 3990
+      },
+      {
+        "type": "label",
+        "name": "require_second_state",
+        "value": 3993
+      },
+      {
+        "type": "label",
+        "name": "enter_execution_dispatch",
+        "value": 4010
+      },
+      {
+        "type": "label",
+        "name": "resume_execution_dispatch",
+        "value": 4013
+      },
+      {
+        "type": "label",
+        "name": "decode_numeric_mode",
+        "value": 4016
+      },
+      {
+        "type": "label",
+        "name": "enable_printer_echo",
+        "value": 4023
+      },
+      {
+        "type": "label",
+        "name": "set_echo_after_token",
+        "value": 4028
+      },
+      {
+        "type": "label",
+        "name": "check_state_for_command",
+        "value": 4035
+      },
+      {
+        "type": "label",
+        "name": "check_initial_console_state",
+        "value": 4060
+      },
+      {
+        "type": "label",
+        "name": "reject_initial_state",
+        "value": 4075
+      },
+      {
+        "type": "label",
+        "name": "restore_pointer_seventeen_to_fifteen",
+        "value": 4096
+      },
+      {
+        "type": "label",
+        "name": "unobserved_console_diagnostic",
+        "value": 4116
+      },
+      {
+        "type": "label",
+        "name": "report_editor_code_31",
+        "value": 4117
+      },
+      {
+        "type": "label",
+        "name": "report_editor_code_26",
+        "value": 4118
+      },
+      {
+        "type": "label",
+        "name": "report_editor_code_25",
+        "value": 4119
+      },
+      {
+        "type": "label",
+        "name": "report_editor_code_24",
+        "value": 4120
+      },
+      {
+        "type": "label",
+        "name": "report_editor_code_23",
+        "value": 4121
+      },
+      {
+        "type": "label",
+        "name": "resume_console_dispatch",
+        "value": 4125
+      },
+      {
+        "type": "label",
+        "name": "check_edit_state",
+        "value": 4128
+      },
+      {
+        "type": "label",
+        "name": "retreat_and_read_editor_byte",
+        "value": 4152
+      },
+      {
+        "type": "label",
+        "name": "compute_erasure_width",
+        "value": 4179
+      },
+      {
+        "type": "label",
+        "name": "unobserved_width_carry",
+        "value": 4188
+      },
+      {
+        "type": "label",
+        "name": "retreat_output_column",
+        "value": 4192
+      },
+      {
+        "type": "label",
+        "name": "erase_columns",
+        "value": 4199
+      },
+      {
+        "type": "label",
+        "name": "unobserved_position_adjustment",
+        "value": 4210
+      },
+      {
+        "type": "label",
+        "name": "finish_column_erasure",
+        "value": 4217
+      },
+      {
+        "type": "label",
+        "name": "retreat_before_edit",
+        "value": 4241
+      },
+      {
+        "type": "label",
+        "name": "copy_editor_pointers",
+        "value": 4244
+      },
+      {
+        "type": "label",
+        "name": "compare_edit_boundary",
+        "value": 4254
+      },
+      {
+        "type": "label",
+        "name": "retreat_after_edit",
+        "value": 4277
+      },
+      {
+        "type": "label",
+        "name": "commit_edit_flag",
+        "value": 4290
+      },
+      {
+        "type": "label",
+        "name": "decode_console_mode",
+        "value": 4294
+      },
+      {
+        "type": "label",
+        "name": "require_pointer_flag",
+        "value": 4307
       },
       {
         "type": "label",
@@ -16222,6 +16517,11 @@
         "type": "label",
         "name": "set_console_mode_three",
         "value": 4322
+      },
+      {
+        "type": "label",
+        "name": "check_third_editor_state",
+        "value": 4341
       },
       {
         "type": "label",
@@ -16350,6 +16650,11 @@
       },
       {
         "type": "label",
+        "name": "set_precision_and_scan",
+        "value": 4600
+      },
+      {
+        "type": "label",
         "name": "finish_numeric_input",
         "value": 4625
       },
@@ -16367,6 +16672,11 @@
         "type": "label",
         "name": "reject_number_terminator",
         "value": 4644
+      },
+      {
+        "type": "label",
+        "name": "report_number_scan_error",
+        "value": 4645
       },
       {
         "type": "label",
@@ -16495,7 +16805,7 @@
       },
       {
         "type": "label",
-        "name": "test_a3_w1.add_a0",
+        "name": "test_a3_w1.save_output_offsets",
         "value": 4893
       },
       {
@@ -16505,7 +16815,7 @@
       },
       {
         "type": "label",
-        "name": "read_translator_left.addi_e8",
+        "name": "read_translator_left.emit_biased_character",
         "value": 4910
       },
       {
@@ -16525,7 +16835,7 @@
       },
       {
         "type": "label",
-        "name": "add_a2",
+        "name": "repeat_currency_marker",
         "value": 4951
       },
       {
@@ -16540,7 +16850,7 @@
       },
       {
         "type": "label",
-        "name": "resume_compare_b2_with_40.sub_a5",
+        "name": "resume_compare_b2_with_40.check_leading_field",
         "value": 4968
       },
       {
@@ -16555,7 +16865,7 @@
       },
       {
         "type": "label",
-        "name": "resume_compare_b2_with_40.sub_a1",
+        "name": "resume_compare_b2_with_40.check_padding",
         "value": 4985
       },
       {
@@ -16575,7 +16885,7 @@
       },
       {
         "type": "label",
-        "name": "resume_compare_b2_with_40.sub",
+        "name": "resume_compare_b2_with_40.check_width",
         "value": 5028
       },
       {
@@ -16585,7 +16895,7 @@
       },
       {
         "type": "label",
-        "name": "resume_compare_b2_with_40.add_a5",
+        "name": "resume_compare_b2_with_40.check_precision_limit",
         "value": 5041
       },
       {
@@ -16605,7 +16915,7 @@
       },
       {
         "type": "label",
-        "name": "check_field_padding.sub_a0",
+        "name": "check_field_padding.check_field_limit",
         "value": 5073
       },
       {
@@ -16625,7 +16935,7 @@
       },
       {
         "type": "label",
-        "name": "resume_st_a7",
+        "name": "save_offset_and_round",
         "value": 5106
       },
       {
@@ -16670,12 +16980,12 @@
       },
       {
         "type": "label",
-        "name": "test_mode_index.sub_a1",
+        "name": "test_mode_index.check_exponent_width",
         "value": 5207
       },
       {
         "type": "label",
-        "name": "test_mode_index.sub_a0",
+        "name": "test_mode_index.check_exponent_limit",
         "value": 5215
       },
       {
@@ -16695,7 +17005,7 @@
       },
       {
         "type": "label",
-        "name": "test_mode_index.addi_10",
+        "name": "test_mode_index.reset_output_indices",
         "value": 5250
       },
       {
@@ -16710,12 +17020,12 @@
       },
       {
         "type": "label",
-        "name": "test_mode_index.st_ba",
+        "name": "test_mode_index.save_output_bound",
         "value": 5272
       },
       {
         "type": "label",
-        "name": "test_mode_index.st_a3",
+        "name": "test_mode_index.reset_digit_count",
         "value": 5279
       },
       {
@@ -16725,7 +17035,7 @@
       },
       {
         "type": "label",
-        "name": "test_mode_index.addk_1",
+        "name": "test_mode_index.include_extra_column",
         "value": 5289
       },
       {
@@ -16750,6 +17060,51 @@
       },
       {
         "type": "label",
+        "name": "check_input_control",
+        "value": 5376
+      },
+      {
+        "type": "label",
+        "name": "repeat_console_transfer",
+        "value": 5382
+      },
+      {
+        "type": "label",
+        "name": "finish_console_transfer",
+        "value": 5388
+      },
+      {
+        "type": "label",
+        "name": "read_console_reply",
+        "value": 5391
+      },
+      {
+        "type": "label",
+        "name": "return_zero_status",
+        "value": 5487
+      },
+      {
+        "type": "label",
+        "name": "save_input_and_read_status",
+        "value": 5490
+      },
+      {
+        "type": "label",
+        "name": "finish_status_read",
+        "value": 5553
+      },
+      {
+        "type": "label",
+        "name": "test_transfer_result",
+        "value": 5554
+      },
+      {
+        "type": "label",
+        "name": "compare_transfer_value",
+        "value": 5562
+      },
+      {
+        "type": "label",
         "name": "dispatch_interpreter_state",
         "value": 5616
       },
@@ -16770,8 +17125,48 @@
       },
       {
         "type": "label",
+        "name": "emit_newline_and_token",
+        "value": 5645
+      },
+      {
+        "type": "label",
+        "name": "read_and_check_console",
+        "value": 7990
+      },
+      {
+        "type": "label",
+        "name": "return_console_status",
+        "value": 8016
+      },
+      {
+        "type": "label",
+        "name": "read_device_fifteen",
+        "value": 8017
+      },
+      {
+        "type": "label",
+        "name": "return_device_reply",
+        "value": 8029
+      },
+      {
+        "type": "label",
+        "name": "exchange_console_parameter",
+        "value": 8030
+      },
+      {
+        "type": "label",
         "name": "copy_pointer_with_a4",
         "value": 8046
+      },
+      {
+        "type": "label",
+        "name": "prepare_pointer_pairs",
+        "value": 8066
+      },
+      {
+        "type": "label",
+        "name": "advance_before_execution",
+        "value": 8090
       },
       {
         "type": "label",
@@ -16790,7 +17185,37 @@
       },
       {
         "type": "label",
-        "name": "dispatch_output_status.done",
+        "name": "route_console_state",
+        "value": 8137
+      },
+      {
+        "type": "label",
+        "name": "read_console_channels",
+        "value": 8144
+      },
+      {
+        "type": "label",
+        "name": "advance_console_state",
+        "value": 8154
+      },
+      {
+        "type": "label",
+        "name": "check_console_reply",
+        "value": 8159
+      },
+      {
+        "type": "label",
+        "name": "count_console_transfers",
+        "value": 8171
+      },
+      {
+        "type": "label",
+        "name": "unobserved_console_reply",
+        "value": 8184
+      },
+      {
+        "type": "label",
+        "name": "unobserved_console_reply.done",
         "value": 8189
       },
       {
@@ -16865,7 +17290,7 @@
       },
       {
         "type": "label",
-        "name": "report_pointer_limit.call",
+        "name": "report_pointer_limit.reset_precision",
         "value": 8446
       },
       {
@@ -16935,6 +17360,16 @@
       },
       {
         "type": "label",
+        "name": "append_pair_seven",
+        "value": 8816
+      },
+      {
+        "type": "label",
+        "name": "write_through_pair_three",
+        "value": 8826
+      },
+      {
+        "type": "label",
         "name": "begin_emit_character_across_banks",
         "value": 8866
       },
@@ -16947,6 +17382,16 @@
         "type": "label",
         "name": "classify_workspace_byte.advance_pointer_one",
         "value": 8942
+      },
+      {
+        "type": "label",
+        "name": "check_before_state_change",
+        "value": 8946
+      },
+      {
+        "type": "label",
+        "name": "set_next_interpreter_state",
+        "value": 8954
       },
       {
         "type": "label",
@@ -16967,6 +17412,16 @@
         "type": "label",
         "name": "set_pair_to_a8_with_82",
         "value": 9052
+      },
+      {
+        "type": "label",
+        "name": "append_stack_pair",
+        "value": 9070
+      },
+      {
+        "type": "label",
+        "name": "select_workspace_mode",
+        "value": 9083
       },
       {
         "type": "label",
@@ -17170,7 +17625,7 @@
       },
       {
         "type": "label",
-        "name": "compare_pointer_two_and_fifteen.call",
+        "name": "compare_pointer_two_and_fifteen.poll",
         "value": 9635
       },
       {
@@ -17220,12 +17675,17 @@
       },
       {
         "type": "label",
+        "name": "save_pointer_flag",
+        "value": 9724
+      },
+      {
+        "type": "label",
         "name": "check_pointer_limit",
         "value": 9728
       },
       {
         "type": "label",
-        "name": "check_pointer_limit.addi_f2",
+        "name": "check_pointer_limit.compare_workspace_end",
         "value": 9744
       },
       {
@@ -17285,17 +17745,22 @@
       },
       {
         "type": "label",
-        "name": "check_workspace_space.dispatch_space_result",
+        "name": "report_workspace",
+        "value": 9894
+      },
+      {
+        "type": "label",
+        "name": "report_workspace.dispatch_space_result",
         "value": 9898
       },
       {
         "type": "label",
-        "name": "check_workspace_space.dispatch_to_page_25",
+        "name": "report_workspace.dispatch_to_page_25",
         "value": 9899
       },
       {
         "type": "label",
-        "name": "check_workspace_space.fetch_workspace_byte",
+        "name": "report_workspace.fetch_workspace_byte",
         "value": 9906
       },
       {
@@ -17305,7 +17770,7 @@
       },
       {
         "type": "label",
-        "name": "compare_pointer_9_high_with_00.call",
+        "name": "compare_pointer_9_high_with_00.retreat",
         "value": 9928
       },
       {
@@ -17335,17 +17800,47 @@
       },
       {
         "type": "label",
+        "name": "subtract_saved_stack_position",
+        "value": 9997
+      },
+      {
+        "type": "label",
+        "name": "subtract_stack_high_byte",
+        "value": 10012
+      },
+      {
+        "type": "label",
+        "name": "classify_workspace_character",
+        "value": 10032
+      },
+      {
+        "type": "label",
+        "name": "enable_switch_for_digit",
+        "value": 10045
+      },
+      {
+        "type": "label",
+        "name": "unobserved_digit_exit",
+        "value": 10055
+      },
+      {
+        "type": "label",
+        "name": "retreat_workspace_scan",
+        "value": 10060
+      },
+      {
+        "type": "label",
         "name": "test_state_one",
         "value": 10070
       },
       {
         "type": "label",
-        "name": "test_state_one.addi_e9",
+        "name": "test_state_one.copy_workspace_pair",
         "value": 10091
       },
       {
         "type": "label",
-        "name": "test_state_one.addi_21",
+        "name": "test_state_one.copy_scan_pointer",
         "value": 10101
       },
       {
@@ -17370,8 +17865,28 @@
       },
       {
         "type": "label",
-        "name": "test_state_one.addk_1",
+        "name": "strip_sign_and_check_quote",
+        "value": 10193
+      },
+      {
+        "type": "label",
+        "name": "strip_sign_and_check_quote.mark_workspace",
         "value": 10206
+      },
+      {
+        "type": "label",
+        "name": "rewind_before_execution",
+        "value": 10230
+      },
+      {
+        "type": "label",
+        "name": "route_execution_byte",
+        "value": 10235
+      },
+      {
+        "type": "label",
+        "name": "read_nibble_translation",
+        "value": 10288
       },
       {
         "type": "label",
@@ -17380,12 +17895,82 @@
       },
       {
         "type": "label",
+        "name": "initialize_pointer_ten",
+        "value": 10341
+      },
+      {
+        "type": "label",
+        "name": "unobserved_pointer_match",
+        "value": 10369
+      },
+      {
+        "type": "label",
+        "name": "skip_pair_before_translation",
+        "value": 10371
+      },
+      {
+        "type": "label",
+        "name": "route_workspace_scan",
+        "value": 10374
+      },
+      {
+        "type": "label",
+        "name": "fetch_indirect_workspace_field",
+        "value": 10377
+      },
+      {
+        "type": "label",
+        "name": "classify_field_character",
+        "value": 10383
+      },
+      {
+        "type": "label",
+        "name": "check_field_digit",
+        "value": 10393
+      },
+      {
+        "type": "label",
+        "name": "unobserved_field_exit",
+        "value": 10418
+      },
+      {
+        "type": "label",
+        "name": "check_field_upper_bound",
+        "value": 10426
+      },
+      {
+        "type": "label",
+        "name": "check_field_lower_bound",
+        "value": 10438
+      },
+      {
+        "type": "label",
+        "name": "adjust_field_by_stack",
+        "value": 10443
+      },
+      {
+        "type": "label",
+        "name": "translate_field_nibble",
+        "value": 10445
+      },
+      {
+        "type": "label",
         "name": "report_and_reset_precision",
         "value": 10457
       },
       {
         "type": "label",
-        "name": "report_and_reset_precision.call",
+        "name": "select_six_digit_precision",
+        "value": 10461
+      },
+      {
+        "type": "label",
+        "name": "select_twelve_digit_precision",
+        "value": 10467
+      },
+      {
+        "type": "label",
+        "name": "select_twelve_digit_precision.initialize_run",
         "value": 10471
       },
       {
@@ -17405,6 +17990,21 @@
       },
       {
         "type": "label",
+        "name": "output_workspace_character",
+        "value": 10577
+      },
+      {
+        "type": "label",
+        "name": "emit_and_resume_listing",
+        "value": 10578
+      },
+      {
+        "type": "label",
+        "name": "output_translated_nibble",
+        "value": 10586
+      },
+      {
+        "type": "label",
         "name": "load_08_into_b0",
         "value": 10606
       },
@@ -17412,6 +18012,16 @@
         "type": "label",
         "name": "load_08_into_b0.copy_next_byte",
         "value": 10610
+      },
+      {
+        "type": "label",
+        "name": "lookup_listing_character",
+        "value": 10621
+      },
+      {
+        "type": "label",
+        "name": "normalize_listing_quote",
+        "value": 10643
       },
       {
         "type": "label",
@@ -17455,7 +18065,7 @@
       },
       {
         "type": "label",
-        "name": "select_add_a4",
+        "name": "bias_execution_selector",
         "value": 10697
       },
       {
@@ -17545,12 +18155,12 @@
       },
       {
         "type": "label",
-        "name": "execution_add_be",
+        "name": "tag_pair_for_write",
         "value": 10830
       },
       {
         "type": "label",
-        "name": "repeat_st_b0",
+        "name": "write_to_pair_eight",
         "value": 10833
       },
       {
@@ -17605,7 +18215,7 @@
       },
       {
         "type": "label",
-        "name": "execution_load_bf_from_pointer_four.call",
+        "name": "execution_load_bf_from_pointer_four.advance",
         "value": 10925
       },
       {
@@ -17645,7 +18255,7 @@
       },
       {
         "type": "label",
-        "name": "execution_pop_pointer_four.call",
+        "name": "execution_pop_pointer_four.combine_flags",
         "value": 10990
       },
       {
@@ -17770,7 +18380,7 @@
       },
       {
         "type": "label",
-        "name": "store_b3_and_clear_b5.add_b5",
+        "name": "store_b3_and_clear_b5.lookup_digit_limit",
         "value": 11167
       },
       {
@@ -17830,6 +18440,11 @@
       },
       {
         "type": "label",
+        "name": "prepare_workspace_push",
+        "value": 11299
+      },
+      {
+        "type": "label",
         "name": "prepare_selector_8a",
         "value": 11300
       },
@@ -17850,6 +18465,11 @@
       },
       {
         "type": "label",
+        "name": "append_tagged_expression",
+        "value": 11329
+      },
+      {
+        "type": "label",
         "name": "restore_stacked_code",
         "value": 11339
       },
@@ -17865,7 +18485,7 @@
       },
       {
         "type": "label",
-        "name": "resume_addi_a2",
+        "name": "append_expression_marker",
         "value": 11362
       },
       {
@@ -17880,7 +18500,7 @@
       },
       {
         "type": "label",
-        "name": "increment_unless_wrapped.call",
+        "name": "increment_unless_wrapped.report",
         "value": 11390
       },
       {
@@ -17917,6 +18537,16 @@
         "type": "label",
         "name": "copy_pointer_with_95",
         "value": 11438
+      },
+      {
+        "type": "label",
+        "name": "store_decoded_dimension",
+        "value": 11454
+      },
+      {
+        "type": "label",
+        "name": "prepare_dimension_scan",
+        "value": 11462
       },
       {
         "type": "label",
@@ -17975,13 +18605,63 @@
       },
       {
         "type": "label",
+        "name": "append_expression_header",
+        "value": 11540
+      },
+      {
+        "type": "label",
         "name": "execution_repeat_dispatch_page_23",
         "value": 11548
       },
       {
         "type": "label",
+        "name": "check_pair_four_for_zero",
+        "value": 11551
+      },
+      {
+        "type": "label",
+        "name": "fetch_before_saving_pairs",
+        "value": 11561
+      },
+      {
+        "type": "label",
+        "name": "save_pointer_pairs",
+        "value": 11563
+      },
+      {
+        "type": "label",
+        "name": "copy_execution_pointer",
+        "value": 11575
+      },
+      {
+        "type": "label",
+        "name": "restore_and_compare_pointer",
+        "value": 11581
+      },
+      {
+        "type": "label",
+        "name": "restore_pointer_four",
+        "value": 11594
+      },
+      {
+        "type": "label",
+        "name": "increment_execution_count",
+        "value": 11598
+      },
+      {
+        "type": "label",
+        "name": "decrement_execution_count",
+        "value": 11603
+      },
+      {
+        "type": "label",
         "name": "compare_selector_count_with_1",
         "value": 11608
+      },
+      {
+        "type": "label",
+        "name": "advance_field_pointer",
+        "value": 11626
       },
       {
         "type": "label",
@@ -18005,13 +18685,53 @@
       },
       {
         "type": "label",
+        "name": "prepare_backward_scan",
+        "value": 11668
+      },
+      {
+        "type": "label",
+        "name": "retreat_until_match",
+        "value": 11676
+      },
+      {
+        "type": "label",
+        "name": "unobserved_scan_exit",
+        "value": 11690
+      },
+      {
+        "type": "label",
+        "name": "check_execution_tag",
+        "value": 11704
+      },
+      {
+        "type": "label",
+        "name": "reset_execution_pointer",
+        "value": 11722
+      },
+      {
+        "type": "label",
+        "name": "check_fourth_execution_mode",
+        "value": 11726
+      },
+      {
+        "type": "label",
         "name": "compare_expression_bit_five_with_00",
         "value": 11746
       },
       {
         "type": "label",
+        "name": "mark_execution_control",
+        "value": 11758
+      },
+      {
+        "type": "label",
         "name": "append_byte_with_current_byte",
         "value": 11766
+      },
+      {
+        "type": "label",
+        "name": "append_tagged_pair",
+        "value": 11768
       },
       {
         "type": "label",
@@ -18085,7 +18805,7 @@
       },
       {
         "type": "label",
-        "name": "execution_addk_1",
+        "name": "enable_workspace_routing",
         "value": 12025
       },
       {
@@ -18100,12 +18820,12 @@
       },
       {
         "type": "label",
-        "name": "addi_98",
+        "name": "compare_execution_pointers",
         "value": 12052
       },
       {
         "type": "label",
-        "name": "addi_98.addi_e8",
+        "name": "compare_execution_pointers.copy_upper_pair",
         "value": 12062
       },
       {
@@ -18117,6 +18837,11 @@
         "type": "label",
         "name": "begin_add_low_digit_with_43",
         "value": 12094
+      },
+      {
+        "type": "label",
+        "name": "increment_current_byte",
+        "value": 12100
       },
       {
         "type": "label",
@@ -18145,17 +18870,17 @@
       },
       {
         "type": "label",
-        "name": "sub_ba",
+        "name": "compare_execution_limit",
         "value": 12143
       },
       {
         "type": "label",
-        "name": "call",
+        "name": "check_append_control",
         "value": 12150
       },
       {
         "type": "label",
-        "name": "execution_repeat_addk_1",
+        "name": "bias_append_selector",
         "value": 12161
       },
       {
@@ -18165,7 +18890,7 @@
       },
       {
         "type": "label",
-        "name": "check_append_count.addi_a2",
+        "name": "check_append_count.write_marker",
         "value": 12172
       },
       {
@@ -18180,7 +18905,7 @@
       },
       {
         "type": "label",
-        "name": "test_b8_before_control_flag.call",
+        "name": "test_b8_before_control_flag.check_control",
         "value": 12202
       },
       {
@@ -18215,13 +18940,43 @@
       },
       {
         "type": "label",
-        "name": "execution_add_2",
+        "name": "multiply_long_pair",
         "value": 12282
+      },
+      {
+        "type": "label",
+        "name": "bias_control_by_three_quarters",
+        "value": 12290
+      },
+      {
+        "type": "label",
+        "name": "bias_control_by_half",
+        "value": 12292
+      },
+      {
+        "type": "label",
+        "name": "bias_control_by_quarter",
+        "value": 12294
+      },
+      {
+        "type": "label",
+        "name": "commit_execution_control",
+        "value": 12296
       },
       {
         "type": "label",
         "name": "compare_bb_with_1_and_dispatch",
         "value": 12300
+      },
+      {
+        "type": "label",
+        "name": "include_execution_count",
+        "value": 12305
+      },
+      {
+        "type": "label",
+        "name": "check_saved_pair",
+        "value": 12309
       },
       {
         "type": "label",
@@ -18275,7 +19030,7 @@
       },
       {
         "type": "label",
-        "name": "compare_bb_with_1.add_b8",
+        "name": "compare_bb_with_1.combine_mode_and_tag",
         "value": 12455
       },
       {
@@ -18305,6 +19060,11 @@
       },
       {
         "type": "label",
+        "name": "check_saved_console_mode",
+        "value": 12572
+      },
+      {
+        "type": "label",
         "name": "store_control_flags_and_clear_bb",
         "value": 12578
       },
@@ -18325,7 +19085,7 @@
       },
       {
         "type": "label",
-        "name": "repeat_addk_2",
+        "name": "bias_selector_diagnostic",
         "value": 12585
       },
       {
@@ -18350,8 +19110,58 @@
       },
       {
         "type": "label",
-        "name": "addk_1",
+        "name": "report_selector_code_60",
+        "value": 12590
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_57",
         "value": 12591
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_56",
+        "value": 12592
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_55",
+        "value": 12593
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_54",
+        "value": 12594
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_53",
+        "value": 12595
+      },
+      {
+        "type": "label",
+        "name": "report_selector_code_52",
+        "value": 12596
+      },
+      {
+        "type": "label",
+        "name": "check_selector_wrap",
+        "value": 12608
+      },
+      {
+        "type": "label",
+        "name": "check_selector_count",
+        "value": 12614
+      },
+      {
+        "type": "label",
+        "name": "strip_selector_tag",
+        "value": 12624
+      },
+      {
+        "type": "label",
+        "name": "clear_control_class",
+        "value": 12633
       },
       {
         "type": "label",
@@ -18365,6 +19175,16 @@
       },
       {
         "type": "label",
+        "name": "require_selector_seven",
+        "value": 12649
+      },
+      {
+        "type": "label",
+        "name": "repeat_selector_check",
+        "value": 12657
+      },
+      {
+        "type": "label",
         "name": "test_b8_before_bias",
         "value": 12667
       },
@@ -18375,7 +19195,12 @@
       },
       {
         "type": "label",
-        "name": "test_b8_before_bias.pop_pair_with_68",
+        "name": "mark_selector_sign",
+        "value": 12686
+      },
+      {
+        "type": "label",
+        "name": "mark_selector_sign.pop_pair_with_68",
         "value": 12690
       },
       {
@@ -18385,18 +19210,48 @@
       },
       {
         "type": "label",
-        "name": "compare_expression_bit_five_with_1.sub_b8",
+        "name": "compare_expression_bit_five_with_1.check_count",
         "value": 12711
       },
       {
         "type": "label",
-        "name": "compare_expression_bit_five_with_1.check_mode",
+        "name": "validate_selector_pair",
+        "value": 12720
+      },
+      {
+        "type": "label",
+        "name": "validate_selector_pair.check_mode",
         "value": 12733
+      },
+      {
+        "type": "label",
+        "name": "check_tag_before_write",
+        "value": 12740
+      },
+      {
+        "type": "label",
+        "name": "count_selector",
+        "value": 12750
+      },
+      {
+        "type": "label",
+        "name": "combine_selector_fields",
+        "value": 12766
       },
       {
         "type": "label",
         "name": "write_pointer_four_with_expression_bit_four",
         "value": 12772
+      },
+      {
+        "type": "label",
+        "name": "commit_pointer_four",
+        "value": 12774
+      },
+      {
+        "type": "label",
+        "name": "dispatch_by_control_bit",
+        "value": 12778
       },
       {
         "type": "label",
@@ -18430,12 +19285,12 @@
       },
       {
         "type": "label",
-        "name": "begin_expression_scan.addi_74",
+        "name": "begin_expression_scan.copy_scan_pair",
         "value": 12835
       },
       {
         "type": "label",
-        "name": "begin_expression_scan.addk_1",
+        "name": "begin_expression_scan.advance_scan_index",
         "value": 12859
       },
       {
@@ -18445,7 +19300,7 @@
       },
       {
         "type": "label",
-        "name": "store_expression_flag_b.call",
+        "name": "store_expression_flag_b.check_mode",
         "value": 12885
       },
       {
@@ -18470,17 +19325,17 @@
       },
       {
         "type": "label",
-        "name": "begin_expressions_add_10",
+        "name": "check_arithmetic_exponent",
         "value": 12943
       },
       {
         "type": "label",
-        "name": "begin_expressions_add_10.addk_1",
+        "name": "check_arithmetic_exponent.set_flags",
         "value": 12956
       },
       {
         "type": "label",
-        "name": "begin_expressions_add_10.save_flags",
+        "name": "check_arithmetic_exponent.save_flags",
         "value": 12957
       },
       {
@@ -18500,7 +19355,7 @@
       },
       {
         "type": "label",
-        "name": "read_expression_mode.call",
+        "name": "read_expression_mode.skip_pair",
         "value": 12986
       },
       {
@@ -18515,12 +19370,12 @@
       },
       {
         "type": "label",
-        "name": "expressions_test_control_bit_five.subk_3",
+        "name": "expressions_test_control_bit_five.adjust_code",
         "value": 13019
       },
       {
         "type": "label",
-        "name": "expressions_test_control_bit_five.call",
+        "name": "expressions_test_control_bit_five.unpack",
         "value": 13022
       },
       {
@@ -18645,7 +19500,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_add_7e",
+        "name": "test_dimension_zero",
         "value": 13257
       },
       {
@@ -18670,7 +19525,7 @@
       },
       {
         "type": "label",
-        "name": "compare_expression_bit_four_with_1.subk_1",
+        "name": "compare_expression_bit_four_with_1.reduce_code",
         "value": 13300
       },
       {
@@ -18717,6 +19572,21 @@
         "type": "label",
         "name": "initialize_expression_limit",
         "value": 13414
+      },
+      {
+        "type": "label",
+        "name": "prepare_expression_input",
+        "value": 13424
+      },
+      {
+        "type": "label",
+        "name": "read_expression_device",
+        "value": 13426
+      },
+      {
+        "type": "label",
+        "name": "reset_output_fields",
+        "value": 13457
       },
       {
         "type": "label",
@@ -18820,18 +19690,33 @@
       },
       {
         "type": "label",
+        "name": "check_operand_delimiter",
+        "value": 13612
+      },
+      {
+        "type": "label",
+        "name": "append_numeric_operand",
+        "value": 13626
+      },
+      {
+        "type": "label",
         "name": "push_pair_with_6d",
         "value": 13644
       },
       {
         "type": "label",
-        "name": "expressions_addk_1",
+        "name": "report_operand_error",
         "value": 13650
       },
       {
         "type": "label",
         "name": "save_b0_then_addk_1_with_32",
         "value": 13651
+      },
+      {
+        "type": "label",
+        "name": "save_operand_context",
+        "value": 13658
       },
       {
         "type": "label",
@@ -18880,7 +19765,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_add_28",
+        "name": "push_expression_marker",
         "value": 13726
       },
       {
@@ -18935,6 +19820,11 @@
       },
       {
         "type": "label",
+        "name": "save_expression_mode",
+        "value": 13855
+      },
+      {
+        "type": "label",
         "name": "copy_workspace_pointers",
         "value": 13884
       },
@@ -18965,8 +19855,23 @@
       },
       {
         "type": "label",
+        "name": "select_operand_pointer",
+        "value": 13913
+      },
+      {
+        "type": "label",
         "name": "begin_copy_pointer_two_to_four",
         "value": 13917
+      },
+      {
+        "type": "label",
+        "name": "check_operand_control",
+        "value": 13923
+      },
+      {
+        "type": "label",
+        "name": "compare_expression_mode",
+        "value": 13935
       },
       {
         "type": "label",
@@ -18997,6 +19902,16 @@
         "type": "label",
         "name": "reload_be_and_dispatch",
         "value": 14013
+      },
+      {
+        "type": "label",
+        "name": "save_operand_pointer",
+        "value": 14017
+      },
+      {
+        "type": "label",
+        "name": "unobserved_numeric_mode_exit",
+        "value": 14030
       },
       {
         "type": "label",
@@ -19045,13 +19960,28 @@
       },
       {
         "type": "label",
+        "name": "route_operand_result",
+        "value": 14096
+      },
+      {
+        "type": "label",
         "name": "copy_b2_and_check_workspace",
         "value": 14099
       },
       {
         "type": "label",
-        "name": "copy_b2_and_check_workspace.addi_11",
+        "name": "copy_b2_and_check_workspace.push_stack_marker",
         "value": 14109
+      },
+      {
+        "type": "label",
+        "name": "check_expression_flags",
+        "value": 14116
+      },
+      {
+        "type": "label",
+        "name": "reposition_operand_pointer",
+        "value": 14131
       },
       {
         "type": "label",
@@ -19070,6 +20000,11 @@
       },
       {
         "type": "label",
+        "name": "copy_first_operand_group",
+        "value": 14149
+      },
+      {
+        "type": "label",
         "name": "pop_and_resume_evaluation",
         "value": 14153
       },
@@ -19080,18 +20015,28 @@
       },
       {
         "type": "label",
-        "name": "load_pair_and_rewind_with_37_into_a6",
+        "name": "check_sign_before_advance",
+        "value": 14164
+      },
+      {
+        "type": "label",
+        "name": "read_pair_and_control",
         "value": 14170
       },
       {
         "type": "label",
-        "name": "load_pair_and_rewind_with_37_into_a6.sub_a6",
+        "name": "read_pair_and_control.check_pair_count",
         "value": 14176
       },
       {
         "type": "label",
-        "name": "load_pair_and_rewind_with_37_into_a6.addi_62",
+        "name": "read_pair_and_control.restore_pair",
         "value": 14191
+      },
+      {
+        "type": "label",
+        "name": "advance_and_check_exponent",
+        "value": 14201
       },
       {
         "type": "label",
@@ -19110,13 +20055,28 @@
       },
       {
         "type": "label",
+        "name": "save_operand_pointers",
+        "value": 14246
+      },
+      {
+        "type": "label",
         "name": "resume_dispatch_page_38",
         "value": 14256
       },
       {
         "type": "label",
+        "name": "advance_expression_state",
+        "value": 14259
+      },
+      {
+        "type": "label",
         "name": "resume_numeric_mode",
         "value": 14265
+      },
+      {
+        "type": "label",
+        "name": "route_expression_result",
+        "value": 14271
       },
       {
         "type": "label",
@@ -19137,6 +20097,16 @@
         "type": "label",
         "name": "initialize_leading_digits",
         "value": 14311
+      },
+      {
+        "type": "label",
+        "name": "select_colon_byte",
+        "value": 14327
+      },
+      {
+        "type": "label",
+        "name": "select_slash_byte",
+        "value": 14329
       },
       {
         "type": "label",
@@ -19165,6 +20135,11 @@
       },
       {
         "type": "label",
+        "name": "push_before_operation",
+        "value": 14380
+      },
+      {
+        "type": "label",
         "name": "add_3_via_ladder",
         "value": 14383
       },
@@ -19175,8 +20150,13 @@
       },
       {
         "type": "label",
-        "name": "expressions_add_1",
+        "name": "advance_operand_selector",
         "value": 14385
+      },
+      {
+        "type": "label",
+        "name": "check_operation_flag",
+        "value": 14393
       },
       {
         "type": "label",
@@ -19210,7 +20190,7 @@
       },
       {
         "type": "label",
-        "name": "check_workspace_before_push.addi_23",
+        "name": "check_workspace_before_push.advance_pointer",
         "value": 14437
       },
       {
@@ -19222,6 +20202,16 @@
         "type": "label",
         "name": "test_expression_mode_zero",
         "value": 14444
+      },
+      {
+        "type": "label",
+        "name": "append_next_field_byte",
+        "value": 14453
+      },
+      {
+        "type": "label",
+        "name": "fetch_previous_operand",
+        "value": 14457
       },
       {
         "type": "label",
@@ -19260,13 +20250,38 @@
       },
       {
         "type": "label",
+        "name": "enable_expression_flag",
+        "value": 14551
+      },
+      {
+        "type": "label",
+        "name": "initialize_expression_class",
+        "value": 14552
+      },
+      {
+        "type": "label",
+        "name": "rewind_operand_pair",
+        "value": 14560
+      },
+      {
+        "type": "label",
         "name": "load_pair_and_rewind_with_37",
         "value": 14573
       },
       {
         "type": "label",
+        "name": "select_five_unit_field",
+        "value": 14656
+      },
+      {
+        "type": "label",
         "name": "advance_selector_twice",
         "value": 14657
+      },
+      {
+        "type": "label",
+        "name": "select_three_unit_field",
+        "value": 14658
       },
       {
         "type": "label",
@@ -19305,6 +20320,11 @@
       },
       {
         "type": "label",
+        "name": "route_stack_operation",
+        "value": 14709
+      },
+      {
+        "type": "label",
         "name": "dispatch_saved_operand_class",
         "value": 14712
       },
@@ -19312,6 +20332,11 @@
         "type": "label",
         "name": "dispatch_evaluation_selector",
         "value": 14730
+      },
+      {
+        "type": "label",
+        "name": "route_result_operand",
+        "value": 14745
       },
       {
         "type": "label",
@@ -19345,7 +20370,7 @@
       },
       {
         "type": "label",
-        "name": "expressions_add_2",
+        "name": "copy_long_operand",
         "value": 14837
       },
       {
@@ -19355,12 +20380,32 @@
       },
       {
         "type": "label",
+        "name": "restore_stacked_mode",
+        "value": 14848
+      },
+      {
+        "type": "label",
+        "name": "emit_numeric_delimiter",
+        "value": 14883
+      },
+      {
+        "type": "label",
+        "name": "output_and_resume_execution",
+        "value": 14889
+      },
+      {
+        "type": "label",
+        "name": "unobserved_output_exit",
+        "value": 14894
+      },
+      {
+        "type": "label",
         "name": "copy_stack_pointer_byte",
         "value": 14901
       },
       {
         "type": "label",
-        "name": "add_a6",
+        "name": "check_result_digit_bound",
         "value": 14923
       },
       {
@@ -19372,6 +20417,11 @@
         "type": "label",
         "name": "test_expression_selector_two",
         "value": 14929
+      },
+      {
+        "type": "label",
+        "name": "reposition_stack_pointer",
+        "value": 14939
       },
       {
         "type": "label",
@@ -19430,8 +20480,18 @@
       },
       {
         "type": "label",
+        "name": "advance_result_selector",
+        "value": 15049
+      },
+      {
+        "type": "label",
         "name": "route_expression_test",
         "value": 15050
+      },
+      {
+        "type": "label",
+        "name": "negate_result_sign",
+        "value": 15055
       },
       {
         "type": "label",
@@ -19460,27 +20520,27 @@
       },
       {
         "type": "label",
-        "name": "addi_cd",
+        "name": "copy_expression_pair",
         "value": 15117
       },
       {
         "type": "label",
-        "name": "addi_cd.addi_dc",
+        "name": "copy_expression_pair.copy_back",
         "value": 15141
       },
       {
         "type": "label",
-        "name": "addi_cd.call",
+        "name": "copy_expression_pair.store_pair",
         "value": 15147
       },
       {
         "type": "label",
-        "name": "addi_cd.repeat",
+        "name": "copy_expression_pair.repeat",
         "value": 15149
       },
       {
         "type": "label",
-        "name": "addi_cd.subk_1",
+        "name": "copy_expression_pair.adjust_result_count",
         "value": 15161
       },
       {
@@ -19490,22 +20550,47 @@
       },
       {
         "type": "label",
+        "name": "check_previous_operand_sign",
+        "value": 15167
+      },
+      {
+        "type": "label",
+        "name": "report_operand_diagnostic",
+        "value": 15192
+      },
+      {
+        "type": "label",
+        "name": "restore_scan_pointer",
+        "value": 15202
+      },
+      {
+        "type": "label",
+        "name": "skip_control_bytes",
+        "value": 15210
+      },
+      {
+        "type": "label",
+        "name": "continue_expression_scan",
+        "value": 15226
+      },
+      {
+        "type": "label",
         "name": "test_expression_flag_a",
         "value": 15232
       },
       {
         "type": "label",
-        "name": "test_expression_flag_a.call",
+        "name": "test_expression_flag_a.pop_pointer",
         "value": 15244
       },
       {
         "type": "label",
-        "name": "test_expression_flag_a.addi_71",
+        "name": "test_expression_flag_a.push_operand_pair",
         "value": 15283
       },
       {
         "type": "label",
-        "name": "test_expression_flag_a.addi_43",
+        "name": "test_expression_flag_a.advance_operand",
         "value": 15287
       },
       {
@@ -19515,7 +20600,7 @@
       },
       {
         "type": "label",
-        "name": "test_expression_flag_a.add_b7",
+        "name": "test_expression_flag_a.check_percent_mode",
         "value": 15311
       },
       {
@@ -19560,7 +20645,12 @@
       },
       {
         "type": "label",
-        "name": "compare_bf_with_94.begin_save_operand_sign",
+        "name": "save_operand_bits",
+        "value": 15398
+      },
+      {
+        "type": "label",
+        "name": "save_operand_bits.begin_save_operand_sign",
         "value": 15404
       },
       {
@@ -19575,6 +20665,11 @@
       },
       {
         "type": "label",
+        "name": "push_indirect_operand",
+        "value": 15461
+      },
+      {
+        "type": "label",
         "name": "begin_push_pointer_two",
         "value": 15465
       },
@@ -19585,12 +20680,17 @@
       },
       {
         "type": "label",
+        "name": "restore_operand_pairs",
+        "value": 15510
+      },
+      {
+        "type": "label",
         "name": "fetch_pair_66_into_control_flags",
         "value": 15528
       },
       {
         "type": "label",
-        "name": "fortran_add_1",
+        "name": "advance_fortran_selector",
         "value": 15556
       },
       {
@@ -19605,7 +20705,7 @@
       },
       {
         "type": "label",
-        "name": "fortran_addk_1",
+        "name": "advance_expression_selector",
         "value": 15568
       },
       {
@@ -19647,6 +20747,11 @@
         "type": "label",
         "name": "add_low_digit_with_33",
         "value": 15626
+      },
+      {
+        "type": "label",
+        "name": "check_previous_expression_bound",
+        "value": 15643
       },
       {
         "type": "label",
@@ -19740,13 +20845,23 @@
       },
       {
         "type": "label",
-        "name": "translator_translator_add_10",
+        "name": "check_translation_bound",
         "value": 15771
       },
       {
         "type": "label",
         "name": "compare_b2_with_80",
         "value": 15775
+      },
+      {
+        "type": "label",
+        "name": "check_extended_digit_bound",
+        "value": 15781
+      },
+      {
+        "type": "label",
+        "name": "route_by_digit_bound",
+        "value": 15785
       },
       {
         "type": "label",
@@ -19760,8 +20875,48 @@
       },
       {
         "type": "label",
-        "name": "test_expression_mode_one.addi_73",
+        "name": "test_expression_mode_one.push_pointer_pair",
         "value": 15809
+      },
+      {
+        "type": "label",
+        "name": "fetch_before_parity_test",
+        "value": 15817
+      },
+      {
+        "type": "label",
+        "name": "isolate_expression_parity",
+        "value": 15819
+      },
+      {
+        "type": "label",
+        "name": "test_previous_flag_one",
+        "value": 15825
+      },
+      {
+        "type": "label",
+        "name": "compare_previous_flag",
+        "value": 15835
+      },
+      {
+        "type": "label",
+        "name": "check_expression_flag_one",
+        "value": 15840
+      },
+      {
+        "type": "label",
+        "name": "route_previous_flag",
+        "value": 15845
+      },
+      {
+        "type": "label",
+        "name": "advance_translation_selector",
+        "value": 15852
+      },
+      {
+        "type": "label",
+        "name": "route_translation_result",
+        "value": 15853
       },
       {
         "type": "label",
@@ -19855,6 +21010,11 @@
       },
       {
         "type": "label",
+        "name": "save_byte_and_read_precision",
+        "value": 16108
+      },
+      {
+        "type": "label",
         "name": "fetch_pointer_three",
         "value": 16114
       },
@@ -19880,6 +21040,21 @@
       },
       {
         "type": "label",
+        "name": "check_expression_marker",
+        "value": 16164
+      },
+      {
+        "type": "label",
+        "name": "evaluate_previous_sign",
+        "value": 16172
+      },
+      {
+        "type": "label",
+        "name": "route_final_expression",
+        "value": 16185
+      },
+      {
+        "type": "label",
         "name": "begin_copy_pointer_three_to_eight",
         "value": 16188
       },
@@ -19895,7 +21070,7 @@
       },
       {
         "type": "label",
-        "name": "pop_stack_pointer.call",
+        "name": "pop_stack_pointer.include_high",
         "value": 16243
       },
       {
@@ -19915,7 +21090,7 @@
       },
       {
         "type": "label",
-        "name": "test_control_bit_five_and_test_w1.call",
+        "name": "test_control_bit_five_and_test_w1.check_flag",
         "value": 16264
       },
       {
@@ -19925,7 +21100,7 @@
       },
       {
         "type": "label",
-        "name": "test_control_bit_four_and_test_w1.call",
+        "name": "test_control_bit_four_and_test_w1.divide",
         "value": 16294
       },
       {
@@ -19945,7 +21120,7 @@
       },
       {
         "type": "label",
-        "name": "translator_add_8a",
+        "name": "append_translation_marker",
         "value": 16315
       },
       {
@@ -19960,7 +21135,7 @@
       },
       {
         "type": "label",
-        "name": "copy_pointer_with_e3.addi_39",
+        "name": "copy_pointer_with_e3.compare_pointer_bounds",
         "value": 16329
       },
       {
@@ -19970,7 +21145,12 @@
       },
       {
         "type": "label",
-        "name": "translator_add_10",
+        "name": "check_digit_bound_with_60",
+        "value": 16350
+      },
+      {
+        "type": "label",
+        "name": "check_digit_bound_with_50",
         "value": 16352
       },
       {
@@ -19985,7 +21165,7 @@
       },
       {
         "type": "label",
-        "name": "save_runtime_mode_then_addk_4",
+        "name": "save_mode_and_set_state_four",
         "value": 16363
       },
       {
@@ -20010,7 +21190,7 @@
       }
     ]
   },
-  "research": "b1ef705126fd527747b1fc47e9e651f4affcbf97",
+  "research": "00d81b5046a1a995b877bf67de24d7e38d6023d5",
   "core": "f00a928e14b08cb03632d35a02b4dff82dc3a0c1",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",

@@ -1,3 +1,4 @@
+import { recoveryView } from "./iskra-recovery.js";
 import { readingGuide } from "./iskra-guide.js";
 import { evidenceBrowser } from "./iskra-evidence.js";
 import { mountJourney } from "./iskra-journey.js";
@@ -35,6 +36,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
  <select aria-label="Firmware image"><option value="p7">П7 · standard</option><option value="trainer">П10 + П9 · trainer</option></select>
  <select aria-label="Firmware module"></select>
  <select aria-label="Recorded session"></select>
+ <select aria-label="Firmware evidence"></select>
  <input type="search" aria-label="Search firmware" placeholder="0914, ПЕЧАТЬ, BCDSUB, RAM 004E">
  </div>
  <div class="fw-journey"></div>
@@ -44,7 +46,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
  <details><summary>ROM pages and RAM variables</summary><div class="fw-map"></div></details>
  <p>Run reloads the read-only ROM from power on. A routine may require input or never be reached. Open in assembler replaces the editor with a temporary overlay. Save your project first. <a target="_blank" rel="noopener">Research notes ↗</a></p>`;
   const $ = (s) => root.querySelector(s),
-    [image, module, session] = root.querySelectorAll("select"),
+    [image, module, session, scope] = root.querySelectorAll("select"),
     query = $("input"),
     list = $(".fw-list"),
     article = $("article"),
@@ -57,6 +59,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     files,
     lines,
     items,
+    recovery,
     openRecording,
     evidence,
     selected;
@@ -132,6 +135,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       for (const n of pcs) group.append(goto(n));
       article.append(group);
     };
+    recovery.show(article, pc, related);
     if (r)
       article.append(
         node(
@@ -150,7 +154,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       article.append(
         node(
           "p",
-          block.evidence + " · " + Object.keys(block.hits).length + " sessions",
+          block.evidence + " · " + Object.keys(block.hits).length + " baseline sessions",
         ),
       );
     if (data.review.naming?.literal.includes(pc))
@@ -219,6 +223,13 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     related("Calls", r?.calls);
     related("Exits", r?.exits);
     related("Returns", r?.returns);
+    const isStandard = data.image === "p7";
+    // Paired SIN, COS and square-root runs verify the column order at these readers.
+    if (pc === data.columns[0]?.reader)
+      article.append(button("Compare verified decimal column reader", () => {
+        trail.push([data.image, pc]);
+        open(isStandard ? "trainer" : "p7", isStandard ? 0x05e6 : 0x3dbb);
+      }));
     for (const [dest, length, relax, both, count] of data.peers[pc] || []) {
       const other = data.image === "p7" ? "trainer" : "p7";
       article.append(
@@ -430,6 +441,10 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     const ram = /^RAM\s+\$?([0-9A-F]{1,4})$/.exec(q);
     const direct = /^[0-9A-F]{4}$/.test(q) ? parseInt(q, 16) : null;
     list.replaceChildren();
+    if (scope.value) {
+      $(".fw-results").textContent = recovery.filter(list, module.value, q);
+      return;
+    }
     if (ram && parseInt(ram[1], 16) < 4096)
       list.append(watch(parseInt(ram[1], 16)));
     if (
@@ -538,11 +553,16 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
             " unresolved",
         ),
       );
+      recovery = recoveryView(data, scope, { node, goto, view, hex, title });
+      summary.append(recovery.dashboard);
+      session.disabled = false;
       const naming = data.review.naming;
       if (naming) {
         const pending = button(naming.literal.length + " labels under review", () => {
           module.value = "";
           session.value = "";
+          scope.value = "";
+          session.disabled = false;
           query.value = "labels:open";
           filter();
         });
@@ -612,6 +632,13 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
   image.onchange = () => {
     trail.length = 0;
     open(image.value);
+  };
+  scope.onchange = () => {
+    session.value = "";
+    session.disabled = !!scope.value;
+    query.value = "";
+    filter();
+    if (data) show(selected, false);
   };
   session.onchange = () => {
     filter();

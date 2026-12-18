@@ -841,3 +841,40 @@ test('Iskra maps trainer coverage, discloses flag differences and edits two-unit
   await page.locator('#configuration').selectOption('standard');
   await expect(panel).toBeHidden();
 });
+
+test('Iskra separates expanded trainer evidence, tables and overlapping targets', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=0115#machine-code');
+  const panel = page.locator('#lab-research');
+  const article = panel.locator('article');
+  const scope = panel.getByLabel('Firmware evidence');
+  const query = panel.getByLabel('Search firmware');
+  await expect(panel.locator('.fw-summary')).toContainText('160 additional entries');
+  await expect(article).toContainText('cold-record');
+  await scope.selectOption('entries');
+  await expect(panel.locator('.fw-results')).toContainText('160 matches');
+  await expect(panel.getByLabel('Recorded session')).toBeDisabled();
+  await scope.selectOption('tables');
+  await query.fill('0018');
+  await panel.locator('.fw-list button').first().click();
+  await expect(article).toContainText('Extended readers');
+  await expect(article).toContainText('$0064');
+  await scope.selectOption('overlaps');
+  await panel.locator('.fw-list').getByText(/0950/).click();
+  await expect(article).toContainText('JMP $0922');
+  await expect(article).toContainText('Extended corpus · operand');
+  await scope.selectOption('instructions');
+  await query.fill('0BFC');
+  await panel.locator('.fw-list button').first().click();
+  await article.getByRole('link',{name:/cold-editor-1/}).click();
+  await expect(page.locator('.tc-location')).toContainText('$0BFC');
+  await expect(page.getByLabel('Coverage program').locator('option:checked')).toHaveText('cold-editor-1');
+});
+
+test('Iskra compares the verified column readers across the two images', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=3DBB#machine-code');
+  const panel = page.locator('#lab-research');
+  await panel.getByText('Compare verified decimal column reader').click();
+  await expect(panel.locator('article h3')).toContainText('$05E6');
+  await panel.getByText('Compare verified decimal column reader').click();
+  await expect(panel.locator('article h3')).toContainText('$3DBB');
+});

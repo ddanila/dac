@@ -1202,7 +1202,7 @@ async function load() {
       delete coverage.dataset.loaded;
     }
   };
-  if (location.hash === "#w2") coverage.open = true;
+  if (["#w2", "#trainer-coverage"].includes(location.hash)) coverage.open = true;
   const panel = el("machine-code");
   const openLab = async () => {
     if (!panel.open) return;

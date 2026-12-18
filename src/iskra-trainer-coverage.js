@@ -194,7 +194,8 @@ export function mountCoverage(host, data) {
     const next = map.indexOf("0", pc + 1);
     if (map.includes("0")) show(next < 0 ? map.indexOf("0") : next);
   };
-  show(0x3a9d);
+  const initialOffset = new URLSearchParams(location.search).get("coverage");
+  show(/^[0-3][a-f0-9]{3}$/i.test(initialOffset || "") ? number(initialOffset) : 0x3a9d);
 }
 
 export function mountPowers(host, { powers, cases, boots, library }) {

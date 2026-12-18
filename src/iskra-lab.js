@@ -785,6 +785,10 @@ export function mount(root, module, machine, asset) {
           const data = JSON.parse(new TextDecoder().decode(bytes));
           if (data.research !== machine.research || data.image !== image)
             throw Error("Firmware revision mismatch");
+          if (image === "trainer") {
+            const profile = await asset("trainer-coverage.json", import.meta.env.VITE_ISKRA_TRAINER);
+            data.coverage = JSON.parse(new TextDecoder().decode(profile));
+          }
           return data;
         },
         inspect,
