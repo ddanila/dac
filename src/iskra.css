@@ -1200,3 +1200,14 @@ summary {
 #rom-byte button { padding: 4px 8px; margin: 2px; font-family: monospace; }
 #rom-byte { overflow-wrap: anywhere; }
 #rom-screen:empty, #rom-jumps pre:empty, #rom-words pre:empty { display: none; }
+#rom-cassette { margin: 24px 0; }
+#rom-cassette h4 { border-bottom: 2px solid var(--green); padding-bottom: 8px; }
+#rom-cassette .tc-controls { gap: 6px; }
+#rom-cassette button { padding: 6px 9px; }
+#rom-cassette pre:empty { display: none; }
+#rom-zone { margin-top: 16px; }
+#rom-dump { max-width: 100%; overflow-x: auto; }
+#rom-cassette .tc-controls button:first-child, #rom-dump mark {
+  background: var(--green);
+  color: #151b1b;
+}

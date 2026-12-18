@@ -1181,7 +1181,7 @@ async function load() {
     audit.dataset.loaded = "1";
     try {
       const { mountAudit } = await import("./iskra-roles.js");
-      await mountAudit(el("rom-results"), machine, module, asset, trainer);
+      await mountAudit(el("rom-results"), machine, asset, trainer);
     } catch (error) {
       el("rom-results").textContent = error.message + ". Close and reopen to retry.";
       delete audit.dataset.loaded;

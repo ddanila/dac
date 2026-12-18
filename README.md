@@ -40,7 +40,7 @@ display bytes from the last contact. The separate
 produces the pinned machine files in `public/iskra-1256/`.
 
 [Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
-to compare the historical workloads with 161 additional circuit-checked
+to compare the historical workloads with 163 additional circuit-checked
 sessions. Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45
 with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
 follow the listing loop. Switch to the trainer to interrupt CHAR mode
@@ -48,7 +48,10 @@ and trace the PAUSE diagnostic from its branch to its spelling.
 Open **Trainer dictionary** to inspect all 63 entries and replay
 END OF FILE with an empty virtual cassette. PR shares two bytes with
 PROGRAM and remains the one entry without a complete lookup.
-The replay runs in a separate worker. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
+Under **Cassette execution**, compare disconnected TAPE, empty TAPE and
+RECORD. Expand the captured zone to inspect the first readback mismatch.
+The byte maps pin the digest of `audit.wasm`. Each replay uses a separate
+worker and leaves the historical exhibit and its measured build intact. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
 explains the evidence limits and how to regenerate `roles-p7.json` and
 `roles-trainer.json`. These maps pin the revised assembly independently
 of the older lab snapshots and require the same WebAssembly binary.

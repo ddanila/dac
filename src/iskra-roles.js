@@ -4,15 +4,19 @@ const palette = ["#586260", "#b8d692", "#71bcd7", "#df8dae", "#e7b367", "#df8dae
 const roles = [[1,"Instruction"], [2,"Operand"], [4,"Table read"]];
 const provenance = ["Missing", "Retained", "Reconstructed"];
 
-export async function mountAudit(host, machine, module, asset, trainer) {
+export async function mountAudit(host, machine, asset, trainer) {
   const versions = import.meta.env.VITE_ISKRA_ROLES;
   const images = await Promise.all(["p7","trainer"].map(async image => {
     const bytes = await asset("roles-" + image + ".json", versions[image]);
     const data = JSON.parse(new TextDecoder().decode(bytes));
-    if (data.image !== image || data.wasm !== machine.sha256 || data.roles.length !== 16384)
+    if (data.image !== image || data.roles.length !== 16384)
       throw Error("Firmware coverage revision mismatch");
     return data;
   }));
+  // The byte maps pin the replay build. The historical exhibit retains its own CPU report.
+  if (!images[0].wasm || images[0].wasm!==images[1].wasm)
+    throw Error("Different replay builds");
+  const module=await WebAssembly.compile(await asset("audit.wasm",images[0].wasm));
   host.innerHTML = `
     <p>Each square is one ROM byte. A recorded instruction ran in the emulator. Unseen bytes may still be executable. Reconstructed bytes remain experimental.</p>
     <div class="tc-controls">
@@ -55,6 +59,41 @@ export async function mountAudit(host, machine, module, asset, trainer) {
         <div><h4 id="rom-hit-title"></h4><pre id="rom-hit" aria-live="polite"></pre></div>
         <div><h4 id="rom-control-title"></h4><pre id="rom-control" aria-live="polite"></pre></div>
       </div>
+    </section>
+    <section id="rom-cassette" hidden>
+      <h3>Cassette execution</h3>
+      <p>Three cold starts with 4 KiB. Choose a highlighted branch to see where execution diverges.
+        The virtual drive uses 256-byte zones. The original trainer protocol remains open.</p>
+      <button id="rom-tapes">Replay all three</button>
+      <div class="tc-grid">
+        <div>
+          <h4>Disconnected · TAPE</h4>
+          <pre id="rom-offline" aria-live="polite"></pre>
+          <p>Device 8 gives no answer to command $0F. The status check falls through to the error handler.</p>
+          <div class="tc-controls" id="rom-offline-links"></div>
+        </div>
+        <div>
+          <h4>Empty · TAPE</h4>
+          <pre id="rom-empty" aria-live="polite"></pre>
+          <p>Command $0C finds no zone. The adapter supplies 4,089 zeros.
+            The checksum test falls through to END OF FILE.</p>
+          <div class="tc-controls" id="rom-empty-links"></div>
+        </div>
+        <div>
+          <h4>Empty · RECORD</h4>
+          <pre id="rom-record" aria-live="polite"></pre>
+          <p>Commands $08 and $09 send 4,088 bytes and a sum. Only 256 bytes fit.
+            On read 25, command $0D returns $02. After polling, A4 holds $00.
+            Three mismatches at RAM $0020 lead to error 0145.</p>
+          <div class="tc-controls" id="rom-record-links"></div>
+        </div>
+      </div>
+      <details id="rom-zone" hidden>
+        <summary id="rom-zone-summary"></summary>
+        <p>Offsets $00–17 come from RAM $0000–0017. The highlighted byte at offset $18 maps to RAM $0020.
+          The firmware skips the eight A registers and sums the full block modulo 256.</p>
+        <pre id="rom-dump"></pre>
+      </details>
     </section>
     <details id="rom-dictionary" hidden>
       <summary id="rom-coverage"></summary>
@@ -181,6 +220,7 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     el("compare").disabled=false;
     data=images[el("image").selectedIndex];
     el("jumps").hidden=data.image!=="p7";
+    showCassette();
     showWords();
     showDictionary();
     pc=data.image==="p7" ? 0x1a3a : 0x094f;
@@ -196,7 +236,7 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     describe();
     filter();
   }
-  function replay(r, screen, done) {
+  function replay(r, screen, done, onZone) {
     screen.textContent="Replaying…";
     const cpu=new Worker(new URL("./iskra.worker.js",import.meta.url),{type:"module"});
     const finish=text=>{
@@ -208,12 +248,13 @@ export async function mountAudit(host, machine, module, asset, trainer) {
     cpu.onmessage=({data:f})=>{
       if(!f.done)return;
       if(f.error)return finish(f.error);
+      if (onZone && f.zone) onZone(f.zone);
       const lines=[];
       for(let y=0;y<f.height;y++)
         lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
       finish(lines.join("\n").trimEnd());
     };
-    cpu.postMessage({module,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,disconnected:r.disconnected,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
   }
   el("play").onclick=()=>{
@@ -237,12 +278,12 @@ export async function mountAudit(host, machine, module, asset, trainer) {
   function compare(button,pair) {
     button.disabled=true;
     let pending=pair.length;
-    for(const [id,screen] of pair) {
+    for(const [id,screen,onZone] of pair) {
       const run=data.discoveries.find(r=>r.id===id);
       const cpu=replay(run,screen,()=>{
         comparisons.delete(cpu);
         if (!--pending) button.disabled=false;
-      });
+      },onZone);
       comparisons.add(cpu);
     }
   }
@@ -251,6 +292,45 @@ export async function mountAudit(host, machine, module, asset, trainer) {
   el("compare").onclick=()=>compare(el("compare"),[
     ["jump-skipped",el("negative")],["jump-taken",el("positive")]
   ]);
+  function showCassette() {
+    el("cassette").hidden=data.image!=="trainer";
+    if (el("cassette").hidden) return;
+    const cases=[
+      ["offline","dictionary-disconnected",[["$1F59 → $1F5B",0x1f59],["Call",0x1f5b],["Error",0x011f]]],
+      ["empty","dictionary-eof",[["$1F59 → $1F5D",0x1f59],["Dispatch",0x1564],["Slot",0x1568],["Branch",0x15b2],["Call",0x15b6]]],
+      ["record","cassette-record",[["$1504 → $150F",0x1504],["Write",0x1535],["Sum",0x154a],["Compare",0x159e],
+        ["Retry",0x15c0],["Call",0x15ca]]],
+    ];
+    const play=el("tapes");
+    play.disabled=false;
+    el("zone").hidden=true;
+    for(const [key,id,links] of cases) {
+      el(key).textContent="";
+      const buttons=links.map(([label,pc],index)=>{
+        const b=node("button",index===0 ? label : label+" $"+hex(pc));
+        b.onclick=()=>inspect(pc,id);
+        return b;
+      });
+      el(key+"-links").replaceChildren(...buttons);
+    }
+    function showZone(bytes) {
+      const sum=bytes.reduce((a,b)=>(a+b)&255,0);
+      el("zone-summary").textContent="Recorded zone · "+bytes.length+" bytes · zone sum $"+
+        hex(sum).slice(2)+" · 4,088-byte block sum $23";
+      const dump=el("dump");
+      dump.replaceChildren();
+      bytes.forEach((value,i)=>{
+        if(i%16===0) dump.append((i?"\n":"")+hex(i)+" ");
+        const byte=hex(value).slice(2);
+        dump.append(" ",i===0x18 ? node("mark",byte) : byte);
+      });
+      el("zone").hidden=false;
+    }
+    play.onclick=()=>{
+      el("zone").hidden=true;
+      compare(play,cases.map(([key,id])=>[id,el(key),key==="record"?showZone:null]));
+    };
+  }
   let dictionaryWorker;
   function showDictionary() {
     dictionaryWorker?.terminate();

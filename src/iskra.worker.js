@@ -6,7 +6,7 @@ let running = false,
   reset = false;
 const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
 
-function frame(done, error = "") {
+function frame(done, error = "", zone) {
   const cells = new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64);
   const raster = new Uint8Array(
     cpu.memory.buffer,
@@ -28,6 +28,7 @@ function frame(done, error = "") {
     game,
     serving: done && !!cpu.rally_idle(),
     polling: done && cpu.pc() === 0x1f3b,
+    zone,
     position: cpu.tape_position(),
     length: cpu.tape_size(),
     error,
@@ -49,6 +50,7 @@ self.onmessage = async ({ data }) => {
     if (data.module) {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
+      if (data.disconnected) cpu.attach_cassette(0);
       game = data.game;
       cpu.rally_mode(game === "pong" ? 1 : 0);
       cpu.trainer_mode(data.trainer ? 1 : 0);
@@ -124,7 +126,10 @@ self.onmessage = async ({ data }) => {
         return frame(true, "No complete program to save.");
       postMessage({ download: bytes });
     }
-    frame(true);
+    const zone = data.inspectZone && cpu.tape_size() === 256
+      ? new Uint8Array(cpu.memory.buffer, cpu.tape_data(), 256)
+      : undefined;
+    frame(true, "", zone);
   } catch (error) {
     postMessage({ error: error.message, done: true });
   } finally {

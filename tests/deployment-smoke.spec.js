@@ -1000,13 +1000,41 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(page.locator('#rom-address')).toHaveValue('0950');
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
-  await expect(page.locator('#rom-count')).toHaveText('288 matches');
+  await expect(page.locator('#rom-count')).toHaveText('387 matches');
   await page.click('#rom-play');
   await expect(page.locator('#rom-play')).toBeEnabled();
   await expect(page.locator('#rom-screen')).not.toBeEmpty();
   await expect(page.locator('#rom-screen')).not.toContainText('failed');
   await page.setViewportSize({width:390,height:844});
   expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+
+test('Iskra compares cassette replies and inspects the recorded zone', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await expect(page.locator('#screen')).toContainText(':');
+  const before = await page.locator('#screen').textContent();
+  const panel = page.locator('#rom-cassette');
+  await expect(panel).toBeHidden();
+  await page.selectOption('#rom-image',{index:1});
+  await panel.getByRole('button',{name:'Replay all three'}).click();
+  await expect(panel.locator('#rom-offline')).toContainText('!0143 ERROR');
+  await expect(panel.locator('#rom-empty')).toContainText('!0022 END OF FILE');
+  await expect(panel.locator('#rom-record')).toContainText('!0145 ERROR');
+  await expect(panel.locator('#rom-zone-summary')).toContainText('256 bytes · zone sum $9E · 4,088-byte block sum $23');
+  await panel.locator('#rom-zone-summary').click();
+  await expect(panel.locator('#rom-dump')).toContainText('0010  00 00 00 00 00 00 00 00 02');
+  await expect(panel.locator('#rom-dump mark')).toHaveText('02');
+  await panel.getByRole('button',{name:'Call $15CA'}).click();
+  await expect(page.locator('#rom-byte')).toContainText('report_diagnostic');
+  await expect(page.locator('#rom-run')).toHaveValue('cassette-record');
+  await panel.getByRole('button',{name:'$1F59 → $1F5B'}).click();
+  await page.click('#rom-play');
+  await expect(page.locator('#rom-screen')).toContainText('!0143 ERROR');
+  await page.setViewportSize({width:390,height:844});
+  expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+  await page.selectOption('#rom-image',{index:0});
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#screen')).toHaveText(before);
 });
 
 test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map', async ({page}) => {
