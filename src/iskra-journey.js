@@ -29,6 +29,28 @@ function label(name) {
   );
 }
 
+// Resolve each bit independently. A later low-nibble store leaves the
+// previous high-nibble producer live. Ignore absent-memory events.
+export function producers(steps, i, position, address, mask) {
+  const result = [];
+  for (let n = i; n >= 0 && mask; n--) {
+    const row = steps[n],
+      first = row[2] < 3 ? 7 : row[2] < 5 ? 9 : 10;
+    for (
+      let k = (n === i ? position : row.length) - 5;
+      k >= first && mask;
+      k -= 5
+    ) {
+      if (row[k] !== 1 || row[k + 1] !== address) continue;
+      const bits = row[k + 2] & mask;
+      if (bits) result.push([n, bits]);
+      mask &= ~bits;
+    }
+  }
+  if (mask) result.push([-1, mask]);
+  return result;
+}
+
 function prepare(recording) {
   const { steps } = recording;
   const parent = new Int32Array(steps.length),
@@ -73,7 +95,8 @@ export function mountJourney(
  <button type="button" data-step="-1">← Step</button>
  <input type="number" aria-label="Instruction number" min="1">
  <button type="button" data-step="1">Step →</button>
- <button type="button" data-diff>Next difference</button></div>
+ <button type="button" data-diff>Next difference</button>
+ <button type="button" data-values>Next state difference</button></div>
  <input type="range" min="1" aria-label="Recorded instruction">
  <div class="path-cards"></div></section></details>`;
   const [program, compare, stage] = root.querySelectorAll("select");
@@ -81,7 +104,8 @@ export function mountJourney(
   const cards = root.querySelector(".path-cards"),
     controls = root.querySelector("section"),
     status = root.querySelector("[role=status]"),
-    diff = root.querySelector("[data-diff]");
+    diff = root.querySelector("[data-diff]"),
+    values = root.querySelector("[data-values]");
   let primary,
     secondary,
     version = 0,
@@ -122,7 +146,7 @@ export function mountJourney(
       secondary = b;
       stage.replaceChildren(...a.guide.map(([i, name]) => new Option(name, i)));
       number.max = slider.max = a.steps.length;
-      diff.hidden = !b;
+      diff.hidden = values.hidden = !b;
       status.textContent = "";
       seekStage();
       if (step > 1) go(step - 1);
@@ -166,6 +190,31 @@ export function mountJourney(
       button(title(next), () => show(next)),
       node("pre", view(pc).trim() + "\n" + state(before) + "\n" + state(after)),
     );
+    if (kind === 3 || /^\s*(BW1|BW2|BNW1)\b/.test(view(pc))) {
+      const flow = node("details", "");
+      flow.append(node("summary", "Recorded destinations"));
+      flow.ontoggle = () => {
+        if (!flow.open || flow.childElementCount > 1) return;
+        const paths = new Map();
+        rec.steps.forEach(([at, dest], n) => {
+          if (at !== pc) return;
+          if (!paths.has(dest)) paths.set(dest, { first: n, count: 0 });
+          paths.get(dest).count++;
+        });
+        for (const [dest, { count, first }] of paths) {
+          const step = rec === primary ? first : first - offset;
+          const item = node("div", "");
+          item.append(
+            button(title(dest), () => show(dest)),
+            " × " + count + " ",
+          );
+          if (step >= 0 && step < primary.steps.length)
+            item.append(button("First at #" + (first + 1), () => go(step)));
+          flow.append(item);
+        }
+      };
+      block.append(flow);
+    }
     if (rec.contacts.has(i))
       block.append(node("div", "Key contact $" + hex(rec.contacts.get(i), 2)));
     if (kind === 3 || kind === 4)
@@ -221,6 +270,28 @@ export function mountJourney(
               "No further access to $" + hex(a) + " in this recording.";
           }),
         );
+      }
+      if (flag === 0) {
+        const links = node("span", "");
+        const find = button("Last writers", () => {
+          links.replaceChildren();
+          for (const [at, bits] of producers(rec.steps, i, k, a, mask)) {
+            const label = "mask " + hex(bits, 2);
+            if (at < 0) links.append(" No recorded writer · " + label);
+            else {
+              const step = rec === primary ? at : at - offset;
+              const desc =
+                "#" + (at + 1) + " · $" + hex(rec.steps[at][0]) + " · " + label;
+              links.append(
+                step < 0 || step >= primary.steps.length
+                  ? desc + " (outside alignment)"
+                  : button(desc, () => go(step)),
+              );
+            }
+          }
+        });
+        links.append(find);
+        line.append(links);
       }
       memory.append(line);
     }
@@ -281,19 +352,34 @@ export function mountJourney(
       : "";
     go(i);
   }
-  diff.onclick = () => {
+  diff.onclick = () => difference(false);
+  values.onclick = () => difference(true);
+  function difference(stateOnly) {
     for (let i = position + 1; i < primary.steps.length; i++) {
       const a = primary.steps[i],
         b = secondary.steps[i + offset];
-      if (!b) break;
-      if (a[0] !== b[0] || a[1] !== b[1]) {
+      if (!b) {
+        if (i + offset < 0) continue;
+        break;
+      }
+      const changed = stateOnly
+        ? a[4] !== b[4] ||
+          a[6] !== b[6] ||
+          a.length !== b.length ||
+          a.some((value, j) => j >= 7 && value !== b[j])
+        : a[0] !== b[0] || a[1] !== b[1];
+      if (changed) {
+        status.textContent = stateOnly
+          ? "Different post-instruction state, stack pointer or bus access."
+          : "Different instruction or successor.";
         go(i);
         return;
       }
     }
-    status.textContent =
-      "No further control-flow differences in the overlapping range.";
-  };
+    status.textContent = stateOnly
+      ? "No further state or bus differences in the overlapping range."
+      : "No further control-flow differences in the overlapping range.";
+  }
   root
     .querySelectorAll("[data-step]")
     .forEach((b) => (b.onclick = () => go(position + Number(b.dataset.step))));

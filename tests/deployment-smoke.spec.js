@@ -724,3 +724,36 @@ test('Iskra opens power grammar evidence on a narrow screen and rejects damaged 
   expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(390);
   await expect(page.locator('#screen')).toHaveText(':');
 });
+
+test('Iskra arithmetic columns, program encodings and masked writers', async ({page}) => {
+  const {producers} = await import('../src/iskra-journey.js');
+  const steps = [[0,1,0,0,0,0,0,1,12,255,0,33],
+    [1,2,0,0,0,0,0,1,12,15,33,36], [2,3,4,0,0,0,0,5,6,0,12,255,36,36]];
+  expect(producers(steps,2,9,12,255)).toEqual([[1,15],[0,240]]);
+  expect(producers(steps,1,7,13,15)).toEqual([[-1,15]]);
+  await page.goto('/iskra-1256.html?firmware=p7&pc=3D43#machine-code');
+  const panel = page.locator('#lab-research');
+  const guide = panel.locator('.fw-guide');
+  await guide.getByText('Arithmetic columns · π',{exact:true}).click();
+  await expect(guide).toContainText('π ≈ 3.141592653589798');
+  await guide.getByText('$3D4E · 41',{exact:true}).click();
+  await expect(panel.locator('article h3')).toContainText('$3D4E');
+  await guide.getByText(/Program comparisons/).click();
+  await expect(guide).toContainText('29 14 23 BA 09 7A 1C A2');
+  await guide.getByText(/Page guide and entry points/).click();
+  await guide.getByLabel('Reading route').selectOption('42');
+  await expect(panel.locator('article h3')).toContainText('$2A00');
+  const journey=panel.locator('.fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  const step = journey.getByLabel('Instruction number');
+  await step.fill('18607');
+  await step.press('Enter');
+  await expect(journey.locator('.path-cards')).toContainText('$2C2B');
+  await journey.getByText('Last writers').first().click();
+  await journey.getByRole('button',{name:/mask FF/}).first().click();
+  await expect(step).not.toHaveValue('18607');
+  await panel.getByLabel('Firmware image').selectOption('trainer');
+  await guide.getByText(/Program comparisons/).click();
+  await guide.getByText('π',{exact:true}).first().click();
+  await expect(panel.locator('article h3')).toContainText('$0543');
+});

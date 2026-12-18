@@ -1,3 +1,4 @@
+import { readingGuide } from "./iskra-guide.js";
 import { evidenceBrowser } from "./iskra-evidence.js";
 import { mountJourney } from "./iskra-journey.js";
 import "./iskra-explorer.css";
@@ -122,6 +123,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       ),
       bar,
     );
+    article.append(readingGuide(data, pc, { node, button, show, hex, title }));
     const related = (label, pcs) => {
       if (!pcs?.length) return;
       const group = node("div", "");
@@ -541,7 +543,13 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       items = Object.entries(data.records).map(([key, r]) => [
         +key,
         r,
-        [title(key), r.evidence, r.contract, ...r.body.map(view)]
+        [
+          title(key),
+          ...(data.pages?.[key >> 8] || []),
+          r.evidence,
+          r.contract,
+          ...r.body.map(view),
+        ]
           .join(" ")
           .toUpperCase(),
       ]);
@@ -569,7 +577,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
           : mask.includes("2")
             ? "patch"
             : "retained";
-        b.title = files[data.loc[p * 256][0]];
+        b.title = data.pages?.[p]?.join(" · ") || files[data.loc[p * 256][0]];
         map.append(b);
       }
       map.append(node("h3", "RAM · page zero"));

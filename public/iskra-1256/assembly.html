@@ -198,6 +198,26 @@ the high nibble followed by the low nibble. Spaces between pairs are optional.
 The assembler rejects partial bytes, non-hexadecimal characters and empty
 strings. There is no padding. See <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/p7/39_scientific.asm">the П7 arithmetic selector stream</a>.
 The directive describes the packing. Each reader determines how the fields are used.</p>
+<p><code>.bcd "31 41 59"</code> produces the bytes $31 $41 $59. It requires decimal digit
+pairs. Use <code>.nibbles</code> when a field contains a nondecimal digit. Neither
+directive inserts a sign, scale, terminator or decimal point.</p>
+<h2 id="local-register-and-constant-names">Local register and constant names</h2>
+<p>Pair <code>.scope</code> and <code>.endscope</code> around a region where registers have a known
+role. Aliases apply from their declaration until the matching end. Nested
+scopes may reuse a name. The outer binding returns when the inner scope
+ends. Keep each pair in one file and expansion block. Labels, RAM allocations
+and macro definitions retain their ordinary visibility.</p>
+<pre><code class="language-asm">.scope
+.reg column_index, A1
+.equ row_width, 11
+    ADD column_index
+    ADDI row_width
+    ST column_index
+.endscope
+</code></pre>
+<p>Only <code>.reg</code> and <code>.equ</code> declarations become local. They emit no instructions.
+The shared project frontend expands aliases before encoding and preserves
+the source location of each instruction.</p>
 <h2 id="encoding-text">Encoding text</h2>
 <p>The project assembler supports three explicit Unicode string directives.
 Choose the one that matches the bytes a routine expects. All three emit

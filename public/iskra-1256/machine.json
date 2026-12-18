@@ -4580,6 +4580,13 @@
         "evidence": "observed · Save the table result in BE and advance A0"
       },
       {
+        "name": "split_translation_payload",
+        "type": "label",
+        "value": 11008,
+        "confidence": "observed",
+        "evidence": "observed · Separate BE bit six from its low six bits before writing the translation byte."
+      },
+      {
         "name": "parse_slash",
         "type": "label",
         "value": 11205,
@@ -4725,6 +4732,13 @@
         "value": 11979,
         "confidence": "inferred",
         "evidence": "inferred · Read the program byte then store A6 at $3A"
+      },
+      {
+        "name": "route_grammar_class",
+        "type": "label",
+        "value": 12032,
+        "confidence": "observed",
+        "evidence": "observed · Use the upper two bits saved in B3 to select the grammar continuation."
       },
       {
         "name": "read_descriptor_and_test",
@@ -5299,6 +5313,48 @@
         "value": 15445,
         "confidence": "observed",
         "evidence": "observed · Use the B5 lookup result as a second index"
+      },
+      {
+        "name": "advance_math_selector",
+        "type": "label",
+        "value": 15458,
+        "confidence": "observed",
+        "evidence": "observed · Advance A6 into the next selection and stage its value in A1."
+      },
+      {
+        "name": "select_short_column",
+        "type": "label",
+        "value": 15476,
+        "confidence": "observed",
+        "evidence": "observed · Use the 29-byte row stride for a two-byte arithmetic column."
+      },
+      {
+        "name": "prepare_column_copy",
+        "type": "label",
+        "value": 15479,
+        "confidence": "observed",
+        "evidence": "observed · Set the loop bias in B4 and clear the destination before reading the column."
+      },
+      {
+        "name": "select_math_column",
+        "type": "label",
+        "value": 15488,
+        "confidence": "observed",
+        "evidence": "observed · Read a packed selector and choose a two-row or eight-row arithmetic column."
+      },
+      {
+        "name": "bias_long_column_index",
+        "type": "label",
+        "value": 15496,
+        "confidence": "observed",
+        "evidence": "observed · Add $35 to the selector to reach the long rows."
+      },
+      {
+        "name": "select_long_column",
+        "type": "label",
+        "value": 15499,
+        "confidence": "observed",
+        "evidence": "observed · Set the stride to 11 and supply the long-copy bias."
       },
       {
         "name": "advance_and_check_marker",
@@ -10010,7 +10066,7 @@
       },
       {
         "type": "label",
-        "name": "accept_grammar_byte.retry_test_b3_w2",
+        "name": "accept_grammar_byte.retry_route_grammar_class",
         "value": 10859
       },
       {
@@ -10055,12 +10111,12 @@
       },
       {
         "type": "label",
-        "name": "accept_grammar_byte.resume_test_b3_w2",
+        "name": "accept_grammar_byte.resume_route_grammar_class",
         "value": 10971
       },
       {
         "type": "label",
-        "name": "accept_grammar_byte.test_b3_w2",
+        "name": "accept_grammar_byte.route_grammar_class",
         "value": 10975
       },
       {
@@ -10085,17 +10141,12 @@
       },
       {
         "type": "label",
-        "name": "mask_be_with_40",
-        "value": 11008
-      },
-      {
-        "type": "label",
-        "name": "mask_be_with_40.add_be",
+        "name": "split_translation_payload.add_be",
         "value": 11023
       },
       {
         "type": "label",
-        "name": "mask_be_with_40.subtract_2_from_be",
+        "name": "split_translation_payload.subtract_2_from_be",
         "value": 11037
       },
       {
@@ -10757,11 +10808,6 @@
         "type": "label",
         "name": "load_1_into_b0",
         "value": 12024
-      },
-      {
-        "type": "label",
-        "name": "test_b3_w2",
-        "value": 12032
       },
       {
         "type": "label",
@@ -12175,36 +12221,6 @@
       },
       {
         "type": "label",
-        "name": "add_a6_into_a6",
-        "value": 15458
-      },
-      {
-        "type": "label",
-        "name": "repeat_ori_1d",
-        "value": 15476
-      },
-      {
-        "type": "label",
-        "name": "scientific_addk_1",
-        "value": 15479
-      },
-      {
-        "type": "label",
-        "name": "lookup_by_b5_into_a1",
-        "value": 15488
-      },
-      {
-        "type": "label",
-        "name": "add_35_into_a1",
-        "value": 15496
-      },
-      {
-        "type": "label",
-        "name": "resume_ori_0b",
-        "value": 15499
-      },
-      {
-        "type": "label",
         "name": "reset_expression_default",
         "value": 15506
       },
@@ -12663,6 +12679,41 @@
         "evidence": "observed · Index by B5 plus three and dispatch to page nine"
       },
       {
+        "name": "advance_math_selector",
+        "type": "label",
+        "value": 668,
+        "confidence": "observed",
+        "evidence": "observed · Advance A6 into the next selection and stage its value in A1."
+      },
+      {
+        "name": "select_short_column",
+        "type": "label",
+        "value": 686,
+        "confidence": "observed",
+        "evidence": "observed · Use the 29-byte row stride for a two-byte arithmetic column."
+      },
+      {
+        "name": "prepare_column_copy",
+        "type": "label",
+        "value": 689,
+        "confidence": "observed",
+        "evidence": "observed · Set the loop bias in B4 and clear the destination before reading the column."
+      },
+      {
+        "name": "select_math_column",
+        "type": "label",
+        "value": 698,
+        "confidence": "observed",
+        "evidence": "observed · Read a packed selector and choose a two-row or eight-row arithmetic column."
+      },
+      {
+        "name": "select_long_column",
+        "type": "label",
+        "value": 709,
+        "confidence": "observed",
+        "evidence": "observed · Set the stride to 11 and supply the long-copy bias."
+      },
+      {
         "name": "multiply_decimal_operands",
         "type": "label",
         "value": 770,
@@ -12705,7 +12756,7 @@
         "evidence": "observed · Select the digit block then mask B2 with $3E"
       },
       {
-        "name": "lookup_by_a1",
+        "name": "copy_math_table_byte",
         "type": "label",
         "value": 1509,
         "confidence": "observed",
@@ -12794,6 +12845,13 @@
         "value": 2169,
         "confidence": "observed",
         "evidence": "observed · Set the low nibble of A3 before the division continuation"
+      },
+      {
+        "name": "retreat_math_destination",
+        "type": "label",
+        "value": 2203,
+        "confidence": "observed",
+        "evidence": "observed · Decrement the destination, advance A1 by the row stride and dispatch back to $05E5."
       },
       {
         "name": "select_page_and_clear_digits",
@@ -14049,6 +14107,13 @@
         "evidence": "observed · Selector four at $2E8C reaches a second dispatch to $3094."
       },
       {
+        "name": "begin_expression_scan",
+        "type": "label",
+        "value": 12800,
+        "confidence": "observed",
+        "evidence": "observed · Preserve the incoming value in B9 and initialize the scan through pointer four."
+      },
+      {
         "name": "save_operand_sign",
         "type": "label",
         "value": 12905,
@@ -14432,31 +14497,6 @@
       },
       {
         "type": "label",
-        "name": "add_a6_into_a6",
-        "value": 668
-      },
-      {
-        "type": "label",
-        "name": "repeat_ori_1d",
-        "value": 686
-      },
-      {
-        "type": "label",
-        "name": "add_1_into_b4",
-        "value": 689
-      },
-      {
-        "type": "label",
-        "name": "dispatch_decimal_lookup_into_a1",
-        "value": 698
-      },
-      {
-        "type": "label",
-        "name": "resume_ori_0b",
-        "value": 709
-      },
-      {
-        "type": "label",
         "name": "test_a7_before_copy",
         "value": 716
       },
@@ -14772,7 +14812,7 @@
       },
       {
         "type": "label",
-        "name": "lookup_by_a1.dispatch_to_page_08",
+        "name": "copy_math_table_byte.dispatch_to_page_08",
         "value": 1525
       },
       {
@@ -15184,11 +15224,6 @@
         "type": "label",
         "name": "load_b3_into_b2_into_a1_and_dispatch",
         "value": 2190
-      },
-      {
-        "type": "label",
-        "name": "decrement_a0",
-        "value": 2203
       },
       {
         "type": "label",
@@ -18257,27 +18292,22 @@
       },
       {
         "type": "label",
-        "name": "store_b9_and_clear_ba",
-        "value": 12800
-      },
-      {
-        "type": "label",
-        "name": "store_b9_and_clear_ba.add_bf",
+        "name": "begin_expression_scan.build_scan_pointer",
         "value": 12802
       },
       {
         "type": "label",
-        "name": "store_b9_and_clear_ba.repeat",
+        "name": "begin_expression_scan.scan_control_byte",
         "value": 12813
       },
       {
         "type": "label",
-        "name": "store_b9_and_clear_ba.addi_74",
+        "name": "begin_expression_scan.addi_74",
         "value": 12835
       },
       {
         "type": "label",
-        "name": "store_b9_and_clear_ba.addk_1",
+        "name": "begin_expression_scan.addk_1",
         "value": 12859
       },
       {
@@ -19862,7 +19892,7 @@
       }
     ]
   },
-  "research": "d207d599ce1ebb45429a83983bca248ace287204",
+  "research": "e3333cfac8a7249e7e34e520c276909964143f2f",
   "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",

@@ -159,9 +159,11 @@ function expand(entry, read, backend) {
       );
     return a.defs.at(-1).value;
   }
+  const scopes = [];
   function block(lines, from, to, vars, id, depth) {
     if (depth > 32 || trace.length + active.length > 32)
       stop("Expansion nesting exceeds 32");
+    const base = scopes.length;
     for (let i = from; i < to; i++) {
       const { file, line } = lines[i];
       here = { file, line, ...(trace.length ? { via: [...trace] } : {}) };
@@ -179,7 +181,7 @@ function expand(entry, read, backend) {
           (t) =>
             vars.get(upper(t)) ??
             (t.startsWith(".") &&
-            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|nibbles|bosgi|iskra7?|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
+            !/^\.(?:equ|reg|var|ram|org|bank|kind|assert|expect|byte|scope|endscope|bcd|nibbles|bosgi|iskra7?|fill|hole|if|else|endif|repeat|endrepeat|include|macro|endmacro)$/i.test(
               t,
             )
               ? ".__M" + id + "_" + t.slice(1)
@@ -187,8 +189,36 @@ function expand(entry, read, backend) {
         );
       if (text.length > 1023)
         stop("Expanded statement exceeds 1023 characters");
-      const [, label, op = "", operand] = parts(text);
+      let [, label, op = "", operand] = parts(text);
       const key = upper(op);
+      if (key === ".SCOPE" || key === ".ENDSCOPE") {
+        if (label || operand) stop("Use " + key + " on its own line");
+        if (key === ".SCOPE") {
+          if (scopes.length >= 32) stop("Alias nesting exceeds 32");
+          scopes.push(new Map());
+        } else if (scopes.length === base) stop("Unmatched .endscope");
+        else scopes.pop();
+        continue;
+      }
+      if (scopes.length && operand && key !== ".MACRO") {
+        if (key === ".REG" || key === ".EQU") {
+          const name = upper(/^([a-z_]\w*)\s*,/i.exec(operand)?.[1] || "");
+          if (!name || /^(A[0-7]|B[0-9A-F]|LO|HI|BANK|PAGE|SIZEOF)$/.test(name))
+            stop("Expected an alias name followed by a comma");
+          if (scopes.at(-1).has(name)) stop("Duplicate alias " + name);
+          scopes.at(-1).set(name, "__S" + ++serial + "_" + name);
+        }
+        operand = operand.replace(word, (t) => {
+          for (let j = scopes.length - 1; j >= 0; j--) {
+            const alias = scopes[j].get(upper(t));
+            if (alias) return alias;
+          }
+          return t;
+        });
+        text = (label ? label + ": " : "") + op + " " + operand;
+        if (text.length > 1023)
+          stop("Expanded statement exceeds 1023 characters");
+      }
       if (label && !label.startsWith(".")) global = true;
       if (key === ".INCLUDE") {
         const m = /^"([^"]+)"$/.exec(operand);
@@ -262,7 +292,9 @@ function expand(entry, read, backend) {
         );
         trace.pop();
       } else {
-        if (key === ".NIBBLES") {
+        if (key === ".NIBBLES" || key === ".BCD") {
+          if (key === ".BCD" && /[^0-9 "]/.test(operand))
+            stop("Packed decimal accepts only digit pairs");
           if (!/^"(?:[a-f0-9]{2} *)+"$/i.test(operand))
             stop("Use quoted pairs of hexadecimal digits, high nibble first.");
           const pairs = operand.match(/[a-f0-9]{2}/gi);
@@ -282,6 +314,7 @@ function expand(entry, read, backend) {
         rows.push({ ...here, text, column: lines[i].column });
       }
     }
+    if (scopes.length !== base) stop("Unclosed .scope");
   }
   include(entry);
   return { rows, macros, files, uses };
@@ -333,7 +366,8 @@ export function format(source) {
     const directive = op.startsWith(".");
     const token = directive ? op.toLowerCase() : "    " + upper(op);
     let args = expression(rest);
-    if (/^\.(?:include|iskra7?|nibbles|bosgi)$/i.test(op)) args = rest;
+    if (/^\.(?:include|iskra7?|scope|endscope|bcd|nibbles|bosgi)$/i.test(op))
+      args = rest;
     if (/^\.macro$/i.test(op)) args = rest.replace(/\s*,\s*/g, ", ");
     if (/^\$[a-f0-9]+$/i.test(args))
       args =
