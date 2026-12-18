@@ -249,6 +249,9 @@ test('Iskra switches ROMs and keyboard legends and runs the trainer library', as
     product: '45756.0', sum: 'A=55.0000', double: 'A=42.0000',
     calibration1: '2.3810', calibration2: '2.3438',
     boiler: '861.6', dryer: '1668.0100', assignment: 'A:=1',
+    'fortran-common': '6.00', 'algol-precision': '0.516515745727',
+    euler: '0.693138', triangle: '1.0', 'algol-sort': '12345', 'fortran-sort': '12345',
+    'algol-primes': 'A=15', 'fortran-primes': '15.0', 'algol-procedure': '50.', 'fortran-call': '50.',
   };
   for (const [id, result] of Object.entries(examples)) {
     await page.locator('#program').selectOption(id);
@@ -756,4 +759,29 @@ test('Iskra arithmetic columns, program encodings and masked writers', async ({p
   await guide.getByText(/Program comparisons/).click();
   await guide.getByText('π',{exact:true}).first().click();
   await expect(panel.locator('article h3')).toContainText('$0543');
+});
+
+test('Iskra maps trainer coverage, discloses flag differences and edits two-unit FORTRAN', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&program=fortran-call');
+  await expect(page.locator('#program')).toHaveValue('fortran-call');
+  await page.locator('#workbench > summary').click();
+  await page.click('#copy-listing');
+  const draft = page.locator('#draft');
+  await draft.fill((await draft.inputValue()).replace('A=7.', 'A=6.'));
+  await page.click('#run-draft');
+  await expect(page.locator('#screen')).toContainText('36.00');
+  await expect(page.locator('#screen')).not.toContainText('ERROR');
+  const panel=page.locator('#trainer-coverage');
+  await panel.locator('summary').click();
+  await expect(panel.locator('.tc-pages button')).toHaveCount(64);
+  await expect(panel.locator('.tc-bytes button')).toHaveCount(256);
+  await panel.getByLabel('Coverage workloads').selectOption('a');
+  await panel.getByText('Next gap').click();
+  await expect(panel.locator('.tc-location')).toContainText('Unseen');
+  await panel.getByRole('button',{name:'f-error-7',exact:true}).click();
+  await expect(panel.locator('.tc-output')).toContainText('0115 ERROR');
+  await expect(panel.locator('.tc-output')).toContainText('0017 STOP');
+  await expect(panel.locator('.tc-links a')).toHaveAttribute('href',/pc=3A9D/);
+  await page.locator('#configuration').selectOption('standard');
+  await expect(panel).toBeHidden();
 });

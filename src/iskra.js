@@ -9,7 +9,8 @@ let currentRow = "";
 let sweep = null;
 const configuration = el("configuration");
 let trainer = false;
-const catalog = () => (trainer ? machine.trainer : machine);
+let trainerLibrary;
+const catalog = () => (trainer ? trainerLibrary : machine);
 const selected = () =>
   catalog().programs.find((item) => item.id === program.value);
 const inputs = el("inputs");
@@ -257,6 +258,11 @@ function trainerContacts(source) {
 function trainerDraft(text) {
   const source = text.trim().replaceAll("\r", "");
   if (!source) throw Error("Enter a program first.");
+  // A main program and a separately entered procedure end in END$ each.
+  if (/END\s*\$$/i.test(source))
+    return trainerContacts(source + "<DISPLAY>");
+  if (/\$\$<(D-RUN|DEBUG|TRACE)><DISPLAY>$/i.test(source))
+    return trainerContacts(source);
   const end = source.indexOf("$$");
   if (end < 0) return trainerContacts(source + "$$<DISPLAY>");
   const body = source.slice(0, end + 2);
@@ -341,6 +347,8 @@ function sessionContacts(source, numbered) {
 }
 el("copy-listing").onclick = () => {
   el("draft").value = selected().lines.join("\n");
+  if (trainer && selected().modeKeys)
+    el("draft").value += "$$" + selected().modeKeys + "<DISPLAY>";
   if (trainer && selected().inputs)
     el("draft").value +=
       "$$<DISPLAY>" + inputs.value.trim().split(/\s+/).join(" ");
@@ -1150,6 +1158,10 @@ function accuracyPanel() {
 async function load() {
   const data = await asset("machine.json", import.meta.env.VITE_ISKRA_MANIFEST);
   machine = JSON.parse(new TextDecoder().decode(data));
+  trainerLibrary = {
+    ...machine.trainer,
+    programs: [...machine.trainer.programs, ...machine.trainer.exercises],
+  };
 
   const compiled = await WebAssembly.compile(
     await asset("iskra.wasm", machine.sha256),
@@ -1162,6 +1174,22 @@ async function load() {
     throw Error("This Iskra build needs a newer emulator module");
   module = compiled;
   accuracyPanel();
+  const coverage = el("trainer-coverage");
+  coverage.ontoggle = async () => {
+    if (!coverage.open || coverage.dataset.loaded) return;
+    coverage.dataset.loaded = "1";
+    const host = el("trainer-results");
+    try {
+      const [{ mountCoverage }, bytes] = await Promise.all([
+        import("./iskra-trainer-coverage.js"),
+        asset("trainer-coverage.json", import.meta.env.VITE_ISKRA_TRAINER),
+      ]);
+      mountCoverage(host, JSON.parse(new TextDecoder().decode(bytes)));
+    } catch (error) {
+      host.textContent = error.message + ". Close and reopen to retry.";
+      delete coverage.dataset.loaded;
+    }
+  };
   const panel = el("machine-code");
   const openLab = async () => {
     if (!panel.open) return;
