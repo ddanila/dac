@@ -252,7 +252,11 @@ export function mountPowers(host, { powers, cases, boots, library }) {
       const link = document.createElement("a");
       link.href = "?mode=trainer&firmware=trainer&pc=0059#machine-code";
       link.textContent = "TABLE at $0059";
-      diagnostic.append(link, " reads $" + value + " for this diagnostic. ");
+      const formatter = document.createElement("a");
+      formatter.href = "?mode=trainer&firmware=trainer&pc=0D4B#machine-code";
+      formatter.textContent = "The formatter at $0D4B";
+      const code = parseInt(value, 16).toString(8).padStart(4, "0");
+      diagnostic.append(link, " reads $" + value + ". ", formatter, " completes the octal code " + code + ". ");
       if (row.fast.trace.some((v) => v.includes(" 0810 0842 ")))
         diagnostic.append("Adding $70 to the packed digit produced a carry at $080E.");
     }

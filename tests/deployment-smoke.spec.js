@@ -282,6 +282,7 @@ test('Iskra compares recorded power traces without running a user program', asyn
   await choice.selectOption('a-literal-0**(-1)');
   await expect(columns.last()).toContainText('0115 ERROR');
   await expect(panel.locator('.w2-diagnostic')).toContainText('reads $4D');
+  await expect(panel.locator('.w2-diagnostic')).toContainText('octal code 0115');
   await choice.selectOption('a-literal-0**(-9)');
   await expect(panel.locator('.w2-diagnostic')).toContainText('reads $4E');
   await expect(panel.locator('.w2-diagnostic')).toContainText('carry at $080E');
@@ -674,7 +675,15 @@ test('Iskra named helpers expose the observed caller, net changes and unresolved
   await expect(article).toContainText('reconstructed code at $23E3');
   await article.getByText(/Returning calls/).click();
   await expect(article).toContainText('Net changes');
-  await expect(article).toContainText('$01C1 initialize_program_and_prompt');
+  await expect(article).toContainText('$01C1 start_next_numbered_line');
+  await page.getByLabel('Search firmware').fill('free memory message length');
+  await panel.locator('.fw-list button').filter({hasText:'$052A'}).first().click();
+  await expect(article.locator('h3')).toContainText('set_free_memory_message_length');
+  await expect(article).toContainText('A4 = 17');
+  await panel.getByRole('button', {name:/labels under review/}).click();
+  await expect(page.getByLabel('Search firmware')).toHaveValue('labels:open');
+  await panel.locator('.fw-list button').first().click();
+  await expect(article).toContainText('wider purpose');
   await page.getByLabel('Search firmware').fill('binary_to_packed_decimal');
   await panel.locator('.fw-list button').filter({hasText:'$1A50'}).first().click();
   await expect(article).toContainText('$2912');

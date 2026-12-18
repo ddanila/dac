@@ -153,6 +153,8 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
           block.evidence + " · " + Object.keys(block.hits).length + " sessions",
         ),
       );
+    if (data.review.naming?.literal.includes(pc))
+      article.append(node("p", "This label identifies an instruction or address. Its wider purpose is still under review."));
     if (r?.first) {
       const ids = Object.keys(r.first);
       const recordings = new Map(data.paths?.map((p) => [p.session, p.name]));
@@ -418,6 +420,10 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       article.append(log);
     }
   }
+  function matches(text, q, pc) {
+    if (q === "LABELS:OPEN") return data.review.naming?.literal.includes(pc);
+    return text.includes(q) || text.replaceAll("_", " ").includes(q);
+  }
   function filter() {
     if (!data) return;
     const q = query.value.trim().toUpperCase().replace(/^\$/, "");
@@ -446,7 +452,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
           ? !record.reads
               .concat(record.writes)
               .some(([a]) => a === parseInt(ram[1], 16))
-          : !index.includes(q)
+          : !matches(index, q, pc)
       )
         continue;
       const b = goto(pc);
@@ -460,9 +466,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       for (const [key, record] of Object.entries(data.blocks)) {
         const pc = +key;
         if (
-          !(title(pc) + " " + record.evidence + " " + view(pc))
-            .toUpperCase()
-            .includes(q)
+          !matches((title(pc) + " " + record.evidence + " " + view(pc)).toUpperCase(), q, pc)
         )
           continue;
         if (module.value && data.loc[pc][0] !== +module.value) continue;
@@ -534,6 +538,17 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
             " unresolved",
         ),
       );
+      const naming = data.review.naming;
+      if (naming) {
+        const pending = button(naming.literal.length + " labels under review", () => {
+          module.value = "";
+          session.value = "";
+          query.value = "labels:open";
+          filter();
+        });
+        pending.title = "Show labels that still describe an instruction or address";
+        summary.append(pending, " ");
+      }
       summary.append("Open questions ");
       for (const key of Object.keys(unknown)) {
         const b = goto(+key);
