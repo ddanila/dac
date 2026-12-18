@@ -272,19 +272,42 @@ test('Iskra compares recorded power traces without running a user program', asyn
   await page.goto('/iskra-1256.html?mode=trainer#w2');
   const panel = page.locator('#w2');
   const columns = panel.locator(':scope > .tc-grid pre');
-  await expect(columns.first()).toContainText('0115 ERROR');
-  await expect(columns.first()).toContainText('BW2 → $3A9F');
+  await expect(columns.first()).toContainText('0.0');
+  await expect(columns.first()).toContainText('BW2 → $3AAE');
+  await expect(panel.locator('.w2-legacy')).toContainText('0115 ERROR');
+  await expect(panel.locator('.w2-legacy')).toContainText('BW2 → $3A9F');
   await expect(columns.last()).toContainText('BW2 → $3AAE');
   await expect(columns.last()).toContainText('C8_n=1');
   const choice = panel.getByLabel('Recorded expression');
   await choice.selectOption('a-literal-0**(-1)');
   await expect(columns.last()).toContainText('0115 ERROR');
+  await expect(panel.locator('.w2-diagnostic')).toContainText('reads $4D');
+  await choice.selectOption('a-literal-0**(-9)');
+  await expect(panel.locator('.w2-diagnostic')).toContainText('reads $4E');
+  await expect(panel.locator('.w2-diagnostic')).toContainText('carry at $080E');
   await choice.selectOption('f-literal-1/(2**3)');
   await expect(columns.first()).toContainText('0.0');
   await choice.selectOption('f-literal-0**(-1.)');
   await expect(columns.last()).toContainText('bypasses');
   await panel.locator('summary').click();
   await expect(panel.locator('details pre').first()).toContainText('A=0**(-1.)');
+});
+
+test('Iskra executes negative integer powers in both trainer dialects', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer');
+  await page.locator('#workbench summary').click();
+  const screen = page.locator('#screen');
+  for (const [source, expected] of [
+    ['PROGRAM\nA=0**(-1)\nWRITE(7,1)A\n1FORMAT(E14.6)\nSTOP\nEND', '0017 STOP'],
+    ['BEGIN\nREAL A;A:=0**(-1);ВЫВОД(A) END', '0115 ERROR'],
+    ['BEGIN\nREAL A;A:=(1-1)**(-1);ВЫВОД(A) END', '0114 ERROR'],
+    ['BEGIN\nREAL A;A:=0**(-9);ВЫВОД(A) END', '0116 ERROR'],
+  ]) {
+    await page.locator('#draft').fill(source);
+    await page.locator('#run-draft').click();
+    await expect(screen).toContainText(expected);
+    if (source.startsWith('PROGRAM')) await expect(screen).toContainText('0.0');
+  }
 });
 
 test('Iskra trainer accepts edited data, source and physical keys', async ({page}) => {
@@ -481,15 +504,20 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
   await library.locator('select').selectOption('survey1');
   await expect(library).toContainText('Matched · 11,897,126 instructions');
   const boot = panel.locator('#circuit-boot');
-  await expect(boot).toContainText('33 of 39');
+  await expect(boot).toContainText('36 of 39');
   await expect(boot.locator('code')).toHaveText(['183A','01',':1','02BA']);
   await boot.locator('summary').first().click();
   await boot.locator('summary').last().click();
   await expect(boot.locator('tbody td')).toHaveCount(39);
   await expect(boot.locator('pre')).toContainText('K 1 0 1 1');
+  await expect(boot).toContainText('period 74');
+  await expect(boot).toContainText('period 1424');
+  await expect(boot).toContainText('00 → 02CD / FF → 02FD');
   await boot.locator('select').selectOption('trainer');
   await expect(boot.locator('code')).toHaveText(['0F10','63','PROGRAM','0F10']);
-  await expect(boot).toContainText('28 of 39');
+  await expect(boot).toContainText('38 of 39');
+  await expect(boot).toContainText('10,618,194');
+  await expect(boot).toContainText('00 → 0C4F / FF → 0C4C');
   await expect(boot.locator('tbody td')).toHaveCount(39);
   await expect(boot.locator('pre')).toContainText('K 63 0 1 1');
   const replay = panel.locator('#decimal-replay');
@@ -797,9 +825,9 @@ test('Iskra maps trainer coverage, discloses flag differences and edits two-unit
   await panel.getByLabel('Coverage workloads').selectOption('a');
   await panel.getByText('Next gap').click();
   await expect(panel.locator('.tc-location')).toContainText('Unseen');
-  await panel.getByRole('button',{name:'f-error-7',exact:true}).click();
-  await expect(panel.locator('.tc-output')).toContainText('0115 ERROR');
-  await expect(panel.locator('.tc-output')).toContainText('0017 STOP');
+  await panel.getByRole('button',{name:'f-negative-zero-base',exact:true}).click();
+  await expect(panel.getByLabel('Coverage program').locator('option:checked')).toHaveText('f-negative-zero-base');
+  await expect(panel).toContainText('604 of 604 sessions matched');
   await expect(panel.locator('.tc-links a')).toHaveAttribute('href',/pc=3A9D/);
   await page.locator('#configuration').selectOption('standard');
   await expect(panel).toBeHidden();

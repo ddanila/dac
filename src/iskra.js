@@ -1000,7 +1000,7 @@ function circuitBoot({ boots, matrix }) {
       <pre></pre>
     </details>
     <details><summary>RAM and Reset results</summary>
-      <p>Cold starts include a key. The Reset runs stop at the first wait. A budget stop means the run reached its limit. An unknown condition means a branch needed an unresolved flag.</p>
+      <p>Cold starts include a key. A cycle repeats the complete CPU and RAM state without display output. For unknown RAM, 00 and FF fills show how the first unresolved branch can go either way.</p>
       <div class="boot-scroll"><table>
         <thead><tr><th>RAM</th><th>Cold</th><th>Immediate Reset</th><th>Reset after run</th></tr></thead>
         <tbody></tbody>
@@ -1028,9 +1028,7 @@ function circuitBoot({ boots, matrix }) {
     const waits = rows.filter((row) => row.stop === "idle").length;
     panel.querySelector(".comparison").textContent =
       `${boot.retired.toLocaleString("en-US")} instructions compared with the fast CPU. ` +
-      (boot.logicalW2Differences
-        ? `W2 differed at ${boot.logicalW2Differences} points after logical operations. No branch used the unspecified value. `
-        : "") +
+      "Both engines agree on logical W2 after its first write. " +
       `${waits} of ${rows.length} startup trials reached a wait.`;
     panel.querySelector("pre").textContent = boot.trace.join("\n");
     const table = panel.querySelector("tbody");
@@ -1042,9 +1040,12 @@ function circuitBoot({ boots, matrix }) {
       th.textContent = seed;
       tr.append(th);
       for (const stage of ["cold", "immediate Reset", "Reset after run"]) {
-        const {stop, pc: address} = rows.find((row) => row.seed === seed && row.stage === stage);
+        const {stop, pc: address, period, witnesses, retired} = rows.find((row) => row.seed === seed && row.stage === stage);
         const cell = tr.insertCell();
         cell.textContent = (stop === "P4_D5_condition" ? "unknown condition" : stop) + " · " + pc(address);
+        if (period) cell.textContent += ` · period ${period}`;
+        else if (witnesses) cell.textContent += ` · 00 → ${pc(witnesses["00"])} / FF → ${pc(witnesses.ff)}`;
+        else cell.textContent += " · " + retired.toLocaleString("en-US");
       }
     }
   };

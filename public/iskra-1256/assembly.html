@@ -67,7 +67,7 @@ python3 tools/assembler.py xref examples/assembly/02-count.asm --json
                                       0100 ─ paged access via [An]
 3FFF ─ last ROM byte                  0FFF ─ end of 4 KiB
 </code></pre>
-<p>The 8-bit accumulator ACC, two flags W1 and W2, RAM page register and ROM call-bank latch are separate. Arithmetic uses W1 for the low half and W2 for the whole byte. Logical operations set W1 for zero. See the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/flags.md">flag study</a> for the limits of the hardware evidence.</p>
+<p>The 8-bit accumulator ACC, two flags W1 and W2, RAM page register and ROM call-bank latch are separate. Arithmetic uses W1 for the low half and W2 for the whole byte. Logical operations set W1 for zero. Both cores model W2 as <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/w2.md">the sampled carry</a>, which the manual leaves unspecified. See the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/flags.md">flag study</a> for the limits of the hardware evidence.</p>
 <table>
 <thead>
 <tr>
@@ -464,7 +464,7 @@ python3 tools/assembler.py format examples/assembly/15-variables.asm --write
 <td>ДС</td>
 <td>byte</td>
 <td style="text-align: right;">2</td>
-<td>ACC logic, w1 zero, w2 clear</td>
+<td>ACC logic, w1 zero, w2 reconstructed C8_n</td>
 <td style="text-align: right;">2.8</td>
 </tr>
 <tr>
@@ -473,7 +473,7 @@ python3 tools/assembler.py format examples/assembly/15-variables.asm --write
 <td>∧</td>
 <td>byte</td>
 <td style="text-align: right;">2</td>
-<td>ACC logic, w1 zero, w2 clear</td>
+<td>ACC logic, w1 zero, w2 reconstructed C8_n</td>
 <td style="text-align: right;">2.8</td>
 </tr>
 <tr>
@@ -482,7 +482,7 @@ python3 tools/assembler.py format examples/assembly/15-variables.asm --write
 <td>∨</td>
 <td>byte</td>
 <td style="text-align: right;">2</td>
-<td>ACC logic, w1 zero, w2 clear</td>
+<td>ACC logic, w1 zero, w2 reconstructed C8_n</td>
 <td style="text-align: right;">2.8</td>
 </tr>
 <tr>

@@ -326,7 +326,7 @@
       "form": "imm",
       "size": 2,
       "template": "XORI",
-      "effect": "ACC logic, w1 zero, w2 clear",
+      "effect": "ACC logic, w1 zero, w2 reconstructed C8_n",
       "time": "2.8",
       "experimental": false
     },
@@ -336,7 +336,7 @@
       "form": "imm",
       "size": 2,
       "template": "ANDI",
-      "effect": "ACC logic, w1 zero, w2 clear",
+      "effect": "ACC logic, w1 zero, w2 reconstructed C8_n",
       "time": "2.8",
       "experimental": false
     },
@@ -346,7 +346,7 @@
       "form": "imm",
       "size": 2,
       "template": "ORI",
-      "effect": "ACC logic, w1 zero, w2 clear",
+      "effect": "ACC logic, w1 zero, w2 reconstructed C8_n",
       "time": "2.8",
       "experimental": false
     },
@@ -14302,6 +14302,26 @@
       },
       {
         "type": "label",
+        "name": "power_diagnostic_codes",
+        "value": 71
+      },
+      {
+        "type": "label",
+        "name": "select_power_diagnostic",
+        "value": 78
+      },
+      {
+        "type": "label",
+        "name": "select_mode_diagnostic",
+        "value": 83
+      },
+      {
+        "type": "label",
+        "name": "emit_arithmetic_diagnostic",
+        "value": 89
+      },
+      {
+        "type": "label",
         "name": "lookup_digit_pair.addi_19",
         "value": 129
       },
@@ -14519,6 +14539,16 @@
         "type": "label",
         "name": "dispatch_decimal_lookup_and_dispatch",
         "value": 738
+      },
+      {
+        "type": "label",
+        "name": "route_arithmetic_diagnostic",
+        "value": 754
+      },
+      {
+        "type": "label",
+        "name": "route_arithmetic_diagnostic.power",
+        "value": 760
       },
       {
         "type": "label",
@@ -19892,11 +19922,11 @@
       }
     ]
   },
-  "research": "c87bd74845f705324b652e3a4ec5086a63c9862d",
-  "core": "469c03b0bd68eeedb61ad85148bef76248eb1d44",
+  "research": "24b1845ce4ff3786e642969ebb29146ca58aa2f7",
+  "core": "f00a928e14b08cb03632d35a02b4dff82dc3a0c1",
   "hardware": "52d078d813daf6ea7eeca99f5899d697561a1a84",
   "compiler": "clang version 23.1.0-wasi-sdk (https://github.com/llvm/llvm-project 895aa2c896ada719451be2e3673c83da8ddf1141)",
-  "sha256": "1c36eff49b7863a97e24a250dabfe894381c9361fecb6b4e0282dff0624b240d",
+  "sha256": "86daa0cb8991eba6ed5d7e03ba8a2102f181a317ab30313353442a0778d22389",
   "experimental": 455,
   "unresolved": 57,
   "assembly": [
