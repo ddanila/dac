@@ -221,7 +221,9 @@ export async function mountAudit(host, machine, asset, trainer) {
     el("screen").textContent="";
     const r=data.discoveries[el("run").selectedIndex];
     const keys=r.contacts.length+r.contacts.filter(k=>k.includes("@")||k.includes("+")).length;
-    el("info").textContent=r.ramKiB+" KiB · "+keys+" contacts · "+count(r.retired)+" recorded retirements";
+    el("info").textContent=r.ramKiB+" KiB · "+keys+" contacts · "+count(r.retired)+" recorded retirements"+
+      (r.printerDisconnected ? " · Printer disconnected" : "")+
+      (r.contacts.includes("reset") ? " · Keyboard Reset (S108)" : "");
   }
   function change() {
     for(const cpu of comparisons) cpu.terminate();
@@ -269,7 +271,7 @@ export async function mountAudit(host, machine, asset, trainer) {
         lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
       finish(lines.join("\n").trimEnd());
     };
-    cpu.postMessage({module,disconnected:r.disconnected,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
   }
   el("play").onclick=()=>{

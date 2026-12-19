@@ -1051,6 +1051,80 @@ test('Iskra audits both firmware images and replays the completion message in is
   expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
 
+test('Iskra replays the disconnected printer and keyboard Reset on the trainer map', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  const screen=page.locator('#rom-screen');
+  const info=page.locator('#rom-info');
+  const play=async id=>{
+    await page.selectOption('#rom-run',id);
+    await page.click('#rom-play');
+    await expect(page.locator('#rom-play')).toBeEnabled();
+  };
+  await play('printer-offline');
+  await expect(info).toContainText('29 contacts');
+  await expect(info).toContainText('Printer disconnected');
+  await expect(screen).toContainText(/!0142 ERROR\s+!0142 ERROR/);
+  await play('reset-read');
+  await expect(info).toContainText('Keyboard Reset (S108)');
+  await expect(info).not.toContainText('Printer disconnected');
+  await expect(screen).toContainText('!0017 STOP');
+  await expect(screen).not.toContainText('A=12.0000');
+  await play('reset-rerun');
+  await expect(screen).toContainText('A=12.0000');
+  await expect(screen).toContainText('!0017 STOP');
+});
+
+test('Iskra separates S108 from the preceding branch and the next RUN contact', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=0100#machine-code');
+  const reader=panel.locator('.fw-reader');
+  await expect(reader).toContainText('S108');
+  await reader.getByRole('button',{name:/Replay reset-rerun/}).first().click();
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('Keyboard Reset · S108 · RAM retained');
+  await expect(cards).toContainText('$0100');
+  await expect(cards).toContainText('$0F00');
+  const stage=journey.getByLabel('Trace milestone');
+  await stage.selectOption({label:'First RUN'});
+  await expect(cards).toContainText('$0C06');
+  await stage.selectOption({label:'Second RUN'});
+  await expect(cards).toContainText('$0C08');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('<RESET><RUN><RUN><DISPLAY>');
+  await journey.getByLabel('Trace program').selectOption('printer-offline');
+  await expect(examples).toContainText('Device 12 (printer) is disconnected.');
+  await stage.selectOption({label:'No reply'});
+  await expect(cards).toContainText('$0C3B');
+});
+
+test('Iskra shows which write wins in overlapping COMMON storage',async ({page})=>{
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2E57#machine-code');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('alias-b');
+  await journey.getByLabel('Compare trace').selectOption('separate-b');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('COMMON X(2,2)');
+  await expect(examples).toContainText('SUBROUTINE P');
+  await expect(examples).toContainText('0.300000E+01');
+  await expect(examples).toContainText('0.900000E+01');
+  const stage=journey.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Read B'});
+  await expect(journey).toContainText('Aligned at Read B');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('Read $30 at $010D');
+  await expect(cards).toContainText('Read $90 at $0141');
+  await journey.getByLabel('Trace program').selectOption('common-row');
+  await stage.selectOption({label:'Overwritten bound'});
+  await expect(cards).toContainText('reads $30 from $0104');
+  await stage.selectOption({label:'Negative difference'});
+  await expect(cards).toContainText('$34C4');
+});
+
 test('Iskra compares cassette replies and inspects the recorded zone', async ({page}) => {
   await page.goto('/iskra-1256.html#rom-audit');
   await expect(page.locator('#screen')).toContainText(':');
@@ -1118,7 +1192,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('322 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('350 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);

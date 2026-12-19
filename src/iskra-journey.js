@@ -67,9 +67,10 @@ function prepare(recording) {
   const parent = new Int32Array(steps.length),
     end = new Int32Array(steps.length);
   end.fill(-1);
-  const stack = [];
+  const stack = [], contacts = new Map(recording.keys);
   for (let i = 0; i < steps.length; i++) {
     const [pc, next, type, , , before, after] = steps[i];
+    if (contacts.get(i) === "reset") stack.length = 0;
     parent[i] = stack.at(-1) ?? -1;
     if (type === 1) {
       // A wrapped hardware slot overwrites the older return address.
@@ -87,7 +88,7 @@ function prepare(recording) {
       else stack.length = 0;
     }
   }
-  return { ...recording, parent, end, contacts: new Map(recording.keys) };
+  return { ...recording, parent, end, contacts };
 }
 
 export function mountJourney(
@@ -176,6 +177,8 @@ export function mountJourney(
         node("strong", caption(name)),
         node("pre", partial || text.endsWith("$") ? text : text + "$$"),
       );
+      if (example.printerDisconnected)
+        panel.append(node("p", "Device 12 (printer) is disconnected."));
       if (partial) {
         panel.append(
           node(
@@ -315,7 +318,9 @@ export function mountJourney(
       };
       block.append(flow);
     }
-    if (rec.contacts.has(i))
+    if (rec.contacts.get(i) === "reset")
+      block.append(node("div", "Keyboard Reset · S108 · RAM retained"));
+    else if (rec.contacts.has(i))
       block.append(node("div", "Key contact $" + hex(rec.contacts.get(i), 2)));
     if (kind === 3 || kind === 4)
       block.append(

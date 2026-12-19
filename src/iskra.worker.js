@@ -51,6 +51,7 @@ self.onmessage = async ({ data }) => {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
       if (data.disconnected) cpu.attach_cassette(0);
+      if (data.printerDisconnected) cpu.attach_printer(0);
       game = data.game;
       cpu.rally_mode(game === "pong" ? 1 : 0);
       cpu.trainer_mode(data.trainer ? 1 : 0);
