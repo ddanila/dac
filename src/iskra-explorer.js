@@ -640,7 +640,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       summary.append(recovery.dashboard);
       session.disabled = false;
       const naming = data.review.naming;
-      if (naming) {
+      if (naming?.literal.length) {
         const pending = button(
           naming.literal.length + " labels under review",
           () => {

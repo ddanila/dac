@@ -626,6 +626,23 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
     await expect(status).toContainText(mode+' · Loaded');
     await page.click('#lab-disassemble');
     await expect(listing).toHaveValue(new RegExp(symbol+':'));
+    const text = await listing.inputValue();
+    expect(text).not.toMatch(/^_*L[0-9A-F]{4}:/m);
+    const image = mode === 'trainer' ? 'trainer' : 'p7';
+    const {roles} = JSON.parse(await readFile('public/iskra-1256/roles-'+image+'.json','utf8'));
+    const starts = new Set(Array.from(text.matchAll(/^    [A-Z].*?; ([0-9A-F]{4}) /gm),
+      match => parseInt(match[1], 16)));
+    const missing = Array.from(roles, (role, pc) => (role & 1) && !starts.has(pc) ? pc : -1)
+      .filter(pc => pc >= 0);
+    expect(missing).toEqual([]);
+    if (mode === 'trainer') {
+      expect(text).toMatch(/BW2 .*lookup_limit_pair +; 0807 /);
+      expect(text).toMatch(/JMP remaining_digit_count +; 094F /);
+      expect(text).toContain('.equ rounding_jump_operand, $0950');
+    } else {
+      expect(text).toContain('.expect $2080, $0D');
+      expect(text).toMatch(/CALL .*; 207F /);
+    }
   }
   await expect(page.locator('#screen')).toHaveText(':');
 });
@@ -680,10 +697,7 @@ test('Iskra named helpers expose the observed caller, net changes and unresolved
   await panel.locator('.fw-list button').filter({hasText:'$052A'}).first().click();
   await expect(article.locator('h3')).toContainText('set_free_memory_message_length');
   await expect(article).toContainText('A4 = 17');
-  await panel.getByRole('button', {name:/labels under review/}).click();
-  await expect(page.getByLabel('Search firmware')).toHaveValue('labels:open');
-  await panel.locator('.fw-list button').first().click();
-  await expect(article).toContainText('wider purpose');
+  await expect(panel.getByRole('button', {name:/labels under review/})).toHaveCount(0);
   await page.getByLabel('Search firmware').fill('binary_to_packed_decimal');
   await panel.locator('.fw-list button').filter({hasText:'$1A50'}).first().click();
   await expect(article).toContainText('$2912');
@@ -996,8 +1010,10 @@ test('Iskra audits both firmware images and replays the completion message in is
   await page.selectOption('#rom-image',{index:1});
   await expect(page.locator('#rom-jumps')).toBeHidden();
   await expect(detail).toContainText('search-1256-600');
+  await expect(detail).toContainText('JMP remaining_digit_count');
   await page.locator('#rom-map').press('ArrowRight');
   await expect(page.locator('#rom-address')).toHaveValue('0950');
+  await expect(detail).toContainText('rounding_jump_operand');
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
   await expect(page.locator('#rom-count')).toHaveText('387 matches');

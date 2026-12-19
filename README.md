@@ -54,7 +54,15 @@ The byte maps pin the digest of `audit.wasm`. Each replay uses a separate
 worker and leaves the historical exhibit and its measured build intact. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
 explains the evidence limits and how to regenerate `roles-p7.json` and
 `roles-trainer.json`. These maps pin the revised assembly independently
-of the older lab snapshots and require the same WebAssembly binary.
+of the historical CPU measurements and require the same WebAssembly binary.
+
+In the [machine code lab](https://ddanila.github.io/dac/iskra-1256.html#machine-code),
+load either stock image and open the symbolic disassembly. It uses the
+reviewed names and boundaries for all 14,694 instruction starts witnessed
+across the two images. The lab marks its own trace as `executed` and other
+reviewed instructions as `source`. In the trainer, follow `BW2` at $0807 and
+`JMP remaining_digit_count` at $094F. The aliases at $0808 and $0950
+preserve possible alternate entries. Only the enclosing instructions ran.
 
 [MON004 schematics and service documents](https://ddanila.github.io/dac/docs/mon004/)
 collects the located K7222 drawings, board parts lists and manuals, with explicit

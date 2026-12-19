@@ -732,6 +732,7 @@ export function disassemble(
   {
     defs = [],
     starts,
+    retained,
     rows = [],
     lines = {},
     roles = [],
@@ -805,7 +806,11 @@ export function disassemble(
         ram.set(s.value + i, s.name + (i ? " + " + i : ""));
     }
   }
+  // Reviewed firmware has a complete boundary map and names for known targets.
+  // Leave speculative bank destinations numeric.
+  const reviewed = starts && retained != null;
   function label(pc) {
+    if (reviewed && !labels.has(pc)) return "$" + hex(pc);
     if (!labels.has(pc)) {
       let name =
         pc === 0 ? "power_on" : pc === 256 ? "reset_line" : "L" + hex(pc);
@@ -883,7 +888,9 @@ export function disassemble(
     if (roles[i] & 1 || starts?.[i]) queue.push([i, 0]);
   walk();
   const output = [
-    "; Iskra-1256 reader offsets. Generated L labels are inferred.",
+    reviewed
+      ? "; Iskra-1256 reader offsets. Reviewed firmware boundaries and names."
+      : "; Iskra-1256 reader offsets. Generated L labels are inferred.",
     ...decl,
   ];
   const decoded = {},
@@ -909,14 +916,16 @@ export function disassemble(
     const info = at.get(pc),
       op = bytes[pc],
       arg = bytes[pc + 1];
+    const retainedOperand =
+      reviewed && kind === 2 && mask[pc + 1] === 1 && retained[pc + 1] === arg;
     const conflict =
       (operands.has(pc) && (!!info || roles[pc] & 1)) ||
       (roles[pc] & 1 && roles[pc] & 6) ||
       (info?.size === 2 &&
-        (labels.has(pc + 1) ||
+        ((!reviewed && labels.has(pc + 1)) ||
           at.has(pc + 1) ||
-          roles[pc + 1] & 5 ||
-          mask[pc + 1] !== kind));
+          roles[pc + 1] & (reviewed ? 1 : 5) ||
+          (mask[pc + 1] !== kind && !retainedOperand)));
     let n = 1,
       text = ".byte $" + hex(op, 2),
       manual = "-",
@@ -929,6 +938,13 @@ export function disassemble(
             : "literal";
     if (info && !conflict) {
       n = info.size;
+      if (reviewed && n === 2 && labels.has(pc + 1)) {
+        const aliases = [...(synonyms.get(pc + 1) || []), labels.get(pc + 1)];
+        for (const name of aliases)
+          output.push(".equ " + name + ", $" + hex(pc + 1));
+      }
+      if (n === 2 && retainedOperand)
+        output.push(".expect $" + hex(pc + 1) + ", $" + hex(arg, 2));
       text = info.template;
       manual = info.manual;
       note = roles[pc] & 1 ? "executed" : starts?.[pc] ? "source" : "inferred";

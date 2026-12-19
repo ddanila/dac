@@ -2,6 +2,17 @@ import { inspector } from "./iskra-decimal.js";
 import { draw } from "./iskra-display.js";
 import "./iskra-lab.css";
 
+const firmware = import.meta.env.VITE_ISKRA_FIRMWARE;
+function stockSymbols(machine) {
+  return Object.fromEntries(Object.entries(firmware).map(([image, { names }]) => {
+    const notes = new Map(machine.firmwareSymbols[image]
+      .filter(s => s.evidence).map(s => [s.value, s]));
+    return [image, Object.entries(names).map(([pc, name]) => ({
+      ...notes.get(+pc), type: "label", value: +pc, name,
+    }))];
+  }));
+}
+
 const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
 function save(name, value) {
   const link = document.createElement("a");
@@ -102,7 +113,7 @@ export function mount(root, module, machine, asset) {
       </section>
     </div>
     <details id="lab-recovered"><summary>Symbolic disassembly · loaded ROM</summary>
-      <p>Generated labels describe control flow. Ambiguous bytes stay literal. This listing represents the merged ROM. Temporary user bytes export as ordinary bytes.</p>
+      <p>Stock listings use reviewed names and instruction boundaries. “Executed” marks the lab trace. “Source” marks other instructions in the reviewed assembly. Custom projects and overlays may have inferred labels. Temporary bytes export as ordinary bytes.</p>
       <textarea id="lab-listing" aria-label="Recovered source" readonly wrap="off"></textarea>
       <div class="lab-bar"><button id="lab-download">Save listing</button></div>
     </details>
@@ -449,7 +460,7 @@ export function mount(root, module, machine, asset) {
     worker.postMessage({
       action: "load",
       isa: first ? machine.instructions : undefined,
-      catalog: first ? machine.firmwareSymbols : undefined,
+      catalog: first ? stockSymbols(machine) : undefined,
       module: first ? module : undefined,
       ...pending,
       mode: stock() ? 1 : mode.value === "standalone" ? 0 : 2,
@@ -791,7 +802,7 @@ export function mount(root, module, machine, asset) {
             import.meta.env.VITE_ISKRA_SOURCES[image],
           );
           const data = JSON.parse(new TextDecoder().decode(bytes));
-          if (data.research !== machine.research || data.image !== image)
+          if (data.research !== firmware[image].research || data.image !== image)
             throw Error("Firmware revision mismatch");
           if (image === "trainer") {
             const profile = await asset(

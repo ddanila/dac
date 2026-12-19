@@ -7,6 +7,19 @@ const gitOptions = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
 const revision = execFileSync("git", ["rev-parse", "HEAD"], gitOptions).trim();
 const pages = {museum: "index.html", iskra: "iskra-1256.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
 
+// Keep the historical measured machine manifest byte-for-byte intact.
+// The lab and the explorer share the symbol inventory from each source export.
+const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
+  const read = name => JSON.parse(readFileSync(new URL("./public/iskra-1256/" + name + ".json", import.meta.url)));
+  const {research, names, sha256} = read(image);
+  const audit = read("roles-" + image);
+  const digest = createHash("sha256").update(Buffer.from(audit.rom, "hex"))
+    .update(Buffer.from(Array.from(audit.mask, Number))).digest("hex");
+  if (audit.image !== image || audit.revision !== research || digest !== sha256)
+    throw Error("Iskra source and byte map disagree for " + image);
+  return [image, {research, names}];
+}));
+
 function preservationInfo() {
   // Include local changes too: two builds of the same commit can differ.
   const inputs = execFileSync("git", ["ls-files", "-z", "--cached", "--others",
@@ -30,6 +43,7 @@ export default defineConfig({
     },
   }],
   define: {
+    "import.meta.env.VITE_ISKRA_FIRMWARE": JSON.stringify(firmware),
     "import.meta.env.VITE_ISKRA_ROLES": JSON.stringify(
       Object.fromEntries(["p7", "trainer"].map(image => [image, createHash("sha256")
         .update(readFileSync(new URL("./public/iskra-1256/roles-" + image + ".json", import.meta.url)))
