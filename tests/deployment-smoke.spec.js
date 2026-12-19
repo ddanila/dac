@@ -1118,7 +1118,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('301 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('313 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
@@ -1225,4 +1225,52 @@ test('Iskra follows both integer assignment paths and the final ENTIER rounding'
     await journey.getByLabel('Trace milestone').selectOption({label:milestone});
     await expect(journey.locator('.path-cards')).toContainText('$'+target);
   }
+});
+
+test('Iskra compares indexed ALGOL and FORTRAN stores through the second write', async ({page})=>{
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3F91#machine-code');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('algol-indexed');
+  await journey.getByLabel('Compare trace').selectOption('fortran-indexed');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('X[1]:=-1.5');
+  await expect(examples).toContainText('I(1)=-1.5');
+  await expect(examples).toContainText('END$$');
+  await expect(examples).toContainText('-0.100000E+01');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await stage.selectOption({label:'Stored value'});
+  await expect(cards).toContainText('$00F7 are 15 00 00 80');
+  await expect(cards).toContainText('$0107 are 10 00 00 80');
+  await stage.selectOption({label:'Stored value · 2'});
+  await expect(cards).toContainText('$00FF are 15 00 00 80');
+  await expect(cards).toContainText('$00F8 are 10 00 00 80');
+  await expect(journey.getByRole('status')).toContainText('Aligned at Stored value');
+});
+
+test('Iskra shows typed contacts, partial entry and the post-diagnostic record', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=1146#machine-code');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  await program.selectOption('array-io');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('<DISPLAY>1␣2␣3␣4␣');
+  await expect(examples).toContainText('X=3.00000 4.00000');
+  await expect(examples).toBeInViewport();
+  expect(await examples.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(2);
+  await program.selectOption('missing-index');
+  await expect(examples).toContainText('2060 ERROR');
+  await expect(examples).not.toContainText('$$');
+  await expect(examples).not.toContainText('<DISPLAY>');
+  await program.selectOption('count-limit');
+  await expect(examples).toContainText('!0104 ERROR');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Stored value'});
+  await expect(journey.locator('.path-cards')).toContainText('$00DE are 10 00 00 00 00 00 03');
+  await program.selectOption('integer-limit');
+  await expect(examples).toBeHidden();
 });

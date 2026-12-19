@@ -122,13 +122,76 @@ export function mountJourney(
     version = 0,
     position = 0,
     offset = 0;
+  const paths = new Map(data.paths.map((path) => [path.name, path]));
+  function caption(name) {
+    const example = paths.get(name).example;
+    if (!example) return label(name);
+    const language = example.source.startsWith("PROGRAM")
+      ? "FORTRAN IV"
+      : "ALGOL 60";
+    return language + " · " + example.title;
+  }
   compare.add(new Option("Compare with…", ""));
-  for (const p of data.paths)
-    for (const select of [program, compare])
-      select.add(new Option(label(p.name), p.name));
+  for (const select of [program, compare]) {
+    const groups = new Map();
+    for (const { name, example } of data.paths) {
+      const option = new Option(caption(name), name);
+      if (!example) {
+        select.add(option);
+        continue;
+      }
+      if (!groups.has(example.group)) {
+        const group = document.createElement("optgroup");
+        group.label = example.group;
+        select.append(group);
+        groups.set(example.group, group);
+      }
+      groups.get(example.group).append(option);
+    }
+  }
+
+  const examples = document.createElement("details");
+  examples.className = "path-examples";
+  const inputs = node("div", "");
+  inputs.className = "path-programs";
+  examples.append(
+    node("summary", "Program, input and terminal output"),
+    inputs,
+  );
+  controls.prepend(examples);
+  function showExamples() {
+    inputs.replaceChildren();
+    for (const name of [program.value, compare.value]) {
+      const example = paths.get(name)?.example;
+      if (!example) continue;
+      const panel = node("div", "");
+      const { source, partial, keys = "<DISPLAY>", output } = example;
+      const text = partial ? source : source.trimEnd();
+      panel.append(
+        node("strong", caption(name)),
+        node("pre", partial || text.endsWith("$") ? text : text + "$$"),
+      );
+      if (partial) {
+        panel.append(
+          node("p", "Entry stops at the last character, before the run key."),
+        );
+      } else {
+        const contacts = keys.replaceAll(" ", "␣").replaceAll("\t", "⇥");
+        panel.append(node("b", "Keys after entry"), node("pre", contacts));
+        if (contacts.includes("␣"))
+          panel.append(node("small", "␣ means one space."));
+      }
+      panel.append(
+        node("b", "Terminal output"),
+        node("pre", output.join("\n").replaceAll("$", "¤")),
+      );
+      inputs.append(panel);
+    }
+    examples.hidden = !inputs.childElementCount;
+  }
   async function load(name) {
     if (!name) return null;
-    const meta = data.paths.find((p) => p.name === name);
+    const meta = paths.get(name);
     const bytes = await fetchBytes(meta.file, meta.sha256);
     const stream = new Blob([bytes])
       .stream()
@@ -159,7 +222,15 @@ export function mountJourney(
       if (version !== request) return;
       primary = a;
       secondary = b;
-      stage.replaceChildren(...a.guide.map(([i, name]) => new Option(name, i)));
+      showExamples();
+      const occurrences = new Map();
+      stage.replaceChildren(
+        ...a.guide.map(([i, name]) => {
+          const count = (occurrences.get(name) || 0) + 1;
+          occurrences.set(name, count);
+          return new Option(count === 1 ? name : name + " · " + count, i);
+        }),
+      );
       number.max = slider.max = a.steps.length;
       diff.hidden = values.hidden = !b;
       status.textContent = "";
@@ -176,7 +247,7 @@ export function mountJourney(
   }
   function card(rec, i, side) {
     const block = node("div", "");
-    block.append(node("strong", label(side)));
+    block.append(node("strong", caption(side)));
     if (i < 0 || i >= rec.steps.length) {
       block.append(" · Outside recording");
       return block;
@@ -362,7 +433,10 @@ export function mountJourney(
   function seekStage() {
     const i = +stage.value,
       title = primary.guide[stage.selectedIndex][1];
-    const paired = secondary?.guide.find((g) => g[1] === title);
+    const index = primary.guide
+      .slice(0, stage.selectedIndex)
+      .filter((g) => g[1] === title).length;
+    const paired = secondary?.guide.filter((g) => g[1] === title)[index];
     offset = paired ? paired[0] - i : 0;
     status.textContent = secondary
       ? paired

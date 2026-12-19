@@ -89,23 +89,23 @@
 #lab-research .fw-journey input[type="number"] {
   width: 8em;
 }
-#lab-research .path-cards {
+#lab-research :is(.path-cards, .path-programs) {
   display: grid;
   gap: 1rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
   overflow-wrap: anywhere;
 }
-#lab-research .path-cards > div {
+#lab-research :is(.path-cards, .path-programs) > div {
   min-width: 0;
   border-left: 3px solid #6e8976;
   padding: 0.65rem 1rem;
 }
-#lab-research .path-cards pre {
+#lab-research :is(.path-cards, .path-programs) pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 13px;
 }
-#lab-research .path-cards details {
+#lab-research :is(.path-cards, .path-programs) details {
   margin-block: 0.65rem;
 }
 #lab-research .path-memory {
@@ -233,4 +233,14 @@
 #lab-research .fw-reader .fw-operation {
   padding: 0.6rem;
   background: #6e897620;
+}
+#lab-research .fw-journey select {
+  max-width: 100%;
+  min-width: 0;
+}
+#lab-research .path-examples {
+  margin-block: 0.75rem;
+}
+#lab-research .path-examples .path-programs {
+  margin-block-start: 0.75rem;
 }
