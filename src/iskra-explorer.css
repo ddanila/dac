@@ -203,3 +203,34 @@
 .fw-decoder select {
   max-width: 100%;
 }
+#lab-research .fw-reader:not(:empty) {
+  margin-block: 1rem;
+  padding: 0 0 1rem 1rem;
+  border-left: 3px solid #6e8976;
+  overflow-wrap: anywhere;
+}
+#lab-research .fw-reader pre {
+  font: 14px/1.6 monospace;
+  white-space: pre-wrap;
+  max-height: 22rem;
+  overflow: auto;
+}
+#lab-research .fw-reader button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#lab-research .fw-reader details,
+#lab-research .fw-decision {
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--rule);
+  padding-block: 0.6rem;
+}
+#lab-research .fw-reader details[open] {
+  max-height: 30rem;
+  overflow: auto;
+}
+#lab-research .fw-reader .fw-operation {
+  padding: 0.6rem;
+  background: #6e897620;
+}

@@ -4,11 +4,12 @@ import "./iskra-lab.css";
 
 const firmware = import.meta.env.VITE_ISKRA_FIRMWARE;
 function stockSymbols(machine) {
-  return Object.fromEntries(Object.entries(firmware).map(([image, { names }]) => {
+  return Object.fromEntries(Object.entries(firmware).map(([image, { names, contracts }]) => {
     const notes = new Map(machine.firmwareSymbols[image]
       .filter(s => s.evidence).map(s => [s.value, s]));
     return [image, Object.entries(names).map(([pc, name]) => ({
       ...notes.get(+pc), type: "label", value: +pc, name,
+      ...(contracts[pc] ? {evidence: contracts[pc]} : {}),
     }))];
   }));
 }

@@ -6,7 +6,7 @@ import {
   wasm,
   stage,
 } from "./iskra-toolchain.js";
-import profiles from "./iskra-flow.json";
+const profiles = import.meta.env.VITE_ISKRA_STOCK;
 let listing, isa, catalog, analysis;
 let c, memory, lines, rom, kind, symbols, timer, breaks, lastBreak;
 let running = false,

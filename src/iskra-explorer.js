@@ -1,3 +1,4 @@
+import { instructionReader } from "./iskra-reader.js";
 import { interpreter } from "./iskra-interpreter.js";
 import { algorithms } from "./iskra-algorithms.js";
 import { recoveryView } from "./iskra-recovery.js";
@@ -118,6 +119,23 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     url.hash = "machine-code";
     link.href = url;
     bar.append(link);
+    const sourceLink = node("a", "View source ↗");
+    const path =
+      files[f] === "main.asm"
+        ? data.image === "p7"
+          ? "standard.asm"
+          : "trainer.asm"
+        : files[f];
+    sourceLink.href =
+      "https://github.com/ddanila/iskra-1256/blob/" +
+      data.research +
+      "/firmware/" +
+      path +
+      "#L" +
+      line;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener";
+    bar.append(sourceLink);
     const heading = node("h3", title(pc));
     article.append(
       heading,
@@ -245,6 +263,10 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
             (r.acc[0] === r.acc[1] ? "" : " to $" + hex(r.acc[1], 2)),
         ),
       );
+    const addressByLine = new Map();
+    data.loc.forEach(([file, n], address) => {
+      if (file === f && !addressByLine.has(n)) addressByLine.set(n, address);
+    });
     const text = node("pre", "");
     text.className = "fw-code";
     for (
@@ -253,10 +275,37 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       i++
     ) {
       const row = node("span", lines[f][i] + "\n");
+      const address = addressByLine.get(i + 1);
+      if (address !== undefined) {
+        const jump = button("$" + hex(address), () => show(address));
+        jump.setAttribute("aria-label", "Inspect line at $" + hex(address));
+        row.prepend(jump, " ");
+      } else row.prepend("       ");
       if (i === line - 1) row.className = "selected";
       text.append(row);
     }
     article.append(text);
+    article.append(
+      instructionReader(data, pc, {
+        node,
+        button,
+        hex,
+        state,
+        view,
+        openRecording,
+        openInterpreter,
+        goto(address) {
+          return button(title(address), () => {
+            show(address);
+            article.scrollIntoView({ block: "start" });
+          });
+        },
+        compare(dest) {
+          trail.push([data.image, pc]);
+          open(data.image === "p7" ? "trainer" : "p7", dest);
+        },
+      }),
+    );
     evidence.show(article, pc, r);
     related("Transfers", data.edges[pc]);
     related("Incoming", (r || block)?.sources);

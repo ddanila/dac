@@ -33,6 +33,16 @@ export async function mountAudit(host, machine, asset, trainer) {
       </select></label>
     </div>
     <p id="rom-totals"></p>
+    <details id="rom-string">
+      <summary>Save, rewind and reload a string</summary>
+      <p>Save TEST from СА01 on a blank cassette, rewind with F04(2) and load СА02.
+        The final print reads the second variable. Both directions use the same
+        backward copy loop for four letters and four spaces.</p>
+      <div class="tc-controls" id="rom-string-links"></div>
+      <button id="rom-string-play">Replay string transfer</button>
+      <pre id="rom-string-result" aria-live="polite"></pre>
+      <a href="?firmware=p7&pc=366A#machine-code">Step through the eight stores in the firmware explorer</a>
+    </details>
     <section id="rom-jumps">
       <h3>One digit changes the jump</h3>
       <p>Run a stored conditional jump with <code>СЧЕТ 1 СТОП</code>. The machine shows whether it took the jump to М01. At $1827 the firmware subtracts B4 from zero. The result selects either the whole message or its last eight characters.</p>
@@ -220,6 +230,9 @@ export async function mountAudit(host, machine, asset, trainer) {
     el("compare").disabled=false;
     data=images[el("image").selectedIndex];
     el("jumps").hidden=data.image!=="p7";
+    el("string").hidden=data.image!=="p7";
+    el("string-result").textContent="";
+    el("string-play").disabled=false;
     showCassette();
     showWords();
     showDictionary();
@@ -248,6 +261,8 @@ export async function mountAudit(host, machine, asset, trainer) {
     cpu.onmessage=({data:f})=>{
       if(!f.done)return;
       if(f.error)return finish(f.error);
+      if (r.id===roundTrip && (f.length!==512 || f.position!==512))
+        return finish("Replay stopped before the end of the second tape zone.");
       if (onZone && f.zone) onZone(f.zone);
       const lines=[];
       for(let y=0;y<f.height;y++)
@@ -287,6 +302,16 @@ export async function mountAudit(host, machine, asset, trainer) {
       comparisons.add(cpu);
     }
   }
+  const roundTrip = "p7-string-rewind";
+  for(const [caption, address] of [
+    ["Write",0x20e4],["Rewind slot",0x1f74],["Status",0x1f7e],["Read",0x3600],
+    ["Marker",0x364d],["Copy",0x366a],["Count",0x3670]
+  ]) {
+    const button=node("button",caption+" $"+hex(address));
+    button.onclick=()=>inspect(address,roundTrip);
+    el("string-links").append(button);
+  }
+  el("string-play").onclick=()=>compare(el("string-play"),[[roundTrip,el("string-result")]]);
   el("skipped").onclick=()=>inspect(0x1a45,"jump-skipped");
   el("taken").onclick=()=>inspect(0x1a3a,"jump-taken");
   el("compare").onclick=()=>compare(el("compare"),[

@@ -10,6 +10,10 @@ export function recoveryView(data, select, { node, goto, view, hex, title }) {
     select.add(new Option(label + " · " + pcs.length, id));
   }
   select.replaceChildren(new Option("Baseline routines", ""));
+  add("all-code", "All instructions", Object.keys(data.reader.lines).map(Number));
+  add("conditions", "Conditional branches", Object.keys(data.reader.lines).map(Number)
+    .filter(pc => data.reader.lines[pc].taken !== undefined));
+  add("roles", "Algorithm comparisons", Object.keys(data.reader.links).map(Number));
   if (extended) {
     add("entries", "Additional trainer entries", extended.entries);
     add("instructions", "Recovered instructions", extended.instructions);

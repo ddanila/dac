@@ -635,6 +635,11 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
     const missing = Array.from(roles, (role, pc) => (role & 1) && !starts.has(pc) ? pc : -1)
       .filter(pc => pc >= 0);
     expect(missing).toEqual([]);
+    if (mode === 'stock') {
+      expect(text).toContain('rewind_cassette:');
+      expect(text).toMatch(/CALL copy_or_pad_text +; 366A .*executed/);
+      expect(text).toContain('For tag $2F, read a page-one field');
+    }
     if (mode === 'trainer') {
       expect(text).toMatch(/BW2 .*lookup_limit_pair +; 0807 /);
       expect(text).toMatch(/JMP remaining_digit_count +; 094F /);
@@ -1096,4 +1101,72 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+
+test('Iskra follows both condition writers, checks a return and compares the assignment routines', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=34CB#machine-code');
+  const panel = page.locator('#lab-research');
+  const reader = panel.locator('.fw-reader');
+  const decisions = reader.locator('.fw-decision');
+  await expect(decisions).toHaveCount(2);
+  await expect(decisions.first()).toContainText('$0438');
+  await expect(decisions.last()).toContainText('$076B');
+  await decisions.first().getByRole('button',{name:/^\$0438/}).click();
+  await expect(reader).toContainText('ACC − B4');
+  await panel.getByLabel('Firmware evidence').selectOption('all-code');
+  const select = async pc => {
+    await panel.getByLabel('Search firmware').fill(pc);
+    await panel.locator('.fw-list button').filter({hasText:'$'+pc}).first().click();
+  };
+  await select('0375');
+  await reader.getByText(/^Uses of B4/).click();
+  await expect(reader).toContainText('result_byte');
+  await expect(reader).toContainText('staged_index');
+  await reader.getByText(/^Recorded return/).click();
+  await expect(reader).toContainText('$001D / $FF');
+  await reader.getByRole('button',{name:/Replay add/}).first().click();
+  await expect(panel.locator('.path-cards')).toContainText('expansion_offset = B4');
+  await select('178C');
+  await reader.getByRole('button',{name:'Compare role in trainer $3E67'}).click();
+  await expect(reader).toContainText('RAM[A1:A2] ← B1');
+  await reader.getByRole('button',{name:'Compare role in П7 $178C'}).click();
+  await expect(reader).toContainText('RAM[A2:A1] ← B4');
+});
+
+test('Iskra separates decoder evidence, operand overlap and unseen branches', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  const reader=page.locator('#lab-research .fw-reader');
+  const open=(image,pc)=>page.goto('/iskra-1256.html?firmware='+image+'&pc='+pc+'#machine-code');
+  await open('trainer','1680');
+  await expect(reader).toContainText('Grammar descriptor $91');
+  await expect(reader).toContainText('read #287 → decode #297');
+  await reader.getByRole('button',{name:/^Inspect /}).click();
+  await expect(page.locator('.fw-interpreter details').first()).toHaveAttribute('open','');
+  await open('p7','37C9');
+  await expect(reader).toContainText('Operand of');
+  await expect(reader).toContainText('Read as table data');
+  await open('p7','00E0');
+  await expect(reader.locator('.fw-decision')).toHaveCount(2);
+  await expect(reader.locator('.fw-decision').first()).toContainText('Unobserved');
+  await expect(reader.locator('.fw-decision').last()).toContainText('Unobserved');
+  expect(await reader.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3);
+});
+
+test('Iskra replays the string cassette and follows its shared copy loop',async ({page})=>{
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.locator('#rom-string summary').click();
+  await page.locator('#rom-string-links').getByText('Read $3600').click();
+  await expect(page.locator('#rom-run')).toHaveValue('p7-string-rewind');
+  await expect(page.locator('#rom-byte')).toContainText('variable_input_device');
+  await page.locator('#rom-string-play').click();
+  await expect(page.locator('#rom-string-result')).toContainText(/TEST\s*:/);
+  await page.locator('#rom-string a').click();
+  const panel=page.locator('#lab-research');
+  await expect(panel.locator('article h3')).toContainText('$366A');
+  await panel.locator('.fw-reader').getByRole('button',{name:/Replay string-rewind/}).first().click();
+  const journey=panel.locator('.fw-journey');
+  await expect(journey.locator('.path-cards')).toContainText('copy_or_pad_text');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Rewind status'});
+  await expect(journey.locator('.path-cards')).toContainText('$1F7D');
+  await expect(page.locator('#screen')).toHaveText(':');
 });

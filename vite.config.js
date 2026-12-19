@@ -9,15 +9,27 @@ const pages = {museum: "index.html", iskra: "iskra-1256.html", kolobok: "kolobok
 
 // Keep the historical measured machine manifest byte-for-byte intact.
 // The lab and the explorer share the symbol inventory from each source export.
+const profiles = JSON.parse(readFileSync(new URL("./src/iskra-flow.json", import.meta.url)));
+const stock = {};
 const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
   const read = name => JSON.parse(readFileSync(new URL("./public/iskra-1256/" + name + ".json", import.meta.url)));
-  const {research, names, sha256} = read(image);
+  const {research, names, sha256, reader, records} = read(image);
   const audit = read("roles-" + image);
   const digest = createHash("sha256").update(Buffer.from(audit.rom, "hex"))
     .update(Buffer.from(Array.from(audit.mask, Number))).digest("hex");
   if (audit.image !== image || audit.revision !== research || digest !== sha256)
     throw Error("Iskra source and byte map disagree for " + image);
-  return [image, {research, names}];
+  const {starts, retained} = profiles[image];
+  if (Object.keys(starts).length !== Object.keys(reader.lines).length ||
+      Object.keys(starts).some(pc => !reader.lines[pc] || (audit.roles[pc] & 6)) ||
+      Object.keys(audit.hits).some(pc => !starts[pc] || reader.lines[pc].hits !== audit.hits[pc]))
+    throw Error("Iskra reader and listing boundaries disagree for " + image);
+  // Keep the reviewed boundaries, but use all audited retirements and calls
+  // when distinguishing observed instructions from static interpretations.
+  stock[image] = {starts, retained, roles: Array.from(audit.roles, Number), edges: audit.edges};
+  const contracts = Object.fromEntries(Object.entries(records)
+    .filter(([,record]) => record.contract).map(([pc,record]) => [pc,record.contract]));
+  return [image, {research, names, contracts}];
 }));
 
 function preservationInfo() {
@@ -43,6 +55,7 @@ export default defineConfig({
     },
   }],
   define: {
+    "import.meta.env.VITE_ISKRA_STOCK": JSON.stringify(stock),
     "import.meta.env.VITE_ISKRA_FIRMWARE": JSON.stringify(firmware),
     "import.meta.env.VITE_ISKRA_ROLES": JSON.stringify(
       Object.fromEntries(["p7", "trainer"].map(image => [image, createHash("sha256")

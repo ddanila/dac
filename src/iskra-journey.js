@@ -1,6 +1,7 @@
 // The explorer loads one verified, gzip-compressed recording on demand.
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
 const operators = {
+  "string-rewind": "String cassette round trip",
   add: "9 + 3",
   sub: "9 − 3",
   mul: "9 × 3",
@@ -124,10 +125,14 @@ export function mountJourney(
       .pipeThrough(new DecompressionStream("gzip"));
     const path = await new Response(stream).json();
     const session = data.sessions.find((s) => s.name === path.session);
+    const expected =
+      meta.auditSteps && data.reader.runs.includes(path.session)
+        ? meta.auditSteps
+        : session?.steps;
     if (
       path.image !== data.image ||
-      !session ||
-      session.steps !== path.steps.length
+      path.session !== meta.session ||
+      expected !== path.steps.length
     )
       throw Error("Recording and source differ");
     return prepare(path);
@@ -189,6 +194,10 @@ export function mountJourney(
       " → ",
       button(title(next), () => show(next)),
       node("pre", view(pc).trim() + "\n" + state(before) + "\n" + state(after)),
+    );
+    const operation = data.reader.lines[pc];
+    block.append(
+      node("pre", [operation.line, operation.note].filter(Boolean).join("\n")),
     );
     if (kind === 3 || /^\s*(BW1|BW2|BNW1)\b/.test(view(pc))) {
       const flow = node("details", "");
