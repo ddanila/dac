@@ -26,7 +26,11 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
           (starts[pc] === 1 || (starts[pc] === 2 && audit.roles[+pc + 1] === "2" &&
             reader.origins[+pc + 1] === +pc)) &&
           starts[pc - 1] === 2 && reader.origins[pc] === pc - 1;
-        return !reader.lines[pc] || ((audit.roles[pc] & 6) && !dual);
+        // The trainer can fetch a dictionary byte from a retired
+        // instruction, even from the text-reading TABLE itself.
+        const sharedOpcode = audit.roles[pc] === "5" && audit.hits[pc] > 0 &&
+          audit.readers[pc]?.length > 0 && reader.lines[pc]?.hits === audit.hits[pc];
+        return !reader.lines[pc] || ((audit.roles[pc] & 6) && !dual && !sharedOpcode);
       }) ||
       Object.keys(audit.hits).some(pc => !starts[pc] || reader.lines[pc].hits !== audit.hits[pc]))
     throw Error("Iskra reader and listing boundaries disagree for " + image);

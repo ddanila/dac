@@ -867,13 +867,18 @@ export function disassemble(
     reviewed && starts?.[pc - 1] === 2 && (pc & 255) &&
     (starts[pc] === 1 || (starts[pc] === 2 && isa[bytes[pc]]?.form === "imm" &&
       mask[pc] === mask[pc + 1] && !starts[pc + 1] && !(roles[pc + 1] & 1)));
+  // A TABLE read can select the opcode itself, even the TABLE opcode
+  // at trainer $0B01. Require both a retirement and a matching source
+  // boundary. A table read alone still cannot turn data into code.
+  const sharedOpcode = (pc) =>
+    reviewed && roles[pc] === 5 && starts[pc] === isa[bytes[pc]]?.size;
   function walk() {
     while (queue.length) {
       const [pc, bits] = queue.pop();
       if (
         !mask[pc] ||
         (starts && !starts[pc]) ||
-        (roles[pc] & 6 && !alternate(pc)) ||
+        (roles[pc] & 6 && !alternate(pc) && !sharedOpcode(pc)) ||
         (at.has(pc) && !(bits & ~banks[pc]))
       )
         continue;
@@ -953,7 +958,7 @@ export function disassemble(
     const dual = alternate(pc + 1) && at.get(pc + 1)?.size === starts[pc + 1];
     const conflict =
       (operands.has(pc) && (!!info || roles[pc] & 1)) ||
-      (roles[pc] & 1 && roles[pc] & 6) ||
+      (roles[pc] & 1 && roles[pc] & 6 && !sharedOpcode(pc)) ||
       (info?.size === 2 &&
         ((!reviewed && labels.has(pc + 1)) ||
           (!dual && (at.has(pc + 1) || roles[pc + 1] & (reviewed ? 1 : 5))) ||
@@ -1015,6 +1020,7 @@ export function disassemble(
       decoded[pc] = text;
     }
     counts[note] = (counts[note] || 0) + 1;
+    if (sharedOpcode(pc) && !conflict) note += " + table";
     const dest = edges[pc] || [];
     if (info?.form === "page")
       for (const target of dest)

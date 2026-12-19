@@ -408,7 +408,14 @@ export async function mountAudit(host, machine, asset, trainer) {
           "The branch at $15B2 falls through to diagnostic $12. The physical tape response remains unknown."));
         address("Branch",0x15b2);
       }
-      if(e.token===0xdf) info.append(node("p","PROGRAM reads the same P and R. Neither PR directory slot was read."));
+      if(e.token===0xdf) {
+        info.append(node("p","PROGRAM shares the letters P and R. In token-tail-pr an empty "+
+          "diagnostic name makes the firmware walk all 65,536 addresses. It reads $DF at $0E1E "+
+          "and selects both PR slots. The letters scroll off the screen before RUN. "+
+          "This lookup does not establish a PR key or command."));
+        address("Name scan",0x211c);
+        address("Expansion",0x0ce7);
+      }
       if(e.replays.length) {
         const run=data.discoveries.find(r=>r.id===e.replays[0]);
         const play=button("Replay "+run.id,()=>{

@@ -635,6 +635,10 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
     const missing = Array.from(roles, (role, pc) => (role & 1) && !starts.has(pc) ? pc : -1)
       .filter(pc => pc >= 0);
     expect(missing).toEqual([]);
+    const shared = Array.from(text.matchAll(/^    [A-Z].*?; ([0-9A-F]{4}) .*executed \+ table/gm),
+      match => parseInt(match[1],16));
+    expect(shared).toEqual(Array.from(roles, (role, pc) => role === '5' ? pc : -1)
+      .filter(pc => pc >= 0));
     if (mode === 'stock') {
       expect(text).toMatch(/CALL reset_zone_offset +; 3659 .*executed/);
       expect(text).toContain('rewind_cassette:');
@@ -1028,10 +1032,11 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
   const audit=JSON.parse(await readFile('public/iskra-1256/roles-trainer.json','utf8'));
-  const added=Array.from(audit.roles).filter((role,i)=>role!=='0' && audit.baseline[i]==='0');
-  await expect(page.locator('#rom-count')).toHaveText((added.length+2).toLocaleString('en-US')+' matches');
+  const changed=Array.from(audit.roles).filter((role,i)=>role!==audit.baseline[i]);
+  await expect(page.locator('#rom-count')).toHaveText(changed.length.toLocaleString('en-US')+' matches');
   await page.selectOption('#rom-filter','mixed');
-  await expect(page.locator('#rom-count')).toHaveText('2 matches');
+  const mixed=Array.from(audit.roles).filter(role=>['3','5','6','7'].includes(role));
+  await expect(page.locator('#rom-count')).toHaveText(mixed.length.toLocaleString('en-US')+' matches');
   await expect(detail).toContainText('Instruction · integer-real');
   await expect(detail).toContainText('Operand · search-1256-600');
   await page.click('#rom-play');
@@ -1047,6 +1052,15 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(page.locator('#rom-screen')).not.toBeEmpty();
   await expect(page.locator('#rom-screen')).toContainText('A=13.0000');
   await expect(page.locator('#rom-screen')).not.toContainText('failed');
+  await page.fill('#rom-address','0B01');
+  await page.press('#rom-address','Tab');
+  await expect(detail).toContainText('Instruction · catalog-boiler');
+  await expect(detail).toContainText('Table read · token-tail-fe');
+  await expect(detail).toContainText('TABLE');
+  await page.fill('#rom-address','0BFE');
+  await page.press('#rom-address','Tab');
+  await expect(detail).toContainText('Operand · key-edit-delete');
+  await expect(detail).toContainText('Table read · token-tail-pr');
   await page.setViewportSize({width:390,height:844});
   expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
@@ -1230,6 +1244,47 @@ async function pairedSteps({panel,stage,cards}, label, pc) {
   await expect(views).toContainText([pc,pc]);
   return (await views.allTextContents()).map(s=>Number(s.match(/#(\d+) of /)[1]));
 }
+
+test('Iskra follows the initial block link into an actual argument',async ({page})=>{
+  const pair=await trainerJourney(page,'3C96','formal-inner','formal-evaluate');
+  await pairedSteps(pair,'Link in the formal','$223F');
+  await expect(pair.cards).toContainText('$00B8');
+  await pair.stage.selectOption({label:'Read the block header'});
+  await expect(pair.cards).toContainText('$3E9A');
+  await expect(pair.cards).toContainText('$00B8');
+  await pair.program.selectOption('inspect-inner');
+  await pairedSteps(pair,'Replace the link','$3CA4');
+  await pairedSteps(pair,'Actual address','$223F');
+  await expect(pair.cards).toContainText('$0125');
+  await expect(pair.cards).toContainText('$0126');
+  await pair.stage.selectOption({label:'Output after binding'});
+  await expect(pair.cards).toContainText('changed A to zero');
+});
+
+test('Iskra compares the shared slot header with the bytes left by the initializer',async ({page})=>{
+  const pair=await trainerJourney(page,'3FC5','common-pad','common-align');
+  await pairedSteps(pair,'Name tag','$2E40');
+  await pairedSteps(pair,'Second initializer','$3E55');
+  await expect(pair.cards).toContainText('$0110');
+  await expect(pair.cards).toContainText('$0113');
+  await pairedSteps(pair,'Indexed read','$3E9A');
+  await pairedSteps(pair,'Header on readback','$3EAD');
+  await expect(pair.cards).toContainText('$21 at $0116');
+  await expect(pair.cards).toContainText('$00 at $0119');
+});
+
+test('Iskra restores a real left operand after an INTEGER procedure returns',async ({page})=>{
+  const pair=await trainerJourney(page,'33DA','add-restore','add-before');
+  await pairedSteps(pair,'Resume the caller','$3A29');
+  await pairedSteps(pair,'Restore the left operand’s flags','$21C5');
+  await expect(pair.cards).toContainText('$10 to the control');
+  await expect(pair.cards).toContainText('$00 to the control');
+  await pairedSteps(pair,'Merge the types','$33E3');
+  await expect(pair.cards).toContainText('Keep bit four');
+  await expect(pair.cards).toContainText('Both operands are integer');
+  await pair.stage.selectOption({label:'Convert for I'});
+  await expect(pair.cards).toContainText('$3F99');
+});
 
 test('Iskra keeps the DEBUG cursor on an empty and a multi-page comment',async ({page})=>{
   const pair=await trainerJourney(page,'36CE','debug-empty','debug-page');
@@ -1608,14 +1663,21 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await page.click('#rom-play');
   await expect(page.locator('#rom-screen')).toContainText('!0015 PAUSE');
   const dictionary = page.locator('#rom-dictionary');
-  await dictionary.getByText('62 of 63 entries observed',{exact:false}).click();
+  await dictionary.getByText(/Trainer dictionary · (\d+) of \1 entries observed/).click();
   await expect(dictionary.locator('option')).toHaveCount(63);
   await dictionary.getByRole('button',{name:'Caller $15B6'}).click();
   await expect(detail).toContainText('select_diagnostic_token');
   await dictionary.getByRole('button',{name:'Replay dictionary-eof'}).click();
   await expect(dictionary.locator('#rom-output')).toContainText('!0022 END OF FILE');
   await page.selectOption('#rom-token',String(0xdf));
-  await expect(dictionary.locator('#rom-evidence')).toContainText('0 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('First complete lookup in token-tail-pr.');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('$DF at $0E1E');
+  await dictionary.getByRole('button',{name:'Replay token-tail-pr'}).click();
+  await expect(dictionary.locator('#rom-output')).toContainText('!0003 RUN',{timeout:15000});
+  await dictionary.getByRole('button',{name:'Name scan $211C'}).click();
+  await expect(page.locator('#rom-address')).toHaveValue('211C');
+  await dictionary.getByRole('button',{name:'Offset $0BDE'}).click();
+  await expect(page.locator('#rom-address')).toHaveValue('0BDE');
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
