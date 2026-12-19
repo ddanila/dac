@@ -80,6 +80,8 @@ export function instructionReader(
   }
   if (r.origins[pc] !== undefined) navigation("Operand of", [r.origins[pc]]);
   navigation("Read as table data by", r.readers[pc]);
+  if (r.heads[pc - 1]?.operand?.[2] === pc)
+    navigation("Operand of grammar record", [pc - 1]);
   if (head) {
     box.append(
       node("h4", "Grammar descriptor " + byte(head.value)),
@@ -90,6 +92,22 @@ export function instructionReader(
       goto(head.reader),
       goto(0x2564),
     );
+    if (head.operand) {
+      const [step, site, pos, value, store, written, target] = head.operand;
+      const row = node("p", target === undefined ? "Argument " : "Offset ");
+      row.append(
+        byte(value) + " at ",
+        goto(pos),
+        " · #" + step + " read by ",
+        goto(site),
+        " · #" + store + " stored by ",
+        goto(0x21b6),
+      );
+      if (target !== undefined)
+        row.append(" · #" + written + " grammar call to ", goto(target));
+      box.append(row);
+    }
+    navigation("Called from grammar records", head.callers);
     if (openInterpreter)
       box.append(
         button("Inspect " + head.name, () => openInterpreter(head.name)),

@@ -155,15 +155,31 @@ export function interpreter(root, data, { node, button, hex, show, watch }) {
       group(
         "Grammar descriptors · first use per slot",
         run.descriptors,
-        ([step, reader, addr, value, use, label]) =>
-          row(
+        ([step, reader, addr, value, use, label, operand]) => {
+          const el = row(
             "#" + step + " · " + label,
             rom(reader),
             " read ",
             rom(addr),
             " = " + byte(value) + " · #" + use + " ",
             rom(0x2564),
-          ),
+          );
+          if (operand) {
+            const [read, site, pos, arg, store, written, target] = operand;
+            el.append(
+              node("br", ""),
+              "#" + read + " ",
+              rom(site),
+              target === undefined ? " read argument " : " read offset ",
+              rom(pos),
+              " = " + byte(arg) + " · #" + store + " ",
+              rom(0x21b6),
+            );
+            if (target !== undefined)
+              el.append(" · #" + written + " grammar call to ", rom(target));
+          }
+          return el;
+        },
         true,
       );
     }

@@ -1125,6 +1125,91 @@ test('Iskra shows which write wins in overlapping COMMON storage',async ({page})
   await expect(cards).toContainText('$34C4');
 });
 
+test('Iskra follows a grammar call across a page boundary in both directions',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=16FF#machine-code');
+  const reader=page.locator('#lab-research .fw-reader');
+  await expect(reader).toContainText('Grammar descriptor $05');
+  await expect(reader).toContainText('Offset $96');
+  await reader.getByRole('button',{name:/1700/}).click();
+  await expect(reader).toContainText('Operand of grammar record');
+  await reader.getByRole('button',{name:/16FF/}).click();
+  await reader.getByRole('button',{name:/1B96/}).click();
+  await expect(reader).toContainText('Called from grammar records');
+  await reader.getByRole('button',{name:/16FF/}).click();
+  await reader.getByRole('button',{name:'Inspect external-list'}).click();
+  const panel=page.locator('.fw-records');
+  await panel.getByLabel('Filter decoded fields').fill('16FF');
+  await expect(panel).toContainText('grammar call to');
+  await expect(panel).toContainText('$1B96');
+  await expect(panel).toContainText('$1744');
+  expect(await reader.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3);
+});
+
+test('Iskra follows computed GO TO through the saved opcode and a repeated target',async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=366F#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('keep ACC across XOR');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await program.selectOption('index-one');
+  await stage.selectOption({label:'Read the same class'});
+  await expect(cards).toContainText('$0040 selects class six again');
+  for(const [name,target] of [['index-one','00F0'],['index-reverse','00E0'],['index-tail','00E3']]){
+    await program.selectOption(name);
+    await stage.selectOption({label:'Use the last address'});
+    await expect(cards).toContainText('Pointer six supplies $'+target);
+  }
+  await stage.selectOption({label:'Repeated label'});
+  await expect(cards).toContainText('$2133');
+  await expect(cards).toContainText('pointer to $00C5');
+});
+
+test('Iskra shows both binding outcomes for one ALGOL label and its two jump frames',async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2A22#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('report octal 0071');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  await program.selectOption('switch-direct');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await stage.selectOption({label:'Direct reference'});
+  await expect(cards).toContainText('$2A27');
+  await expect(cards).toContainText('report the crossing');
+  await stage.selectOption({label:'SWITCH reference'});
+  await expect(cards).toContainText('$2A27');
+  await expect(cards).toContainText('Continue to binding');
+  await program.selectOption('enter-two');
+  await stage.selectOption({label:'Frame marker 2'});
+  await expect(cards).toContainText('$376B');
+  await program.selectOption('long-formal');
+  await stage.selectOption({label:'End of spelling'});
+  await expect(cards).toContainText('After 6 marker writes');
+});
+
+test('Iskra compares a missing definition with a conflicting FORTRAN call',async ({page})=>{
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2FB6#machine-code');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('same-arity');
+  await journey.getByLabel('Compare trace').selectOption('other-arity');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('0074 ERROR');
+  await expect(examples).toContainText('0077 ERROR');
+  const stage=journey.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Display diagnostic'});
+  await expect(journey).toContainText('Aligned at Display diagnostic');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('receives $3C');
+  await expect(cards).toContainText('receives $3F');
+});
+
 test('Iskra explains how DELETE erases the assignment token and keeps A', async ({page})=>{
   const panel=page.locator('#lab-research');
   const journey=panel.locator('.fw-journey');
@@ -1250,7 +1335,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('363 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('386 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
