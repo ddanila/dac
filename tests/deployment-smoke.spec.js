@@ -1118,7 +1118,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('313 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('322 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
@@ -1273,4 +1273,69 @@ test('Iskra shows typed contacts, partial entry and the post-diagnostic record',
   await expect(journey.locator('.path-cards')).toContainText('$00DE are 10 00 00 00 00 00 03');
   await program.selectOption('integer-limit');
   await expect(examples).toBeHidden();
+});
+
+test('Iskra compares the size check for full and short array arguments',async ({page})=>{
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3B21#machine-code');
+  await expect(page.locator('#lab-research .fw-reader')).toContainText('required size');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('array-parameter');
+  await journey.getByLabel('Compare trace').selectOption('short-argument');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('DIMENSION X(2)');
+  await expect(examples).toContainText('DIMENSION X(1)');
+  await expect(examples).toContainText('<DISPLAY><DISPLAY>');
+  await expect(examples).toContainText('!0100 ERROR');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Compare extents'});
+  await expect(journey).toContainText('Aligned at Compare extents');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('Two is less than three.');
+  await expect(cards).toContainText('Two equals one plus one.');
+  await expect(cards).toContainText('$3B25');
+  await expect(cards).toContainText('$3B39');
+});
+
+test('Iskra shows the final contact on an entry error and follows a returned value',async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  const journey=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=1F95#machine-code');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  await program.selectOption('bad-constant');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  await expect(examples).toContainText('A=1.2E+↵');
+  await expect(examples).toContainText('ENTER key ($51)');
+  await expect(examples).not.toContainText('<DISPLAY>');
+  await expect(examples).toContainText('!2515 ERROR');
+  await program.selectOption('argument-comma');
+  await expect(examples).toContainText('!2275 ERROR');
+  await expect(examples).not.toContainText('↵');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Unexpected comma'});
+  await expect(journey.locator('.path-cards')).toContainText('$1F97');
+  await program.selectOption('integer-result');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Stored value · 2'});
+  await expect(journey.locator('.path-cards')).toContainText('$0106 are 25 00 00 00');
+  expect(await journey.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThan(3);
+});
+
+test('Iskra links matching digit algorithms and distinguishes scale limits',async ({page})=>{
+  const reader=page.locator('#lab-research .fw-reader');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=00AF#machine-code');
+  await expect(reader).toContainText('packed tens and units');
+  await reader.getByRole('button',{name:'Compare role in П7 $1321'}).click();
+  await expect(reader).toContainText('pack_decimal_digits');
+  await reader.getByRole('button',{name:'Compare role in trainer $00AF'}).click();
+  await expect(reader).toContainText('pack_exponent_digits');
+  const journey=page.locator('#lab-research .fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('power-within');
+  await journey.getByLabel('Compare trace').selectOption('power-large');
+  await expect(journey.locator('.path-programs')).toContainText('!0116 ERROR');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Scale check'});
+  await expect(journey).toContainText('Aligned at Scale check');
+  await expect(journey.locator('.path-cards')).toContainText('$9D plus $62 gives $FF');
+  await expect(journey.locator('.path-cards')).toContainText('$9D plus $63 carries');
 });

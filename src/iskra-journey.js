@@ -166,14 +166,24 @@ export function mountJourney(
       if (!example) continue;
       const panel = node("div", "");
       const { source, partial, keys = "<DISPLAY>", output } = example;
-      const text = partial ? source : source.trimEnd();
+      const finalEnter = partial && source.endsWith("\n");
+      const text = finalEnter
+        ? source.slice(0, -1) + "↵"
+        : partial
+          ? source
+          : source.trimEnd();
       panel.append(
         node("strong", caption(name)),
         node("pre", partial || text.endsWith("$") ? text : text + "$$"),
       );
       if (partial) {
         panel.append(
-          node("p", "Entry stops at the last character, before the run key."),
+          node(
+            "p",
+            finalEnter
+              ? "↵ is the final ENTER key ($51). It triggers the diagnostic."
+              : "Entry stops at the last character, before the run key.",
+          ),
         );
       } else {
         const contacts = keys.replaceAll(" ", "␣").replaceAll("\t", "⇥");

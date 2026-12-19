@@ -83,6 +83,7 @@
   padding-block: 0.8rem;
 }
 #lab-research .fw-journey input[type="range"] {
+  margin-inline: 0;
   width: 100%;
   accent-color: #374c3d;
 }
