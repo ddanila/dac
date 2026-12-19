@@ -2,7 +2,7 @@
 
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
 In the same exhibit, switch to the [programming trainer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer).
-The original П10 and П9 firmware runs five FORTRAN IV and three ALGOL 60 examples.
+The original П10 and П9 firmware runs FORTRAN IV and ALGOL 60 examples.
 Try the [boiler](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=boiler),
 the [dryer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=dryer)
 or the [ALGOL loop](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=sum).
@@ -12,9 +12,8 @@ clears RAM and changes the 007-30 keyboard legends and library.
 
 The standard exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
-The library includes 17 mathematical examples, 34 programming lessons,
-five factory diagnostics and twelve restored sessions. Under **Restored software**,
-try the simulated Искра 015-11 two-channel capture, Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), six analytical chemistry
+Under **Restored software**, try the simulated Искра 015-11 two-channel
+capture, Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), analytical chemistry
 examples, 99 Bottles or Treasure Island. The titration formulas are experimental
 readings of damaged text. See the correction notes for each example.
 The 1988 capture subroutine reads two synthetic 512-byte blocks. The museum caller displays nine pairs of raw test codes. Selecting the example enables the device on the next cold start.
@@ -40,29 +39,25 @@ display bytes from the last contact. The separate
 produces the pinned machine files in `public/iskra-1256/`.
 
 [Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
-to compare the historical workloads with 163 additional circuit-checked
-sessions. Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45
-with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
+to compare the historical workloads with circuit-checked discoveries.
+Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45 with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
 follow the listing loop. Switch to the trainer to interrupt CHAR mode
 and trace the PAUSE diagnostic from its branch to its spelling.
-Open **Trainer dictionary** to inspect all 63 entries and replay
-END OF FILE with an empty virtual cassette. PR shares two bytes with
-PROGRAM and remains the one entry without a complete lookup.
+Open **Trainer dictionary** to inspect lookups and replay
+END OF FILE with an empty virtual cassette. PR shares its spelling with
+PROGRAM. Reading those letters alone cannot prove PR was selected.
 Under **Cassette execution**, compare disconnected TAPE, empty TAPE and
 RECORD. Expand the captured zone to inspect the first readback mismatch.
-The byte maps pin the digest of `audit.wasm`. Each replay uses a separate
-worker and leaves the historical exhibit and its measured build intact. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
-explains the evidence limits and how to regenerate `roles-p7.json` and
-`roles-trainer.json`. These maps pin the revised assembly independently
-of the historical CPU measurements and require the same WebAssembly binary.
+Each replay runs in its own worker. Both maps pin the same `audit.wasm`,
+independently of the historical exhibit. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
+explains the evidence limits and how to regenerate the maps.
 
 In the [machine code lab](https://ddanila.github.io/dac/iskra-1256.html#machine-code),
-load either stock image and open the symbolic disassembly. It uses the
-reviewed names and boundaries for all 14,694 instruction starts witnessed
-across the two images. The lab marks its own trace as `executed` and other
-reviewed instructions as `source`. In the trainer, follow `BW2` at $0807 and
-`JMP remaining_digit_count` at $094F. The aliases at $0808 and $0950
-preserve possible alternate entries. Only the enclosing instructions ran.
+load either stock image and open the symbolic disassembly. The lab marks
+instructions in its own trace as `executed` and other reviewed instructions
+as `source`. Compare the trainer operands at $0808 and $0950 with the
+[alternate entries](https://github.com/ddanila/iskra-1256/blob/main/firmware/alternate-paths.md)
+that execute those same bytes.
 
 [MON004 schematics and service documents](https://ddanila.github.io/dac/docs/mon004/)
 collects the located K7222 drawings, board parts lists and manuals, with explicit
