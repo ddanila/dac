@@ -1231,6 +1231,73 @@ async function pairedSteps({panel,stage,cards}, label, pc) {
   return (await views.allTextContents()).map(s=>Number(s.match(/#(\d+) of /)[1]));
 }
 
+test('Iskra keeps the DEBUG cursor on an empty and a multi-page comment',async ({page})=>{
+  const pair=await trainerJourney(page,'36CE','debug-empty','debug-page');
+  await pairedSteps(pair,'End address','$36C3');
+  await expect(pair.cards).toContainText('$00BA');
+  await expect(pair.cards).toContainText('$0118');
+  await pairedSteps(pair,'Resume without copying','$36D2');
+  await expect(pair.cards).toContainText('addresses are equal');
+  await expect(pair.cards).toContainText('page subtraction gives $FF');
+  await pairedSteps(pair,'Next byte','$290E');
+  await expect(pair.cards).toContainText('separator');
+  await expect(pair.cards).toContainText('leading space');
+});
+
+test('Iskra follows the two class dispatches and displays a field separator',async ({page})=>{
+  const {program,stage,cards}=await trainerJourney(page,'293F','keys-pair');
+  await stage.selectOption({label:'Unshifted Й'});
+  await expect(cards).toContainText('$6A');
+  await stage.selectOption({label:'Execute class seven'});
+  await expect(cards).toContainText('$2922');
+  await stage.selectOption({label:'List class seven'});
+  await expect(cards).toContainText('$2948');
+  await program.selectOption('debug-fields');
+  await stage.selectOption({label:'Emit a comma'});
+  await expect(cards).toContainText('$2956');
+  await expect(cards).toContainText('$2C');
+  await stage.selectOption({label:'Send to П10'});
+  await expect(cards).toContainText('$2188');
+});
+
+test('Iskra shows which spelling shares the value at $00E1',async ({page})=>{
+  const pair=await trainerJourney(page,'0E6C','keys-latin','keys-conflict');
+  await pairedSteps(pair,'Second assignment','$0E6C');
+  await expect(pair.cards).toContainText('Cyrillic Х');
+  await expect(pair.cards).toContainText('$36');
+  await pairedSteps(pair,'Same storage','$3E55');
+  await expect(pair.cards).toContainText('$20');
+  await pairedSteps(pair,'Read with X','$3E55');
+  await expect(pair.cards).toContainText('$00DD');
+});
+
+test('Iskra separates the sixteenth character from its octal rule address',async ({page})=>{
+  const pair=await trainerJourney(page,'24F0','length-goto-x','length-goto-digit');
+  await pairedSteps(pair,'Sixteenth character','$24F2');
+  await pairedSteps(pair,'Try another grammar path','$26A4');
+  await pairedSteps(pair,'Grammar address','$1119');
+  await expect(pair.cards).toContainText('4321');
+  await expect(pair.cards).toContainText('4325');
+  await pair.stage.selectOption({label:'Delimiter'});
+  await expect(pair.cards).toContainText('semicolon');
+});
+
+test('Iskra distinguishes a stack page change from a class mismatch',async ({page})=>{
+  const {program,stage,cards}=await trainerJourney(page,'23D6','nest-self-28');
+  await stage.selectOption({label:'Current stack'});
+  await expect(cards).toContainText('$0EFD');
+  await stage.selectOption({label:'Different pages'});
+  await expect(cards).toContainText('$23D6');
+  await program.selectOption('types-mixed');
+  await stage.selectOption({label:'Classes differ'});
+  await expect(cards).toContainText('$24C2');
+  await program.selectOption('types-reverse');
+  await stage.selectOption({label:'Borrow on zero'});
+  await expect(cards).toContainText('$24D6');
+  await stage.selectOption({label:'Grammar address'});
+  await expect(cards).toContainText('1571');
+});
+
 test('Iskra distinguishes a local ABS, a built-in and the count through T', async ({page})=>{
   const {program,stage,cards}=await trainerJourney(page,'3117','bound-shadow');
   await stage.selectOption({label:'Scope error'});
