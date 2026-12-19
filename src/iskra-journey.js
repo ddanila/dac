@@ -194,8 +194,22 @@ export function mountJourney(
         if (contacts.includes("␣"))
           panel.append(node("small", "␣ means one space."));
       }
+      if (example.cursorOutput) {
+        const commands = example.cursorOutput.map((part) => {
+          if (typeof part !== "string")
+            return `Home → row ${part.row}, column ${part.column}`;
+          if (/^ +$/.test(part))
+            return part.length === 1 ? "Write one space" : `Write ${part.length} spaces`;
+          return part.replaceAll("\r\n", " ↵\n").trimEnd();
+        });
+        panel.append(
+          node("b", "Terminal output with cursor movements"),
+          node("pre", commands.join("\n")),
+          node("small", "↵ sends CR and LF. Home sends SOH, then line feeds and tabs. Coordinates start at zero."),
+        );
+      }
       panel.append(
-        node("b", "Terminal output"),
+        node("b", example.cursorOutput ? "Last visible lines" : "Terminal output"),
         node("pre", output.join("\n").replaceAll("$", "¤")),
       );
       inputs.append(panel);

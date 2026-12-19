@@ -1029,7 +1029,7 @@ test('Iskra audits both firmware images and replays the completion message in is
   await page.selectOption('#rom-filter','new');
   const audit=JSON.parse(await readFile('public/iskra-1256/roles-trainer.json','utf8'));
   const added=Array.from(audit.roles).filter((role,i)=>role!=='0' && audit.baseline[i]==='0');
-  await expect(page.locator('#rom-count')).toHaveText((added.length+2)+' matches');
+  await expect(page.locator('#rom-count')).toHaveText((added.length+2).toLocaleString('en-US')+' matches');
   await page.selectOption('#rom-filter','mixed');
   await expect(page.locator('#rom-count')).toHaveText('2 matches');
   await expect(detail).toContainText('Instruction · integer-real');
@@ -1125,6 +1125,64 @@ test('Iskra shows which write wins in overlapping COMMON storage',async ({page})
   await expect(cards).toContainText('$34C4');
 });
 
+test('Iskra explains how DELETE erases the assignment token and keeps A', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=1053#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('reads 2 at $0B92');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('delete-assign');
+  await journey.getByLabel('Compare trace').selectOption('delete-letter');
+  const examples=journey.locator('.path-examples');
+  await examples.locator('summary').click();
+  const columns=examples.locator('.path-programs > div');
+  await expect(columns.first()).toContainText('Home → row 7, column 1');
+  await expect(columns.first()).toContainText('Write 2 spaces');
+  await expect(columns.first().locator('pre').last()).toHaveText('!0001 EDIT\nA');
+  await expect(columns.last()).toContainText('Write one space');
+  await expect(columns.last().locator('pre').last()).toHaveText('!0001 EDIT');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Spelling width'});
+  await expect(journey).toContainText('Aligned at Spelling width');
+  await expect(journey.locator('.path-cards')).toContainText('$105C');
+  await expect(journey.locator('.path-cards')).toContainText('$1058');
+  await page.setViewportSize({width:390,height:844});
+  expect(await examples.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+
+test('Iskra reads a numeric label in both directions',async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2889#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('if letter and numeric_label stop');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('edit-label-pair');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await stage.selectOption({label:'Keep A separate'});
+  await expect(cards).toContainText('$274A');
+  await stage.selectOption({label:'Second digit'});
+  await expect(cards).toContainText('$28B4');
+  await stage.selectOption({label:'End the label'});
+  await expect(cards).toContainText('$28A0');
+  await expect(cards).toContainText('Leave it out of the GO TO operand');
+});
+
+test('Iskra restores a FORMAT and distinguishes the two kinds of parentheses',async ({page})=>{
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  const play=async id=>{
+    await page.selectOption('#rom-run',id);
+    await page.click('#rom-play');
+    await expect(page.locator('#rom-play')).toBeEnabled();
+  };
+  await play('edit-format');
+  await expect(page.locator('#rom-screen')).toContainText(/!0001 EDIT\s+PROGRAM\s+1 FORMAT\(\(I3\),2HXY,1X,I4\/F6\.2,E14\.6\)/);
+  await play('edit-dimension');
+  await expect(page.locator('#rom-screen')).toContainText(/!0001 EDIT\s+PROGRAM\s+DIMENSION\s+X\(2\)\s+X\(1\)=1\./);
+  await play('delete-assign');
+  await expect(page.locator('#rom-screen')).toContainText(/!0001 EDIT\s+A\s*$/);
+});
+
 test('Iskra compares cassette replies and inspects the recorded zone', async ({page}) => {
   await page.goto('/iskra-1256.html#rom-audit');
   await expect(page.locator('#screen')).toContainText(':');
@@ -1192,7 +1250,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('350 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('363 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
