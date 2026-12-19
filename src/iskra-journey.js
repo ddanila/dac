@@ -1,3 +1,5 @@
+import { printerSetup, printerBytes } from "./iskra-print.js";
+
 // The explorer loads one verified, gzip-compressed recording on demand.
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
 const operators = {
@@ -130,6 +132,7 @@ export function mountJourney(
   function caption(name) {
     const example = paths.get(name).example;
     if (!example) return label(name);
+    if (example.lines) return "П7 · " + example.title;
     if (!example.source) return "Editor · " + example.title;
     const language = example.source.startsWith("PROGRAM")
       ? "FORTRAN IV"
@@ -170,7 +173,7 @@ export function mountJourney(
       const example = paths.get(name)?.example;
       if (!example) continue;
       const panel = node("div", "");
-      const { source, partial, keys = "<DISPLAY>", output } = example;
+      const { source = "", partial, keys = "<DISPLAY>", output } = example;
       const finalEnter = partial && source.endsWith("\n");
       const text = finalEnter
         ? source.slice(0, -1) + "↵"
@@ -180,9 +183,16 @@ export function mountJourney(
       panel.append(node("strong", caption(name)));
       if (source)
         panel.append(node("pre", partial || text.endsWith("$") ? text : text + "$$"));
-      if (example.printerDisconnected)
-        panel.append(node("p", "Device 12 (printer) is disconnected."));
-      if (!source) {
+      const setup = printerSetup(example);
+      if (setup) panel.append(node("p", setup));
+      if (example.disconnected)
+        panel.append(node("p", "The cassette drive is disconnected."));
+      if (example.lines) {
+        panel.append(
+          node("b", "Enter each line with ПУСК"),
+          node("pre", example.lines.join("\n")),
+        );
+      } else if (!source) {
         // Count the literal keystrokes in this recording. Keep the entire
         // contact stream available for a direct copy into the harness.
         const summary = keys.replace(/(A)\1{15,}/g, run => "A × " + run.length + " ");
@@ -222,8 +232,18 @@ export function mountJourney(
       }
       panel.append(
         node("b", example.cursorOutput ? "Last visible lines" : "Terminal output"),
-        node("pre", output.join("\n").replaceAll("$", "¤")),
+        node("pre", example.display ?? output.join("\n").replaceAll("$", "¤")),
       );
+      if (example.paperHex !== undefined || example.paper !== undefined) {
+        const bytes = example.paperHex !== undefined
+          ? Array.from(example.paperHex.match(/../g) || [], pair => parseInt(pair, 16))
+          : new TextEncoder().encode(example.paper);
+        panel.append(
+          node("b", "Printer bytes"),
+          node("pre", printerBytes(bytes)),
+          node("small", "␍ is CR, ␊ is LF. Angle brackets enclose hexadecimal byte values."),
+        );
+      }
       inputs.append(panel);
     }
     examples.hidden = !inputs.childElementCount;

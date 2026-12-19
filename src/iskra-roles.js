@@ -1,3 +1,5 @@
+import { printerSetup, printerBytes } from "./iskra-print.js";
+
 const hex = n => n.toString(16).padStart(4, "0").toUpperCase();
 const count = n => n.toLocaleString("en-US");
 const palette = ["#586260", "#b8d692", "#71bcd7", "#df8dae", "#e7b367", "#df8dae", "#df8dae", "#df8dae"];
@@ -222,7 +224,8 @@ export async function mountAudit(host, machine, asset, trainer) {
     const r=data.discoveries[el("run").selectedIndex];
     const keys=r.contacts.length+r.contacts.filter(k=>k.includes("@")||k.includes("+")).length;
     el("info").textContent=r.ramKiB+" KiB · "+keys+" contacts · "+count(r.retired)+" recorded retirements"+
-      (r.printerDisconnected ? " · Printer disconnected" : "")+
+      (r.disconnected ? " · Cassette disconnected" : "")+
+      (r.printerDisconnected ? " · Printer disconnected" : r.daro ? " · "+printerSetup(r) : "")+
       (r.contacts.includes("reset") ? " · Keyboard Reset (S108)" : "");
   }
   function change() {
@@ -260,7 +263,9 @@ export async function mountAudit(host, machine, asset, trainer) {
       done();
     };
     cpu.onerror=()=>finish("Replay failed.");
+    const paper=[];
     cpu.onmessage=({data:f})=>{
+      if(f.paper) paper.push(...f.paper);
       if(!f.done)return;
       if(f.error)return finish(f.error);
       if (r.id===roundTrip && (f.length!==512 || f.position!==512))
@@ -269,9 +274,12 @@ export async function mountAudit(host, machine, asset, trainer) {
       const lines=[];
       for(let y=0;y<f.height;y++)
         lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
-      finish(lines.join("\n").trimEnd());
+      const extra=(paper.length || r.daro || r.printerDisconnected)
+        ? "\n\nPrinter bytes (␍ CR, ␊ LF, <hex>)\n"+printerBytes(paper)
+        : "";
+      finish(lines.join("\n").trimEnd()+extra);
     };
-    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
   }
   el("play").onclick=()=>{

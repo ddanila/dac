@@ -43,6 +43,13 @@ to compare the historical workloads with circuit-checked discoveries.
 Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45 with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
 follow the listing loop. Switch to the trainer to interrupt CHAR mode
 and trace the PAUSE diagnostic from its branch to its spelling.
+Compare **paper-list-busy** with **paper-list-fault** for the
+[015-30 printer interface](https://github.com/ddanila/iskra-1256/blob/main/firmware/printer.md).
+The replay reports printer bytes separately from the CRT. ␍ marks a
+carriage return and ␊ a line feed. Busy counts specify replies to
+polls. In П7, **print-console** redirects the prompt while the
+program still writes to the CRT. On the trainer, **input-a-record-next**
+shows why typing a second digit after error 0035 produces twelve.
 Open **Trainer dictionary** to inspect lookups and replay
 END OF FILE with an empty virtual cassette. PR shares its spelling with
 PROGRAM. Reading those letters alone cannot prove PR was selected.

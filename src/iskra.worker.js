@@ -52,6 +52,10 @@ self.onmessage = async ({ data }) => {
       cpu._initialize();
       if (data.disconnected) cpu.attach_cassette(0);
       if (data.printerDisconnected) cpu.attach_printer(0);
+      if (data.daro) {
+        const { resetPolls, bytePolls, paperOut } = data.daro;
+        cpu.printer_handshake(resetPolls, bytePolls, Number(paperOut));
+      }
       game = data.game;
       cpu.rally_mode(game === "pong" ? 1 : 0);
       cpu.trainer_mode(data.trainer ? 1 : 0);

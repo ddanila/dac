@@ -1065,6 +1065,54 @@ test('Iskra audits both firmware images and replays the completion message in is
   expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
 
+test('Iskra replays 015-30 status, print framing and interrupted input', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  const screen = page.locator('#rom-screen');
+  const info = page.locator('#rom-info');
+  const play = async id => {
+    await page.selectOption('#rom-run', id);
+    await page.click('#rom-play');
+    await expect(page.locator('#rom-play')).toBeEnabled();
+  };
+  await play('p7-print-busy');
+  await expect(info).toContainText('015-30');
+  await expect(screen).toContainText(/Printer bytes.*\s+ABC␊\s*␍/);
+  await play('p7-print-console');
+  await expect(screen).toContainText('<0F><03>:');
+  await play('p7-print-fault');
+  await expect(screen).toContainText('OШИБKA 44');
+  await expect(screen).toContainText('No bytes sent');
+  await page.selectOption('#rom-image', {index: 1});
+  await play('paper-report-first');
+  await expect(info).toContainText('0 busy replies after initialization');
+  await expect(screen).toContainText(/␍␊\s+0\.200000E\+01/);
+  await play('paper-list-fault');
+  await expect(screen).toContainText('DEBUGSUPPRES');
+  await play('input-a-record-done');
+  await expect(info).toContainText('Cassette disconnected');
+  await expect(screen).toContainText('!0143 ERROR');
+  await play('input-a-record-next');
+  await expect(screen).toContainText('A=12.0000');
+});
+
+test('Iskra separates program output from console bytes in the trace', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=3136#machine-code');
+  const journey = page.locator('#lab-research .fw-journey');
+  await journey.getByText(/Follow execution · recorded programs/).click();
+  const program = journey.getByLabel('Trace program');
+  await program.selectOption('print-console');
+  const panel = journey.locator('.path-examples');
+  await panel.locator('summary').click();
+  await expect(panel).toContainText('СЕЛЕКТ(16,12,100)');
+  await expect(panel).toContainText('<0F><03>:');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Retry the poll'});
+  await expect(journey.locator('.path-cards')).toContainText('$1E5F');
+  await program.selectOption('print-fault');
+  await expect(panel).toContainText('No bytes sent');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Change bank'});
+  await expect(journey.locator('.path-cards')).toContainText('$3136');
+});
+
 test('Iskra replays the disconnected printer and keyboard Reset on the trainer map', async ({page}) => {
   await page.goto('/iskra-1256.html#rom-audit');
   await page.selectOption('#rom-image',{index:1});
