@@ -636,12 +636,15 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
       .filter(pc => pc >= 0);
     expect(missing).toEqual([]);
     if (mode === 'stock') {
+      expect(text).toMatch(/CALL reset_zone_offset +; 3659 .*executed/);
       expect(text).toContain('rewind_cassette:');
       expect(text).toMatch(/CALL copy_or_pad_text +; 366A .*executed/);
       expect(text).toContain('For tag $2F, read a page-one field');
     }
     if (mode === 'trainer') {
       expect(text).toMatch(/BW2 .*lookup_limit_pair +; 0807 /);
+      expect(text).toMatch(/\.overlap \$0808\n +SUB B2 +; 0808 42 .*executed/);
+      expect(text).toMatch(/CALL enter_product_from_tail +; 0949 .*executed/);
       expect(text).toMatch(/JMP remaining_digit_count +; 094F /);
       expect(text).toContain('.equ rounding_jump_operand, $0950');
     } else {
@@ -1021,10 +1024,17 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(detail).toContainText('rounding_jump_operand');
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
-  await expect(page.locator('#rom-count')).toHaveText('387 matches');
+  // 389 newly seen bytes plus $0808, previously an operand alone.
+  await expect(page.locator('#rom-count')).toHaveText('390 matches');
+  await page.selectOption('#rom-filter','mixed');
+  await expect(page.locator('#rom-address')).toHaveValue('0808');
+  await expect(detail).toContainText('Instruction · entier-tail');
+  await expect(detail).toContainText('Operand · catalog-boiler');
+  await page.selectOption('#rom-run','entier-tail');
   await page.click('#rom-play');
   await expect(page.locator('#rom-play')).toBeEnabled();
   await expect(page.locator('#rom-screen')).not.toBeEmpty();
+  await expect(page.locator('#rom-screen')).toContainText('A=13.0000');
   await expect(page.locator('#rom-screen')).not.toContainText('failed');
   await page.setViewportSize({width:390,height:844});
   expect(await page.locator('#rom-results').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
@@ -1169,4 +1179,22 @@ test('Iskra replays the string cassette and follows its shared copy loop',async 
   await journey.getByLabel('Trace milestone').selectOption({label:'Rewind status'});
   await expect(journey.locator('.path-cards')).toContainText('$1F7D');
   await expect(page.locator('#screen')).toHaveText(':');
+});
+
+test('Iskra traces the shared branch operand and the short cassette read', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const reader=panel.locator('.fw-reader');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=0808#machine-code');
+  await expect(reader).toContainText('Operand of');
+  await expect(reader).toContainText('$0807');
+  await reader.getByRole('button',{name:/Replay entier-tail/}).first().click();
+  await expect(journey.locator('.path-cards')).toContainText('$0808');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Return'});
+  await expect(journey.locator('.path-cards')).toContainText('$0835');
+  await page.goto('/iskra-1256.html?firmware=p7&pc=3652#machine-code');
+  await reader.getByRole('button',{name:/Replay fields-short/}).first().click();
+  await expect(journey.locator('.path-cards')).toContainText('$3652');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Retry'});
+  await expect(journey.locator('.path-cards')).toContainText('$36E6');
 });

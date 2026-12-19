@@ -421,6 +421,21 @@ export function project(entry, read, backend, options = {}) {
   }
   const { rows, files, macros } = expanded;
   const text = rows.map((r) => r.text);
+  // Encode the alternate entry independently. Keep the primary layout and
+  // line numbers intact, then require both encodings to agree byte for byte.
+  const overlaps = [];
+  for (let i = 0; i < text.length; i++) {
+    const match = /^\.overlap\s+\$([a-f0-9]{4})$/i.exec(text[i].trim());
+    if (!match) continue;
+    const instruction = text[i + 1]?.trim();
+    const alt = instruction && /^[a-z]/i.test(instruction) &&
+      !instruction.includes(":") && backend(instruction);
+    if (!alt || alt.error || alt.starts[0] !== 1)
+      return { issues: [diagnostic(location(rows[i]), "E1101",
+        "Expected a standalone one-byte instruction after .overlap")] };
+    overlaps.push({ i, pc: parseInt(match[1], 16), byte: alt.bytes[0] });
+    text[i] = text[i + 1] = "";
+  }
   const source = text.join("\n");
   let result = backend(source);
   // Recover at statement boundaries for diagnostics only. Never load a recovery image.
@@ -455,6 +470,14 @@ export function project(entry, read, backend, options = {}) {
   }
   if (issues.length) return { issues };
   const { defs, bytes, lines, starts, expected } = result;
+  for (const { i, pc, byte } of overlaps) {
+    if (!(pc & 255) || lines[pc - 1] !== i || lines[pc] !== i ||
+        starts[pc - 1] !== 2 || starts[pc] || bytes[pc] !== byte)
+      return { issues: [diagnostic(location(rows[i]), "E1102",
+        "Alternate instruction must match the preceding operand")] };
+    starts[pc] = 1;
+    lines[pc] = i + 2;
+  }
   const names = new Map(defs.map((s) => [s.name, s]));
   const xref = Object.create(null);
   for (const s of defs) {
@@ -835,13 +858,15 @@ export function disassemble(
     label(dest);
     queue.push([dest, bits]);
   };
+  const alternate = (pc) =>
+    reviewed && starts?.[pc] === 1 && starts[pc - 1] === 2 && (pc & 255);
   function walk() {
     while (queue.length) {
       const [pc, bits] = queue.pop();
       if (
         !mask[pc] ||
         (starts && !starts[pc]) ||
-        roles[pc] & 6 ||
+        (roles[pc] & 6 && !alternate(pc)) ||
         (at.has(pc) && !(bits & ~banks[pc]))
       )
         continue;
@@ -918,13 +943,13 @@ export function disassemble(
       arg = bytes[pc + 1];
     const retainedOperand =
       reviewed && kind === 2 && mask[pc + 1] === 1 && retained[pc + 1] === arg;
+    const dual = alternate(pc + 1) && at.get(pc + 1)?.size === 1;
     const conflict =
       (operands.has(pc) && (!!info || roles[pc] & 1)) ||
       (roles[pc] & 1 && roles[pc] & 6) ||
       (info?.size === 2 &&
         ((!reviewed && labels.has(pc + 1)) ||
-          at.has(pc + 1) ||
-          roles[pc + 1] & (reviewed ? 1 : 5) ||
+          (!dual && (at.has(pc + 1) || roles[pc + 1] & (reviewed ? 1 : 5))) ||
           (mask[pc + 1] !== kind && !retainedOperand)));
     let n = 1,
       text = ".byte $" + hex(op, 2),
@@ -1003,6 +1028,15 @@ export function disassemble(
         " " +
         note,
     );
+    if (n === 2 && dual) {
+      const entry = at.get(pc + 1);
+      const role = roles[pc + 1] & 1 ? "executed" : "source";
+      decoded[pc + 1] = entry.template;
+      counts[role] = (counts[role] || 0) + 1;
+      output.push(".overlap $" + hex(pc + 1),
+        "    " + entry.template.padEnd(19) + " ; " + hex(pc + 1) +
+        " " + hex(arg, 2) + "    " + entry.manual + " " + role);
+    }
     pc += n;
   }
   return {

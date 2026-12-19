@@ -21,7 +21,11 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     throw Error("Iskra source and byte map disagree for " + image);
   const {starts, retained} = profiles[image];
   if (Object.keys(starts).length !== Object.keys(reader.lines).length ||
-      Object.keys(starts).some(pc => !reader.lines[pc] || (audit.roles[pc] & 6)) ||
+      Object.keys(starts).some(pc => {
+        const dual = audit.roles[pc] === "3" && starts[pc] === 1 &&
+          starts[pc - 1] === 2 && reader.origins[pc] === pc - 1;
+        return !reader.lines[pc] || ((audit.roles[pc] & 6) && !dual);
+      }) ||
       Object.keys(audit.hits).some(pc => !starts[pc] || reader.lines[pc].hits !== audit.hits[pc]))
     throw Error("Iskra reader and listing boundaries disagree for " + image);
   // Keep the reviewed boundaries, but use all audited retirements and calls

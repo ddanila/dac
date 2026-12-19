@@ -1,6 +1,12 @@
 // The explorer loads one verified, gzip-compressed recording on demand.
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
 const operators = {
+  "entier-tail": "ALGOL 60 · ENTIER(−1.01) · shared byte",
+  "entier-half": "ALGOL 60 · ENTIER(−1.5)",
+  "entier-whole": "ALGOL 60 · ENTIER(−1.0)",
+  "fields-pair": "Cassette · two named fields",
+  "fields-short": "Cassette · short read and error 46",
+  "fields-single": "Cassette · one field",
   "string-rewind": "String cassette round trip",
   add: "9 + 3",
   sub: "9 − 3",
