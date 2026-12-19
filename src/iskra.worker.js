@@ -6,7 +6,7 @@ let running = false,
   reset = false;
 const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
 
-function frame(done, error = "", zone) {
+function frame(done, error = "", zone, block) {
   const cells = new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64);
   const raster = new Uint8Array(
     cpu.memory.buffer,
@@ -29,6 +29,7 @@ function frame(done, error = "", zone) {
     serving: done && !!cpu.rally_idle(),
     polling: done && cpu.pc() === 0x1f3b,
     zone,
+    block,
     position: cpu.tape_position(),
     length: cpu.tape_size(),
     error,
@@ -62,7 +63,15 @@ self.onmessage = async ({ data }) => {
       cpu.adc_demo(data.adc ? 1 : 0);
       if (cpu.configure(data.kib)) throw Error("Invalid memory size");
     }
-    if (data.tape) {
+    if (data.p12) {
+      const { bytePolls, rewindPolls, badFrame, lossAt, disconnectAfter,
+        atBeginning, protectedMedia } = data.p12;
+      if (!data.trainer || data.disconnected || !data.tape ||
+          cpu.mount_p12(data.tape.length, bytePolls, rewindPolls, badFrame,
+            lossAt, disconnectAfter, atBeginning, protectedMedia))
+        throw Error("Invalid П12 medium");
+      new Uint8Array(cpu.memory.buffer, cpu.tape_data(), data.tape.length).set(data.tape);
+    } else if (data.tape) {
       if (cpu.mount(data.tape.length)) throw Error("Invalid cassette size");
       new Uint8Array(cpu.memory.buffer, cpu.tape_data(), data.tape.length).set(
         data.tape,
@@ -134,7 +143,10 @@ self.onmessage = async ({ data }) => {
     const zone = data.inspectZone && cpu.tape_size() === 256
       ? new Uint8Array(cpu.memory.buffer, cpu.tape_data(), 256)
       : undefined;
-    frame(true, "", zone);
+    const block = data.p12
+      ? new Uint8Array(cpu.memory.buffer, cpu.tape_data(), cpu.tape_size()).slice()
+      : undefined;
+    frame(true, "", zone, block);
   } catch (error) {
     postMessage({ error: error.message, done: true });
   } finally {

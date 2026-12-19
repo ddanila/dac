@@ -1,4 +1,5 @@
 import { printerSetup, printerBytes } from "./iskra-print.js";
+import { blockSetup, checkBlock, prepareBlock, showBlocks } from "./iskra-block.js";
 
 const hex = n => n.toString(16).padStart(4, "0").toUpperCase();
 const count = n => n.toLocaleString("en-US");
@@ -81,8 +82,10 @@ export async function mountAudit(host, machine, asset, trainer) {
     </section>
     <section id="rom-cassette" hidden>
       <h3>Cassette execution</h3>
+      <section id="rom-blocks"></section>
+      <h3>Compare the short TAP adapter</h3>
       <p>Three cold starts with 4 KiB. Choose a highlighted branch to see where execution diverges.
-        The virtual drive uses 256-byte zones. The original trainer protocol remains open.</p>
+        This adapter uses 256-byte zones. The trainer tries to verify a much longer block.</p>
       <button id="rom-tapes">Replay all three</button>
       <div class="tc-grid">
         <div>
@@ -283,6 +286,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     const keys=r.contacts.length+r.contacts.filter(k=>k.includes("@")||k.includes("+")).length;
     el("info").textContent=r.ramKiB+" KiB · "+keys+" contacts · "+count(r.retired)+" recorded retirements"+
       (r.disconnected ? " · Cassette disconnected" : "")+
+      (r.p12 ? " · "+blockSetup(r) : "")+
       (r.printerDisconnected ? " · Printer disconnected" : r.daro ? " · "+printerSetup(r) : "")+
       (r.contacts.includes("reset") ? " · Keyboard Reset (S108)" : "");
   }
@@ -313,13 +317,14 @@ export async function mountAudit(host, machine, asset, trainer) {
     describe();
     filter();
   }
-  function replay(r, screen, done, onZone) {
+  function replay(r, screen, done, onZone, recorded) {
     screen.textContent="Replaying…";
+    const tape=r.p12 ? prepareBlock(data,r,recorded) : undefined;
     const cpu=new Worker(new URL("./iskra.worker.js",import.meta.url),{type:"module"});
-    const finish=text=>{
+    const finish=(text, block)=>{
       screen.textContent=text;
       cpu.terminate();
-      done();
+      done(block);
     };
     cpu.onerror=()=>finish("Replay failed.");
     const paper=[];
@@ -336,9 +341,17 @@ export async function mountAudit(host, machine, asset, trainer) {
       const extra=(paper.length || r.daro || r.printerDisconnected)
         ? "\n\nPrinter bytes (␍ CR, ␊ LF, <hex>)\n"+printerBytes(paper)
         : "";
-      finish(lines.join("\n").trimEnd()+extra);
+      let medium = "";
+      if (r.p12) {
+        try {
+          medium = "\n\n"+checkBlock(data,r,tape,f);
+        } catch (error) {
+          return finish(error.message);
+        }
+      }
+      finish(lines.join("\n").trimEnd()+extra+medium, f.block);
     };
-    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,p12:r.p12,tape,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
   }
   el("play").onclick=()=>{
@@ -388,6 +401,7 @@ export async function mountAudit(host, machine, asset, trainer) {
   ]);
   function showCassette() {
     el("cassette").hidden=data.image!=="trainer";
+    showBlocks(el("blocks"),data,replay,comparisons,inspect);
     if (el("cassette").hidden) return;
     const cases=[
       ["offline","dictionary-disconnected",[["$1F59 → $1F5B",0x1f59],["Call",0x1f5b],["Error",0x011f]]],
@@ -472,7 +486,7 @@ export async function mountAudit(host, machine, asset, trainer) {
       }
       if(e.token===0xcf) {
         info.append(node("p","TAPE with an empty virtual cassette returns 4,089 zero bytes. "+
-          "The branch at $15B2 falls through to diagnostic $12. The physical tape response remains unknown."));
+          "The branch at $15B2 falls through to diagnostic $12. The П12 model reaches the same text after checking a complete recording."));
         address("Branch",0x15b2);
       }
       if(e.token===0xdf) {

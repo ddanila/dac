@@ -1,0 +1,191 @@
+// The forward experiment uses different framing from the П7 TAP service.
+// RECORD and TAPE each start in a new worker. Only the medium crosses over.
+const byte = (value) => "$" + value.toString(16).padStart(2, "0").toUpperCase();
+const bytes = (entry) =>
+  Uint8Array.from(entry.hex.match(/../g), (x) => parseInt(x, 16));
+
+export function blockSetup(run) {
+  const {
+    loadFrom,
+    bytePolls,
+    rewindPolls,
+    atBeginning,
+    badChecksum,
+    protectedMedia,
+    badFrame,
+    lossAt,
+    disconnectAfter,
+  } = run.p12;
+  const text = ["П12 model"];
+  if (loadFrom) {
+    const source = loadFrom.endsWith("fortran") ? "FORTRAN IV" : "ALGOL 60";
+    text.push("Cold load of " + source + " 9+3 from " + loadFrom + ".");
+  }
+  if (atBeginning) text.push("The drive starts at the beginning marker.");
+  if (rewindPolls)
+    text.push(
+      "Rewind reports motion " +
+        (rewindPolls === 1 ? "once." : rewindPolls + " times."),
+    );
+  if (bytePolls)
+    text.push("Each request gets one busy poll before completion.");
+  if (badChecksum) text.push("Only the checksum changes from $60 to $61.");
+  if (protectedMedia) text.push("Write protection is on.");
+  if (badFrame)
+    text.push(
+      badFrame === 1
+        ? "The first separator is missing."
+        : "The separator is misplaced after " + (badFrame - 2) + " bytes.",
+    );
+  if (lossAt) text.push("The drive drops ready on transfer " + lossAt + ".");
+  if (disconnectAfter)
+    text.push(
+      "The interface stops answering after request " + disconnectAfter + ".",
+    );
+  return text.join(" ");
+}
+
+export function prepareBlock(data, run, recorded) {
+  const { loadFrom, badChecksum } = run.p12;
+  if (!loadFrom) return new Uint8Array();
+  const medium = recorded ? recorded.slice() : bytes(data.p12Blocks[loadFrom]);
+  if (badChecksum) medium[medium.length - 1]++;
+  return medium;
+}
+
+export function checkBlock(data, run, input, result) {
+  const { block, length, position } = result;
+  const saved = data.p12Blocks[run.id];
+  const expected = saved ? bytes(saved) : input;
+  const { badFrame, lossAt, disconnectAfter } = run.p12;
+  const end = badFrame
+    ? Math.max(0, badFrame - 2)
+    : lossAt || disconnectAfter
+      ? 0
+      : expected.length;
+  if (
+    !block ||
+    block.length !== expected.length ||
+    length !== expected.length ||
+    position !== end ||
+    block.some((b, n) => b !== expected[n])
+  )
+    throw Error(
+      "Cassette contents or final position differ from the circuit replay.",
+    );
+  if (!length) return "No bytes on the medium.";
+  const sum = block.subarray(0, -1).reduce((a, b) => (a + b) & 255, 0);
+  return (
+    "Position " +
+    position.toLocaleString("en-US") +
+    " of " +
+    length.toLocaleString("en-US") +
+    " · sum " +
+    byte(sum) +
+    " · stored " +
+    byte(block.at(-1))
+  );
+}
+
+export function showBlocks(host, data, replay, workers, inspect) {
+  host.replaceChildren();
+  if (data.image !== "trainer") return;
+  host.innerHTML = `<h3>Save and load 9+3</h3>
+    <p>RECORD sends 4,088 bytes and a checksum to device eight. A fresh machine takes only those bytes,
+    then receives TAPE and DISPLAY. The last trial changes the ALGOL checksum by one.</p>
+    <p>The П12 model uses the controller manual’s status and data lines. Poll counts are test inputs.
+    <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-block.md">Read the protocol and its limits ↗</a></p>
+    <button id="rom-block-play">Record and load both programs</button>
+    <div class="tc-grid">
+      <div>
+        <h4>ALGOL 60</h4>
+        <details><summary>Source sent to RECORD</summary><pre id="rom-source-algol"></pre></details>
+        <pre id="rom-save-algol" aria-live="polite"></pre>
+        <pre id="rom-load-algol" aria-live="polite"></pre>
+      </div>
+      <div>
+        <h4>FORTRAN IV</h4>
+        <details><summary>Source sent to RECORD</summary><pre id="rom-source-fortran"></pre></details>
+        <pre id="rom-save-fortran" aria-live="polite"></pre>
+        <pre id="rom-load-fortran" aria-live="polite"></pre>
+      </div>
+      <div>
+        <h4>ALGOL 60 · damaged checksum</h4>
+        <p>All RAM stores precede the check at $15AF. After 0145, DISPLAY can still run the program.</p>
+        <pre id="rom-bad-sum" aria-live="polite"></pre>
+      </div>
+    </div>
+    <details id="rom-controller">
+      <summary>Trace the transfers and compare error paths</summary>
+      <p>Choose an address to inspect the byte map and select its input, or follow a recording directly to that instruction.</p>
+    </details>`;
+  const el = (name) => host.querySelector("#rom-" + name);
+  const runs = new Map(
+    data.discoveries.filter((r) => r.p12).map((r) => [r.id, r]),
+  );
+  const languages = ["algol", "fortran"];
+  for (const language of languages)
+    el("source-" + language).textContent =
+      data.p12Blocks["p12-record-" + language].source;
+  const play = el("block-play");
+  play.onclick = () => {
+    play.disabled = true;
+    let pending = languages.length + 1;
+    const complete = () => {
+      if (!--pending) play.disabled = false;
+    };
+    function run(id, target, input, done) {
+      const cpu = replay(
+        runs.get("p12-" + id),
+        el(target),
+        (block) => {
+          workers.delete(cpu);
+          done(block);
+        },
+        null,
+        input,
+      );
+      workers.add(cpu);
+    }
+    el("bad-sum").textContent = "";
+    for (const language of languages) {
+      el("load-" + language).textContent = "";
+      run("record-" + language, "save-" + language, null, (block) => {
+        if (!block) {
+          complete();
+          if (language === "algol") complete();
+          return;
+        }
+        run("load-" + language, "load-" + language, block, complete);
+        if (language === "algol") run("checksum", "bad-sum", block, complete);
+      });
+    }
+  };
+  for (const [label, id, pc] of [
+    ["Verify RAM", "record-algol", "159B"],
+    ["Skip A registers", "load-algol", "15D4"],
+    ["Busy poll", "load-fortran", "1564"],
+    ["Protected", "protected", "151B"],
+    ["Lost ready", "drive", "1F59"],
+    ["No reply", "interface", "156A"],
+    ["Framing fault", "separator", "1564"],
+    ["Bad sum", "checksum", "15AF"],
+  ]) {
+    const name = "p12-" + id;
+    const line = document.createElement("div");
+    line.className = "tc-controls";
+    const button = document.createElement("button");
+    button.textContent = label + " $" + pc;
+    button.onclick = () => inspect(parseInt(pc, 16), name);
+    const link = document.createElement("a");
+    link.textContent = "Step through " + name;
+    link.href =
+      "?mode=trainer&firmware=trainer&pc=" +
+      pc +
+      "&recording=" +
+      name +
+      "#machine-code";
+    line.append(button, link);
+    el("controller").append(line);
+  }
+}

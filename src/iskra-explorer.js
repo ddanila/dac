@@ -115,6 +115,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     const link = node("a", "Link to this address");
     const url = new URL(location.href);
     url.searchParams.delete("bounded");
+    url.searchParams.delete("recording");
     url.searchParams.set("firmware", data.image);
     url.searchParams.set("pc", hex(pc));
     url.hash = "machine-code";
@@ -601,7 +602,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     }
     $(".fw-results").textContent = count + " matches · muted entries untraced";
   }
-  async function open(id, pc = 0, recording = "") {
+  async function open(id, pc = 0, recording = "", completed = "") {
     const request = ++token;
     image.value = id;
     $(".fw-journey").replaceChildren();
@@ -764,12 +765,14 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         const visit = data.reader.prefixes?.[pc]?.find(([i]) => i === index);
         if (path?.prefix.reader === pc) openRecording(path.name, path.prefix.step);
         else if (visit) openRecording(path.name, visit[1]);
+      } else if (completed && data.paths.some(p => p.name === completed && !p.prefix)) {
+        openRecording(completed, 1, pc);
       }
     } catch (e) {
       if (token === request)
         message.replaceChildren(
           e.message,
-          button("Retry", () => open(id, pc, recording)),
+          button("Retry", () => open(id, pc, recording, completed)),
         );
     }
   }
@@ -795,5 +798,6 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     params.get("firmware") === "trainer" ? "trainer" : "p7",
     /^[0-3][a-f0-9]{3}$/i.test(pc) ? parseInt(pc, 16) : 0,
     params.get("bounded"),
+    params.get("recording"),
   );
 }

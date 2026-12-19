@@ -1,4 +1,5 @@
 import { printerSetup, printerBytes } from "./iskra-print.js";
+import { blockSetup } from "./iskra-block.js";
 
 // The explorer loads one verified, gzip-compressed recording on demand.
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
@@ -132,6 +133,7 @@ export function mountJourney(
   function caption(name) {
     const example = paths.get(name).example;
     if (!example) return label(name);
+    if (example.p12) return "П12 · " + example.title;
     if (example.lines || example.contact !== undefined) return "П7 · " + example.title;
     if (!example.source) return "Editor · " + example.title;
     const language = example.source.startsWith("PROGRAM")
@@ -210,6 +212,7 @@ export function mountJourney(
         panel.append(node("pre", partial || text.endsWith("$") ? text : text + "$$"));
       const setup = printerSetup(example);
       if (setup) panel.append(node("p", setup));
+      if (example.p12) panel.append(node("p", blockSetup(example)));
       if (example.disconnected)
         panel.append(node("p", "The cassette drive is disconnected."));
       if (example.contact !== undefined) {
@@ -290,6 +293,16 @@ export function mountJourney(
       .stream()
       .pipeThrough(new DecompressionStream("gzip"));
     const path = await new Response(stream).json();
+    if (path.rowPool) {
+      // Only equal rows share storage. Every instruction keeps its step.
+      for (let i = 0; i < path.steps.length; ++i) {
+        const id = path.steps[i];
+        if (!Number.isInteger(id) || !Array.isArray(path.rowPool[id]))
+          throw Error("Invalid retirement row at step " + (i + 1));
+        path.steps[i] = path.rowPool[id];
+      }
+      delete path.rowPool;
+    }
     const session = data.sessions.find((s) => s.name === path.session);
     const audited = data.reader.runs.includes(path.session);
     const expected = meta.prefix ? meta.prefix.end :
@@ -311,7 +324,7 @@ export function mountJourney(
       throw Error("Recording and source differ");
     return prepare({...path, prefix: meta.prefix});
   }
-  async function refresh(step = 1) {
+  async function refresh(step = 1, address) {
     const request = ++version;
     controls.hidden = true;
     status.textContent = "Opening recording…";
@@ -321,6 +334,12 @@ export function mountJourney(
         load(compare.value),
       ]);
       if (version !== request) return;
+      if (address !== undefined) {
+        const at = a.guide.find(([i]) => a.steps[i][0] === address)?.[0] ??
+          a.steps.findIndex(row => row[0] === address);
+        if (at < 0) throw Error("Address is absent from this recording");
+        step = at + 1;
+      }
       primary = a;
       secondary = b;
       showExamples();
@@ -342,7 +361,7 @@ export function mountJourney(
       if (version === request)
         status.replaceChildren(
           error.message,
-          button("Retry", () => refresh(step)),
+          button("Retry", () => refresh(step, address)),
         );
     }
   }
@@ -594,11 +613,11 @@ export function mountJourney(
     if (e.target.open && !version) refresh();
   };
 
-  return (name, step) => {
+  return (name, step, address) => {
     program.value = name;
     compare.value = "";
     root.querySelector("details").open = true;
-    refresh(step);
+    refresh(step, address);
     root.scrollIntoView({ block: "start" });
   };
 }

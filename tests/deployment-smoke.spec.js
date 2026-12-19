@@ -2095,3 +2095,87 @@ test('Iskra links matching digit algorithms and distinguishes scale limits',asyn
   await expect(journey.locator('.path-cards')).toContainText('$9D plus $62 gives $FF');
   await expect(journey.locator('.path-cards')).toContainText('$9D plus $63 carries');
 });
+
+test('Iskra reads two new RECORD blocks in fresh trainer machines and rejects a changed sum', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await expect(page.locator('#screen')).toContainText(':');
+  const before = await page.locator('#screen').textContent();
+  await page.selectOption('#rom-image',{index:1});
+  const panel = page.locator('#rom-blocks');
+  await expect(panel.locator('#rom-source-algol')).toContainText('A:=9+3');
+  await expect(panel.locator('#rom-source-fortran')).toContainText('WRITE(7,1)A');
+  const play = panel.getByRole('button',{name:'Record and load both programs'});
+  await play.click();
+  await expect(play).toBeEnabled();
+  for (const [lang,sum,result] of [['algol','$60','A=12.0000'],['fortran','$C6','0.120000E+02']]) {
+    const save = panel.locator('#rom-save-'+lang);
+    const load = panel.locator('#rom-load-'+lang);
+    await expect(save).toContainText('!0021 RECORD');
+    await expect(save).toContainText('!0022 END OF FILE');
+    // TAPE sends HOME (01) before END OF FILE overwrites the banner.
+    await expect(load).not.toContainText('!0020 TAPE');
+    await expect(load).toContainText('!0022 END OF FILE');
+    await expect(load).toContainText('!0017 STOP');
+    await expect(load).toContainText(result);
+    for (const area of [save,load])
+      await expect(area).toContainText('Position 4,089 of 4,089 · sum '+sum+' · stored '+sum);
+  }
+  await expect(panel.locator('#rom-bad-sum')).toContainText(/!0145 ERROR\s+A=12.0000\s+!0017 STOP/);
+  await expect(panel.locator('#rom-bad-sum')).toContainText('sum $60 · stored $61');
+  await expect(page.locator('#screen')).toHaveText(before);
+  await page.setViewportSize({width:390,height:844});
+  await panel.locator('#rom-controller > summary').click();
+  expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+
+test('Iskra distinguishes controller failures and keeps the original medium for a later replay', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.locator('#rom-controller > summary').click();
+  const panel = page.locator('#rom-controller');
+  const play = async () => {
+    await page.click('#rom-play');
+    await expect(page.locator('#rom-play')).toBeEnabled();
+  };
+  for (const [button,trial,description,result] of [
+    ['No reply $156A','interface','after request 6','!0143 ERROR'],
+    ['Lost ready $1F59','drive','drops ready','!0143 ERROR'],
+    ['Protected $151B','protected','Write protection','!0144 ERROR'],
+    ['Framing fault $1564','separator','after 25 bytes','!0145 ERROR'],
+    ['Bad sum $15AF','checksum','from $60 to $61','A=12.0000'],
+  ]) {
+    await panel.getByRole('button',{name:button}).click();
+    await expect(page.locator('#rom-run')).toHaveValue('p12-'+trial);
+    await expect(page.locator('#rom-info')).toContainText(description);
+    await play();
+    await expect(page.locator('#rom-screen')).toContainText(result);
+    if (trial==='separator') await expect(page.locator('#rom-screen')).toContainText('Position 25 of 4,089');
+  }
+  await page.selectOption('#rom-run','p12-load-algol');
+  await play();
+  await expect(page.locator('#rom-screen')).toContainText('sum $60 · stored $60');
+  await expect(page.locator('#rom-screen')).not.toContainText('ERROR');
+});
+
+test('Iskra opens a complete cassette recording on the selected status or comparison', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.locator('#rom-controller > summary').click();
+  await page.locator('#rom-controller').getByRole('link',{name:'Step through p12-load-fortran'}).click();
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(journey.getByLabel('Trace program')).toHaveValue('p12-load-fortran');
+  await expect(cards).toContainText('Poll again');
+  await expect(cards).toContainText('$1567');
+  await journey.getByText('Step →').click();
+  await expect(cards).toContainText('Change the working byte');
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.locator('.path-examples')).toContainText('Each request gets one busy poll');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=159B&recording=p12-record-algol#machine-code');
+  await expect(cards).toContainText('Read B0 again');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=15AF&recording=p12-checksum#machine-code');
+  await expect(cards).toContainText('Reject the sum');
+  await expect(cards).toContainText('W2 is set');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=1562#machine-code');
+  await expect(page.locator('#lab-research .fw-reader')).toContainText('leave data in IN');
+});

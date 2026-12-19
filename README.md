@@ -53,8 +53,17 @@ shows why typing a second digit after error 0035 produces twelve.
 Open **Trainer dictionary** to inspect lookups and replay
 END OF FILE with an empty virtual cassette. PR shares its spelling with
 PROGRAM. Reading those letters alone cannot prove PR was selected.
-Under **Cassette execution**, compare disconnected TAPE, empty TAPE and
-RECORD. Expand the captured zone to inspect the first readback mismatch.
+Under **Cassette execution**, select **Record and load both programs**.
+The П12 model saves 9+3 in ALGOL and FORTRAN. A new machine loads each
+recording, then receives DISPLAY. In the [changed checksum replay](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=15AF&recording=p12-checksum#machine-code)
+the program still runs after 0145. Open **Trace the transfers** to
+compare write protection, missing replies and loss of readiness.
+The [trainer block guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-block.md)
+explains the controller assumptions and the register gap.
+
+Under **Compare the short TAP adapter**, compare disconnected TAPE,
+empty TAPE and RECORD. Expand the captured zone to inspect the first
+readback mismatch.
 Each replay runs in its own worker. Both maps pin the same `audit.wasm`,
 independently of the historical exhibit. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
 explains the evidence limits and how to regenerate the maps.

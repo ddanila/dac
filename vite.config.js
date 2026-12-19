@@ -19,6 +19,25 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     .update(Buffer.from(Array.from(audit.mask, Number))).digest("hex");
   if (audit.image !== image || audit.revision !== research || digest !== sha256)
     throw Error("Iskra source and byte map disagree for " + image);
+  if (image === "trainer") {
+    const runs = new Map(audit.discoveries.filter(r => r.p12).map(r => [r.id, r]));
+    for (const [id, entry] of Object.entries(audit.p12Blocks)) {
+      const block = Buffer.from(entry.hex, "hex");
+      if (!runs.has(id) || runs.get(id).p12.loadFrom || entry.hex !== block.toString("hex") ||
+          block.length !== 4089 || block.subarray(0, -1).reduce((a,b) => (a+b)&255, 0) !== block.at(-1) ||
+          createHash("sha256").update(block).digest("hex") !== entry.sha256)
+        throw Error("Invalid Iskra trainer block for " + id);
+    }
+    for (const [name, run] of runs) {
+      if (run.p12.loadFrom && !audit.p12Blocks[run.p12.loadFrom])
+        throw Error("Missing Iskra trainer medium for " + name);
+    }
+    for (const {name, example} of paths) {
+      if (example?.p12 && (JSON.stringify(runs.get(name)?.p12) !== JSON.stringify(example.p12) ||
+          (example.source && example.source !== audit.p12Blocks[name]?.source)))
+        throw Error("Iskra trainer input differs from its recording for " + name);
+    }
+  }
   const {starts, retained, bounded: widths} = profiles[image];
   // Bounded recordings have a checked ROM read and end, but no audit
   // session. Never promote them to completed visits in the live debugger.
