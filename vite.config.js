@@ -22,7 +22,9 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
   const {starts, retained} = profiles[image];
   if (Object.keys(starts).length !== Object.keys(reader.lines).length ||
       Object.keys(starts).some(pc => {
-        const dual = audit.roles[pc] === "3" && starts[pc] === 1 &&
+        const dual = audit.roles[pc] === "3" &&
+          (starts[pc] === 1 || (starts[pc] === 2 && audit.roles[+pc + 1] === "2" &&
+            reader.origins[+pc + 1] === +pc)) &&
           starts[pc - 1] === 2 && reader.origins[pc] === pc - 1;
         return !reader.lines[pc] || ((audit.roles[pc] & 6) && !dual);
       }) ||

@@ -1,6 +1,10 @@
 // The explorer loads one verified, gzip-compressed recording on demand.
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
 const operators = {
+  "integer-real": "ALGOL 60 · INTEGER I ← 3/2",
+  "integer-half": "ALGOL 60 · INTEGER I ← 1/2",
+  "integer-limit": "ALGOL 60 · INTEGER overflow 0104",
+  "floor-limit": "ALGOL 60 · ENTIER overflow 0130",
   "entier-tail": "ALGOL 60 · ENTIER(−1.01) · shared byte",
   "entier-half": "ALGOL 60 · ENTIER(−1.5)",
   "entier-whole": "ALGOL 60 · ENTIER(−1.0)",

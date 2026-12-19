@@ -646,7 +646,9 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
       expect(text).toMatch(/\.overlap \$0808\n +SUB B2 +; 0808 42 .*executed/);
       expect(text).toMatch(/CALL enter_product_from_tail +; 0949 .*executed/);
       expect(text).toMatch(/JMP remaining_digit_count +; 094F /);
-      expect(text).toContain('.equ rounding_jump_operand, $0950');
+      expect(text).toContain('.equ bias_integer_count, $0950');
+      expect(text).toMatch(/\.overlap \$0950\n +ORI \$57 +; 0950 22 57 .*executed/);
+      expect(text).toMatch(/JMP remaining_digit_count +; 0952 .*executed/);
     } else {
       expect(text).toContain('.expect $2080, $0D');
       expect(text).toMatch(/CALL .*; 207F /);
@@ -882,7 +884,8 @@ test('Iskra separates expanded trainer evidence, tables and overlapping targets'
   await expect(article).toContainText('$0064');
   await scope.selectOption('overlaps');
   await panel.locator('.fw-list').getByText(/0950/).click();
-  await expect(article).toContainText('JMP $0922');
+  await expect(article).toContainText('ORI $57');
+  await expect(article).toContainText('Operand of');
   await expect(article).toContainText('Extended corpus · operand');
   await scope.selectOption('instructions');
   await query.fill('0BFC');
@@ -1021,12 +1024,20 @@ test('Iskra audits both firmware images and replays the completion message in is
   await expect(detail).toContainText('JMP remaining_digit_count');
   await page.locator('#rom-map').press('ArrowRight');
   await expect(page.locator('#rom-address')).toHaveValue('0950');
-  await expect(detail).toContainText('rounding_jump_operand');
+  await expect(detail).toContainText('bias_integer_count');
   await expect(detail).toContainText('Operand');
   await page.selectOption('#rom-filter','new');
-  // 389 newly seen bytes plus $0808, previously an operand alone.
-  await expect(page.locator('#rom-count')).toHaveText('390 matches');
+  const audit=JSON.parse(await readFile('public/iskra-1256/roles-trainer.json','utf8'));
+  const added=Array.from(audit.roles).filter((role,i)=>role!=='0' && audit.baseline[i]==='0');
+  await expect(page.locator('#rom-count')).toHaveText((added.length+2)+' matches');
   await page.selectOption('#rom-filter','mixed');
+  await expect(page.locator('#rom-count')).toHaveText('2 matches');
+  await expect(detail).toContainText('Instruction · integer-real');
+  await expect(detail).toContainText('Operand · search-1256-600');
+  await page.click('#rom-play');
+  await expect(page.locator('#rom-screen')).toContainText('A=1.50000');
+  await page.fill('#rom-address','0808');
+  await page.press('#rom-address','Tab');
   await expect(page.locator('#rom-address')).toHaveValue('0808');
   await expect(detail).toContainText('Instruction · entier-tail');
   await expect(detail).toContainText('Operand · catalog-boiler');
@@ -1197,4 +1208,21 @@ test('Iskra traces the shared branch operand and the short cassette read', async
   await expect(journey.locator('.path-cards')).toContainText('$3652');
   await journey.getByLabel('Trace milestone').selectOption({label:'Retry'});
   await expect(journey.locator('.path-cards')).toContainText('$36E6');
+});
+
+test('Iskra follows both integer assignment paths and the final ENTIER rounding', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  for(const [pc,name,milestone,target] of [
+    ['0950','integer-real','Count','0926'],
+    ['08D0','integer-half','Subunit','08D0'],
+    ['08E9','integer-limit','Diagnostic','08EC'],
+    ['08EF','floor-limit','Range error','08E7'],
+    ['0808','entier-tail','Round product','0833'],
+  ]){
+    await page.goto('/iskra-1256.html?firmware=trainer&pc='+pc+'#machine-code');
+    await panel.locator('.fw-reader').getByRole('button',{name:new RegExp('Replay '+name)}).first().click();
+    await journey.getByLabel('Trace milestone').selectOption({label:milestone});
+    await expect(journey.locator('.path-cards')).toContainText('$'+target);
+  }
 });

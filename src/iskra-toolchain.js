@@ -430,11 +430,16 @@ export function project(entry, read, backend, options = {}) {
     const instruction = text[i + 1]?.trim();
     const alt = instruction && /^[a-z]/i.test(instruction) &&
       !instruction.includes(":") && backend(instruction);
-    if (!alt || alt.error || alt.starts[0] !== 1)
+    const width = alt && !alt.error && alt.starts[0];
+    const pc = parseInt(match[1], 16);
+    if (width !== 1 && !(width === 2 && (pc & 255) !== 255 &&
+        /^(ORI|ANDI|XORI|ADDI)\s/i.test(instruction)))
       return { issues: [diagnostic(location(rows[i]), "E1101",
-        "Expected a standalone one-byte instruction after .overlap")] };
-    overlaps.push({ i, pc: parseInt(match[1], 16), byte: alt.bytes[0] });
-    text[i] = text[i + 1] = "";
+        "Expected a one-byte instruction or a page-local immediate after .overlap")] };
+    overlaps.push({ i, pc, width, byte: alt.bytes[0] });
+    // The owner supplies the opcode. Only an immediate extends the layout.
+    text[i] = "";
+    text[i + 1] = width === 1 ? "" : ".byte $" + hex(alt.bytes[1], 2);
   }
   const source = text.join("\n");
   let result = backend(source);
@@ -470,12 +475,12 @@ export function project(entry, read, backend, options = {}) {
   }
   if (issues.length) return { issues };
   const { defs, bytes, lines, starts, expected } = result;
-  for (const { i, pc, byte } of overlaps) {
+  for (const { i, pc, byte, width } of overlaps) {
     if (!(pc & 255) || lines[pc - 1] !== i || lines[pc] !== i ||
         starts[pc - 1] !== 2 || starts[pc] || bytes[pc] !== byte)
       return { issues: [diagnostic(location(rows[i]), "E1102",
         "Alternate instruction must match the preceding operand")] };
-    starts[pc] = 1;
+    starts[pc] = width;
     lines[pc] = i + 2;
   }
   const names = new Map(defs.map((s) => [s.name, s]));
@@ -859,7 +864,9 @@ export function disassemble(
     queue.push([dest, bits]);
   };
   const alternate = (pc) =>
-    reviewed && starts?.[pc] === 1 && starts[pc - 1] === 2 && (pc & 255);
+    reviewed && starts?.[pc - 1] === 2 && (pc & 255) &&
+    (starts[pc] === 1 || (starts[pc] === 2 && isa[bytes[pc]]?.form === "imm" &&
+      mask[pc] === mask[pc + 1] && !starts[pc + 1] && !(roles[pc + 1] & 1)));
   function walk() {
     while (queue.length) {
       const [pc, bits] = queue.pop();
@@ -943,7 +950,7 @@ export function disassemble(
       arg = bytes[pc + 1];
     const retainedOperand =
       reviewed && kind === 2 && mask[pc + 1] === 1 && retained[pc + 1] === arg;
-    const dual = alternate(pc + 1) && at.get(pc + 1)?.size === 1;
+    const dual = alternate(pc + 1) && at.get(pc + 1)?.size === starts[pc + 1];
     const conflict =
       (operands.has(pc) && (!!info || roles[pc] & 1)) ||
       (roles[pc] & 1 && roles[pc] & 6) ||
@@ -1031,11 +1038,14 @@ export function disassemble(
     if (n === 2 && dual) {
       const entry = at.get(pc + 1);
       const role = roles[pc + 1] & 1 ? "executed" : "source";
-      decoded[pc + 1] = entry.template;
+      const extra = entry.size === 2 ? hex(bytes[pc + 2], 2) : "";
+      const alternateText = entry.template + (extra ? " $" + extra : "");
+      decoded[pc + 1] = alternateText;
       counts[role] = (counts[role] || 0) + 1;
       output.push(".overlap $" + hex(pc + 1),
-        "    " + entry.template.padEnd(19) + " ; " + hex(pc + 1) +
-        " " + hex(arg, 2) + "    " + entry.manual + " " + role);
+        "    " + alternateText.padEnd(19) + " ; " + hex(pc + 1) +
+        " " + hex(arg, 2) + " " + extra.padEnd(2) + " " + entry.manual + " " + role);
+      n += entry.size - 1;
     }
     pc += n;
   }
