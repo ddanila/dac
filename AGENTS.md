@@ -8,3 +8,13 @@ Use the catalog, generated reports and interactive views for changing counts
 of programs, tests, routines, replays and coverage. Link to those sources.
 Adding an item should only need a prose change when it changes what readers
 need to know or do.
+
+## Iskra research and presentation
+
+Use DAC to inspect, explain and replay verified findings. Run firmware
+searches, circuit comparisons and hardware checks in Iskra. Keep the
+dependency one-way so research can run without this checkout or a browser.
+
+Use Iskra’s [publication workflow](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md#publish-to-dac)
+to refresh the workbench. Keep both role maps, their matching audit module,
+reader sources and replay files together. Preserve the historical exhibit.
