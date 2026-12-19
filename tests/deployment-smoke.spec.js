@@ -1210,6 +1210,88 @@ test('Iskra compares a missing definition with a conflicting FORTRAN call',async
   await expect(cards).toContainText('receives $3F');
 });
 
+async function trainerJourney(page, pc, name, other) {
+  const panel=page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc='+pc+'#machine-code');
+  await panel.getByText(/Follow execution/).click();
+  const program=panel.getByLabel('Trace program');
+  const stage=panel.getByLabel('Trace milestone');
+  const cards=panel.locator('.path-cards');
+  await program.selectOption(name);
+  if(other) await panel.getByLabel('Compare trace').selectOption(other);
+  return {program, stage, cards, panel};
+}
+
+async function pairedSteps({panel,stage,cards}, label, pc) {
+  await stage.selectOption({label});
+  await expect(panel).toContainText('Aligned at '+label);
+  const views=cards.locator(':scope > *');
+  await expect(views).toHaveCount(2);
+  await expect(views).toContainText([pc,pc]);
+  return (await views.allTextContents()).map(s=>Number(s.match(/#(\d+) of /)[1]));
+}
+
+test('Iskra distinguishes a local ABS, a built-in and the count through T', async ({page})=>{
+  const {program,stage,cards}=await trainerJourney(page,'3117','bound-shadow');
+  await stage.selectOption({label:'Scope error'});
+  await expect(cards).toContainText('octal 0057');
+  await program.selectOption('bound-builtin');
+  await stage.selectOption({label:'Direct call'});
+  await expect(cards).toContainText('BA is zero');
+  await expect(cards).toContainText('$351A');
+  await program.selectOption('call-abs-empty');
+  await stage.selectOption({label:'One argument required'});
+  await expect(cards).toContainText('0 XOR 1 gives 1');
+  await expect(cards).toContainText('$3552');
+  await stage.selectOption({label:'Report 0063'});
+  await expect(cards).toContainText('$2148');
+});
+
+test('Iskra compares the order of stores to I and X[1]',async ({page})=>{
+  const pair=await trainerJourney(page,'3BEE','chain-index','chain-next');
+  await pairedSteps(pair,'Defer the store','$3BFD');
+  await expect(pair.cards).toContainText('$3BFF');
+  const [x1,x2]=await pairedSteps(pair,'Write $0124','$3E55');
+  const [i1,i2]=await pairedSteps(pair,'Write $0118','$3E55');
+  expect(x1).toBeLessThan(i1);
+  expect(x2).toBeGreaterThan(i2);
+  await pairedSteps(pair,'Read X[2]','$3E9A');
+  await expect(pair.cards).toContainText('still contains eight');
+});
+
+test('Iskra follows P(F) into P and P((F)) into F first',async ({page})=>{
+  const pair=await trainerJourney(page,'3BE3','nullary-number','nullary-group');
+  await pairedSteps(pair,'Select the body','$3A63');
+  await expect(pair.cards).toContainText('entry for P');
+  await expect(pair.cards).toContainText('entry for F');
+  await pair.stage.selectOption({label:'Use the saved formal'});
+  await expect(pair.cards).toContainText('$3BE5');
+  await pair.stage.selectOption({label:'Unbound T'});
+  await expect(pair.cards).toContainText('program header at $00A9');
+  await pair.stage.selectOption({label:'Result slot'});
+  await expect(pair.cards).toContainText('$0112 is still $FF');
+});
+
+test('Iskra places the second DISPLAY on opposite sides of the result read',async ({page})=>{
+  const pair=await trainerJourney(page,'3A21','return-small','return-inferred');
+  const [p,i]=await pairedSteps(pair,'Read the same header','$3EAD');
+  await expect(pair.cards).toContainText('$03 at $011D');
+  await expect(pair.cards).toContainText('$06 at $010B');
+  const [dp,di]=await pairedSteps(pair,'Press DISPLAY','$0F4C');
+  expect(p).toBeLessThan(dp);
+  expect(i).toBeGreaterThan(di);
+  await pairedSteps(pair,'Use the current cursor','$15FD');
+  await expect(pair.cards).toContainText('$290A');
+});
+
+test('Iskra reaches the shared priority after RETURN and after END',async ({page})=>{
+  const pair=await trainerJourney(page,'3872','implicit-twice','explicit-function');
+  await pairedSteps(pair,'Common priority','$3599');
+  await pair.stage.selectOption({label:'Implicit RETURN · 2'});
+  await expect(pair.cards).toContainText('$98 from $3874');
+  await expect(pair.cards).toContainText('$3598');
+});
+
 test('Iskra checks the last copy, the decimal guard and the COMMON collision', async ({page})=>{
   const panel=page.locator('#lab-research');
   await page.goto('/iskra-1256.html?firmware=trainer&pc=3C73#machine-code');
@@ -1470,7 +1552,11 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('433 complete lookups');
+  const roles=await page.request.get('/iskra-1256/roles-trainer.json');
+  expect(roles.ok()).toBe(true);
+  const entry=(await roles.json()).dictionary.find(row=>row.text===' PROGRAM ');
+  expect(entry.count).toBeGreaterThan(0);
+  await expect(dictionary.locator('#rom-evidence')).toContainText(entry.count+' complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
