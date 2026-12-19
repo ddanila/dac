@@ -59,6 +59,13 @@ Each replay runs in its own worker. Both maps pin the same `audit.wasm`,
 independently of the historical exhibit. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
 explains the evidence limits and how to regenerate the maps.
 
+Open [the bounded GO TO recording](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=3504&bounded=scan-page#machine-code)
+and step once. The operand of CALL now executes as PAGE. The byte map
+keeps these [bounded dispatches](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-tags.md)
+separate from completed sessions. To compare the [keyboard maps](https://github.com/ddanila/iskra-1256/blob/main/firmware/keyboard.md),
+look up the shifted plus sign in **pad-ops**. In П7 try shifted S106
+and S107, then compare the operator number and the table lookup.
+
 In the [machine code lab](https://ddanila.github.io/dac/iskra-1256.html#machine-code),
 load either stock image and open the symbolic disassembly. The lab marks
 instructions in its own trace as `executed` and other reviewed instructions

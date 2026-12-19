@@ -13,16 +13,38 @@ const profiles = JSON.parse(readFileSync(new URL("./src/iskra-flow.json", import
 const stock = {};
 const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
   const read = name => JSON.parse(readFileSync(new URL("./public/iskra-1256/" + name + ".json", import.meta.url)));
-  const {research, names, sha256, reader, records} = read(image);
+  const {research, names, sha256, reader, records, paths} = read(image);
   const audit = read("roles-" + image);
   const digest = createHash("sha256").update(Buffer.from(audit.rom, "hex"))
     .update(Buffer.from(Array.from(audit.mask, Number))).digest("hex");
   if (audit.image !== image || audit.revision !== research || digest !== sha256)
     throw Error("Iskra source and byte map disagree for " + image);
   const {starts, retained} = profiles[image];
+  // Bounded recordings have a checked dispatch and end, but no audit
+  // session. Never promote them to completed visits in the live debugger.
+  const bounded = paths.filter(p => p.prefix);
+  if (bounded.length !== (audit.prefixes?.length || 0) ||
+      bounded.some(({name, session, prefix}, index) => {
+        const stamp = audit.prefixes[index];
+        return name !== stamp.name || session !== name ||
+          audit.runs.includes(name) || prefix.step >= prefix.end ||
+          Object.entries(prefix).some(([key, value]) => stamp[key] !== value);
+      }) || bounded.reduce((n, p) => n + p.prefix.end, 0) !== (reader.prefixSteps || 0))
+    throw Error("Iskra bounded recordings disagree for " + image);
+  const extra = new Set();
+  for (const [pc, evidence] of Object.entries(reader.prefixes || {})) {
+    for (const [path, step, role] of evidence) {
+      if (!paths[path]?.prefix || step < 1 || step > paths[path].prefix.end)
+        throw Error("Invalid bounded recording at " + pc);
+      if (role === "instruction") {
+        if (audit.hits[pc] || !starts[pc]) throw Error("Unexpected bounded instruction at " + pc);
+        extra.add(pc);
+      }
+    }
+  }
   if (Object.keys(starts).length !== Object.keys(reader.lines).length ||
       Object.keys(starts).some(pc => {
-        const dual = audit.roles[pc] === "3" &&
+        const dual = (audit.roles[pc] === "3" || (audit.roles[pc] === "2" && extra.has(pc))) &&
           (starts[pc] === 1 || (starts[pc] === 2 && audit.roles[+pc + 1] === "2" &&
             reader.origins[+pc + 1] === +pc)) &&
           starts[pc - 1] === 2 && reader.origins[pc] === pc - 1;

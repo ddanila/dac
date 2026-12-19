@@ -114,6 +114,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     );
     const link = node("a", "Link to this address");
     const url = new URL(location.href);
+    url.searchParams.delete("bounded");
     url.searchParams.set("firmware", data.image);
     url.searchParams.set("pc", hex(pc));
     url.hash = "machine-code";
@@ -600,7 +601,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     }
     $(".fw-results").textContent = count + " matches · muted entries untraced";
   }
-  async function open(id, pc = 0) {
+  async function open(id, pc = 0, recording = "") {
     const request = ++token;
     image.value = id;
     $(".fw-journey").replaceChildren();
@@ -757,11 +758,15 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         map.append(evidence.ram(+addr, names.join(", ")));
       filter();
       show(pc, false);
+      if (recording) {
+        const path = data.paths.find(p => p.name === recording && p.prefix?.reader === pc);
+        if (path) openRecording(path.name, path.prefix.step);
+      }
     } catch (e) {
       if (token === request)
         message.replaceChildren(
           e.message,
-          button("Retry", () => open(id, pc)),
+          button("Retry", () => open(id, pc, recording)),
         );
     }
   }
@@ -786,5 +791,6 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
   open(
     params.get("firmware") === "trainer" ? "trainer" : "p7",
     /^[0-3][a-f0-9]{3}$/i.test(pc) ? parseInt(pc, 16) : 0,
+    params.get("bounded"),
   );
 }

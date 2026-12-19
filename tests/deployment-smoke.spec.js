@@ -1113,6 +1113,85 @@ test('Iskra separates program output from console bytes in the trace', async ({p
   await expect(journey.locator('.path-cards')).toContainText('$3136');
 });
 
+test('Iskra follows a bounded dispatch into the PAGE operand without crediting an audit visit', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  const totals=await page.locator('#rom-totals').innerText();
+  await page.selectOption('#rom-filter','bounded');
+  await page.fill('#rom-address','3501');
+  await page.locator('#rom-address').press('Tab');
+  const detail=page.locator('#rom-byte');
+  await expect(detail).toContainText('0 retirements in completed sessions');
+  await expect(page.locator('#rom-totals')).toHaveText(totals);
+  await detail.getByRole('link',{name:/scan-page #129955/}).click();
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(journey.getByLabel('Trace program')).toHaveValue('scan-page');
+  await expect(journey.getByLabel('Instruction number')).toHaveValue('129955');
+  await expect(cards).toContainText('Bounded circuit recording');
+  await expect(cards).toContainText('$3515');
+  await journey.getByText('Step →').click();
+  await expect(cards).toContainText('PAGE');
+  await expect(cards).toContainText('#129956 of 129973');
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.locator('.path-examples')).toContainText('B=22');
+  await expect(journey.locator('.path-examples')).toContainText('Output after RUN at this boundary');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3501#machine-code');
+  const reader=page.locator('#lab-research .fw-reader');
+  await expect(reader).toContainText('Executed in bounded recordings only');
+  await reader.getByRole('button',{name:/Replay letter-o #/}).click();
+  await expect(cards).toContainText('PAGE');
+  await expect(cards).toContainText('Bounded circuit recording');
+  await journey.getByLabel('Compare trace').selectOption('scan-page');
+  await journey.locator('.path-examples > summary').click();
+  await journey.getByRole('button',{name:'Inspect dispatch #129955'}).click();
+  await expect(cards).toContainText('#129955 of 129973');
+  await expect(journey).toContainText('Aligned at the two bounded dispatches');
+});
+
+test('Iskra shows the raw pad replacements, the CRT alphabet and writes beyond RAM', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=0F49#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const milestone=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await program.selectOption('pad-ops');
+  const examples=journey.locator('.path-examples');
+  await examples.locator(':scope > summary').click();
+  await expect(examples).toContainText('S13 ($0C) → Shift S17 ($90)');
+  await expect(examples).toContainText('0123456789.-+/* @Ъ()');
+  await milestone.selectOption({label:'Look up +'});
+  await expect(cards).toContainText('$0E90');
+  await program.selectOption('letter-i');
+  await milestone.selectOption({label:'Carry into the next page'});
+  await expect(cards).toContainText('$1000 · absent · reads 00');
+  await program.selectOption('buffer-dot');
+  await milestone.selectOption({label:'Try to store the frame marker'});
+  await expect(cards).toContainText('$FFFD · absent · 21 discarded');
+  await journey.getByLabel('Compare trace').selectOption('buffer-nine');
+  await expect(examples).toContainText('!0017 STOP');
+  await expect(examples).toContainText('!0105 ERROR');
+});
+
+test('Iskra separates the last П7 operator from the S107 table entry', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=p7&pc=044B#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const milestone=journey.getByLabel('Trace milestone');
+  await program.selectOption('switch-106-shift');
+  await milestone.selectOption({label:'Select operator 30'});
+  await expect(journey.locator('.path-cards')).toContainText('$36EB');
+  const panel=journey.locator('.path-examples');
+  await panel.locator('summary').click();
+  await expect(panel).toContainText('Shift S106 ($E9)');
+  await expect(panel).not.toContainText('DISPLAY');
+  await program.selectOption('switch-107-shift');
+  await milestone.selectOption({label:'Read the table'});
+  await expect(journey.locator('.path-cards')).toContainText('$025B');
+});
+
 test('Iskra replays the disconnected printer and keyboard Reset on the trainer map', async ({page}) => {
   await page.goto('/iskra-1256.html#rom-audit');
   await page.selectOption('#rom-image',{index:1});

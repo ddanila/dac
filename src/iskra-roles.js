@@ -20,7 +20,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     throw Error("Different replay builds");
   const module=await WebAssembly.compile(await asset("audit.wasm",images[0].wasm));
   host.innerHTML = `
-    <p>Each square is one ROM byte. A recorded instruction ran in the emulator. Unseen bytes may still be executable. Reconstructed bytes remain experimental.</p>
+    <p>Each square is one ROM byte. Colors and totals reflect completed sessions. Unseen bytes may still be executable. Reconstructed bytes remain experimental.</p>
     <div class="tc-controls">
       <label>Firmware<select id="rom-image"><option>П7</option><option>П10 + П9 trainer</option></select></label>
       <label>Show<select id="rom-filter">
@@ -29,12 +29,19 @@ export async function mountAudit(host, machine, asset, trainer) {
         <option value="mixed">Overlapping roles</option><option value="zero">Unseen</option>
         <option value="issues">Source conflicts</option><option value="branch">One-sided branches</option>
         <option value="text">Unread text</option><option value="static">Unexecuted instructions</option>
+        <option value="bounded">Bounded dispatches</option>
       </select></label>
       <label>Provenance<select id="rom-origin"><option value="">All bytes</option>
         <option value="1">Retained</option><option value="2">Reconstructed</option><option value="0">Missing</option>
       </select></label>
     </div>
     <p id="rom-totals"></p>
+    <details id="rom-bounded" hidden>
+      <summary>Bounded circuit recordings</summary>
+      <p>Each link opens the step at which a dispatch reads a byte and selects its destination.
+        These cold starts stop at a chosen instruction. They contribute no visits to the completed sessions above.</p>
+      <div id="rom-prefixes"></div>
+    </details>
     <details id="rom-string">
       <summary>Save, rewind and reload a string</summary>
       <p>Save TEST from СА01 on a blank cassette, rewind with F04(2) and load СА02.
@@ -130,6 +137,27 @@ export async function mountAudit(host, machine, asset, trainer) {
   const el = key => host.querySelector("#rom-" + key);
   const canvas = el("map"), ctx = canvas.getContext("2d");
   let data, pc, matches, incoming, worker;
+  const bounded = new Map();
+  function dispatchLink({name, reader, slot, target, step}) {
+    const link = node("a",name+" #"+step+" · $"+hex(reader)+" reads $"+hex(slot)+" → $"+hex(target));
+    link.href = "?mode=trainer&firmware=trainer&pc="+hex(reader)+"&bounded="+encodeURIComponent(name)+"#machine-code";
+    return link;
+  }
+  function showBounded() {
+    bounded.clear();
+    el("prefixes").replaceChildren();
+    el("bounded").hidden = !data.prefixes?.length;
+    el("filter").querySelector('[value="bounded"]').disabled = !data.prefixes?.length;
+    for (const item of data.prefixes || []) {
+      const row = node("div","");
+      row.append(dispatchLink(item));
+      el("prefixes").append(row);
+      for (const address of new Set([item.reader, item.slot, item.target])) {
+        if (!bounded.has(address)) bounded.set(address, []);
+        bounded.get(address).push(item);
+      }
+    }
+  }
   const comparisons = new Set();
   const node = (tag,text) => {
     const item = document.createElement(tag);
@@ -172,7 +200,18 @@ export async function mountAudit(host, machine, asset, trainer) {
     link.href = "https://github.com/ddanila/iskra-1256/blob/"+data.revision+"/firmware/"+data.paths[file]+"#L"+line;
     link.target="_blank";
     link.rel="noopener";
-    detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
+    detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements in completed sessions · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
+    if (bounded.has(pc)) {
+      const panel=node("details","");
+      panel.open=bounded.get(pc).length<=3;
+      panel.append(node("summary","Bounded dispatches · excluded from totals"));
+      for (const item of bounded.get(pc)) {
+        const row=node("div","");
+        row.append(dispatchLink(item));
+        panel.append(row);
+      }
+      detail.append(panel);
+    }
     if (el("filter").value==="baseline") {
       const earlier=roles.filter(([bit])=>data.baseline[pc]&bit).map(([,name])=>name);
       detail.append(node("p","Baseline · "+(earlier.join(", ")||"Unseen")+". Counts and witnesses include the expanded search."));
@@ -206,6 +245,7 @@ export async function mountAudit(host, machine, asset, trainer) {
       if (origin && data.mask[i]!==origin) continue;
       const r=Number(data.roles[i]), notes=data.issues[i]||[];
       if (key==="all" || key==="baseline" || (r&Number(key)) ||
+          (key==="bounded" && bounded.has(i)) ||
           (key==="new" && data.roles[i]!==data.baseline[i]) ||
           (key==="mixed" && (r&(r-1))) || (key==="zero" && !r) ||
           (key==="issues" && notes.some(n=>/^(executed |operand in |read as data)/.test(n))) ||
@@ -241,6 +281,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     showCassette();
     showWords();
     showDictionary();
+    showBounded();
     pc=data.image==="p7" ? 0x1a3a : 0x094f;
     el("filter").value="all";
     el("origin").value="";

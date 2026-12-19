@@ -80,6 +80,26 @@ export function instructionReader(
   }
   if (r.origins[pc] !== undefined) navigation("Operand of", [r.origins[pc]]);
   navigation("Read as table data by", r.readers[pc]);
+  const bounded = r.prefixes?.[pc] || [];
+  const executed = bounded.some(([, , role]) => role === "instruction");
+  if (bounded.length) {
+    const panel = details("Bounded recordings · " + bounded.length);
+    panel.open = bounded.length <= 3;
+    panel.append(node("p", "These observations come from traces stopped at a chosen instruction. Audit totals exclude them."));
+    for (const [path, step, role] of bounded) {
+      const {prefix} = data.paths[path];
+      const row = node("div", {
+        instruction: "Executed here · ",
+        table: "Read this byte · ",
+        reader: "Read an additional slot · ",
+      }[role]);
+      row.className = "fw-links";
+      if (step === prefix.step)
+        row.append(goto(prefix.reader), " reads ", goto(prefix.slot), " → ", goto(prefix.target), " ");
+      replay(row, [path, step]);
+      panel.append(row);
+    }
+  }
   if (r.heads[pc - 1]?.operand?.[2] === pc)
     navigation("Operand of grammar record", [pc - 1]);
   if (head) {
@@ -114,7 +134,7 @@ export function instructionReader(
       );
   }
   if (!l) {
-    if (r.readers[pc]) box.append(node("pre", view(pc).trim()));
+    if (r.readers[pc] || bounded.length) box.append(node("pre", view(pc).trim()));
     return box;
   }
   box.append(node("h4", route?.title || "Instruction path"));
@@ -192,7 +212,8 @@ export function instructionReader(
         ? l.hits.toLocaleString() +
             (l.hits === 1 ? " audit visit · " : " audit visits · first in ") +
             r.runs[l.run]
-        : "Static instruction · no audit visits",
+        : executed ? "Executed in bounded recordings only · no audit visits"
+          : "Static instruction · no audit visits",
     ),
   );
   replay(box, r.visits[pc]);

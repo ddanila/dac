@@ -132,7 +132,7 @@ export function mountJourney(
   function caption(name) {
     const example = paths.get(name).example;
     if (!example) return label(name);
-    if (example.lines) return "П7 · " + example.title;
+    if (example.lines || example.contact !== undefined) return "П7 · " + example.title;
     if (!example.source) return "Editor · " + example.title;
     const language = example.source.startsWith("PROGRAM")
       ? "FORTRAN IV"
@@ -167,10 +167,14 @@ export function mountJourney(
     inputs,
   );
   controls.prepend(examples);
+  function contact(code) {
+    return (code & 128 ? "Shift " : "") + "S" + ((code & 127) + 1) +
+      " ($" + hex(code, 2) + ")";
+  }
   function showExamples() {
     inputs.replaceChildren();
     for (const name of [program.value, compare.value]) {
-      const example = paths.get(name)?.example;
+      const {example, prefix} = paths.get(name) || {};
       if (!example) continue;
       const panel = node("div", "");
       const { source = "", partial, keys = "<DISPLAY>", output } = example;
@@ -181,13 +185,31 @@ export function mountJourney(
           ? source
           : source.trimEnd();
       panel.append(node("strong", caption(name)));
+      if (prefix) {
+        panel.append(
+          node("p", "Bounded circuit recording through #" + prefix.end +
+            ". The recording ends at a chosen instruction, before a keyboard wait."),
+          button("Inspect dispatch #" + prefix.step, () => {
+            const step = primary.prefix?.step || Math.min(primary.steps.length, prefix.step);
+            if (secondary?.prefix) {
+              offset = secondary.prefix.step - step;
+              status.textContent = primary.prefix
+                ? "Aligned at the two bounded dispatches."
+                : "Aligned at the second recording’s dispatch.";
+            } else offset = 0;
+            go(step - 1);
+          }),
+        );
+      }
       if (source)
         panel.append(node("pre", partial || text.endsWith("$") ? text : text + "$$"));
       const setup = printerSetup(example);
       if (setup) panel.append(node("p", setup));
       if (example.disconnected)
         panel.append(node("p", "The cassette drive is disconnected."));
-      if (example.lines) {
+      if (example.contact !== undefined) {
+        panel.append(node("b", "One contact from power on"), node("pre", contact(example.contact)));
+      } else if (example.lines) {
         panel.append(
           node("b", "Enter each line with ПУСК"),
           node("pre", example.lines.join("\n")),
@@ -215,6 +237,11 @@ export function mountJourney(
         if (contacts.includes("␣"))
           panel.append(node("small", "␣ means one space."));
       }
+      if (example.substitute) {
+        const changes = Object.entries(example.substitute).map(([a,b]) =>
+          contact(parseInt(a, 16)) + " → " + contact(parseInt(b, 16)));
+        panel.append(node("b", "Replacement contacts"), node("pre", changes.join("\n")));
+      }
       if (example.cursorOutput) {
         const commands = example.cursorOutput.map((part) => {
           if (part.clear) return "Clear screen ($03)";
@@ -231,8 +258,10 @@ export function mountJourney(
         );
       }
       panel.append(
-        node("b", example.cursorOutput ? "Last visible lines" : "Terminal output"),
-        node("pre", example.display ?? output.join("\n").replaceAll("$", "¤")),
+        node("b", prefix ? "Output after RUN at this boundary" :
+          example.cursorOutput ? "Last visible lines" : "Terminal output"),
+        node("pre", example.display ?? (output.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ") ||
+          (prefix ? "No characters yet" : ""))),
       );
       if (example.paperHex !== undefined || example.paper !== undefined) {
         const bytes = example.paperHex !== undefined
@@ -257,17 +286,23 @@ export function mountJourney(
       .pipeThrough(new DecompressionStream("gzip"));
     const path = await new Response(stream).json();
     const session = data.sessions.find((s) => s.name === path.session);
-    const expected =
-      meta.auditSteps && data.reader.runs.includes(path.session)
-        ? meta.auditSteps
-        : session?.steps;
+    const audited = data.reader.runs.includes(path.session);
+    const expected = meta.prefix ? meta.prefix.end :
+      meta.auditSteps && audited ? meta.auditSteps : session?.steps;
+    if (meta.prefix) {
+      const { step, reader, target, slot } = meta.prefix;
+      const row = path.steps[step - 1];
+      if (audited || session || meta.auditSteps || !row ||
+          row[0] !== reader || row[1] !== target || row[2] !== 3 || row[7] !== slot)
+        throw Error("Invalid bounded dispatch");
+    }
     if (
       path.image !== data.image ||
       path.session !== meta.session ||
       expected !== path.steps.length
     )
       throw Error("Recording and source differ");
-    return prepare(path);
+    return prepare({...path, prefix: meta.prefix});
   }
   async function refresh(step = 1) {
     const request = ++version;
@@ -314,6 +349,8 @@ export function mountJourney(
     const row = rec.steps[i],
       [pc, next, kind, before, after, sp, newSp] = row;
     const checkpoint = rec.guide.findLast((g) => g[0] <= i);
+    if (rec.prefix)
+      block.append(node("small", "Bounded circuit recording · ends at #" + rec.prefix.end));
     block.append(node("p", checkpoint[1] + " · " + checkpoint[2]));
     const type = [
       "Instruction",
@@ -396,9 +433,12 @@ export function mountJourney(
         (a >= 24 && a < 48
           ? (a < 32 ? "A" : "B") + hex(a - (a < 32 ? 24 : 32), 1)
           : "");
+      const transfer = flag === 3 ? "absent · " + hex(value, 2) + " discarded" :
+        flag === 2 ? "absent · reads 00" :
+        hex(old, 2) + (flag & 1 ? " → " + hex(value, 2) : "");
       const line = node(
         "div",
-        `${flag & 1 ? "Write" : "Read"} ${name} $${hex(a)} · ${flag > 1 ? "absent" : hex(old, 2) + (flag & 1 ? " → " + hex(value, 2) : "")} · mask ${hex(mask, 2)} `,
+        `${flag & 1 ? "Write" : "Read"} ${name} $${hex(a)} · ${transfer} · mask ${hex(mask, 2)} `,
       );
       if (flag < 2) {
         line.append(
