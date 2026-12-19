@@ -1210,6 +1210,75 @@ test('Iskra compares a missing definition with a conflicting FORTRAN call',async
   await expect(cards).toContainText('receives $3F');
 });
 
+test('Iskra checks the last copy, the decimal guard and the COMMON collision', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3C73#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('initializer_repetitions');
+  const journey=panel.locator('.fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await program.selectOption('repeat-limit');
+  await stage.selectOption({label:'Copy 219'});
+  await expect(cards).toContainText('$0472');
+  await expect(cards).toContainText('$3E55');
+  await program.selectOption('repeat-high');
+  await stage.selectOption({label:'Carry before multiplication'});
+  await expect(cards).toContainText('$2553');
+  await expect(cards).toContainText('Leave $43 unchanged');
+  await program.selectOption('repeat-common');
+  await journey.getByLabel('Compare trace').selectOption('repeat-preserve');
+  await stage.selectOption({label:'Last header'});
+  await expect(cards).toContainText('$00FB');
+  await expect(cards).toContainText('$00FE');
+  await expect(cards).toContainText('leaves $10 intact');
+});
+
+test('Iskra follows both calls of a FORTRAN statement function', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3A2E#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('apply pending conversion');
+  const journey=panel.locator('.fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('statement-twice');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await stage.selectOption({label:'Return to the caller'});
+  await expect(cards).toContainText('#194643');
+  await stage.selectOption({label:'Return to the caller · 2'});
+  await expect(cards).toContainText('#201017');
+  await expect(cards).toContainText('$3A29');
+  await stage.selectOption({label:'Store A'});
+  await expect(cards).toContainText('digit pair is $25');
+});
+
+test('Iskra explains how a SWITCH changes the listing after STOP', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=38ED#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('self-reference');
+  const journey=panel.locator('.fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await program.selectOption('edit-direct');
+  await stage.selectOption({label:'Save the workspace'});
+  await expect(cards).toContainText('$0130');
+  await program.selectOption('edit-cross');
+  await stage.selectOption({label:'Finish the stack pointer'});
+  await expect(cards).toContainText('$018B');
+  await stage.selectOption({label:'Overwrite BEGIN'});
+  await expect(cards).toContainText('$00F7');
+  await stage.selectOption({label:'Class one'});
+  await expect(cards).toContainText('$27B5');
+  await stage.selectOption({label:'Print ARRAY'});
+  await expect(cards).toContainText('$0BBB');
+  const examples=journey.locator('.path-examples');
+  await examples.locator(':scope > summary').click();
+  await expect(examples).toContainText('ARRAY :A:=A');
+});
+
 test('Iskra shows which half of an address remains when the stack fills', async ({page})=>{
   const panel=page.locator('#lab-research');
   const journey=panel.locator('.fw-journey');
@@ -1401,7 +1470,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('391 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('433 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
