@@ -18,3 +18,9 @@ dependency one-way so research can run without this checkout or a browser.
 Use Iskra’s [publication workflow](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md#publish-to-dac)
 to refresh the workbench. Keep both role maps, their matching audit module,
 reader sources and replay files together. Preserve the historical exhibit.
+
+## Working on main
+
+Work directly on `main` by default. Keep commits scoped to the task and
+preserve concurrent work. Use a separate branch only when the user asks
+or a specific, exceptional need requires isolation.
