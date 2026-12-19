@@ -29,7 +29,7 @@ export async function mountAudit(host, machine, asset, trainer) {
         <option value="mixed">Overlapping roles</option><option value="zero">Unseen</option>
         <option value="issues">Source conflicts</option><option value="branch">One-sided branches</option>
         <option value="text">Unread text</option><option value="static">Unexecuted instructions</option>
-        <option value="bounded">Bounded dispatches</option>
+        <option value="bounded">Bounded recordings</option>
       </select></label>
       <label>Provenance<select id="rom-origin"><option value="">All bytes</option>
         <option value="1">Retained</option><option value="2">Reconstructed</option><option value="0">Missing</option>
@@ -38,8 +38,8 @@ export async function mountAudit(host, machine, asset, trainer) {
     <p id="rom-totals"></p>
     <details id="rom-bounded" hidden>
       <summary>Bounded circuit recordings</summary>
-      <p>Each link opens the step at which a dispatch reads a byte and selects its destination.
-        These cold starts stop at a chosen instruction. They contribute no visits to the completed sessions above.</p>
+      <p>Each link opens a ROM read. DISPATCH selects a destination and TABLE loads the byte into ACC.
+        The recordings below end before a keyboard wait. Completed-session totals exclude them.</p>
       <div id="rom-prefixes"></div>
     </details>
     <details id="rom-string">
@@ -138,9 +138,18 @@ export async function mountAudit(host, machine, asset, trainer) {
   const canvas = el("map"), ctx = canvas.getContext("2d");
   let data, pc, matches, incoming, worker;
   const bounded = new Map();
-  function dispatchLink({name, reader, slot, target, step}) {
-    const link = node("a",name+" #"+step+" · $"+hex(reader)+" reads $"+hex(slot)+" → $"+hex(target));
-    link.href = "?mode=trainer&firmware=trainer&pc="+hex(reader)+"&bounded="+encodeURIComponent(name)+"#machine-code";
+  function dispatchLink({name, reader, slot, target, step, table, at, role, guard, opcode}) {
+    let caption;
+    if (role) {
+      caption = role+" at $"+hex(at);
+    } else {
+      const reading = table === undefined ? " → $"+hex(target) :
+        " = $"+hex(table).slice(-2)+" · next $"+hex(target);
+      caption = "$"+hex(reader)+" reads $"+hex(slot)+reading;
+    }
+    const stop = guard === undefined ? "" : " · stops before $"+hex(guard)+" ($"+hex(opcode).slice(-2)+")";
+    const link = node("a", name+" #"+step+" · "+caption+stop);
+    link.href = "?mode=trainer&firmware=trainer&pc="+hex(at ?? reader)+"&bounded="+encodeURIComponent(name)+"#machine-code";
     return link;
   }
   function showBounded() {
@@ -152,10 +161,19 @@ export async function mountAudit(host, machine, asset, trainer) {
       const row = node("div","");
       row.append(dispatchLink(item));
       el("prefixes").append(row);
-      for (const address of new Set([item.reader, item.slot, item.target])) {
+      for (const address of new Set([item.reader, item.slot, item.target, item.guard])) {
+        if (address === undefined) continue;
         if (!bounded.has(address)) bounded.set(address, []);
         bounded.get(address).push(item);
       }
+    }
+    for (const [pc, uses] of Object.entries(data.prefixUses || {})) {
+      const entries = bounded.get(+pc) || [];
+      for (const [name, step, role] of uses) {
+        if (!entries.some(item => item.name === name))
+          entries.push({name, step, role, at: +pc});
+      }
+      bounded.set(+pc, entries);
     }
   }
   const comparisons = new Set();
@@ -203,8 +221,8 @@ export async function mountAudit(host, machine, asset, trainer) {
     detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements in completed sessions · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
     if (bounded.has(pc)) {
       const panel=node("details","");
-      panel.open=bounded.get(pc).length<=3;
-      panel.append(node("summary","Bounded dispatches · excluded from totals"));
+      panel.open=bounded.get(pc).length<=3 || el("filter").value==="bounded";
+      panel.append(node("summary","Bounded recordings · excluded from totals"));
       for (const item of bounded.get(pc)) {
         const row=node("div","");
         row.append(dispatchLink(item));

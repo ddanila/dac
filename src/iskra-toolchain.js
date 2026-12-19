@@ -432,14 +432,16 @@ export function project(entry, read, backend, options = {}) {
       !instruction.includes(":") && backend(instruction);
     const width = alt && !alt.error && alt.starts[0];
     const pc = parseInt(match[1], 16);
+    const shared = width === 2 && /^CALL13\s/i.test(instruction);
     if (width !== 1 && !(width === 2 && (pc & 255) !== 255 &&
-        /^(ORI|ANDI|XORI|ADDI)\s/i.test(instruction)))
+        (shared || /^(ORI|ANDI|XORI|ADDI)\s/i.test(instruction))))
       return { issues: [diagnostic(location(rows[i]), "E1101",
-        "Expected a one-byte instruction or a page-local immediate after .overlap")] };
-    overlaps.push({ i, pc, width, byte: alt.bytes[0] });
-    // The owner supplies the opcode. Only an immediate extends the layout.
+        "Expected one byte, a page-local immediate or a shared CALL13 after .overlap")] };
+    overlaps.push({ i, pc, width, byte: alt.bytes[0], shared, low: alt.bytes[1] });
+    // At $38B4 the preceding JMP supplies the CALL opcode and the next
+    // instruction supplies its low address byte. Only immediates add bytes.
     text[i] = "";
-    text[i + 1] = width === 1 ? "" : ".byte $" + hex(alt.bytes[1], 2);
+    text[i + 1] = width === 1 || shared ? "" : ".byte $" + hex(alt.bytes[1], 2);
   }
   const source = text.join("\n");
   let result = backend(source);
@@ -475,11 +477,15 @@ export function project(entry, read, backend, options = {}) {
   }
   if (issues.length) return { issues };
   const { defs, bytes, lines, starts, expected } = result;
-  for (const { i, pc, byte, width } of overlaps) {
+  for (const { i, pc, byte, width, shared, low } of overlaps) {
     if (!(pc & 255) || lines[pc - 1] !== i || lines[pc] !== i ||
         starts[pc - 1] !== 2 || starts[pc] || bytes[pc] !== byte)
       return { issues: [diagnostic(location(rows[i]), "E1102",
         "Alternate instruction must match the preceding operand")] };
+    if (shared && (!starts[pc + 1] || bytes[pc + 1] !== low ||
+        result.kind[pc] !== result.kind[pc + 1]))
+      return { issues: [diagnostic(location(rows[i]), "E1103",
+        "CALL13 low byte must match the following instruction opcode")] };
     starts[pc] = width;
     lines[pc] = i + 2;
   }
@@ -765,6 +771,7 @@ export function disassemble(
     lines = {},
     roles = [],
     edges = {},
+    bounded = {},
     experimental = false,
   } = {},
 ) {
@@ -863,15 +870,24 @@ export function disassemble(
     label(dest);
     queue.push([dest, bits]);
   };
+  const sharedCall = (pc) =>
+    reviewed && (pc & 255) !== 255 && starts[pc - 1] === 2 &&
+    starts[pc] === 2 && bytes[pc] < 32 && starts[pc + 1] &&
+    mask[pc] === mask[pc + 1];
   const alternate = (pc) =>
-    reviewed && starts?.[pc - 1] === 2 && (pc & 255) &&
-    (starts[pc] === 1 || (starts[pc] === 2 && isa[bytes[pc]]?.form === "imm" &&
-      mask[pc] === mask[pc + 1] && !starts[pc + 1] && !(roles[pc + 1] & 1)));
+    reviewed && starts[pc - 1] === 2 && (pc & 255) && !sharedCall(pc - 1) &&
+    (starts[pc] === 1 || sharedCall(pc) || (starts[pc] === 2 &&
+      isa[bytes[pc]]?.form === "imm" && mask[pc] === mask[pc + 1] &&
+      !starts[pc + 1] && !(roles[pc + 1] & 1)));
   // A TABLE read can select the opcode itself, even the TABLE opcode
   // at trainer $0B01. Require both a retirement and a matching source
   // boundary. A table read alone still cannot turn data into code.
+  const boundedStart = (pc) => reviewed && bounded[pc] && bounded[pc] === starts[pc];
   const sharedOpcode = (pc) =>
-    reviewed && roles[pc] === 5 && starts[pc] === isa[bytes[pc]]?.size;
+    reviewed && (roles[pc] === 5 || (roles[pc] === 4 && boundedStart(pc))) &&
+    starts[pc] === isa[bytes[pc]]?.size;
+  const status = (pc) => roles[pc] & 1 ? "executed" :
+    boundedStart(pc) ? "bounded" : starts?.[pc] ? "source" : "inferred";
   function walk() {
     while (queue.length) {
       const [pc, bits] = queue.pop();
@@ -957,7 +973,7 @@ export function disassemble(
       reviewed && kind === 2 && mask[pc + 1] === 1 && retained[pc + 1] === arg;
     const dual = alternate(pc + 1) && at.get(pc + 1)?.size === starts[pc + 1];
     const conflict =
-      (operands.has(pc) && (!!info || roles[pc] & 1)) ||
+      (operands.has(pc) && !sharedCall(pc - 1) && (!!info || roles[pc] & 1)) ||
       (roles[pc] & 1 && roles[pc] & 6 && !sharedOpcode(pc)) ||
       (info?.size === 2 &&
         ((!reviewed && labels.has(pc + 1)) ||
@@ -984,7 +1000,7 @@ export function disassemble(
         output.push(".expect $" + hex(pc + 1) + ", $" + hex(arg, 2));
       text = info.template;
       manual = info.manual;
-      note = roles[pc] & 1 ? "executed" : starts?.[pc] ? "source" : "inferred";
+      note = status(pc);
       if (info.form === "branch") {
         const target = (pc & 0x3f00) | arg;
         references.push({ pc, target, type: "branch" });
@@ -1043,15 +1059,20 @@ export function disassemble(
     );
     if (n === 2 && dual) {
       const entry = at.get(pc + 1);
-      const role = roles[pc + 1] & 1 ? "executed" : "source";
+      const role = status(pc + 1);
       const extra = entry.size === 2 ? hex(bytes[pc + 2], 2) : "";
-      const alternateText = entry.template + (extra ? " $" + extra : "");
+      const shared = sharedCall(pc + 1);
+      const alternateText = shared ? "CALL13 $" + hex(arg * 256 + bytes[pc + 2])
+        : entry.template + (extra ? " $" + extra : "");
+      if (shared)
+        for (const target of calls.get(pc + 1))
+          references.push({ pc: pc + 1, target, type: "call" });
       decoded[pc + 1] = alternateText;
       counts[role] = (counts[role] || 0) + 1;
       output.push(".overlap $" + hex(pc + 1),
         "    " + alternateText.padEnd(19) + " ; " + hex(pc + 1) +
         " " + hex(arg, 2) + " " + extra.padEnd(2) + " " + entry.manual + " " + role);
-      n += entry.size - 1;
+      if (!shared) n += entry.size - 1;
     }
     pc += n;
   }

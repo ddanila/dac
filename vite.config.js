@@ -19,46 +19,63 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     .update(Buffer.from(Array.from(audit.mask, Number))).digest("hex");
   if (audit.image !== image || audit.revision !== research || digest !== sha256)
     throw Error("Iskra source and byte map disagree for " + image);
-  const {starts, retained} = profiles[image];
-  // Bounded recordings have a checked dispatch and end, but no audit
+  const {starts, retained, bounded: widths} = profiles[image];
+  // Bounded recordings have a checked ROM read and end, but no audit
   // session. Never promote them to completed visits in the live debugger.
   const bounded = paths.filter(p => p.prefix);
   if (bounded.length !== (audit.prefixes?.length || 0) ||
       bounded.some(({name, session, prefix}, index) => {
         const stamp = audit.prefixes[index];
         return name !== stamp.name || session !== name ||
-          audit.runs.includes(name) || prefix.step >= prefix.end ||
+          audit.runs.includes(name) || prefix.step > prefix.end ||
+          (prefix.step === prefix.end && prefix.guard !== prefix.target) ||
+          (prefix.guard !== undefined &&
+            parseInt(audit.rom.slice(2*prefix.guard, 2*prefix.guard+2),16) !== prefix.opcode) ||
+          (prefix.table !== undefined &&
+            (prefix.target !== prefix.reader+1 || prefix.table !==
+              parseInt(audit.rom.slice(2*prefix.slot, 2*prefix.slot+2),16))) ||
           Object.entries(prefix).some(([key, value]) => stamp[key] !== value);
       }) || bounded.reduce((n, p) => n + p.prefix.end, 0) !== (reader.prefixSteps || 0))
     throw Error("Iskra bounded recordings disagree for " + image);
   const extra = new Set();
+  const uses = {};
   for (const [pc, evidence] of Object.entries(reader.prefixes || {})) {
     for (const [path, step, role] of evidence) {
       if (!paths[path]?.prefix || step < 1 || step > paths[path].prefix.end)
         throw Error("Invalid bounded recording at " + pc);
+      (uses[pc] ??= []).push([paths[path].name, step, role]);
       if (role === "instruction") {
-        if (audit.hits[pc] || !starts[pc]) throw Error("Unexpected bounded instruction at " + pc);
+        if (audit.hits[pc] || !starts[pc] || starts[pc] !== widths[pc])
+          throw Error("Unexpected bounded instruction at " + pc);
         extra.add(pc);
       }
     }
   }
+  if (extra.size !== Object.keys(widths).length ||
+      JSON.stringify(uses) !== JSON.stringify(audit.prefixUses || {}))
+    throw Error("Iskra byte map and bounded evidence disagree for " + image);
   if (Object.keys(starts).length !== Object.keys(reader.lines).length ||
       Object.keys(starts).some(pc => {
+        const sharedCall = reader.lines[pc]?.op === "call" &&
+          reader.prefixCalls?.[pc]?.every(target => reader.lines[pc].banks.includes(target)) &&
+          audit.hits[+pc + 1] && uses[+pc + 1]?.some(([, , role]) => role === "operand");
         const dual = (audit.roles[pc] === "3" || (audit.roles[pc] === "2" && extra.has(pc))) &&
-          (starts[pc] === 1 || (starts[pc] === 2 && audit.roles[+pc + 1] === "2" &&
+          (starts[pc] === 1 || (starts[pc] === 2 && (audit.roles[+pc + 1] === "2" || sharedCall) &&
             reader.origins[+pc + 1] === +pc)) &&
           starts[pc - 1] === 2 && reader.origins[pc] === pc - 1;
         // The trainer can fetch a dictionary byte from a retired
         // instruction, even from the text-reading TABLE itself.
-        const sharedOpcode = audit.roles[pc] === "5" && audit.hits[pc] > 0 &&
-          audit.readers[pc]?.length > 0 && reader.lines[pc]?.hits === audit.hits[pc];
+        const sharedOpcode = audit.readers[pc]?.length > 0 &&
+          ((audit.roles[pc] === "5" && audit.hits[pc] > 0 && reader.lines[pc]?.hits === audit.hits[pc]) ||
+           (audit.roles[pc] === "4" && extra.has(pc)));
         return !reader.lines[pc] || ((audit.roles[pc] & 6) && !dual && !sharedOpcode);
       }) ||
       Object.keys(audit.hits).some(pc => !starts[pc] || reader.lines[pc].hits !== audit.hits[pc]))
     throw Error("Iskra reader and listing boundaries disagree for " + image);
   // Keep the reviewed boundaries, but use all audited retirements and calls
   // when distinguishing observed instructions from static interpretations.
-  stock[image] = {starts, retained, roles: Array.from(audit.roles, Number), edges: audit.edges};
+  stock[image] = {starts, retained, bounded: widths, roles: Array.from(audit.roles, Number),
+    edges: {...audit.edges, ...reader.prefixCalls}};
   const contracts = Object.fromEntries(Object.entries(records)
     .filter(([,record]) => record.contract).map(([pc,record]) => [pc,record.contract]));
   return [image, {research, names, contracts}];

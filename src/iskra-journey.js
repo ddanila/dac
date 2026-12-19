@@ -188,12 +188,17 @@ export function mountJourney(
       if (prefix) {
         panel.append(
           node("p", "Bounded circuit recording through #" + prefix.end +
-            ". The recording ends at a chosen instruction, before a keyboard wait."),
-          button("Inspect dispatch #" + prefix.step, () => {
+            (prefix.guard === undefined
+              ? ". The recording ends before a keyboard wait."
+              : ". Both models stop before the unlisted byte $" + hex(prefix.opcode,2) +
+                " at $" + hex(prefix.guard) + ".")),
+          button((prefix.table !== undefined ? "Inspect TABLE #" : "Inspect dispatch #") + prefix.step, () => {
             const step = primary.prefix?.step || Math.min(primary.steps.length, prefix.step);
             if (secondary?.prefix) {
               offset = secondary.prefix.step - step;
-              status.textContent = primary.prefix
+              status.textContent = primary.prefix?.table !== undefined || secondary.prefix.table !== undefined
+                ? "Aligned at the selected ROM reads."
+                : primary.prefix
                 ? "Aligned at the two bounded dispatches."
                 : "Aligned at the second recording’s dispatch.";
             } else offset = 0;
@@ -290,11 +295,13 @@ export function mountJourney(
     const expected = meta.prefix ? meta.prefix.end :
       meta.auditSteps && audited ? meta.auditSteps : session?.steps;
     if (meta.prefix) {
-      const { step, reader, target, slot } = meta.prefix;
+      const { step, reader, target, slot, table, guard } = meta.prefix;
       const row = path.steps[step - 1];
       if (audited || session || meta.auditSteps || !row ||
-          row[0] !== reader || row[1] !== target || row[2] !== 3 || row[7] !== slot)
-        throw Error("Invalid bounded dispatch");
+          row[0] !== reader || row[1] !== target || row[2] !== (table === undefined ? 3 : 4) ||
+          row[7] !== slot || row[8] !== (table ?? (target & 255)) ||
+          (guard !== undefined && path.steps.at(-1)[1] !== guard))
+        throw Error("Invalid bounded ROM read or final fetch");
     }
     if (
       path.image !== data.image ||
@@ -351,6 +358,9 @@ export function mountJourney(
     const checkpoint = rec.guide.findLast((g) => g[0] <= i);
     if (rec.prefix)
       block.append(node("small", "Bounded circuit recording · ends at #" + rec.prefix.end));
+    if (rec.prefix?.guard !== undefined && i === rec.steps.length - 1)
+      block.append(node("p", "Last retirement. The next byte $" + hex(rec.prefix.opcode,2) +
+        " at $" + hex(next) + " is unlisted and did not retire."));
     block.append(node("p", checkpoint[1] + " · " + checkpoint[2]));
     const type = [
       "Instruction",

@@ -66,9 +66,19 @@ separate from completed sessions. To compare the [keyboard maps](https://github.
 look up the shifted plus sign in **pad-ops**. In П7 try shifted S106
 and S107, then compare the operator number and the table lookup.
 
+In [the shared CALL](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=3816&bounded=place-c0#machine-code)
+step once to $38B4. A JMP supplies the first byte and an ADD supplies
+the second. The destination $2924 starts a sequence of register stores
+in a dispatch table. The last step shows why the recording ends before
+$292A. Compare [a priority read](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=394D&bounded=place-df#machine-code)
+to see a TABLE instruction load zero and continue at the next address.
+[The keyboard recipe](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-position.md)
+gives the exact spaces and array bounds.
+
 In the [machine code lab](https://ddanila.github.io/dac/iskra-1256.html#machine-code),
 load either stock image and open the symbolic disassembly. The lab marks
-instructions in its own trace as `executed` and other reviewed instructions
+instructions seen in completed sessions as `executed`, those seen
+only in bounded recordings as `bounded` and other reviewed instructions
 as `source`. Compare the trainer operands at $0808 and $0950 with the
 [alternate entries](https://github.com/ddanila/iskra-1256/blob/main/firmware/alternate-paths.md)
 that execute those same bytes.

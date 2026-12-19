@@ -629,12 +629,16 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
     const text = await listing.inputValue();
     expect(text).not.toMatch(/^_*L[0-9A-F]{4}:/m);
     const image = mode === 'trainer' ? 'trainer' : 'p7';
-    const {roles} = JSON.parse(await readFile('public/iskra-1256/roles-'+image+'.json','utf8'));
+    const {roles, prefixUses} = JSON.parse(await readFile('public/iskra-1256/roles-'+image+'.json','utf8'));
     const starts = new Set(Array.from(text.matchAll(/^    [A-Z].*?; ([0-9A-F]{4}) /gm),
       match => parseInt(match[1], 16)));
     const missing = Array.from(roles, (role, pc) => (role & 1) && !starts.has(pc) ? pc : -1)
       .filter(pc => pc >= 0);
     expect(missing).toEqual([]);
+    const bounded = Object.keys(prefixUses || {}).filter(pc =>
+      prefixUses[pc].some(([, , role]) => role === 'instruction')).map(Number);
+    expect(Array.from(text.matchAll(/^    [A-Z].*?; ([0-9A-F]{4}) .*bounded/gm),
+      match => parseInt(match[1],16))).toEqual(bounded);
     const shared = Array.from(text.matchAll(/^    [A-Z].*?; ([0-9A-F]{4}) .*executed \+ table/gm),
       match => parseInt(match[1],16));
     expect(shared).toEqual(Array.from(roles, (role, pc) => role === '5' ? pc : -1)
@@ -652,6 +656,11 @@ test('Iskra project editor formats, maps files and recovers symbolic ROMs', asyn
       expect(text).toMatch(/JMP remaining_digit_count +; 094F /);
       expect(text).toContain('.equ bias_integer_count, $0950');
       expect(text).toMatch(/\.overlap \$0950\n +ORI \$57 +; 0950 22 57 .*executed/);
+      expect(text).toMatch(/\.overlap \$38B4\n +CALL13 \$0924 +; 38B4 09 24 .*bounded\n/);
+      expect(text).toMatch(/ADD .*; 38B5 24 38 .*executed/);
+      expect(text).toMatch(/ST B9 +; 2924 C9 .*bounded \+ table/);
+      expect(text).toMatch(/ST\.H \[A4\] +; 3838 EC .*bounded \+ table/);
+      expect(text).toMatch(/DISPATCH \$38 +; 3816 30 38 .*executed \+ table/);
       expect(text).toMatch(/JMP remaining_digit_count +; 0952 .*executed/);
     } else {
       expect(text).toContain('.expect $2080, $0D');
@@ -1147,6 +1156,59 @@ test('Iskra follows a bounded dispatch into the PAGE operand without crediting a
   await journey.getByRole('button',{name:'Inspect dispatch #129955'}).click();
   await expect(cards).toContainText('#129955 of 129973');
   await expect(journey).toContainText('Aligned at the two bounded dispatches');
+});
+
+test('Iskra follows a shared CALL into the class directory and ends before an unlisted byte', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=38B4#machine-code');
+  const reader=page.locator('#lab-research .fw-reader');
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(reader).toContainText('Bank 1 · bounded recording');
+  await expect(reader).toContainText('push $38B6');
+  await reader.getByRole('button',{name:/Replay place-c0 #/}).click();
+  await expect(cards).toContainText('CALL13 $0924');
+  await expect(cards).toContainText('SP 14 → 15');
+  await journey.getByText('Step →').click();
+  await expect(cards).toContainText('ST B9');
+  await expect(cards).toContainText('Clear B9');
+  const number=journey.getByLabel('Instruction number');
+  await number.fill(await number.getAttribute('max'));
+  await number.press('Tab');
+  await expect(cards).toContainText('ST.L A2');
+  await expect(cards).toContainText('The next byte $2B at $292A is unlisted and did not retire');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3816&bounded=place-c3#machine-code');
+  await expect(cards).toContainText('The next byte $34 at $3825 is unlisted and did not retire');
+  expect(await number.inputValue()).toEqual(await number.getAttribute('max'));
+});
+
+test('Iskra links an interior store in the byte map to its exact bounded instruction', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.selectOption('#rom-filter','bounded');
+  await page.fill('#rom-address','2925');
+  await page.locator('#rom-address').press('Tab');
+  const detail=page.locator('#rom-byte');
+  await expect(detail).toContainText('0 retirements in completed sessions');
+  await expect(detail).toContainText('table in completed sessions');
+  await detail.getByRole('link',{name:/place-c0 #.*instruction at \$2925/}).click();
+  const journey=page.locator('#lab-research .fw-journey');
+  await expect(journey.locator('.path-cards')).toContainText('ST BA');
+  await expect(journey.getByLabel('Instruction number')).toHaveValue('153269');
+  await expect(page.locator('#lab-research .fw-reader')).toContainText('Executed in bounded recordings only');
+});
+
+test('Iskra distinguishes priority zero from a jump through a table', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=394D&bounded=place-df#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('ROM $393F = $00');
+  await expect(cards).toContainText('Look up priority zero');
+  await expect(page.locator('#lab-research .fw-reader')).toContainText(' = $00 · next ');
+  await journey.getByText('Step →').click();
+  await expect(cards).toContainText('Save the priority');
+  await journey.locator('.path-examples > summary').click();
+  await journey.getByRole('button',{name:/Inspect TABLE #/}).click();
+  await expect(cards).toContainText('Look up priority zero');
 });
 
 test('Iskra shows the raw pad replacements, the CRT alphabet and writes beyond RAM', async ({page}) => {

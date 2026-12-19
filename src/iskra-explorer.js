@@ -759,8 +759,11 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
       filter();
       show(pc, false);
       if (recording) {
-        const path = data.paths.find(p => p.name === recording && p.prefix?.reader === pc);
-        if (path) openRecording(path.name, path.prefix.step);
+        const index = data.paths.findIndex(p => p.name === recording && p.prefix);
+        const path = data.paths[index];
+        const visit = data.reader.prefixes?.[pc]?.find(([i]) => i === index);
+        if (path?.prefix.reader === pc) openRecording(path.name, path.prefix.step);
+        else if (visit) openRecording(path.name, visit[1]);
       }
     } catch (e) {
       if (token === request)

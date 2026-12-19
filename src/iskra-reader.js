@@ -84,7 +84,7 @@ export function instructionReader(
   const executed = bounded.some(([, , role]) => role === "instruction");
   if (bounded.length) {
     const panel = details("Bounded recordings · " + bounded.length);
-    panel.open = bounded.length <= 3;
+    panel.open = executed || bounded.length <= 3;
     panel.append(node("p", "These observations come from traces stopped at a chosen instruction. Audit totals exclude them."));
     for (const [path, step, role] of bounded) {
       const {prefix} = data.paths[path];
@@ -92,10 +92,14 @@ export function instructionReader(
         instruction: "Executed here · ",
         table: "Read this byte · ",
         reader: "Read an additional slot · ",
+        operand: "Supplied the CALL operand · ",
       }[role]);
       row.className = "fw-links";
-      if (step === prefix.step)
-        row.append(goto(prefix.reader), " reads ", goto(prefix.slot), " → ", goto(prefix.target), " ");
+      if (step === prefix.step) {
+        row.append(goto(prefix.reader), " reads ", goto(prefix.slot));
+        if (prefix.table === undefined) row.append(" → ", goto(prefix.target), " ");
+        else row.append(" = ", byte(prefix.table), " · next ", goto(prefix.target), " ");
+      }
       replay(row, [path, step]);
       panel.append(row);
     }
@@ -159,6 +163,9 @@ export function instructionReader(
             " checked predictions in recorded paths",
         ),
       );
+    if (r.prefixCounts?.[pc])
+      box.append(node("small", r.prefixCounts[pc].toLocaleString() +
+        " checked predictions in bounded recordings"));
     else if (route.auditOnly)
       box.append(
         node(
@@ -293,6 +300,8 @@ export function instructionReader(
           bank +
           (l.observed?.includes(dest)
             ? " · observed"
+            : r.prefixCalls?.[pc]?.includes(dest)
+              ? " · bounded recording"
             : l.targets.includes(dest)
               ? " · static"
               : " · encoding only"),
@@ -304,6 +313,8 @@ export function instructionReader(
     navigation("Observed destinations", l.observed);
   } else navigation("Next", l.targets);
   navigation("Incoming instructions", r.incoming[pc]);
+  navigation("Calls in bounded recordings", Object.entries(r.prefixCalls || {})
+    .filter(([, targets]) => targets.includes(pc)).map(([caller]) => +caller));
   if (r.dispatch[pc]) {
     const table = details("Observed table slots · " + r.dispatch[pc].length);
     table.append(
