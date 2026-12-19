@@ -720,7 +720,7 @@ test('Iskra named helpers expose the observed caller, net changes and unresolved
   await expect(panel.locator('.fw-summary')).toContainText('695 entry points');
   await page.getByLabel('Search firmware').fill('20A2');
   await panel.locator('.fw-list').getByText('$20A2 copy_pointer').click();
-  await expect(article).toContainText('high selector pair');
+  await expect(article).toContainText('source in the high nibble and destination in the low');
   await expect(article.locator('pre').first()).toContainText('source_pair');
   await expect(page.locator('#screen')).toHaveText(':');
 });
@@ -1210,6 +1210,72 @@ test('Iskra compares a missing definition with a conflicting FORTRAN call',async
   await expect(cards).toContainText('receives $3F');
 });
 
+test('Iskra shows which half of an address remains when the stack fills', async ({page})=>{
+  const panel=page.locator('#lab-research');
+  const journey=panel.locator('.fw-journey');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2200#machine-code');
+  await expect(panel.locator('.fw-reader')).toContainText('W2 is set on equality');
+  await journey.getByText(/Follow execution/).click();
+  const program=journey.getByLabel('Trace program');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await program.selectOption('layout-fit');
+  await stage.selectOption({label:'Space remains'});
+  await expect(cards).toContainText('distance is 2 bytes');
+  await program.selectOption('layout-pair');
+  await stage.selectOption({label:'Already written'});
+  await expect(cards).toContainText('$08 at $0FF7');
+  await stage.selectOption({label:'Stack collision'});
+  await expect(cards).toContainText('$2168');
+  await expect(cards).toContainText('addresses coincide');
+  await stage.selectOption({label:'Restart RUN'});
+  await expect(cards).toContainText('$28DB');
+});
+
+test('Iskra shows the raw editor keys, screen clear and one-byte translation gap', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=21EB#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('layout-recall');
+  const examples=journey.locator('.path-examples');
+  await examples.locator(':scope > summary').click();
+  await expect(examples).toContainText('A × 3407');
+  await expect(examples).toContainText('Clear screen ($03)');
+  await expect(examples).toContainText('!0014 RECALL');
+  await examples.getByText('Show all keys').click();
+  await expect(examples.locator('details pre')).toHaveText('<EDIT>BEGIN\nCOMMENT '+'A'.repeat(3407)+';END$$<TRAN><DISPLAY>');
+  expect(await examples.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3);
+  const stage=journey.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Use the last cell'},{timeout:20000});
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('$00A8');
+  await stage.selectOption({label:'Cursors meet'});
+  await expect(cards).toContainText('$21F8');
+  await expect(cards).toContainText('at $00A9');
+});
+
+test('Iskra follows a dropped quote into a repeated buffer and П7 cleanup', async ({page})=>{
+  await page.goto('/iskra-1256.html?firmware=p7&pc=2C95#machine-code');
+  const panel=page.locator('#lab-research');
+  await expect(panel.locator('article')).toContainText('180 writes');
+  await expect(panel.locator('.fw-reader')).toContainText('while A5 differs from the quote character');
+  const journey=panel.locator('.fw-journey');
+  await journey.getByText(/Follow execution/).click();
+  await journey.getByLabel('Trace program').selectOption('quote-limit');
+  const stage=journey.getByLabel('Trace milestone');
+  const cards=journey.locator('.path-cards');
+  await stage.selectOption({label:'Input at the prompt'});
+  await expect(cards).toContainText('#ПЕЧАТЬ("ТОЧТАМ")');
+  await stage.selectOption({label:'Read the first write'});
+  await expect(cards).toContainText('$01E0');
+  await stage.selectOption({label:'Last byte'});
+  await expect(cards).toContainText('$012D');
+  await stage.selectOption({label:'Abort the copy'});
+  await expect(cards).toContainText('$012C');
+  await expect(cards).toContainText('$21D8');
+});
+
 test('Iskra explains how DELETE erases the assignment token and keeps A', async ({page})=>{
   const panel=page.locator('#lab-research');
   const journey=panel.locator('.fw-journey');
@@ -1335,7 +1401,7 @@ test('Iskra replays the listing and the timed CHAR diagnostic from the ROM map',
   await dictionary.getByRole('button',{name:'Length $0B94'}).click();
   await expect(page.locator('#rom-address')).toHaveValue('0B94');
   await dictionary.getByRole('button',{name:'Shares text with PROGRAM'}).click();
-  await expect(dictionary.locator('#rom-evidence')).toContainText('386 complete lookups');
+  await expect(dictionary.locator('#rom-evidence')).toContainText('391 complete lookups');
   await expect(page.locator('#screen')).toHaveText(before);
   await page.setViewportSize({width:390,height:844});
   expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);

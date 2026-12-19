@@ -8,6 +8,9 @@ const operators = {
   "entier-tail": "ALGOL 60 · ENTIER(−1.01) · shared byte",
   "entier-half": "ALGOL 60 · ENTIER(−1.5)",
   "entier-whole": "ALGOL 60 · ENTIER(−1.0)",
+  "quote-close": "Quoted input · quote and parenthesis fit",
+  "quote-short": "Quoted input · only the quote fits",
+  "quote-limit": "Quoted input · missing quote and error 2",
   "fields-pair": "Cassette · two named fields",
   "fields-short": "Cassette · short read and error 46",
   "fields-single": "Cassette · one field",
@@ -127,6 +130,7 @@ export function mountJourney(
   function caption(name) {
     const example = paths.get(name).example;
     if (!example) return label(name);
+    if (!example.source) return "Editor · " + example.title;
     const language = example.source.startsWith("PROGRAM")
       ? "FORTRAN IV"
       : "ALGOL 60";
@@ -173,13 +177,20 @@ export function mountJourney(
         : partial
           ? source
           : source.trimEnd();
-      panel.append(
-        node("strong", caption(name)),
-        node("pre", partial || text.endsWith("$") ? text : text + "$$"),
-      );
+      panel.append(node("strong", caption(name)));
+      if (source)
+        panel.append(node("pre", partial || text.endsWith("$") ? text : text + "$$"));
       if (example.printerDisconnected)
         panel.append(node("p", "Device 12 (printer) is disconnected."));
-      if (partial) {
+      if (!source) {
+        // Count the literal keystrokes in this recording. Keep the entire
+        // contact stream available for a direct copy into the harness.
+        const summary = keys.replace(/(A)\1{15,}/g, run => "A × " + run.length + " ");
+        panel.append(node("b", "Keys from power on"), node("pre", summary));
+        const full = node("details", "");
+        full.append(node("summary", "Show all keys"), node("pre", keys));
+        panel.append(full);
+      } else if (partial) {
         panel.append(
           node(
             "p",
@@ -196,6 +207,7 @@ export function mountJourney(
       }
       if (example.cursorOutput) {
         const commands = example.cursorOutput.map((part) => {
+          if (part.clear) return "Clear screen ($03)";
           if (typeof part !== "string")
             return `Home → row ${part.row}, column ${part.column}`;
           if (/^ +$/.test(part))
