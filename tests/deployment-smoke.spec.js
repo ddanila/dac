@@ -2179,3 +2179,53 @@ test('Iskra opens a complete cassette recording on the selected status or compar
   await page.goto('/iskra-1256.html?firmware=trainer&pc=1562#machine-code');
   await expect(page.locator('#lab-research .fw-reader')).toContainText('leave data in IN');
 });
+
+test('Iskra checks the truncated and complete media at the end of RECORD', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.locator('#rom-controller > summary').click();
+  const panel = page.locator('#rom-endings');
+  for (const [choice, end, result, count] of [
+    ['Last payload byte','payload','4,087 of 4,089 bytes accepted · no checksum','once'],
+    ['Checksum request','sum','4,088 of 4,089 bytes accepted · no checksum','twice'],
+    ['Checksum poll','poll','4,088 of 4,089 bytes accepted · no checksum','twice'],
+    ['Stop write','stop','Position 4,089 of 4,089 · sum $22 · stored $22','once'],
+    ['Verification separator','verify','Position 0 of 4,089 · sum $22 · stored $22','once'],
+  ]) {
+    const button = panel.getByRole('button',{name:new RegExp(choice)});
+    await expect(button.locator('..')).toContainText('0143 '+count);
+    await button.click();
+    await expect(page.locator('#rom-run')).toHaveValue('p12-end-'+end);
+    await page.click('#rom-play');
+    await expect(page.locator('#rom-play')).toBeEnabled();
+    await expect(page.locator('#rom-screen')).toContainText(result);
+    expect((await page.locator('#rom-screen').textContent()).match(/!0143 ERROR/g)).toHaveLength(1);
+  }
+  await page.setViewportSize({width:390,height:844});
+  expect(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+});
+
+test('Iskra follows command zero from a failed checksum to the CRT', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=1F62&recording=p12-end-poll#machine-code');
+  const cards = page.locator('#lab-research .fw-journey .path-cards');
+  await expect(cards).toContainText('Send stop write to the CRT');
+  await expect(cards).toContainText('Command $0B · reply $02');
+  await expect(cards).toContainText('Device 5 · input $00 · output $00');
+  const select = cards.getByRole('button',{name:/Device selected at .*\$0C1F/});
+  await expect(select).toBeVisible();
+  await cards.getByRole('button',{name:/Next command .*\$1F53/}).click();
+  await expect(cards).toContainText('Read status from the CRT');
+  await expect(cards).toContainText('Command $0F · reply $02');
+  await select.click();
+  await expect(cards).toContainText('Command $00 · reply $02 · select device 5');
+  await cards.getByRole('button',{name:/Next command .*\$0C25/}).click();
+  await cards.getByRole('button',{name:/Next command .*\$0C38/}).click();
+  await expect(cards).toContainText('Device 5 · input $00 · output $01');
+  await cards.getByRole('button',{name:/Next command .*\$1F62/}).click();
+  await expect(cards).toContainText('Send stop write to the CRT');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=1F62&recording=p12-end-stop#machine-code');
+  await expect(cards).toContainText('Command $0B · no reply');
+  await expect(cards).toContainText('Device 8 · input $00 · output $00');
+  await cards.getByRole('button',{name:/Device selected at .*\$1618/}).click();
+  await expect(cards).toContainText('select device 8');
+});

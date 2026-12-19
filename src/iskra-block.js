@@ -56,13 +56,20 @@ export function prepareBlock(data, run, recorded) {
 export function checkBlock(data, run, input, result) {
   const { block, length, position } = result;
   const saved = data.p12Blocks[run.id];
-  const expected = saved ? bytes(saved) : input;
+  const fault = data.p12Ends[run.id];
+  const expected = fault
+    ? bytes(data.p12Blocks[fault.source]).subarray(0, fault.accepted)
+    : saved
+      ? bytes(saved)
+      : input;
   const { badFrame, lossAt, disconnectAfter } = run.p12;
-  const end = badFrame
-    ? Math.max(0, badFrame - 2)
-    : lossAt || disconnectAfter
-      ? 0
-      : expected.length;
+  const end = fault
+    ? fault.position
+    : badFrame
+      ? Math.max(0, badFrame - 2)
+      : lossAt || disconnectAfter
+        ? 0
+        : expected.length;
   if (
     !block ||
     block.length !== expected.length ||
@@ -74,6 +81,10 @@ export function checkBlock(data, run, input, result) {
       "Cassette contents or final position differ from the circuit replay.",
     );
   if (!length) return "No bytes on the medium.";
+  if (fault && length < 4089)
+    return (
+      length.toLocaleString("en-US") + " of 4,089 bytes accepted · no checksum"
+    );
   const sum = block.subarray(0, -1).reduce((a, b) => (a + b) & 255, 0);
   return (
     "Position " +
@@ -118,6 +129,13 @@ export function showBlocks(host, data, replay, workers, inspect) {
     <details id="rom-controller">
       <summary>Trace the transfers and compare error paths</summary>
       <p>Choose an address to inspect the byte map and select its input, or follow a recording directly to that instruction.</p>
+      <div id="rom-requests"></div>
+      <h4>What happens to the last byte?</h4>
+      <p>Press RECORD on an empty trainer. Losing the checksum can print 0143 twice on the same line.
+      The first report selects the CRT. The next stop and readiness check go to device five.
+      Use <strong>Device selected at</strong> in a recording to see the last selection.
+      The display model leaves the input latch clear.</p>
+      <div id="rom-endings"></div>
     </details>`;
   const el = (name) => host.querySelector("#rom-" + name);
   const runs = new Map(
@@ -170,6 +188,11 @@ export function showBlocks(host, data, replay, workers, inspect) {
     ["No reply", "interface", "156A"],
     ["Framing fault", "separator", "1564"],
     ["Bad sum", "checksum", "15AF"],
+    ["Last payload byte", "end-payload", "1538"],
+    ["Checksum request", "end-sum", "1F53"],
+    ["Checksum poll", "end-poll", "1F62"],
+    ["Stop write", "end-stop", "1F62"],
+    ["Verification separator", "end-verify", "1580"],
   ]) {
     const name = "p12-" + id;
     const line = document.createElement("div");
@@ -186,6 +209,12 @@ export function showBlocks(host, data, replay, workers, inspect) {
       name +
       "#machine-code";
     line.append(button, link);
-    el("controller").append(line);
+    const fault = data.p12Ends[name];
+    if (fault) {
+      const reports = document.createElement("small");
+      reports.textContent = fault.messages === 2 ? "0143 twice" : "0143 once";
+      line.append(reports);
+    }
+    el(fault ? "endings" : "requests").append(line);
   }
 }

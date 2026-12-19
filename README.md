@@ -58,6 +58,10 @@ The П12 model saves 9+3 in ALGOL and FORTRAN. A new machine loads each
 recording, then receives DISPLAY. In the [changed checksum replay](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=15AF&recording=p12-checksum#machine-code)
 the program still runs after 0145. Open **Trace the transfers** to
 compare write protection, missing replies and loss of readiness.
+In [the missing final poll](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=1F62&recording=p12-end-poll#machine-code)
+use **Device selected at** to find the command that redirected the stop
+request to the CRT. Follow **Next command** to see how one lost reply
+produces two 0143 messages.
 The [trainer block guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-block.md)
 explains the controller assumptions and the register gap.
 

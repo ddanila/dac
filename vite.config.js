@@ -31,6 +31,18 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     for (const [name, run] of runs) {
       if (run.p12.loadFrom && !audit.p12Blocks[run.p12.loadFrom])
         throw Error("Missing Iskra trainer medium for " + name);
+      if (name.startsWith("p12-end-") && !audit.p12Ends[name])
+        throw Error("Missing Iskra trainer end-of-write control for " + name);
+    }
+    for (const [name, fault] of Object.entries(audit.p12Ends)) {
+      const control = audit.p12Blocks[fault.source];
+      const recording = paths.find(p => p.name === name);
+      if (!control || JSON.stringify(runs.get(name)?.p12) !== JSON.stringify(fault.p12) ||
+          !Number.isInteger(fault.accepted) || !Number.isInteger(fault.position) ||
+          fault.accepted <= 0 || fault.accepted > control.hex.length / 2 ||
+          fault.position < 0 || fault.position > fault.accepted ||
+          recording?.example?.cursorOutput?.filter(s => s.includes("!0143 ERROR")).length !== fault.messages)
+        throw Error("Invalid Iskra trainer end-of-write control for " + name);
     }
     for (const {name, example} of paths) {
       if (example?.p12 && (JSON.stringify(runs.get(name)?.p12) !== JSON.stringify(example.p12) ||

@@ -74,9 +74,17 @@ function prepare(recording) {
     end = new Int32Array(steps.length);
   end.fill(-1);
   const stack = [], contacts = new Map(recording.keys);
+  const commands = [], selects = [];
   for (let i = 0; i < steps.length; i++) {
     const [pc, next, type, , , before, after] = steps[i];
-    if (contacts.get(i) === "reset") stack.length = 0;
+    if (contacts.get(i) === "reset") {
+      stack.length = 0;
+      selects.push(i);
+    }
+    if (type === 5) {
+      commands.push(i);
+      if (!(steps[i][3] & 255)) selects.push(i);
+    }
     parent[i] = stack.at(-1) ?? -1;
     if (type === 1) {
       // A wrapped hardware slot overwrites the older return address.
@@ -94,7 +102,7 @@ function prepare(recording) {
       else stack.length = 0;
     }
   }
-  return { ...recording, parent, end, contacts };
+  return { ...recording, parent, end, contacts, commands, selects };
 }
 
 export function mountJourney(
@@ -446,13 +454,35 @@ export function mountJourney(
             hex(row[8], 2),
         ),
       );
-    if (kind >= 5)
+    if (kind >= 5) {
       block.append(
         node(
           "div",
           `Device ${row[7]} · input $${hex(row[8], 2)} · output $${hex(row[9], 2)}`,
         ),
       );
+      if (kind === 5) {
+        const reply = after & 256 ? "reply $" + hex(after & 255, 2) : "no reply";
+        const cmd = before & 255;
+        block.append(node("div", "Command $" + hex(cmd, 2) + " · " + reply +
+          (cmd === 0 ? " · select device " + row[9] : "")));
+      }
+      const links = node("div", "");
+      links.className = "tc-controls";
+      const jump = (label, at) => {
+        if (at === undefined) return;
+        const step = rec === primary ? at : at - offset;
+        if (step < 0 || step >= primary.steps.length) return;
+        links.append(button(label + " #" + (at + 1) + " · $" + hex(rec.steps[at][0]), () => go(step)));
+      };
+      const selected = rec.selects.findLast(at => at <= i);
+      if (selected < i && rec.steps[selected][2] === 5)
+        jump("Device selected at", selected);
+      const prev = rec.commands.findLastIndex(at => at < i);
+      jump("Previous command", rec.commands[prev]);
+      jump("Next command", rec.commands[prev + (kind === 5 ? 2 : 1)]);
+      block.append(links);
+    }
     const memory = node("div", "");
     memory.className = "path-memory";
     for (let k = kind < 3 ? 7 : kind < 5 ? 9 : 10; k < row.length; k += 5) {
