@@ -24,6 +24,8 @@ const operators = {
   div: "9 / 3",
   zero: "9 / 0",
   "empty-tape": "ВЫВОД П · empty memory",
+  "library-03": "П7 · Vector product · И00 < И02",
+  "manual-56": "П7 · Figure 56 · Point in a region",
   fraction: "9.1 + 3",
   negative: "3 − 9",
   carry: "9 + 1",
@@ -47,6 +49,14 @@ function label(name) {
 }
 
 const studies = new Map([
+  ["A suspended assignment", ["pause", "pause"]],
+  ["A suspended grammar trial", ["pause", "pause"]],
+  ["Hyperbolic functions", ["scientific", "scientific"]],
+  ["Scientific selectors", ["scientific", "scientific"]],
+  ["Separate definitions", ["units", "definitions"]],
+  ["Boolean arrays at two precisions", ["lists", "lists"]],
+  ["FORTRAN RETURN", ["return", "returns"]],
+  ["Numeric comparisons", ["order", "order"]],
   ["КОД and separate definitions", ["units", "units"]],
   ["FORTRAN calls ALGOL", ["units", "units"]],
   ["Statement numbers", ["delimiters", "conflicts"]],
@@ -218,8 +228,19 @@ export function mountJourney(
     inputs.replaceChildren();
     for (const name of [program.value, compare.value]) {
       const {example, prefix} = paths.get(name) || {};
-      if (!example) continue;
       const panel = node("div", "");
+      const base = "https://github.com/ddanila/iskra-1256/blob/";
+      if (!example) {
+        if (data.image === "p7" && ["manual-56", "library-03"].includes(name)) {
+          const program = node("a", "Program and inputs");
+          program.href = base + data.research + "/software/" + name + ".txt";
+          const guide = node("a", "Walkthrough");
+          guide.href = base + "main/firmware/trainer-order.md#how-п7-uses-the-same-test";
+          panel.append(node("strong", caption(name)), node("br", ""), program, " · ", guide);
+          inputs.append(panel);
+        }
+        continue;
+      }
       const { source = "", partial, keys = "<DISPLAY>", output } = example;
       const finalEnter = partial && source.endsWith("\n");
       const text = finalEnter
@@ -228,9 +249,9 @@ export function mountJourney(
           ? source
           : source.trimEnd();
       panel.append(node("strong", caption(name)));
-      const study = studies.get(example.group);
-      if (study && data.image === "trainer") {
-        const base = "https://github.com/ddanila/iskra-1256/blob/";
+      const study = studies.get(prefix && partial && name.startsWith("route-")
+        ? "FORTRAN RETURN" : example.group);
+      if (study && (data.image === "trainer" || study[0] === "scientific")) {
         const guide = node("a", "Walkthrough");
         guide.href = base + "main/firmware/trainer-" + study[0] + ".md";
         const checks = node("a", "Recording checks");
@@ -274,6 +295,10 @@ export function mountJourney(
       const setup = printerSetup(example);
       if (setup) panel.append(node("p", setup));
       if (example.p12) panel.append(node("p", blockSetup(example)));
+      if (example.pendingSource) panel.append(
+        node("b", "First machine · press RECORD after the last character"),
+        node("pre", example.pendingSource),
+      );
       if (example.disconnected)
         panel.append(node("p", "The cassette drive is disconnected."));
       if (example.contact !== undefined) {
@@ -303,7 +328,10 @@ export function mountJourney(
         // Count the literal keystrokes in this recording. Keep the entire
         // contact stream available for a direct copy into the harness.
         const summary = keys.replace(/(A)\1{15,}/g, run => "A × " + run.length + " ");
-        panel.append(node("b", "Keys from power on"), node("pre", summary));
+        panel.append(
+          node("b", example.pendingSource ? "Second machine · keys from power on" : "Keys from power on"),
+          node("pre", summary),
+        );
         const full = node("details", "");
         full.append(node("summary", "Show all keys"), node("pre", keys));
         panel.append(full);
@@ -311,7 +339,9 @@ export function mountJourney(
         panel.append(
           node(
             "p",
-            finalEnter
+            prefix
+              ? "The loop begins during entry. No final ENTER or RUN was sent."
+              : finalEnter
               ? "↵ is the final ENTER key ($51). It triggers the diagnostic."
               : "Entry stops at the last character, before the run key.",
           ),
@@ -356,6 +386,7 @@ export function mountJourney(
       const blank = example.screenWidth && output.every(row => !row);
       panel.append(
         node("b", example.screenWidth ? "Final screen · " + example.screenWidth + " × " + output.length :
+          prefix && partial ? "Console at this boundary" :
           prefix ? "Output after RUN at this boundary" :
           example.outputBeforeDisplay ? "After the second DISPLAY" :
           example.cursorOutput || example.diagnosticCount || example.consoleBytes ?

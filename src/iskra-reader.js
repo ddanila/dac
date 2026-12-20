@@ -92,7 +92,9 @@ export function instructionReader(
         instruction: "Executed here · ",
         table: "Read this byte · ",
         reader: "Read an additional slot · ",
-        operand: "Supplied the CALL operand · ",
+        operand: r.lines[r.origins[pc]]?.op === "call"
+          ? "Supplied the CALL operand · " : "Supplied the operand · ",
+        outcome: "Took an additional branch exit · ",
       }[role]);
       row.className = "fw-links";
       if (step === prefix.step) {
@@ -242,12 +244,9 @@ export function instructionReader(
         group.append(node("p", evidence));
       else if (r.lines[dest]) group.append(" · ", r.lines[dest].line);
       const rows = (r.flags[pc] || []).filter((row) => row[1] === bit);
-      if (!rows.length) group.append(" Unobserved");
-      for (const [writer, , count, run] of rows) {
-        const line = node(
-          "div",
-          count.toLocaleString() + " × · " + r.runs[run] + " · ",
-        );
+      const limited = (r.prefixOutcomes?.[pc] || []).filter((row) => row[3] === bit);
+      if (!rows.length && !limited.length) group.append(" Unobserved");
+      function explain(line, writer) {
         if (writer === 16384) line.append("Reset");
         else
           line.append(
@@ -257,8 +256,37 @@ export function instructionReader(
               " is " +
               Boolean(bit),
           );
+      }
+      for (const [writer, , count, run] of rows) {
+        const line = node(
+          "div",
+          count.toLocaleString() + " × · " + r.runs[run] + " · ",
+        );
+        explain(line, writer);
         replay(line, r.outcomes[[pc, writer, bit].join("/")]);
         group.append(line);
+      }
+      // An input that never reaches a keyboard wait can still establish
+      // an exit. Show each writer once. Do not mix it into completed counts.
+      if (limited.length) {
+        group.append(node("strong", " Bounded recordings only · no audit visits"));
+        const byWriter = new Map();
+        for (const [path, step, writer] of limited) {
+          if (!byWriter.has(writer)) byWriter.set(writer, []);
+          byWriter.get(writer).push([path, step]);
+        }
+        for (const [writer, [first, ...others]] of byWriter) {
+          const line = node("div", "");
+          explain(line, writer);
+          replay(line, first);
+          if (others.length) {
+            const more = node("details", "");
+            more.append(node("summary", "More recordings with this writer"));
+            for (const visit of others) replay(more, visit);
+            line.append(more);
+          }
+          group.append(line);
+        }
       }
       group.className = "fw-decision";
       box.append(group);

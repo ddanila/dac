@@ -31,6 +31,15 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     for (const [name, run] of runs) {
       if (run.p12.loadFrom && !audit.p12Blocks[run.p12.loadFrom])
         throw Error("Missing Iskra trainer medium for " + name);
+      const medium = audit.p12Blocks[run.p12.loadFrom];
+      if (medium?.pending) {
+        const path = paths.find(p => p.name === name);
+        const resume = audit.p12Resumes?.[name];
+        if (!resume?.startsWith("<TAPE>") || resume !== path?.example?.keys ||
+            path.example.pendingSource !== medium.source ||
+            JSON.stringify(path.example.p12) !== JSON.stringify(run.p12))
+          throw Error("Iskra suspended program disagrees with " + name);
+      }
       if (run.p12.flipBit) {
         const {offset, bit} = run.p12.flipBit;
         if (!run.p12.loadFrom || run.p12.badChecksum || !Number.isInteger(bit) ||
@@ -105,7 +114,10 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
   const uses = {};
   for (const [pc, evidence] of Object.entries(reader.prefixes || {})) {
     for (const [path, step, role] of evidence) {
-      if (!paths[path]?.prefix || step < 1 || step > paths[path].prefix.end)
+      if (!paths[path]?.prefix || !Number.isInteger(step) || step < 1 || step > paths[path].prefix.end ||
+          !["instruction", "reader", "table", "operand", "outcome"].includes(role) ||
+          (role === "operand" && (starts[reader.origins[pc]] !== 2 || (audit.roles[pc] & 2))) ||
+          (role === "outcome" && !reader.prefixOutcomes?.[pc]?.some(([i, n]) => i === path && n === step)))
         throw Error("Invalid bounded recording at " + pc);
       (uses[pc] ??= []).push([paths[path].name, step, role]);
       if (role === "instruction") {
@@ -113,6 +125,17 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
           throw Error("Unexpected bounded instruction at " + pc);
         extra.add(pc);
       }
+    }
+  }
+  for (const [pc, evidence] of Object.entries(reader.prefixOutcomes || {})) {
+    const branch = reader.lines[pc];
+    for (const [path, step, writer, bit] of evidence) {
+      if (branch?.taken === undefined || ![0, 1].includes(bit) ||
+          !paths[path]?.prefix || !Number.isInteger(step) || step < 1 || step > paths[path].prefix.end ||
+          !reader.prefixes[pc]?.some(([p, n, role]) => p === path && role === "outcome" && n <= step) ||
+          (writer !== 16384 && !reader.lines[writer]?.tests) ||
+          audit.edges[pc]?.includes(bit !== Number(branch.op === "!W1") ? branch.taken : branch.fall))
+        throw Error("Unexpected bounded branch outcome at " + pc);
     }
   }
   if (extra.size !== Object.keys(widths).length ||

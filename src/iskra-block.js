@@ -24,6 +24,9 @@ export function blockSetup(run) {
       "p12-record-fortran": "FORTRAN IV 9+3",
       "p12-record-comment": "ALGOL 60 COMMENT",
       "p12-record-link": "FORTRAN IV EXTERNAL F",
+      "p12-record-true": "ALGOL 60 after C:=TRUE and the pending B:=1",
+      "p12-record-false": "ALGOL 60 after C:=FALSE and the pending B:=1",
+      "p12-record-trial": "FORTRAN IV after FUNCTION F(X)",
     }[loadFrom];
     text.push("Load " + (source || "the block") + " from " + loadFrom + ".");
   }
@@ -35,7 +38,9 @@ export function blockSetup(run) {
     );
   if (bytePolls)
     text.push("Each request gets one busy poll before completion.");
-  if (badChecksum) text.push("Only the checksum changes from $60 to $61.");
+  if (badChecksum) text.push(loadFrom === "p12-record-algol"
+    ? "Only the checksum changes from $60 to $61."
+    : "Only the stored checksum increases by one.");
   if (flipBit)
     text.push(
       "Flip bit " +
@@ -183,6 +188,32 @@ export function showBlocks(host, data, replay, workers, inspect) {
         <div><h4>One changed bit</h4><pre id="rom-field-copy" aria-live="polite"></pre></div>
       </div>
       <div id="rom-field-paths"></div>
+      <h4>What happens to an unfinished translation?</h4>
+      <p>Press RECORD after the last character below. Each fresh trainer loads
+      one copy and continues typing. Compare the first semicolon in ALGOL or
+      the line break after the FORTRAN heading.
+      <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-pause.md">Follow the grammar stack ↗</a></p>
+      <label>Saved field
+        <select id="rom-pause">
+          <option value="class">ALGOL · saved class $20</option>
+          <option value="low">ALGOL · saved class $01</option>
+          <option value="live">ALGOL · live class $20</option>
+          <option value="cursor">FORTRAN · grammar page</option>
+        </select>
+      </label>
+      <p id="rom-pause-change"></p>
+      <div class="tc-grid">
+        <div><h4>Sender before RECORD</h4><pre id="rom-pause-source"></pre></div>
+        <div><h4>Receiver after TAPE</h4><pre id="rom-pause-resume"></pre></div>
+      </div>
+      <p id="rom-pause-keys"></p>
+      <button id="rom-pause-play">Compare suspended programs</button>
+      <div class="tc-grid">
+        <div><h4>Intact</h4><pre id="rom-pause-original" aria-live="polite"></pre></div>
+        <div><h4>Checksum only</h4><pre id="rom-pause-sum" aria-live="polite"></pre></div>
+        <div><h4>Changed field</h4><pre id="rom-pause-copy" aria-live="polite"></pre></div>
+      </div>
+      <div id="rom-pause-paths"></div>
     </details>`;
   const el = (name) => host.querySelector("#rom-" + name);
   const runs = new Map(
@@ -206,6 +237,51 @@ export function showBlocks(host, data, replay, workers, inspect) {
     );
     workers.add(cpu);
   }
+  const pause = el("pause");
+  const resume = el("pause-play");
+  const describePause = () => {
+    const changed = runs.get("p12-pause-" + pause.value);
+    const { loadFrom, flipBit } = changed.p12;
+    const block = data.p12Blocks[loadFrom];
+    const before = bytes(block)[flipBit.offset];
+    const address = flipBit.offset + (flipBit.offset >= 24 ? 8 : 0);
+    const heading = pause.value === "cursor";
+    el("pause-source").textContent = block.source;
+    el("pause-resume").textContent = data.p12Resumes[changed.id].slice("<TAPE>".length)
+      .replace(/^\n/, "<ENTER>\n");
+    el("pause-change").textContent =
+      "Flip bit " + flipBit.bit + " of payload " + byte(flipBit.offset) +
+      ". RAM " + byte(address) + " changes from " + byte(before) +
+      " to " + byte(before ^ (1 << flipBit.bit)) + ".";
+    el("pause-keys").textContent = heading
+      ? "Only the page fault takes $2EF3 to $2EF9. The next grammar return recovers page five."
+      : pause.value === "live"
+        ? "The pop at $24E0 replaces the live class. All three stop at error 1700."
+        : "The first two stop at the semicolon with error 1700. Only the changed field permits the rest of the line.";
+    for (const id of ["original", "sum", "copy"]) el("pause-" + id).textContent = "";
+  };
+  pause.onchange = describePause;
+  describePause();
+  resume.onclick = () => {
+    resume.disabled = pause.disabled = true;
+    describePause();
+    const id = "pause-" + pause.value;
+    const source = runs.get("p12-" + id).p12.loadFrom;
+    const heading = pause.value === "cursor";
+    run(source.slice(4), "pause-original", null, (block) => {
+      if (!block) {
+        resume.disabled = pause.disabled = false;
+        return;
+      }
+      let pending = 3;
+      const done = () => {
+        if (!--pending) resume.disabled = pause.disabled = false;
+      };
+      run(heading ? "pause-heading" : "pause-clean", "pause-original", block, done);
+      run(heading ? "pause-check" : "pause-sum", "pause-sum", block, done);
+      run(id, "pause-copy", block, done);
+    });
+  };
   const compare = el("wait-play");
   const field = el("field");
   const trial = el("field-play");
@@ -310,6 +386,15 @@ export function showBlocks(host, data, replay, workers, inspect) {
     ["Page comparison", "field-extra", "36D2"],
     ["Original type", "field-link", "3665"],
     ["Changed type", "field-flag", "3667"],
+    ["Intact class", "pause-clean", "24D6"],
+    ["Changed sum", "pause-sum", "24D6"],
+    ["Live class", "pause-live", "24E0"],
+    ["Saved class", "pause-class", "24D6"],
+    ["Low digit", "pause-low", "24D5"],
+    ["Opposite literal", "pause-reverse", "3F80"],
+    ["Original page", "pause-heading", "1BDD"],
+    ["Sum without page change", "pause-check", "1BDD"],
+    ["Grammar page", "pause-cursor", "2EF3"],
   ]) {
     const name = "p12-" + id;
     const line = document.createElement("div");
@@ -334,7 +419,8 @@ export function showBlocks(host, data, replay, workers, inspect) {
     }
     el(
       fault ? "endings" : id.startsWith("wait-") ? "wait-returns" :
-        id.startsWith("field-") ? "field-paths" : "requests",
+        id.startsWith("field-") ? "field-paths" :
+        id.startsWith("pause-") ? "pause-paths" : "requests",
     ).append(line);
   }
 }

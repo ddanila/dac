@@ -2651,3 +2651,174 @@ test('Iskra distinguishes the second Boolean and the second visit to Y(2)', asyn
   await expect(cards).toContainText('#373589 of');
   await expect(cards).toContainText('#382092 of');
 });
+
+test('Iskra separates the bounded RETURN exit from completed flag counts', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.selectOption('#rom-filter','bounded');
+  await page.fill('#rom-address','2DA4');
+  await page.locator('#rom-address').press('Tab');
+  const detail = page.locator('#rom-byte');
+  const link = detail.getByRole('link',{name:/route-main-early #55389/});
+  await expect(link).toContainText('additional branch exit at $2DA4');
+  await link.click();
+  const panel = page.locator('#lab-research');
+  const decisions = panel.locator('.fw-reader .fw-decision');
+  const taken = decisions.first();
+  await expect(decisions).toHaveCount(2);
+  await expect(taken).toContainText('Taken · W1 = 0');
+  await expect(taken).toContainText('Bounded recordings only · no audit visits');
+  await expect(taken).toContainText('$2DA2');
+  await expect(taken).not.toContainText('Unobserved');
+  await expect(decisions.last()).toContainText('Fall through · W1 = 1');
+  await expect(decisions.last()).not.toContainText('Bounded recordings only');
+  await expect(decisions.last()).toContainText('×');
+  const journey = panel.locator('.fw-journey');
+  await expect(journey.getByLabel('Instruction number')).toHaveValue('55389');
+  await taken.getByRole('button',{name:'Replay route-main-early #55389'}).click();
+  const cards = journey.locator('.path-cards');
+  await expect(cards).toContainText('Two matching passes of 28 instructions');
+  await cards.getByRole('button',{name:'Loop start #55418'}).click();
+  await cards.getByRole('button',{name:'Next pass #55446'}).click();
+  await expect(cards).toContainText('#55446 of 55474');
+  await journey.locator('.path-examples > summary').click();
+  const inputs = journey.locator('.path-programs');
+  await expect(inputs).toContainText('No final ENTER or RUN was sent');
+  await expect(inputs).toContainText('Console at this boundary');
+  await expect(inputs).not.toContainText('Output after RUN');
+  await expect(inputs.getByRole('link',{name:'Recording checks'})).toHaveAttribute(
+    'href',/\/tools\/trainer_returns\.py$/);
+});
+
+test('Iskra links an open DO and a completed RETURN at the same instruction', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2DA4&bounded=route-main-early&step=55389&compare=route-main-after&comparePc=2DA4&compareStep=70064#machine-code');
+  await expect(cards).toContainText('$2DAA');
+  await expect(cards).toContainText('$2DA6');
+  await expect(cards).toContainText('The unit marker gives zero');
+  await cards.getByRole('link',{name:'Link to both steps'}).click();
+  await expect(panel).toContainText('Aligned at steps #55389 and #70064');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2DA0&bounded=route-main-early&step=55414&compareBounded=route-call-early&comparePc=2DA0&compareStep=112858#machine-code');
+  await expect(cards).toContainText('RAM[$0031] is $00');
+  await expect(cards).toContainText('RAM[$0050] is $EB');
+  await expect(page.locator('#lab-research .fw-reader')).toContainText('Operand of');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2DAF&bounded=route-call-early#machine-code');
+  await expect(cards).toContainText('#112857 of 112918');
+  await expect(cards).toContainText('Jump into a branch operand');
+  const reader = page.locator('#lab-research .fw-reader');
+  await expect(reader).toContainText('Supplied the operand');
+  await expect(reader).not.toContainText('Supplied the CALL operand');
+});
+
+test('Iskra identifies a second body and a literal that requires a classified formal', async ({page}) => {
+  const journey = page.locator('#lab-research .fw-journey');
+  const cards = journey.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=314C&recording=unit-repeat&step=136953&compare=unit-repeat&comparePc=314C&compareStep=216896#machine-code');
+  await expect(cards).toContainText('Bit six of $D1 is set');
+  await expect(cards).toContainText('Bit six of $11 is clear');
+  await expect(cards).toContainText('$3134');
+  await expect(page.locator('#lab-research .fw-decision').filter({hasText:'Unobserved'})).toHaveCount(0);
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2ACB&recording=unit-pair&step=321310&compare=unit-pair-zero&comparePc=2ACB&compareStep=337147#machine-code');
+  await expect(cards).toContainText('The class digit is $F');
+  await expect(cards).toContainText('The class digit is $2');
+  await journey.locator('.path-examples > summary').click();
+  const inputs = journey.locator('.path-programs');
+  await expect(inputs).toContainText('!0073 ERROR');
+  await expect(inputs).toContainText('0.400000E+01');
+  await expect(inputs.getByRole('link',{name:'Recording checks'}).first()).toHaveAttribute(
+    'href',/\/tools\/trainer_definitions\.py$/);
+});
+
+test('Iskra identifies the two overwritten Boolean elements in D-RUN', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=223F&recording=stride-direct-clear-twelve&step=189743&compare=stride-formal-clear-twelve&comparePc=223F&compareStep=267959#machine-code');
+  const cards = panel.locator('.path-cards');
+  await expect(cards).toContainText('The expression flag now supplies $80 at $0113');
+  await expect(cards).toContainText('The procedure stack address ($0FF1) now supplies $0F at $013A');
+  await panel.locator('.path-examples > summary').click();
+  const inputs = panel.locator('.path-programs');
+  await expect(inputs.getByRole('link',{name:'Recording checks'}).first()).toHaveAttribute(
+    'href',/\/tools\/trainer_lists\.py$/);
+  await expect(inputs).toContainText('BOOLEAN ARRAY T');
+});
+
+test('Iskra follows strict order in both ROM sets and both ends of a П7 loop', async ({page}) => {
+  const reader = page.locator('#lab-research .fw-reader');
+  const journey = page.locator('#lab-research .fw-journey');
+  const cards = journey.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=033E#machine-code');
+  await expect(reader).toContainText('compare sign-extended seven-bit scales');
+  await reader.getByRole('button',{name:'Compare role in П7 $1165'}).click();
+  await expect(reader).toContainText('return ACC = 0 on success');
+  await reader.getByRole('button',{name:'Compare role in trainer $033E'}).click();
+  await expect(reader).toContainText('put 0 on success or 1 on failure in B4');
+  await page.goto('/iskra-1256.html?firmware=p7&pc=1ECE&recording=library-03&step=386384&compare=library-03&comparePc=1ECE&compareStep=489847#machine-code');
+  await expect(cards).toContainText('Look up the target');
+  await expect(cards).toContainText('Skip the target lookup');
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.getByRole('link',{name:'Program and inputs'}).first()).toHaveAttribute(
+    'href',/\/software\/library-03\.txt$/);
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3D22&recording=order-lt-lower&step=172156&compare=order-ge-lower&comparePc=3D22&compareStep=172534#machine-code');
+  await expect(cards).toContainText('Write 1 at $42 for IF');
+  await expect(cards).toContainText('Write 0 at $42 for IF');
+});
+
+test('Iskra distinguishes the saved class, live class and grammar page after RECORD', async ({page}) => {
+  test.setTimeout(150000);
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image', {index: 1});
+  await page.locator('#rom-controller > summary').click();
+  const panel = page.locator('#rom-controller');
+  const play = panel.locator('#rom-pause-play');
+  for (const [field, address, original, changed] of [
+    ['class', '$FE0', '1700 ERROR', 'A=1.00000'],
+    ['live', '$3C', '1700 ERROR', '1700 ERROR'],
+    ['cursor', '$68', '0.300000E+01', '0.300000E+01'],
+  ]) {
+    await panel.getByLabel('Saved field').selectOption(field);
+    await expect(panel.locator('#rom-pause-change')).toContainText('RAM ' + address);
+    await expect(panel.locator('#rom-pause-source')).toContainText(field === 'cursor' ? 'FUNCTION F(X)' : 'C:=TRUE;B:=1');
+    await expect(panel.locator('#rom-pause-resume')).toContainText(field === 'cursor' ? 'F=X+1.' : ';');
+    await play.click();
+    await expect(play).toBeEnabled({timeout: 30000});
+    await expect(panel.locator('#rom-pause-original')).toContainText(original);
+    await expect(panel.locator('#rom-pause-original')).not.toContainText('0145 ERROR');
+    await expect(panel.locator('#rom-pause-sum')).toContainText(original);
+    await expect(panel.locator('#rom-pause-copy')).toContainText(changed);
+    for (const id of ['sum','copy'])
+      await expect(panel.locator('#rom-pause-' + id)).toContainText('0145 ERROR');
+  }
+  await panel.getByRole('link', {name:'Step through p12-pause-cursor'}).click();
+  const journey = page.locator('#lab-research .fw-journey');
+  await expect(journey.locator('.path-cards')).toContainText('Defer the mismatch', {timeout:30000});
+  await journey.locator('.path-examples > summary').click();
+  const inputs = journey.locator('.path-programs');
+  await expect(inputs).toContainText('FUNCTION F(X)');
+  await expect(inputs).toContainText('F=X+1.');
+  await expect(inputs.getByRole('link',{name:'Walkthrough'})).toHaveAttribute('href',/trainer-pause\.md$/);
+  await journey.getByLabel('Trace milestone').selectOption({label:'Recover page five'});
+  await expect(journey.locator('.path-cards')).toContainText('Pop the high byte');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3F80&recording=p12-pause-reverse&step=4211855#machine-code');
+  await expect(journey.locator('.path-cards')).toContainText('Reuse 0 for B:=1', {timeout:30000});
+});
+
+test('Iskra compares the same selector change in both scientific libraries', async ({page}) => {
+  const journey = page.locator('#lab-research .fw-journey');
+  for (const [image, pc, left, right] of [
+    ['trainer', '0083', 119761, 119899],
+    ['p7', '3B39', 37486, 37640],
+  ]) {
+    await page.goto('/iskra-1256.html?firmware='+image+'&pc='+pc+'&recording=hyper-sh-001&step='+left+
+      '&compare=hyper-th-001&comparePc='+pc+'&compareStep='+right+'#machine-code');
+    await expect(journey.getByLabel('Trace program')).toHaveValue('hyper-sh-001');
+    await expect(journey.getByLabel('Compare trace')).toHaveValue('hyper-th-001');
+    await expect(journey.locator('.path-cards')).toContainText('Save $19 in A4');
+    await expect(journey.locator('.path-cards')).toContainText('Save $1A in A4');
+    await journey.locator('.path-examples > summary').click();
+    await expect(journey.locator('.path-programs').getByRole('link',{name:'Walkthrough'}).first())
+      .toHaveAttribute('href',/trainer-scientific\.md$/);
+    await journey.getByLabel('Trace milestone').selectOption({label:'Select a continuation'});
+    await expect(journey.locator('.path-cards')).toContainText('Offset $19 supplies $D1');
+  }
+});

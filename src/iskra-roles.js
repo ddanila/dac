@@ -144,7 +144,7 @@ export async function mountAudit(host, machine, asset, trainer) {
   function dispatchLink({name, reader, slot, target, step, table, at, role, guard, opcode}) {
     let caption;
     if (role) {
-      caption = role+" at $"+hex(at);
+      caption = (role === "outcome" ? "additional branch exit" : role)+" at $"+hex(at);
     } else {
       const reading = table === undefined ? " → $"+hex(target) :
         " = $"+hex(table).slice(-2)+" · next $"+hex(target);
@@ -328,16 +328,27 @@ export async function mountAudit(host, machine, asset, trainer) {
     };
     cpu.onerror=()=>finish("Replay failed.");
     const paper=[];
+    const captureTape = !!data.p12Resumes?.[r.id];
+    let report;
+    const display = (cells, width, height) => {
+      const lines = [];
+      for (let y = 0; y < height; y++)
+        lines.push(Array.from(cells.subarray(y*64,y*64+width), b => machine.screenGlyphs[b]).join("").trimEnd());
+      return lines.join("\n").trimEnd();
+    };
     cpu.onmessage=({data:f})=>{
+      if (f.tapeScreen) report = display(f.tapeScreen, f.width, f.height);
       if(f.paper) paper.push(...f.paper);
       if(!f.done)return;
       if(f.error)return finish(f.error);
       if (r.id===roundTrip && (f.length!==512 || f.position!==512))
         return finish("Replay stopped before the end of the second tape zone.");
       if (onZone && f.zone) onZone(f.zone);
-      const lines=[];
-      for(let y=0;y<f.height;y++)
-        lines.push(Array.from(f.cells.subarray(y*64,y*64+f.width),b=>machine.screenGlyphs[b]).join("").trimEnd());
+      const final = display(f.cells, f.width, f.height);
+      if (captureTape && report === undefined) return finish("Missing screen after TAPE.");
+      const output = captureTape
+        ? "After TAPE\n" + report + "\n\nAfter the remaining keys\n" + (final || "(blank)")
+        : final;
       const extra=(paper.length || r.daro || r.printerDisconnected)
         ? "\n\nPrinter bytes (␍ CR, ␊ LF, <hex>)\n"+printerBytes(paper)
         : "";
@@ -349,9 +360,9 @@ export async function mountAudit(host, machine, asset, trainer) {
           return finish(error.message);
         }
       }
-      finish(lines.join("\n").trimEnd()+extra+medium, f.block);
+      finish(output+extra+medium, f.block);
     };
-    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,p12:r.p12,tape,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
+    cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,p12:r.p12,tape,captureTape,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
   }
   el("play").onclick=()=>{

@@ -118,6 +118,15 @@ self.onmessage = async ({ data }) => {
               : "Machine stopped at " + hex(cpu.pc());
         return frame(true, reason + ". Cold restart to continue.");
       }
+      // Capture the wait after TAPE before another key can clear the report.
+      // Regular animation frames depend on host timing and can miss it.
+      if (data.captureTape && code === 0x27) {
+        postMessage({
+          tapeScreen: new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64),
+          width: cpu.width(),
+          height: cpu.height(),
+        });
+      }
       if (performance.now() - last > 32) {
         frame(false);
         last = performance.now();
