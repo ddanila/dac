@@ -71,6 +71,13 @@ The [stack guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/train
 explains why the circuit saves the operand address. In [the RUN recording](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=222E&recording=wait-wrap#machine-code)
 use **Replaces** to find the abandoned input field.
 
+Every recording card has a **Link to step**. Follow [the second use
+of E](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=13A2&recording=editfield-twice&step=114555#machine-code)
+and compare [the second pass through parentheses](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=13A2&recording=editfield-repeat&step=123625#machine-code).
+Both execute the same branch. Only the second program reads the E
+descriptor again. The [FORMAT guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-format.md)
+also explains why [a fixed field can print E+96](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=00BF&recording=wide-160#machine-code).
+
 Under **Compare the short TAP adapter**, compare disconnected TAPE,
 empty TAPE and RECORD. Expand the captured zone to inspect the first
 readback mismatch.

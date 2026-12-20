@@ -602,7 +602,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     }
     $(".fw-results").textContent = count + " matches · muted entries untraced";
   }
-  async function open(id, pc = 0, recording = "", completed = "") {
+  async function open(id, pc = 0, recording = "", completed = "", step = null) {
     const request = ++token;
     image.value = id;
     $(".fw-journey").replaceChildren();
@@ -763,16 +763,17 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         const index = data.paths.findIndex(p => p.name === recording && p.prefix);
         const path = data.paths[index];
         const visit = data.reader.prefixes?.[pc]?.find(([i]) => i === index);
-        if (path?.prefix.reader === pc) openRecording(path.name, path.prefix.step);
+        if (path && step !== null) openRecording(path.name, Number(step), pc);
+        else if (path?.prefix.reader === pc) openRecording(path.name, path.prefix.step);
         else if (visit) openRecording(path.name, visit[1]);
       } else if (completed && data.paths.some(p => p.name === completed && !p.prefix)) {
-        openRecording(completed, 1, pc);
+        openRecording(completed, step === null ? undefined : Number(step), pc);
       }
     } catch (e) {
       if (token === request)
         message.replaceChildren(
           e.message,
-          button("Retry", () => open(id, pc, recording, completed)),
+          button("Retry", () => open(id, pc, recording, completed, step)),
         );
     }
   }
@@ -799,5 +800,6 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     /^[0-3][a-f0-9]{3}$/i.test(pc) ? parseInt(pc, 16) : 0,
     params.get("bounded"),
     params.get("recording"),
+    params.get("step"),
   );
 }

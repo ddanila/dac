@@ -278,8 +278,16 @@ export function mountJourney(
           node("small", "↵ sends CR and LF. Home sends SOH, then line feeds and tabs. Coordinates start at zero."),
         );
       }
+      if (example.outputBeforeDisplay) {
+        panel.append(
+          node("b", "Before the second DISPLAY"),
+          node("pre", example.outputBeforeDisplay.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ")),
+          node("small", "DISPLAY sends clear screen ($03)."),
+        );
+      }
       panel.append(
         node("b", prefix ? "Output after RUN at this boundary" :
+          example.outputBeforeDisplay ? "After the second DISPLAY" :
           example.cursorOutput ? "Last visible lines" : "Terminal output"),
         node("pre", example.display ?? (output.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ") ||
           (prefix ? "No characters yet" : ""))),
@@ -337,7 +345,7 @@ export function mountJourney(
       throw Error("Recording and source differ");
     return prepare({...path, prefix: meta.prefix});
   }
-  async function refresh(step = 1, address) {
+  async function refresh(step, address) {
     const request = ++version;
     controls.hidden = true;
     status.textContent = "Opening recording…";
@@ -347,7 +355,10 @@ export function mountJourney(
         load(compare.value),
       ]);
       if (version !== request) return;
-      if (address !== undefined) {
+      if (address !== undefined && step !== undefined) {
+        if (!Number.isSafeInteger(step) || a.steps[step - 1]?.[0] !== address)
+          throw Error("The requested step does not execute $" + hex(address) + " in this recording.");
+      } else if (address !== undefined) {
         const at = a.guide.find(([i]) => a.steps[i][0] === address)?.[0] ??
           a.steps.findIndex(row => row[0] === address);
         if (at < 0) throw Error("Address is absent from this recording");
@@ -368,7 +379,7 @@ export function mountJourney(
       diff.hidden = values.hidden = !b;
       status.textContent = "";
       seekStage();
-      if (step > 1) go(step - 1);
+      if (step !== undefined) go(step - 1);
       controls.hidden = false;
     } catch (error) {
       if (version === request)
@@ -414,6 +425,15 @@ export function mountJourney(
       button(title(next), () => show(next)),
       node("pre", view(pc).trim() + "\n" + state(before) + "\n" + state(after)),
     );
+    const url = new URLSearchParams();
+    if (data.image === "trainer") url.set("mode", "trainer");
+    url.set("firmware", data.image);
+    url.set("pc", hex(pc));
+    url.set(rec.prefix ? "bounded" : "recording", side);
+    url.set("step", i + 1);
+    const permalink = node("a", "Link to step #" + (i + 1));
+    permalink.href = "?" + url + "#machine-code";
+    block.append(permalink);
     const operation = data.reader.lines[pc];
     block.append(
       node("pre", [operation.line, operation.note].filter(Boolean).join("\n")),

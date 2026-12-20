@@ -2080,7 +2080,7 @@ test('Iskra shows the final contact on an entry error and follows a returned val
 test('Iskra links matching digit algorithms and distinguishes scale limits',async ({page})=>{
   const reader=page.locator('#lab-research .fw-reader');
   await page.goto('/iskra-1256.html?firmware=trainer&pc=00AF#machine-code');
-  await expect(reader).toContainText('packed tens and units');
+  await expect(reader).toContainText('tens 10…12 for x ≥ 100');
   await reader.getByRole('button',{name:'Compare role in П7 $1321'}).click();
   await expect(reader).toContainText('pack_decimal_digits');
   await reader.getByRole('button',{name:'Compare role in trainer $00AF'}).click();
@@ -2306,4 +2306,68 @@ test('Iskra keeps the final insertion in the long editor recording', async ({pag
   await expect(cards).toContainText('#5275806');
   await expect(cards).toContainText('$0DE8');
   await expect(cards).toContainText('→ 5A');
+});
+
+test('Iskra links to the second use of E and checks the requested instruction', async ({page}) => {
+  const start = '/iskra-1256.html?mode=trainer&firmware=trainer&pc=13A2&recording=editfield-twice';
+  await page.goto(start+'#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('First E field');
+  await expect(cards).toContainText('$13B1');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Retest the real flag'});
+  const link=cards.getByRole('link',{name:'Link to step #114555'});
+  await expect(link).toHaveAttribute('href',/pc=13A2&recording=editfield-twice&step=114555#machine-code$/);
+  await link.click();
+  await expect(page).toHaveURL(/step=114555#machine-code$/);
+  await expect(cards).toContainText('The E flag is still one, but A5 is zero');
+  await expect(cards).toContainText('$13A4');
+  await page.goto(start.replace('twice','repeat')+'&step=123625#machine-code');
+  await expect(cards).toContainText('E and the real flag agree');
+  await expect(cards).toContainText('$13B1');
+  await page.goto(start+'&step=114556#machine-code');
+  await expect(journey).toContainText('The requested step does not execute $13A2');
+});
+
+test('Iskra shows the extra scale correction between 95 and 96', async ({page}) => {
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=00BD&recording=wide-161#machine-code');
+  await expect(cards).toContainText('The quotient by eight is 11');
+  await expect(cards).toContainText('$00C1');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=00BF&recording=wide-160#machine-code');
+  await expect(cards).toContainText('Subtract six once more');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Print the units'});
+  await expect(cards).toContainText('The low digit supplies 6.');
+});
+
+test('Iskra follows wrapped field digits into program text and back to the DISPLAY poll', async ({page}) => {
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  const jump=label=>journey.getByLabel('Trace milestone').selectOption({label});
+  const run=(pc,name)=>page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc='+pc+'&recording=span-'+name+'#machine-code');
+  await run('13FE','192');
+  await expect(cards).toContainText('Both counts are zero');
+  await jump('Decrement the request');
+  await expect(cards).toContainText('$1442');
+  await expect(cards).toContainText('00 → FF');
+  await jump('Read the program text');
+  await expect(cards).toContainText('survives as $31 at $00B5');
+  await jump('Read digit 256');
+  await expect(cards).toContainText('The final low half comes from $0088');
+  await run('0CD8','w191');
+  await expect(cards).toContainText('Stay on row fourteen');
+  await run('0CE3','w192');
+  await expect(cards).toContainText('Clear DISPLAY');
+  await jump('Return to the poll');
+  await expect(cards).toContainText('$0F10');
+  await run('15FD','w192-resume');
+  await expect(cards).toContainText('Execution reaches the STOP statement');
+  await jump('Accept the second DISPLAY');
+  await expect(cards).toContainText('$0F25');
+  await jump('Erase the field');
+  await expect(cards).toContainText('#164873');
+  await expect(cards).toContainText('Device 5 · input $00 · output $03');
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.locator('.path-examples')).toContainText('After the second DISPLAY');
 });
