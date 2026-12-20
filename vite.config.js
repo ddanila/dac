@@ -58,6 +58,19 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     }
   }
   const {starts, retained, bounded: widths} = profiles[image];
+  for (const [pc, argument] of Object.entries(reader.conditions || {})) {
+    const branch = reader.lines[pc];
+    const rows = reader.flags[pc];
+    const {writer, bit, dest, points, title, scope, reason} = argument;
+    if (!branch?.hits || branch.taken === undefined || rows?.length !== 1 ||
+        rows[0][0] !== writer || rows[0][1] !== bit || rows[0][2] !== branch.hits ||
+        ![0, 1].includes(bit) || !reader.lines[writer]?.tests ||
+        dest !== (bit !== Number(branch.op === "!W1") ? branch.taken : branch.fall) ||
+        branch.observed?.length !== 1 || branch.observed[0] !== dest ||
+        audit.edges[pc]?.length !== 1 || audit.edges[pc][0] !== dest ||
+        !points?.length || points.some(at => !starts[at]) || !title || !scope || !reason)
+      throw Error("Iskra caller condition disagrees with " + image + " at " + (+pc).toString(16));
+  }
   // Bounded recordings have a checked ROM read and end, but no audit
   // session. Never promote them to completed visits in the live debugger.
   const bounded = paths.filter(p => p.prefix);

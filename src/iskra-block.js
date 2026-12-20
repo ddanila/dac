@@ -19,8 +19,13 @@ export function blockSetup(run) {
   } = run.p12;
   const text = ["П12 model"];
   if (loadFrom) {
-    const source = loadFrom.endsWith("fortran") ? "FORTRAN IV" : "ALGOL 60";
-    text.push("Load " + source + " 9+3 from " + loadFrom + ".");
+    const source = {
+      "p12-record-algol": "ALGOL 60 9+3",
+      "p12-record-fortran": "FORTRAN IV 9+3",
+      "p12-record-comment": "ALGOL 60 COMMENT",
+      "p12-record-link": "FORTRAN IV EXTERNAL F",
+    }[loadFrom];
+    text.push("Load " + (source || "the block") + " from " + loadFrom + ".");
   }
   if (atBeginning) text.push("The drive starts at the beginning marker.");
   if (rewindPolls)
@@ -158,6 +163,26 @@ export function showBlocks(host, data, replay, workers, inspect) {
         <div><h4>Changed payload</h4><pre id="rom-wait-bit" aria-live="polite"></pre></div>
       </div>
       <div id="rom-wait-returns"></div>
+      <h4>What does a single changed bit do to the program?</h4>
+      <p>Save the listing, then give fresh trainers the original block and a copy with one bit changed.
+      The copy keeps the original checksum. Both receivers get the same keys after TAPE.
+      <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-record-fields.md">Follow the changed addresses ↗</a></p>
+      <label>Program field
+        <select id="rom-field">
+          <option value="short">COMMENT · end inside the word</option>
+          <option value="reverse">COMMENT · end before the word</option>
+          <option value="extra">COMMENT · end on page $10</option>
+          <option value="flag">EXTERNAL F · result width</option>
+        </select>
+      </label>
+      <p id="rom-field-change"></p>
+      <details><summary>Source sent to RECORD</summary><pre id="rom-field-source"></pre></details>
+      <button id="rom-field-play">Compare the two copies</button>
+      <div class="tc-grid">
+        <div><h4>Original</h4><pre id="rom-field-original" aria-live="polite"></pre></div>
+        <div><h4>One changed bit</h4><pre id="rom-field-copy" aria-live="polite"></pre></div>
+      </div>
+      <div id="rom-field-paths"></div>
     </details>`;
   const el = (name) => host.querySelector("#rom-" + name);
   const runs = new Map(
@@ -182,6 +207,44 @@ export function showBlocks(host, data, replay, workers, inspect) {
     workers.add(cpu);
   }
   const compare = el("wait-play");
+  const field = el("field");
+  const trial = el("field-play");
+  const describeField = () => {
+    const change = runs.get("p12-field-" + field.value);
+    const { loadFrom, flipBit } = change.p12;
+    const block = data.p12Blocks[loadFrom];
+    el("field-source").textContent = block.source;
+    const before = bytes(block)[flipBit.offset];
+    const address = flipBit.offset + (flipBit.offset >= 24 ? 8 : 0);
+    const action = field.value === "flag" ? "DISPLAY twice" : "DEBUG and DISPLAY";
+    el("field-change").textContent =
+      "Payload " + byte(flipBit.offset) + " goes to RAM " + byte(address) +
+      ". Bit " + flipBit.bit + " changes " + byte(before) + " to " +
+      byte(before ^ (1 << flipBit.bit)) + ". Then press " + action + ".";
+    el("field-original").textContent = "";
+    el("field-copy").textContent = "";
+  };
+  describeField();
+  field.onchange = describeField;
+  trial.onclick = () => {
+    trial.disabled = field.disabled = true;
+    describeField();
+    const changed = "field-" + field.value;
+    const { loadFrom } = runs.get("p12-" + changed).p12;
+    const original = field.value === "flag" ? "field-link" : "field-normal";
+    run(loadFrom.slice(4), "field-original", null, (block) => {
+      if (!block) {
+        trial.disabled = field.disabled = false;
+        return;
+      }
+      let pending = 2;
+      const done = () => {
+        if (!--pending) trial.disabled = field.disabled = false;
+      };
+      run(original, "field-original", block, done);
+      run(changed, "field-copy", block, done);
+    });
+  };
   compare.onclick = () => {
     compare.disabled = true;
     el("wait-sum").textContent = "";
@@ -241,6 +304,12 @@ export function showBlocks(host, data, replay, workers, inspect) {
     ["Return to grammar", "wait-bound", "2296"],
     ["Return to execution", "wait-run", "2296"],
     ["DISPLAY after damage", "wait-display", "10CD"],
+    ["Unchanged end", "field-normal", "36D2"],
+    ["End inside word", "field-short", "36D4"],
+    ["Earlier end", "field-reverse", "36D6"],
+    ["Page comparison", "field-extra", "36D2"],
+    ["Original type", "field-link", "3665"],
+    ["Changed type", "field-flag", "3667"],
   ]) {
     const name = "p12-" + id;
     const line = document.createElement("div");
@@ -264,7 +333,8 @@ export function showBlocks(host, data, replay, workers, inspect) {
       line.append(reports);
     }
     el(
-      fault ? "endings" : id.startsWith("wait-") ? "wait-returns" : "requests",
+      fault ? "endings" : id.startsWith("wait-") ? "wait-returns" :
+        id.startsWith("field-") ? "field-paths" : "requests",
     ).append(line);
   }
 }

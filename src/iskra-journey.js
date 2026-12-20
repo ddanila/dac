@@ -246,6 +246,22 @@ export function mountJourney(
           node("b", "Enter each line with ПУСК"),
           node("pre", example.lines.join("\n")),
         );
+      } else if (example.keyScan) {
+        const shifted = example.keyScan === "shifted";
+        const full = node("details", "");
+        const contacts = Array.from({ length: 107 }, (_, i) =>
+          contact(i + (shifted ? 128 : 0)));
+        full.append(
+          node("summary", "Show all contacts"),
+          node("pre", contacts.join("\n")),
+        );
+        panel.append(
+          node("b", "Keys from power on"),
+          node("p", "Press " + keys + " then S1…S107 in the " +
+            example.keyScan + " register. Each group of three octal digits is the raw contact code."),
+          full,
+          button("Compare the normal key map at $0E6C", () => show(0x0e6c)),
+        );
       } else if (!source) {
         // Count the literal keystrokes in this recording. Keep the entire
         // contact stream available for a direct copy into the harness.

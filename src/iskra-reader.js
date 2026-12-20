@@ -263,6 +263,26 @@ export function instructionReader(
       group.className = "fw-decision";
       box.append(group);
     }
+    const claim = r.conditions?.[pc];
+    if (claim) {
+      const panel = node("section", "");
+      panel.className = "fw-operation fw-argument";
+      panel.append(
+        node("strong", "Checked caller condition · " + claim.title),
+        node("p", claim.scope),
+        node("p", claim.reason),
+      );
+      const path = node("p", "Follow the argument ");
+      for (const address of claim.points) path.append(goto(address), " ");
+      panel.append(
+        path,
+        node(
+          "small",
+          "Only " + flag + " = " + claim.bit + " has a witness. This argument adds no audit visits.",
+        ),
+      );
+      box.append(panel);
+    }
     if (!l.hits) {
       // A local predecessor can explain a fall-through, but other arrivals
       // could carry flags from elsewhere.
