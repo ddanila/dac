@@ -161,6 +161,10 @@
           </section>
           <section>
             <h2>Program library</h2>
+            <p data-standard>
+              <a href="#recovered">Explore the recovered cassette ↓</a><br />
+              Read the original listings or print a monthly table.
+            </p>
             <p>
               Choose a listing to replay its keystrokes and sample inputs. Each
               replay starts with empty memory.
@@ -268,9 +272,8 @@
               <p>
                 The 005-33 reads two tracks. A pulse on the first means 1,
                 a pulse on the second means 0, and a pulse on both separates
-                bytes. Our offline decoder recovered 61 zones from seven
-                synthetic WAV files. All seven produced the same screen output
-                as direct tape loads. Historical recordings remain unverified.
+                bytes. On the <a href="#recovered">archived recording</a>,
+                the second track runs backwards relative to the first.
               </p>
               <p>
                 <a href="https://github.com/ddanila/iskra-1256/blob/7439b8c467d16edb71dda9f4d78ed688c17c3212/docs/cassette.md"
@@ -309,6 +312,31 @@
       <p id="guide" role="status"></p>
       <p id="diagnostic"></p>
       <p id="message" role="alert"></p>
+      <section id="recovered" data-standard aria-labelledby="recovered-title">
+        <div class="reel-index">
+          <small>005-33 &nbsp; / &nbsp; П7</small>
+          <h2 id="recovered-title">Recovered cassette</h2>
+          <p>Two passes of the tape preserve complementary tracks. Reading
+            one backwards brings the original statements together.</p>
+          <label for="reel-choice">Recording</label>
+          <select id="reel-choice"></select>
+          <p id="reel-note"></p>
+          <p id="reel-copies"></p>
+          <button class="action" id="reel-play" disabled hidden></button>
+          <p id="reel-reset"></p>
+          <a id="reel-tap" download hidden>Download TAP</a>
+          <a id="reel-source" target="_blank" rel="noopener">Recovery notes ↗</a>
+        </div>
+        <div class="reel-reader">
+          <div class="reel-tools">
+            <strong id="reel-label"></strong>
+            <button id="reel-compare" hidden aria-pressed="false"></button>
+            <button id="reel-text" disabled>Save text ↓</button>
+          </div>
+          <div id="reel-page" role="region" aria-label="Recovered listing" tabindex="0"></div>
+          <p id="reel-status" role="status"></p>
+        </div>
+      </section>
       <details id="machine-code">
         <summary>Machine code lab <span>Assembler &amp; debugger</span></summary>
         <div id="lab">Preparing the independent machine…</div>

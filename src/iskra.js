@@ -1,3 +1,4 @@
+import { cassetteReader } from "./iskra-cassette.js";
 import { keyboard } from "./iskra-keyboard.js";
 import { draw } from "./iskra-display.js";
 const el = (id) => document.getElementById(id);
@@ -86,6 +87,7 @@ function setBusy(busy, error = "") {
   el("controls").disabled = busy || !!error || sweep !== null;
   keysBusy(busy, !!error);
   el("example").disabled = sweep !== null || busy || !!error || prompt === "?";
+  el("reel-play").disabled =
   el("copy-listing").disabled =
     el("run-draft").disabled =
     inputs.disabled =
@@ -1240,6 +1242,17 @@ async function load() {
     params.get("mode") === "trainer" ? "trainer" : "standard";
   configuration.disabled = false;
   configuration.onchange = () => configure();
+  cassetteReader(asset, (tape, record) => {
+    if (trainer) return;
+    const contacts = encode(record.command);
+    const print = record.kind === "program";
+    if (print) contacts.push(...encode("СЧЕТ"));
+    automaticRam = false;
+    el("ram").value = print ? "64" : "4";
+    if (print) el("printer").open = true;
+    power(contacts, false, tape);
+    el(print ? "printer" : "dots").scrollIntoView({ block: "center" });
+  });
   configure(params.get("program"));
 }
 

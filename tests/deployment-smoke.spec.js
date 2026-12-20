@@ -200,7 +200,7 @@ test('Iskra boots expanded RAM, reloads a program tape and steers Treasure Islan
   await page.click('#play');
   await expect(page.locator('#screen')).toContainText('64 KБAЙT');
   await page.click('#cassette summary');
-  await expect(page.locator('#cassette')).toContainText('Historical recordings remain unverified');
+  await expect(page.locator('#cassette')).toContainText('the second track runs backwards');
   const results = await page.locator('#cassette a[href$=".json"]').evaluate(a => a.href);
   const report = await (await page.request.get(results)).json();
   expect(report.profile).toContain('Synthetic CRB');

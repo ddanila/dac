@@ -19,6 +19,19 @@ readings of damaged text. See the correction notes for each example.
 The 1988 capture subroutine reads two synthetic 512-byte blocks. The museum caller displays nine pairs of raw test codes. Selecting the example enables the device on the next cold start.
 In Treasure Island, steer with 1–9 or the arrow keys. The program treats 5 as stationary.
 The Memory & cassette section loads logical .tap files and saves programs.
+Open the [recovered cassette](https://ddanila.github.io/dac/iskra-1256.html#recovered)
+to read the П7 listings and compare the March 1989 entries. **Restart &
+print table** clears RAM, selects 64 KiB, mounts the original image and
+sends the load and run commands. The printer panel receives the output.
+Text downloads preserve the recorded mix of ASCII and Cyrillic. Use the
+TAP for replay. Incomplete and numeric records have a reading view only.
+
+To refresh this exhibit, run `make cassette-recovery-test` in the
+[research checkout](https://github.com/ddanila/iskra-1256/tree/a0a36600b0d4256b1456b326572b808185f83bda/captures/cassettes/recovered).
+From DAC, run `node scripts/import-iskra-cassette.mjs ../iskra-1256`.
+The importer checks the pinned catalogue and keeps one image per digest.
+The site build and browser need neither the research checkout nor the WAVs.
+
 The printer study exercises device 12 with the partial 1987 mooring transcription.
 Download its printout from the printer panel below the keyboard. Open **Source &
 correction notes** for the changes and remaining uncertainties. Choose КЛАВ to replay all 214 key codes or
