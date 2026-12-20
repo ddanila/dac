@@ -1161,6 +1161,12 @@ test('Iskra follows a bounded dispatch into the PAGE operand without crediting a
   await journey.getByRole('button',{name:'Inspect dispatch #129955'}).click();
   await expect(cards).toContainText('#129955 of 129973');
   await expect(journey).toContainText('Aligned at the two bounded dispatches');
+  const pair=cards.getByRole('link',{name:'Link to both steps'});
+  await expect(pair).toHaveAttribute('href',/bounded=letter-o&step=\d+&compareBounded=scan-page&comparePc=3504&compareStep=129955#/);
+  await pair.click();
+  await expect(journey).toContainText('Aligned at steps');
+  await expect(cards).toContainText('#129955 of 129973');
+  await expect(cards.getByText(/Bounded circuit recording/)).toHaveCount(2);
 });
 
 test('Iskra follows a shared CALL into the class directory and ends before an unlisted byte', async ({page}) => {
@@ -2572,4 +2578,76 @@ test('Iskra follows the even power sign and the carry past nines on П7', async 
   await expect(cards).toContainText('$99 + $67 sets W2');
   await stage.selectOption({label:'Correct the pair'});
   await expect(cards).toContainText('40 → 41');
+});
+
+test('Iskra reopens both call modes at the formal and then follows the link', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3B9A&recording=bridge-sub-name&step=222231#machine-code');
+  await expect(cards).toContainText('Control $90 has bit seven');
+  await panel.getByLabel('Compare trace').selectOption('bridge-sub-value');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Follow the definition of X'});
+  await expect(cards).toContainText('$3B9C');
+  await expect(cards).toContainText('$3BC1');
+  const pair = cards.getByRole('link',{name:'Link to both steps'});
+  await expect(pair).toHaveAttribute('href',/step=222231&compare=bridge-sub-value&comparePc=3B9A&compareStep=229096#/);
+  await pair.click();
+  await expect(panel).toContainText('Aligned at steps #222231 and #229096');
+  await expect(cards).toContainText('Control $10 has bit seven clear');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Read both stack words'});
+  await expect(cards).toContainText('#222412 of');
+  await expect(cards).toContainText('#229574 of');
+  await panel.locator('.path-examples > summary').click();
+  const inputs = panel.locator('.path-programs');
+  await expect(inputs).toContainText('0.300000E+01');
+  await expect(inputs).toContainText('0.200000E+01');
+  await expect(inputs.getByRole('link',{name:'Recording checks'}).first()).toHaveAttribute(
+    'href',/blob\/[0-9a-f]+\/tools\/trainer_units\.py$/);
+  await page.goto(page.url().replace('comparePc=3B9A', 'comparePc=3B9C'));
+  await expect(panel).toContainText('comparison step and address do not match');
+  await expect(cards).toBeHidden();
+});
+
+test('Iskra follows the delimiter scan into a full lap and the final blank CRT', async ({page}) => {
+  test.setTimeout(80000);
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2AE1&recording=sep-naked&step=409794&compare=sep-expr&comparePc=2AE1&compareStep=429317#machine-code');
+  await expect(cards).toContainText('W is named',{timeout:35000});
+  await expect(cards).toContainText('$2AE3');
+  await expect(cards).toContainText('An expression skips the class comparison');
+  await expect(cards).toContainText('$2AEE');
+  const stage = panel.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Reposition after the diagnostic'});
+  await expect(cards).toContainText('#8937287 of 8946377');
+  await expect(cards).toContainText('$0C38');
+  await expect(cards).toContainText('Outside recording');
+  await expect(cards.getByRole('link',{name:'Link to both steps'})).toHaveCount(0);
+  await panel.locator('.path-examples > summary').click();
+  const inputs = panel.locator('.path-programs');
+  await expect(inputs).toContainText('End of the console stream');
+  await expect(inputs).toContainText('Home → 255 line feeds → 19 tabs');
+  await expect(inputs).not.toContainText('row 255');
+  await expect(inputs).toContainText('67,179 console bytes');
+  await expect(inputs).toContainText('Final screen · 32 × 8');
+  await expect(inputs).toContainText('All rows are blank');
+  await expect(inputs.getByRole('link',{name:'Walkthrough'}).first()).toHaveAttribute(
+    'href',/firmware\/trainer-delimiters\.md$/);
+});
+
+test('Iskra distinguishes the second Boolean and the second visit to Y(2)', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=223F&recording=init-bool-ab&step=194892&compare=init-bool-ba&comparePc=223F&compareStep=194464#machine-code');
+  await expect(cards).toContainText('supplies $00 at $0111');
+  await expect(cards).toContainText('supplies $01 at $0111');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=3E55&recording=read-inner&step=373589&compare=read-first&comparePc=3E55&compareStep=382092#machine-code');
+  await expect(cards).toContainText('$60. This replaces input 3.');
+  await expect(cards).toContainText('$50. This replaces input 2.');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Store Y(2)'});
+  await expect(cards).toContainText('#349715 of');
+  await expect(cards).toContainText('#358237 of');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Store Y(2) · 2'});
+  await expect(cards).toContainText('#373589 of');
+  await expect(cards).toContainText('#382092 of');
 });

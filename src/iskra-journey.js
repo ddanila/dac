@@ -46,6 +46,34 @@ function label(name) {
   );
 }
 
+const studies = new Map([
+  ["КОД and separate definitions", ["units", "units"]],
+  ["FORTRAN calls ALGOL", ["units", "units"]],
+  ["Statement numbers", ["delimiters", "conflicts"]],
+  ["Checking formal parameters", ["delimiters", "conflicts"]],
+  ["Words between parameters", ["delimiters", "delimiters"]],
+  ["Implied DO on input", ["lists", "lists"]],
+  ["Implied DO on output", ["lists", "lists"]],
+  ["Initial values in ALGOL", ["lists", "lists"]],
+]);
+
+function cursorCommand(part, width, height) {
+  if (part.clear) return "Clear screen ($03)";
+  if (typeof part === "string") {
+    if (/^ +$/.test(part))
+      return part.length === 1 ? "Write one space" : `Write ${part.length} spaces`;
+    return part.replaceAll("\r\n", " ↵\n").trimEnd();
+  }
+  const { row, column } = part;
+  if (row < height && column < width)
+    return `Home → row ${row}, column ${column}`;
+  // A malformed name can send more line feeds than the CRT has rows.
+  const move = ["Home"];
+  if (row) move.push(row === 1 ? "one line feed" : row + " line feeds");
+  if (column) move.push(column === 1 ? "one tab" : column + " tabs");
+  return move.join(" → ");
+}
+
 // Resolve each bit independently. A later low-nibble store leaves the
 // previous high-nibble producer live. Ignore absent-memory events.
 export function producers(steps, i, position, address, mask) {
@@ -200,6 +228,15 @@ export function mountJourney(
           ? source
           : source.trimEnd();
       panel.append(node("strong", caption(name)));
+      const study = studies.get(example.group);
+      if (study && data.image === "trainer") {
+        const base = "https://github.com/ddanila/iskra-1256/blob/";
+        const guide = node("a", "Walkthrough");
+        guide.href = base + "main/firmware/trainer-" + study[0] + ".md";
+        const checks = node("a", "Recording checks");
+        checks.href = base + data.research + "/tools/trainer_" + study[1] + ".py";
+        panel.append(node("br", ""), guide, " · ", checks);
+      }
       if (prefix) {
         panel.append(
           node("p", "Bounded circuit recording through #" + prefix.end +
@@ -291,18 +328,15 @@ export function mountJourney(
         panel.append(node("b", "Replacement contacts"), node("pre", changes.join("\n")));
       }
       if (example.cursorOutput) {
-        const commands = example.cursorOutput.map((part) => {
-          if (part.clear) return "Clear screen ($03)";
-          if (typeof part !== "string")
-            return `Home → row ${part.row}, column ${part.column}`;
-          if (/^ +$/.test(part))
-            return part.length === 1 ? "Write one space" : `Write ${part.length} spaces`;
-          return part.replaceAll("\r\n", " ↵\n").trimEnd();
-        });
+        const width = example.screenWidth ?? 64;
+        const commands = example.cursorOutput.map(part => cursorCommand(part, width, width / 4));
         panel.append(
-          node("b", "Terminal output with cursor movements"),
+          node("b", example.consoleBytes ? "End of the console stream" :
+            "Terminal output with cursor movements"),
           node("pre", commands.join("\n")),
-          node("small", "↵ sends CR and LF. Home sends SOH, then line feeds and tabs. Coordinates start at zero."),
+          node("small", "↵ sends CR and LF. Home sends SOH, then line feeds and tabs. " +
+            (example.consoleBytes ? "Angle brackets enclose hexadecimal byte values." :
+              "Coordinates start at zero.")),
         );
       }
       if (example.diagnosticCount)
@@ -319,12 +353,14 @@ export function mountJourney(
           node("small", "DISPLAY sends clear screen ($03)."),
         );
       }
+      const blank = example.screenWidth && output.every(row => !row);
       panel.append(
-        node("b", prefix ? "Output after RUN at this boundary" :
+        node("b", example.screenWidth ? "Final screen · " + example.screenWidth + " × " + output.length :
+          prefix ? "Output after RUN at this boundary" :
           example.outputBeforeDisplay ? "After the second DISPLAY" :
           example.cursorOutput || example.diagnosticCount || example.consoleBytes ?
             "Last visible lines" : "Terminal output"),
-        node("pre", example.display ?? (output.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ") ||
+        node("pre", blank ? "All rows are blank." : example.display ?? (output.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ") ||
           (prefix ? "No characters yet" : ""))),
       );
       if (example.paperHex !== undefined || example.paper !== undefined) {
@@ -341,8 +377,9 @@ export function mountJourney(
     }
     examples.hidden = !inputs.childElementCount;
   }
-  async function load(name) {
+  async function load(name, previous) {
     if (!name) return null;
+    if (previous?.name === name) return previous;
     const meta = paths.get(name);
     const bytes = await fetchBytes(meta.file, meta.sha256);
     const stream = new Blob([bytes])
@@ -378,16 +415,19 @@ export function mountJourney(
       expected !== path.steps.length
     )
       throw Error("Recording and source differ");
-    return prepare({...path, prefix: meta.prefix});
+    return prepare({...path, name, prefix: meta.prefix});
   }
-  async function refresh(step, address) {
+  async function refresh(step, address, pair) {
     const request = ++version;
     controls.hidden = true;
     status.textContent = "Opening recording…";
     try {
+      if (pair && (!compare.value || !!paths.get(compare.value).prefix !== pair.bounded ||
+          !Number.isSafeInteger(step) || !Number.isSafeInteger(pair.step)))
+        throw Error("The comparison needs two recorded instructions.");
       const [a, b] = await Promise.all([
-        load(program.value),
-        load(compare.value),
+        load(program.value, primary),
+        load(compare.value, secondary),
       ]);
       if (version !== request) return;
       if (address !== undefined && step !== undefined) {
@@ -399,6 +439,8 @@ export function mountJourney(
         if (at < 0) throw Error("Address is absent from this recording");
         step = at + 1;
       }
+      if (pair && (!Number.isInteger(pair.pc) || b.steps[pair.step - 1]?.[0] !== pair.pc))
+        throw Error("The comparison step and address do not match the second recording.");
       primary = a;
       secondary = b;
       showExamples();
@@ -413,14 +455,20 @@ export function mountJourney(
       number.max = slider.max = a.steps.length;
       diff.hidden = values.hidden = !b;
       status.textContent = "";
-      seekStage();
-      if (step !== undefined) go(step - 1);
+      if (pair) {
+        offset = pair.step - step;
+        status.textContent = "Aligned at steps #" + step + " and #" + pair.step + ".";
+        go(step - 1);
+      } else {
+        seekStage();
+        if (step !== undefined) go(step - 1);
+      }
       controls.hidden = false;
     } catch (error) {
       if (version === request)
         status.replaceChildren(
           error.message,
-          button("Retry", () => refresh(step, address)),
+          button("Retry", () => refresh(step, address, pair)),
         );
     }
   }
@@ -486,6 +534,14 @@ export function mountJourney(
     const permalink = node("a", "Link to step #" + (i + 1));
     permalink.href = "?" + url + "#machine-code";
     block.append(permalink);
+    if (rec === primary && secondary?.steps[i + offset]) {
+      const pair = node("a", "Link to both steps");
+      url.set(secondary.prefix ? "compareBounded" : "compare", compare.value);
+      url.set("comparePc", hex(secondary.steps[i + offset][0]));
+      url.set("compareStep", i + offset + 1);
+      pair.href = "?" + url + "#machine-code";
+      block.append(" · ", pair);
+    }
     const operation = data.reader.lines[pc];
     block.append(
       node("pre", [operation.line, operation.note].filter(Boolean).join("\n")),
@@ -752,11 +808,11 @@ export function mountJourney(
     if (e.target.open && !version) refresh();
   };
 
-  return (name, step, address) => {
+  return (name, step, address, pair) => {
     program.value = name;
-    compare.value = "";
+    compare.value = pair?.name ?? "";
     root.querySelector("details").open = true;
-    refresh(step, address);
+    refresh(step, address, pair);
     root.scrollIntoView({ block: "start" });
   };
 }

@@ -114,8 +114,8 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     );
     const link = node("a", "Link to this address");
     const url = new URL(location.href);
-    url.searchParams.delete("bounded");
-    url.searchParams.delete("recording");
+    for (const key of ["bounded", "recording", "step", "compareBounded", "compare", "comparePc", "compareStep"])
+      url.searchParams.delete(key);
     url.searchParams.set("firmware", data.image);
     url.searchParams.set("pc", hex(pc));
     url.hash = "machine-code";
@@ -602,7 +602,7 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
     }
     $(".fw-results").textContent = count + " matches · muted entries untraced";
   }
-  async function open(id, pc = 0, recording = "", completed = "", step = null) {
+  async function open(id, pc = 0, recording = "", completed = "", step = null, pair) {
     const request = ++token;
     image.value = id;
     $(".fw-journey").replaceChildren();
@@ -763,17 +763,17 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
         const index = data.paths.findIndex(p => p.name === recording && p.prefix);
         const path = data.paths[index];
         const visit = data.reader.prefixes?.[pc]?.find(([i]) => i === index);
-        if (path && step !== null) openRecording(path.name, Number(step), pc);
+        if (path && step !== null) openRecording(path.name, Number(step), pc, pair);
         else if (path?.prefix.reader === pc) openRecording(path.name, path.prefix.step);
         else if (visit) openRecording(path.name, visit[1]);
       } else if (completed && data.paths.some(p => p.name === completed && !p.prefix)) {
-        openRecording(completed, step === null ? undefined : Number(step), pc);
+        openRecording(completed, step === null ? undefined : Number(step), pc, pair);
       }
     } catch (e) {
       if (token === request)
         message.replaceChildren(
           e.message,
-          button("Retry", () => open(id, pc, recording, completed, step)),
+          button("Retry", () => open(id, pc, recording, completed, step, pair)),
         );
     }
   }
@@ -795,11 +795,19 @@ export function explore(root, fetchImage, inspect, fetchBytes) {
   module.onchange = query.oninput = filter;
   const params = new URLSearchParams(location.search);
   const pc = params.get("pc") || "";
+  const peer = params.get("compareBounded") || params.get("compare");
+  const peerPc = params.get("comparePc") || "";
   open(
     params.get("firmware") === "trainer" ? "trainer" : "p7",
     /^[0-3][a-f0-9]{3}$/i.test(pc) ? parseInt(pc, 16) : 0,
     params.get("bounded"),
     params.get("recording"),
     params.get("step"),
+    peer ? {
+      name: peer,
+      bounded: params.has("compareBounded"),
+      pc: /^[0-3][a-f0-9]{3}$/i.test(peerPc) ? parseInt(peerPc, 16) : null,
+      step: Number(params.get("compareStep")),
+    } : undefined,
   );
 }

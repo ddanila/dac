@@ -55,6 +55,16 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
       if (example?.p12 && (JSON.stringify(runs.get(name)?.p12) !== JSON.stringify(example.p12) ||
           (example.source && !example.p12.loadFrom && example.source !== audit.p12Blocks[name]?.source)))
         throw Error("Iskra trainer input differs from its recording for " + name);
+      if (example?.screenWidth !== undefined &&
+          (![32, 64].includes(example.screenWidth) || !Array.isArray(example.output) ||
+           example.output.length !== example.screenWidth / 4 ||
+           example.output.some(line => typeof line !== "string" || line.length > example.screenWidth)))
+        throw Error("Invalid final Iskra screen dimensions for " + name);
+      for (const op of example?.cursorOutput ?? []) {
+        if (typeof op !== "string" && op.clear !== true &&
+            [op.row, op.column].some(n => !Number.isInteger(n) || n < 0 || n > 255))
+          throw Error("Invalid Iskra cursor movement for " + name);
+      }
     }
   }
   const {starts, retained, bounded: widths} = profiles[image];
