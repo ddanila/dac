@@ -11,6 +11,7 @@ export function blockSetup(run) {
     rewindPolls,
     atBeginning,
     badChecksum,
+    flipBit,
     protectedMedia,
     badFrame,
     lossAt,
@@ -19,7 +20,7 @@ export function blockSetup(run) {
   const text = ["П12 model"];
   if (loadFrom) {
     const source = loadFrom.endsWith("fortran") ? "FORTRAN IV" : "ALGOL 60";
-    text.push("Cold load of " + source + " 9+3 from " + loadFrom + ".");
+    text.push("Load " + source + " 9+3 from " + loadFrom + ".");
   }
   if (atBeginning) text.push("The drive starts at the beginning marker.");
   if (rewindPolls)
@@ -30,6 +31,14 @@ export function blockSetup(run) {
   if (bytePolls)
     text.push("Each request gets one busy poll before completion.");
   if (badChecksum) text.push("Only the checksum changes from $60 to $61.");
+  if (flipBit)
+    text.push(
+      "Flip bit " +
+        flipBit.bit +
+        " of payload byte " +
+        byte(flipBit.offset) +
+        " on a copy of the recording. Keep the recorded checksum.",
+    );
   if (protectedMedia) text.push("Write protection is on.");
   if (badFrame)
     text.push(
@@ -46,10 +55,11 @@ export function blockSetup(run) {
 }
 
 export function prepareBlock(data, run, recorded) {
-  const { loadFrom, badChecksum } = run.p12;
+  const { loadFrom, badChecksum, flipBit } = run.p12;
   if (!loadFrom) return new Uint8Array();
   const medium = recorded ? recorded.slice() : bytes(data.p12Blocks[loadFrom]);
   if (badChecksum) medium[medium.length - 1]++;
+  if (flipBit) medium[flipBit.offset] ^= 1 << flipBit.bit;
   return medium;
 }
 
@@ -136,6 +146,18 @@ export function showBlocks(host, data, replay, workers, inspect) {
       Use <strong>Device selected at</strong> in a recording to see the last selection.
       The display model leaves the input latch clear.</p>
       <div id="rom-endings"></div>
+      <h4>What returns after TAPE?</h4>
+      <p>Save ALGOL 9+3 once, then press TAPE and 1 on three fresh trainers.
+      Changing bit zero of payload byte $29 changes the interpreter state from two to three.
+      The next key returns through $2296 and inserts the digit.
+      <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-waits.md#how-tape-reaches-2296">Follow the saved words ↗</a></p>
+      <button id="rom-wait-play">Compare the same digit after TAPE</button>
+      <div class="tc-grid">
+        <div><h4>Intact block</h4><pre id="rom-wait-valid" aria-live="polite"></pre></div>
+        <div><h4>Changed checksum</h4><pre id="rom-wait-sum" aria-live="polite"></pre></div>
+        <div><h4>Changed payload</h4><pre id="rom-wait-bit" aria-live="polite"></pre></div>
+      </div>
+      <div id="rom-wait-returns"></div>
     </details>`;
   const el = (name) => host.querySelector("#rom-" + name);
   const runs = new Map(
@@ -146,25 +168,44 @@ export function showBlocks(host, data, replay, workers, inspect) {
     el("source-" + language).textContent =
       data.p12Blocks["p12-record-" + language].source;
   const play = el("block-play");
+  function run(id, target, input, done) {
+    const cpu = replay(
+      runs.get("p12-" + id),
+      el(target),
+      (block) => {
+        workers.delete(cpu);
+        done(block);
+      },
+      null,
+      input,
+    );
+    workers.add(cpu);
+  }
+  const compare = el("wait-play");
+  compare.onclick = () => {
+    compare.disabled = true;
+    el("wait-sum").textContent = "";
+    el("wait-bit").textContent = "";
+    run("record-algol", "wait-valid", null, (block) => {
+      if (!block) {
+        compare.disabled = false;
+        return;
+      }
+      let pending = 3;
+      const done = () => {
+        if (!--pending) compare.disabled = false;
+      };
+      run("wait-valid-cold", "wait-valid", block, done);
+      run("wait-sum", "wait-sum", block, done);
+      run("wait-cold", "wait-bit", block, done);
+    });
+  };
   play.onclick = () => {
     play.disabled = true;
     let pending = languages.length + 1;
     const complete = () => {
       if (!--pending) play.disabled = false;
     };
-    function run(id, target, input, done) {
-      const cpu = replay(
-        runs.get("p12-" + id),
-        el(target),
-        (block) => {
-          workers.delete(cpu);
-          done(block);
-        },
-        null,
-        input,
-      );
-      workers.add(cpu);
-    }
     el("bad-sum").textContent = "";
     for (const language of languages) {
       el("load-" + language).textContent = "";
@@ -193,6 +234,13 @@ export function showBlocks(host, data, replay, workers, inspect) {
     ["Checksum poll", "end-poll", "1F62"],
     ["Stop write", "end-stop", "1F62"],
     ["Verification separator", "end-verify", "1580"],
+    ["Intact block", "wait-valid-cold", "0F54"],
+    ["Sum only", "wait-sum", "0F54"],
+    ["Return to source", "wait-cold", "2296"],
+    ["Return after TOO BIG", "wait-reject", "2296"],
+    ["Return to grammar", "wait-bound", "2296"],
+    ["Return to execution", "wait-run", "2296"],
+    ["DISPLAY after damage", "wait-display", "10CD"],
   ]) {
     const name = "p12-" + id;
     const line = document.createElement("div");
@@ -215,6 +263,8 @@ export function showBlocks(host, data, replay, workers, inspect) {
       reports.textContent = fault.messages === 2 ? "0143 twice" : "0143 once";
       line.append(reports);
     }
-    el(fault ? "endings" : "requests").append(line);
+    el(
+      fault ? "endings" : id.startsWith("wait-") ? "wait-returns" : "requests",
+    ).append(line);
   }
 }

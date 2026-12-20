@@ -31,6 +31,13 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     for (const [name, run] of runs) {
       if (run.p12.loadFrom && !audit.p12Blocks[run.p12.loadFrom])
         throw Error("Missing Iskra trainer medium for " + name);
+      if (run.p12.flipBit) {
+        const {offset, bit} = run.p12.flipBit;
+        if (!run.p12.loadFrom || run.p12.badChecksum || !Number.isInteger(bit) ||
+            bit < 0 || bit > 7 || !Number.isInteger(offset) || offset < 0 ||
+            offset >= audit.p12Blocks[run.p12.loadFrom].hex.length / 2 - 1)
+          throw Error("Invalid Iskra payload change for " + name);
+      }
       if (name.startsWith("p12-end-") && !audit.p12Ends[name])
         throw Error("Missing Iskra trainer end-of-write control for " + name);
     }
@@ -46,7 +53,7 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
     }
     for (const {name, example} of paths) {
       if (example?.p12 && (JSON.stringify(runs.get(name)?.p12) !== JSON.stringify(example.p12) ||
-          (example.source && example.source !== audit.p12Blocks[name]?.source)))
+          (example.source && !example.p12.loadFrom && example.source !== audit.p12Blocks[name]?.source)))
         throw Error("Iskra trainer input differs from its recording for " + name);
     }
   }

@@ -2229,3 +2229,81 @@ test('Iskra follows command zero from a failed checksum to the CRT', async ({pag
   await cards.getByRole('button',{name:/Device selected at .*\$1618/}).click();
   await expect(cards).toContainText('select device 8');
 });
+
+test('Iskra separates a tape state change from the checksum error it causes', async ({page}) => {
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image',{index:1});
+  await page.locator('#rom-controller > summary').click();
+  const button = page.locator('#rom-wait-play');
+  await button.click();
+  await expect(button).toBeEnabled();
+  for (const [part, expected, sum] of [
+    ['valid',/!0022 END OF FILE\s+!0032 ERROR/,'sum $60 · stored $60'],
+    ['sum',/!0145 ERROR\s+!0032 ERROR/,'sum $60 · stored $61'],
+    ['bit',/!0145 ERROR\s+1\s+Position/,'sum $61 · stored $60'],
+  ]) {
+    await expect(page.locator('#rom-wait-'+part)).toContainText(expected);
+    await expect(page.locator('#rom-wait-'+part)).toContainText(sum);
+  }
+  await page.locator('#rom-wait-returns').getByRole('link',{name:'Step through p12-wait-cold',exact:true}).click();
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('Return through the wrapper');
+  await expect(cards).toContainText('Slot 1 · operand $25A4 · resume at $25A5');
+  await cards.getByRole('button',{name:/Previous RET .*\$15F9/}).click();
+  await expect(cards).toContainText('Slot 2 · operand $2295 · resume at $2296');
+  await cards.getByRole('button',{name:/Saved by #735 · \$2294/}).click();
+  await expect(cards).toContainText('Save the inner return');
+  await cards.getByRole('button',{name:/Returns at .*\$15F9/}).click();
+  await cards.getByRole('button',{name:/Next RET .*\$2296/}).click();
+  await cards.getByRole('button',{name:/Saved by #733 · \$25A3/}).click();
+  await expect(cards).toContainText('Cold source entry');
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.locator('.path-examples')).toContainText('Flip bit 0 of payload byte $29');
+});
+
+test('Iskra returns from the same keyboard wrapper to three other callers', async ({page}) => {
+  for (const [name, caller, pc] of [
+    ['reject','20FC','20FE'],
+    ['bound','2386','2388'],
+    ['run','2908','290A'],
+  ]) {
+    await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2296&recording=p12-wait-'+name+'#machine-code');
+    const cards=page.locator('#lab-research .fw-journey .path-cards');
+    await expect(cards).toContainText('Return through the wrapper');
+    await expect(cards).toContainText('resume at $'+pc);
+    await expect(cards.getByRole('button',{name:/Saved by/})).toContainText('$'+caller);
+  }
+});
+
+test('Iskra shows which CALL reused a slot after RUN and which RET consumed it after TRACE', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=222E&recording=wait-wrap#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('Overwrite the old return');
+  await expect(cards).toContainText('Slot 7 · operand $222F · resume at $2230');
+  await cards.getByRole('button',{name:/Replaces #87045 · \$1112/}).click();
+  await expect(cards).toContainText('Slot 7 · operand $1113 · resume at $1114');
+  await expect(cards.getByRole('button',{name:/Returns at/})).toHaveCount(0);
+  await cards.getByRole('button',{name:/Reused by #88763 · \$222E/}).click();
+  await expect(cards).toContainText('Overwrite the old return');
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=15F2&recording=wait-trace#machine-code');
+  await expect(cards).toContainText('Choose the return');
+  await journey.getByText('Step →').click();
+  await cards.getByRole('button',{name:/Saved by #87045 · \$1112/}).click();
+  await expect(cards).toContainText('Slot 7 · operand $1113 · resume at $1114');
+  await cards.getByRole('button',{name:/Returns at #88148 · \$15F9/}).click();
+  await cards.getByRole('button',{name:/Next RET .*\$1114/}).click();
+  await expect(cards).toContainText('resume at $11CF');
+});
+
+test('Iskra keeps the final insertion in the long editor recording', async ({page}) => {
+  await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=2635&recording=wait-through#machine-code');
+  const journey=page.locator('#lab-research .fw-journey');
+  const cards=journey.locator('.path-cards');
+  await expect(cards).toContainText('$0F XOR $0E gives one');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Store Z'});
+  await expect(cards).toContainText('#5275806');
+  await expect(cards).toContainText('$0DE8');
+  await expect(cards).toContainText('→ 5A');
+});

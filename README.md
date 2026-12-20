@@ -64,6 +64,12 @@ request to the CRT. Follow **Next command** to see how one lost reply
 produces two 0143 messages.
 The [trainer block guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-block.md)
 explains the controller assumptions and the register gap.
+Choose **Compare the same digit after TAPE** to change one bit in
+the payload or the checksum. In [the two returns after the payload change](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=2296&recording=p12-wait-cold#machine-code)
+use **Previous RET** and **Saved by** to find both pending calls.
+The [stack guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-waits.md)
+explains why the circuit saves the operand address. In [the RUN recording](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=222E&recording=wait-wrap#machine-code)
+use **Replaces** to find the abandoned input field.
 
 Under **Compare the short TAP adapter**, compare disconnected TAPE,
 empty TAPE and RECORD. Expand the captured zone to inspect the first

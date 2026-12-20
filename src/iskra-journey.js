@@ -74,7 +74,7 @@ function prepare(recording) {
     end = new Int32Array(steps.length);
   end.fill(-1);
   const stack = [], contacts = new Map(recording.keys);
-  const commands = [], selects = [];
+  const commands = [], selects = [], reused = new Map(), replaces = new Map();
   for (let i = 0; i < steps.length; i++) {
     const [pc, next, type, , , before, after] = steps[i];
     if (contacts.get(i) === "reset") {
@@ -88,7 +88,12 @@ function prepare(recording) {
     parent[i] = stack.at(-1) ?? -1;
     if (type === 1) {
       // A wrapped hardware slot overwrites the older return address.
-      if (stack.length === 16) stack.shift();
+      if (stack.length === 16) {
+        const old = stack.shift();
+        if (steps[old][6] !== after) throw Error("Stack index changed at #" + (i + 1));
+        reused.set(old, i);
+        replaces.set(i, old);
+      }
       stack.push(i);
     } else if (type === 2 && stack.length) {
       const start = stack.pop(),
@@ -102,7 +107,7 @@ function prepare(recording) {
       else stack.length = 0;
     }
   }
-  return { ...recording, parent, end, contacts, commands, selects };
+  return { ...recording, parent, end, contacts, commands, selects, reused, replaces };
 }
 
 export function mountJourney(
@@ -413,6 +418,42 @@ export function mountJourney(
     block.append(
       node("pre", [operation.line, operation.note].filter(Boolean).join("\n")),
     );
+    function linkStep(links, label, at) {
+      if (at === undefined || at < 0) return;
+      const step = rec === primary ? at : at - offset;
+      const text = label + " #" + (at + 1) + " · $" + hex(rec.steps[at][0]);
+      if (step < 0 || step >= primary.steps.length) {
+        links.append(node("small", text + " (outside alignment)"));
+        return;
+      }
+      links.append(button(text, () => go(step)));
+    }
+    if (kind === 1 || kind === 2) {
+      const call = kind === 1 ? i : rec.parent[i];
+      if (call >= 0 && (kind === 1 || rec.end[call] === i)) {
+        // The circuit stores the operand address. Only the low byte
+        // advances on return, even at a page boundary.
+        const site = rec.steps[call][0];
+        const advance = n => (site & 0x3f00) | ((site + n) & 255);
+        const slot = rec.steps[call][6];
+        const links = node("div", "");
+        links.className = "tc-controls";
+        block.append(node("div", "Slot " + slot + " · operand $" + hex(advance(1)) +
+          " · resume at $" + hex(advance(2))));
+        if (kind === 1) {
+          linkStep(links, "Returns at", rec.end[i]);
+          linkStep(links, "Reused by", rec.reused.get(i));
+          linkStep(links, "Replaces", rec.replaces.get(i));
+          if (rec.end[i] < 0 && !rec.reused.has(i))
+            links.append(node("small", "No matching return before the recording ends or the stack resets."));
+        } else {
+          linkStep(links, "Saved by", call);
+          if (rec.steps[i + 1]?.[2] === 2) linkStep(links, "Next RET", i + 1);
+          if (rec.steps[i - 1]?.[2] === 2) linkStep(links, "Previous RET", i - 1);
+        }
+        block.append(links);
+      }
+    }
     if (kind === 3 || /^\s*(BW1|BW2|BNW1)\b/.test(view(pc))) {
       const flow = node("details", "");
       flow.append(node("summary", "Recorded destinations"));
@@ -469,12 +510,7 @@ export function mountJourney(
       }
       const links = node("div", "");
       links.className = "tc-controls";
-      const jump = (label, at) => {
-        if (at === undefined) return;
-        const step = rec === primary ? at : at - offset;
-        if (step < 0 || step >= primary.steps.length) return;
-        links.append(button(label + " #" + (at + 1) + " · $" + hex(rec.steps[at][0]), () => go(step)));
-      };
+      const jump = (label, at) => linkStep(links, label, at);
       const selected = rec.selects.findLast(at => at <= i);
       if (selected < i && rec.steps[selected][2] === 5)
         jump("Device selected at", selected);
@@ -557,7 +593,8 @@ export function mountJourney(
         button(
           title(rec.steps[j][1]) +
             " · " +
-            (rec.end[j] < 0 ? "open" : "RET #" + (rec.end[j] + 1)),
+            (rec.reused.has(j) ? "reused #" + (rec.reused.get(j) + 1) :
+              rec.end[j] < 0 ? "open" : "RET #" + (rec.end[j] + 1)),
           () => go(rec === primary ? at : at - offset),
         ),
       );
