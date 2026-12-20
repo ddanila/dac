@@ -203,7 +203,9 @@ export function mountJourney(
       if (prefix) {
         panel.append(
           node("p", "Bounded circuit recording through #" + prefix.end +
-            (prefix.guard === undefined
+            (prefix.reason === "P3_D12_D13_inputs"
+              ? ". The circuit stops before the decimal operation at $" + hex(prefix.guard) + " with an invalid input digit."
+              : prefix.guard === undefined
               ? ". The recording ends before a keyboard wait."
               : ". Both models stop before the unlisted byte $" + hex(prefix.opcode,2) +
                 " at $" + hex(prefix.guard) + ".")),
@@ -221,8 +223,17 @@ export function mountJourney(
           }),
         );
       }
-      if (source)
+      if (source) {
         panel.append(node("pre", partial || text.endsWith("$") ? text : text + "$$"));
+        // A space just before ENTER is invisible but can move every
+        // subsequent token. Keep the actual source available to copy.
+        text.split("\n").forEach((line, i) => {
+          const spaces = line.length - line.trimEnd().length;
+          if (spaces && line.endsWith(" ".repeat(spaces)))
+            panel.append(node("small", "Line " + (i + 1) + " ends with " +
+              (spaces === 1 ? "one space" : spaces + " spaces") + " before ENTER."));
+        });
+      }
       const setup = printerSetup(example);
       if (setup) panel.append(node("p", setup));
       if (example.p12) panel.append(node("p", blockSetup(example)));
@@ -278,6 +289,13 @@ export function mountJourney(
           node("small", "↵ sends CR and LF. Home sends SOH, then line feeds and tabs. Coordinates start at zero."),
         );
       }
+      if (example.diagnosticCount)
+        panel.append(node("p", "The terminal prints " + example.diagnosticCount +
+          " errors. Eight remain visible on alternating rows."));
+      if (example.consoleBytes)
+        panel.append(node("p", "The recording checks all " +
+          example.consoleBytes.toLocaleString("en-US") +
+          " console bytes, including echo and cursor controls."));
       if (example.outputBeforeDisplay) {
         panel.append(
           node("b", "Before the second DISPLAY"),
@@ -288,7 +306,8 @@ export function mountJourney(
       panel.append(
         node("b", prefix ? "Output after RUN at this boundary" :
           example.outputBeforeDisplay ? "After the second DISPLAY" :
-          example.cursorOutput ? "Last visible lines" : "Terminal output"),
+          example.cursorOutput || example.diagnosticCount || example.consoleBytes ?
+            "Last visible lines" : "Terminal output"),
         node("pre", example.display ?? (output.join("\n").replaceAll("$", "¤").replaceAll("_", "Ъ") ||
           (prefix ? "No characters yet" : ""))),
       );
@@ -402,8 +421,25 @@ export function mountJourney(
     if (rec.prefix)
       block.append(node("small", "Bounded circuit recording · ends at #" + rec.prefix.end));
     if (rec.prefix?.guard !== undefined && i === rec.steps.length - 1)
-      block.append(node("p", "Last retirement. The next byte $" + hex(rec.prefix.opcode,2) +
-        " at $" + hex(next) + " is unlisted and did not retire."));
+      block.append(node("p", rec.prefix.reason === "P3_D12_D13_inputs"
+        ? "Last retirement. The circuit stops before the decimal subtraction at $" + hex(next) + "."
+        : "Last retirement. The next byte $" + hex(rec.prefix.opcode,2) +
+          " at $" + hex(next) + " is unlisted and did not retire."));
+    if (rec.prefix?.period) {
+      const {repeatStep, period} = rec.prefix;
+      block.append(node("p", "Two matching passes of " + period.toLocaleString("en-US") +
+        " instructions begin at #" + repeatStep + "."));
+      const jump = (label, at) => {
+        const step = rec === primary ? at : at - offset;
+        if (at >= repeatStep - 1 && at < rec.steps.length && step >= 0 && step < primary.steps.length)
+          block.append(button(label + " #" + (at + 1), () => go(step)));
+      };
+      if (i < repeatStep - 1) jump("Loop start", repeatStep - 1);
+      else {
+        jump("Previous pass", i - period);
+        jump("Next pass", i + period);
+      }
+    }
     block.append(node("p", checkpoint[1] + " · " + checkpoint[2]));
     const type = [
       "Instruction",

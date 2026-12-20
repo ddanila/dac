@@ -67,6 +67,9 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
         return name !== stamp.name || session !== name ||
           audit.runs.includes(name) || prefix.step > prefix.end ||
           (prefix.step === prefix.end && prefix.guard !== prefix.target) ||
+          (prefix.period !== undefined && (!Number.isInteger(prefix.period) || prefix.period < 1 ||
+            !Number.isInteger(prefix.repeatStep) || prefix.repeatStep < 1 ||
+            prefix.end !== prefix.repeatStep + 2 * prefix.period)) ||
           (prefix.guard !== undefined &&
             parseInt(audit.rom.slice(2*prefix.guard, 2*prefix.guard+2),16) !== prefix.opcode) ||
           (prefix.table !== undefined &&

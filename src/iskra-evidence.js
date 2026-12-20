@@ -88,7 +88,9 @@ export function evidenceBrowser(data, fetchBytes, ui) {
     }
     for (const [addr, names] of addresses)
       article.append(ram(addr, [...names].join(", ")));
-    const region = data.regions?.find(
+    // Data declarations can stop halfway through a row where execution
+    // starts. Preserve the overlapping lookup and its replay links.
+    const region = sharedRows.get(pc) || data.regions?.find(
       ([start, end]) => start <= pc && pc <= end,
     );
     if (region) {
@@ -97,6 +99,11 @@ export function evidenceBrowser(data, fetchBytes, ui) {
       if (start !== pc) title.append(goto(start));
       article.append(title);
       article.append(node("code", region[3]));
+      if (region[4]) {
+        const shared = node("p", "Instruction starts in these bytes ");
+        for (const address of region[4]) shared.append(goto(address));
+        article.append(shared);
+      }
       for (let i = start; i <= end; i++) if (data.readers[i]) slots.add(i);
       if (!slots.size)
         article.append(node("p", "No reader observed in these sessions."));
@@ -168,5 +175,23 @@ export function evidenceBrowser(data, fetchBytes, ui) {
       if (!tables.has(site)) tables.set(site, []);
       tables.get(site).push(+slot);
     }
+  const sharedRows = new Map();
+  // Only join consecutive addresses read by the same TABLE instruction.
+  // Each displayed byte must have a witness in the catalog. Keep the
+  // existing regions when one slot belongs to several different readers.
+  for (const [site, addresses] of tables) {
+    if (data.reader?.lines[site]?.op !== "table") continue;
+    const cells = [...new Set(addresses)].filter(a => data.readers[a].length === 1);
+    for (let i = 0; i < cells.length;) {
+      const start = i++;
+      while (i < cells.length && cells[i] === cells[i - 1] + 1) i++;
+      const row = cells.slice(start, i);
+      const starts = row.filter(a => data.reader.lines[a]?.hits);
+      if (!starts.length || starts.length === row.length) continue;
+      const bytes = row.map(a => hex(data.readers[a][0][2], 2)).join(" ");
+      const span = [row[0], row.at(-1), "Table reads by $" + hex(site), bytes, starts];
+      for (const address of row) sharedRows.set(address, span);
+    }
+  }
   return { ram, show };
 }

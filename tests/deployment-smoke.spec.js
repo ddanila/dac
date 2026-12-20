@@ -780,6 +780,8 @@ test('Iskra links array bounds to ROM tables, physical RAM and paired calls',asy
   const cards=panel.locator('.path-cards');
   await expect(article.locator('h3')).toContainText('hundreds_low');
   await expect(article.locator('code')).toContainText('64 C8 2C 90 F4 58 BC 20 84');
+  await expect(article).toContainText('Table reads by $2346 · $2300–$2308');
+  await expect(article).toContainText('Instruction starts in these bytes');
   await article.getByText(/Table accesses/).click();
   await article.getByText(/f-dimension-257 · #/).first().click();
   await expect(cards).toContainText('$2346');
@@ -798,6 +800,9 @@ test('Iskra links array bounds to ROM tables, physical RAM and paired calls',asy
   await article.getByText(/Register use/).click();
   await expect(article.locator('table').first()).toContainText('Input');
   await expect(page.locator('#screen')).toHaveText(':');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2309#machine-code');
+  await expect(article).toContainText('Table reads by $2341 · $2309–$2311');
+  await expect(article.locator('code')).toContainText('00 00 01 01 01 02 02 03 03');
 });
 
 test('Iskra opens power grammar evidence on a narrow screen and rejects damaged RAM data', async ({page})=>{
@@ -2370,4 +2375,96 @@ test('Iskra follows wrapped field digits into program text and back to the DISPL
   await expect(cards).toContainText('Device 5 · input $00 · output $03');
   await journey.locator('.path-examples > summary').click();
   await expect(journey.locator('.path-examples')).toContainText('After the second DISPLAY');
+});
+
+test('Iskra checks both results of the split and where the leading pair goes', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?firmware=p7&pc=109F&recording=split-manual&step=66562#machine-code');
+  await expect(cards).toContainText('Zero minus six gives $FA');
+  await expect(cards).toContainText('$10A1');
+  await panel.getByLabel('Trace program').selectOption('split-exp');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Keep the remainder'});
+  await expect(cards).toContainText('W2 chooses a paged copy');
+  await expect(cards).toContainText('$10B5');
+  for (const [image, pc, name, step, address] of [
+    ['p7','124B','split-exp',40670,'$04A5'],
+    ['trainer','075C','split-high-a',123825,'$009C'],
+    ['trainer','075C','split-high-d',125047,'$009F'],
+  ]) {
+    await page.goto('/iskra-1256.html?firmware='+image+'&pc='+pc+'&recording='+name+'&step='+step+'#machine-code');
+    await expect(cards).toContainText('Save the leading pair');
+    await expect(cards).toContainText(address);
+    await expect(cards).toContainText('→ 53');
+  }
+});
+
+test('Iskra compares a repeated column read and stops before a nondecimal subtraction', async ({page}) => {
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=05E6&bounded=tail-columns&step=134485#machine-code');
+  await expect(cards).toContainText('Two matching passes of 71,869 instructions');
+  await expect(cards).toContainText('$059B');
+  await cards.getByRole('button',{name:'Next pass #206354'}).click();
+  await expect(cards).toContainText('#206354 of 278158');
+  await expect(cards).toContainText('$059B');
+  await cards.getByRole('button',{name:'Previous pass #134485'}).click();
+  await expect(cards).toContainText('#134485 of 278158');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=01F5&bounded=tail-zero#machine-code');
+  await expect(cards).toContainText('$0102');
+  await cards.getByRole('button',{name:'Loop start #193680'}).click();
+  await expect(cards).toContainText('#193680 of 194164');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=05E6&bounded=tail-shift#machine-code');
+  await expect(cards).toContainText('Read the nondecimal pair');
+  const number=panel.getByLabel('Instruction number');
+  await number.fill(await number.getAttribute('max'));
+  await number.press('Tab');
+  await expect(cards).toContainText('Last retirement. The circuit stops before the decimal subtraction at $03EA');
+  await expect(cards).toContainText('needs digit A');
+  await expect(cards).not.toContainText('unlisted');
+});
+
+test('Iskra distinguishes the repeated scale diagnostics from the final screen', async ({page}) => {
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=07D8&recording=fraction-million&step=135573#machine-code');
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await expect(cards).toContainText('Index fourteen reads $30');
+  await expect(cards).toContainText('$0730');
+  await panel.locator('.path-examples > summary').click();
+  await expect(panel).toContainText('prints 31 errors');
+  await expect(panel).toContainText('Last visible lines');
+  await panel.getByLabel('Trace program').selectOption('fraction-nine');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Read the DISPATCH page'});
+  await expect(cards).toContainText('Index twelve reads $02');
+  await expect(cards).toContainText('$0702');
+  await expect(panel).toContainText('prints 32 errors');
+  await panel.getByLabel('Trace milestone').selectOption({label:'Last error on product 254'});
+  await expect(cards).toContainText('#418035');
+});
+
+test('Iskra follows alternate operators through the priority and hundreds columns', async ({page}) => {
+  test.setTimeout(90000);
+  const panel = page.locator('#lab-research .fw-journey');
+  const cards = panel.locator('.path-cards');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=3951&recording=operand-pair&step=190340#machine-code');
+  await expect(cards).toContainText('The result is $FC');
+  await expect(cards).toContainText('SUB.L A2');
+  await page.goto('/iskra-1256.html?firmware=trainer&pc=2311&recording=operand-name&step=17258744#machine-code');
+  await expect(cards).toContainText('Call across the table boundary',{timeout:45000});
+  await expect(cards).toContainText('$2382');
+  await expect(cards).toContainText('#17258744 of 17264231');
+  await panel.locator('.path-examples > summary').click();
+  await expect(panel).toContainText('checks all 133,801 console bytes');
+  await expect(panel).toContainText('Line 2 ends with one space');
+  await expect(panel).toContainText('!0014 RECALL');
+  const stage = panel.getByLabel('Trace milestone');
+  await stage.selectOption({label:'Finish the first walk'});
+  await expect(cards).toContainText('#8728959');
+  await expect(cards).toContainText('$230D');
+  await stage.selectOption({label:'Finish the second walk'});
+  await expect(cards).toContainText('#17258735');
+  await expect(cards).toContainText('$230F');
+  await stage.selectOption({label:'Read a startup CALL'});
+  await expect(cards).toContainText('#17259012');
+  await expect(cards).toContainText('$1640');
 });
