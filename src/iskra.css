@@ -1322,3 +1322,34 @@ summary {
   fill: var(--light);
   font-size: 12px;
 }
+
+#fund-depth { display: block; width: 100%; margin: .8rem 0; accent-color: var(--green); }
+#engineering output {
+  display: block;
+  background: #0c1212;
+  color: var(--green);
+  padding: .8rem;
+  margin: .5rem 0 1rem;
+  font: 14px/1.6 monospace;
+}
+#namyv-data {
+  width: 100%;
+  margin: .75rem 0;
+  text-align: right;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+}
+#namyv-data :is(th,td):first-child { text-align: left; }
+#namyv-data tr:last-child td { color: var(--green); border-top: 1px solid var(--rule); }
+#dron-layout {
+  display: block;
+  width: 100%;
+  margin-bottom: .75rem;
+  background: #0c1212;
+  fill: var(--light);
+  font-size: 13px;
+  text-anchor: middle;
+}
+#dron-numbers circle { fill: #263838; stroke: #79918e; }
+#dron-numbers .current circle { fill: var(--green); }
+#dron-numbers .current text { fill: #0c1212; font-weight: bold; }

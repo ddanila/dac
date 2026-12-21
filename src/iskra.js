@@ -590,6 +590,12 @@ el("play").onclick = () => {
           item.inputs[0] +
           " or use the program editor to change the dataset size.",
       );
+    if (item.id === "history-namyv") {
+      const shares = values.map(Number);
+      if (shares.some(x => !Number.isFinite(x) || x <= 0) || shares[0] < 3 ||
+          Math.abs(shares.reduce((a, b) => a + b, 0) - 100) > 1e-8)
+        throw Error("Use positive percentages totaling 100, with at least 3% in the first bin.");
+    }
     const contacts = item.contacts.slice(0, item.start);
     if (trainer) {
       const numbers = values.map((value) =>

@@ -43,8 +43,9 @@ test("Iskra Side 2 stays read-only and marks damaged recordings", async ({page})
   await page.setViewportSize({width:375,height:720});
   await page.goto("/iskra-1256.html#literature");
   await expect(page.locator("#history-scans a")).toHaveCount(Object.keys(edition.sources).length);
-  await expect(page.locator("#history-scans a[href*='djvu.online']")).toHaveAttribute("href", edition.sources.grubov.url);
-  await expect(page.locator("#history-scans a[href*='meganorm.ru']")).toHaveAttribute("href", edition.sources.r50.url);
+  for (const {label, url} of Object.values(edition.sources).filter(row => row.label && (!row.file.endsWith(".pdf") || row.local))) {
+    await expect(page.locator("#history-scans").getByRole("link", {name: label + " ↗", exact: true})).toHaveAttribute("href", url);
+  }
   await expect(page.locator("#side2-file option")).toHaveCount(10);
   await expect(page.locator("#side2-info")).toContainText("repaired");
   await expect(page.locator("#side2-preview")).toContainText("SCREEN 0,1");
@@ -116,4 +117,43 @@ test("compare equipment, step recordings and inspect sieve residuals", async ({p
   await expect(page.locator("#sieve-fit")).toContainText("1.342, 0.158");
   await expect(page.locator("#sieve-open")).toHaveAttribute("href","?program=history-wood-4");
   await expect(page.locator("#program")).toHaveValue("library-03");
+});
+
+test("engineering sources distinguish a cost table, staged inputs and instrument evidence", async ({page}) => {
+  await page.setViewportSize({width: 375, height: 750});
+  await page.goto("/iskra-1256.html#literature");
+  await expect(page.locator("#fund-result")).toContainText("1.8 m deep · 1.32 × 1.32 m · 259 kPa · 82 rubles");
+  await page.locator("#fund-depth").fill("8");
+  await expect(page.locator("#fund-result")).toContainText("111 rubles");
+  await expect(page.locator("#namyv-data")).toContainText("1.1667");
+  await page.selectOption("#namyv-section","50");
+  await expect(page.locator("#namyv-data")).toContainText("0.4773");
+  await expect(page.locator("#dron-node option")).toHaveCount(13);
+  await expect(page.locator("#dron-counts")).toContainText("192 and 96");
+  await page.selectOption("#dron-node","8");
+  await expect(page.locator("#dron-numbers .current")).toHaveText("8");
+  await expect(page.locator("#dron-group")).toContainText("КУ-1");
+  await expect(page.locator("#program")).toHaveValue("library-03");
+  expect(await page.locator("#engineering").evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2);
+});
+
+test("engineering recordings replay with editable П7 input", async ({page}) => {
+  await page.goto("/iskra-1256.html?program=history-fund");
+  await expect(page.locator("#program")).toHaveValue("history-fund");
+  for (const [id, value] of [
+    ["fund", /1\.8000\d*\s+82\.000/], ["dron","192.000"],
+    ["washout","12.8000"], ["namyv","0.75000"],
+  ]) {
+    await page.selectOption("#program","history-"+id);
+    await page.click("#play");
+    await expect(page.locator("#screen")).toContainText(value);
+    await expect(page.locator("#ram")).toHaveValue("4");
+  }
+  await page.click("#replies summary");
+  await page.fill("#inputs","2\n28\n40\n30");
+  await page.click("#play");
+  await expect(page.locator("#message")).toContainText("at least 3%");
+  await page.fill("#inputs","25\n30\n35\n10");
+  await page.click("#play");
+  await expect(page.locator("#screen")).toContainText("1.16666");
 });

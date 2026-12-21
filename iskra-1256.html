@@ -406,6 +406,51 @@
             <p>The 015-40 cassette is missing. This example computes mean, variance, lag-one correlation and two bin counts.</p>
           </div>
         </div>
+        <div class="history-grid applied" id="engineering">
+          <div>
+            <h2>Which foundation program?</h2>
+            <p>Швецов lists <strong>Фундамент</strong> in BASIC for the Искра-1256 and Д3-38. The book’s nine costs come from <strong>FUND</strong>, a FORTRAN program for the Д3-28.</p>
+            <label for="fund-depth">Table 3.9 · depth (m)</label>
+            <input id="fund-depth" type="range" min="0" step="1">
+            <output id="fund-result" for="fund-depth"></output>
+            <a href="?program=history-fund">Find the lowest cost in П7</a>
+            <p>Change the nine costs to see when a different depth wins. Both original listings remain missing.</p>
+          </div>
+          <div>
+            <h2>Намыв · two approximations</h2>
+            <p>ВНИИГ reported about 4 KB of RAM and 25 minutes for its example. Here the grain distributions are synthetic. Only the median calculation runs.</p>
+            <label for="namyv-section">Distance along the slope</label>
+            <select id="namyv-section"></select>
+            <table id="namyv-data">
+              <thead><tr><th>mm</th><th>Quarry</th><th>Pass 1</th><th>Pass 2</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <a href="?program=history-namyv">Calculate the quarry median in П7</a>
+            <p>For a separate method, <a href="?program=history-washout">compare five washout formulas</a> from §4.19.</p>
+          </div>
+          <div>
+            <h2>ДРОН-УМ1 · photon counts</h2>
+            <p>Explore the equipment in Сулима’s figure 2.13. The numbering follows the drawing.</p>
+            <svg id="dron-layout" viewBox="0 0 360 172" role="img" aria-label="Instrument and КУ-1 controller connected to the Искра system. Choose a component below to locate it.">
+              <g fill="none" stroke="#79918e" stroke-width="1.5">
+                <circle cx="92" cy="90" r="63"/>
+                <rect x="194" y="12" width="92" height="93" rx="5"/>
+                <rect x="217" y="124" width="128" height="38" rx="5"/>
+                <path d="M17 139V90H28V19H194M47 98H92L137 53H194M155 80H194M240 105V124"/>
+              </g>
+              <text x="238" y="30">КУ-1</text>
+              <text x="254" y="148">Искра</text>
+              <g id="dron-numbers"></g>
+            </svg>
+            <label for="dron-node">Component</label>
+            <select id="dron-node"></select>
+            <output id="dron-group" for="dron-node"></output>
+            <p id="dron-counts"></p>
+            <a href="?program=history-dron">Subtract background in П7</a>
+            <p>The simulation uses the НОРД-4 sampling method. The figure identifies no specific software.</p>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/engineering.md">Source comparison and limits ↗</a>
+          </div>
+        </div>
         <nav id="history-scans" aria-label="Sources and research notes"></nav>
       </details>
       <details id="machine-code">

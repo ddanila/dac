@@ -37,6 +37,7 @@ export function historyPanel() {
   compareKits(el);
   recording(el);
   sieve(el);
+  engineering(el);
   el("open-history").onclick = () => { el("literature").open = true; };
   if (location.hash === "#literature") el("literature").open = true;
 }
@@ -153,4 +154,68 @@ function drawFits(svg, mesh, cumulative, observed, printed) {
     add("circle", { cx: x(d), cy: y(cumulative[i]), r: 4, fill: "#fff", stroke: "#0c1212" });
     add("text", { x: x(d), y: 166, "text-anchor": "middle" }, d);
   });
+}
+
+function engineering(el) {
+  const {fund, namyv, sections, dron, nets} = edition.engineering;
+  const depth = el("fund-depth");
+  depth.max = fund.length - 1;
+  depth.value = fund.findIndex(row => row[4] === Math.min(...fund.map(r => r[4])));
+  depth.oninput = () => {
+    const [length, width, metres, pressure, cost] = fund[depth.value];
+    depth.setAttribute("aria-valuetext", metres + " m");
+    el("fund-result").textContent =
+      `${metres.toFixed(1)} m deep · ${length} × ${width} m · ${pressure} kPa · ${cost} rubles`;
+  };
+  depth.oninput();
+
+  const section = el("namyv-section");
+  for (const {distance} of sections) section.append(new Option(distance + " m", distance));
+  section.onchange = () => {
+    const i = section.selectedIndex;
+    const {first, second} = namyv.sections[i];
+    const table = el("namyv-data").tBodies[0];
+    table.replaceChildren();
+    function row(label, values) {
+      const tr = table.insertRow();
+      tr.insertCell().textContent = label;
+      for (const value of values) tr.insertCell().textContent = value;
+    }
+    const edges = namyv.edges_mm;
+    namyv.quarry.forEach((value, j) => row(
+      edges[j] + "–" + edges[j+1], [value, first[j], second[j]].map(x => x + "%")
+    ));
+    row("d50 (mm)", sections[i].d50.map(x => x.toFixed(4)));
+  };
+  section.onchange();
+
+  const node = el("dron-node");
+  const markers = el("dron-numbers");
+  const positions = [[17,139],[38,98],[92,98],[137,53],[88,38],[194,27],
+    [219,50],[260,50],[219,84],[260,84],[217,143],[292,143],[327,143]];
+  for (const [id, label] of Object.entries(dron)) {
+    node.append(new Option(id + " · " + label, id));
+    const [x,y] = positions[id - 1];
+    const marker = document.createElementNS(markers.namespaceURI, "g");
+    marker.setAttribute("transform", `translate(${x} ${y})`);
+    const circle = document.createElementNS(markers.namespaceURI, "circle");
+    circle.setAttribute("r", 13);
+    const text = document.createElementNS(markers.namespaceURI, "text");
+    text.setAttribute("y", 5);
+    text.textContent = id;
+    marker.append(circle, text);
+    markers.append(marker);
+  }
+  node.value = "12";
+  node.onchange = () => {
+    const id = Number(node.value);
+    for (const marker of markers.children)
+      marker.classList.toggle("current", marker.textContent === node.value);
+    el("dron-group").textContent = id <= 5 ? "Instrument · source, specimen and detector"
+      : id <= 10 ? "КУ-1 · recording and motion control"
+      : "Искра · interpreting processor and digital printer";
+  };
+  node.onchange();
+  el("dron-counts").textContent =
+    `The simulated scan gives ${nets.join(" and ")} net counts on both the display and printer.`;
 }
