@@ -685,7 +685,7 @@ program.onchange = () => {
     (["library-10", "library-12"].includes(id)
       ? " At the question mark, enter another argument."
       : "");
-  const prefix = id.startsWith("history-") ? "Reconstruction · " : "Worked example · ";
+  const prefix = id === "history-ingot-print" ? "Printed diagnostic · " : id.startsWith("history-") ? "Reconstruction · " : "Worked example · ";
   el("hint").textContent = prefix + expected + note;
 };
 

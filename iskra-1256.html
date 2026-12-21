@@ -339,7 +339,7 @@
         </div>
       </section>
       <details id="literature">
-        <summary>Historical applications <span>1986–1988 · Five sources</span></summary>
+        <summary>Historical applications <span id="source-count"></span></summary>
         <div class="history-grid">
           <div>
             <h2>Run a reconstruction</h2>
@@ -362,7 +362,51 @@
             <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/literature.md">Methods and open questions ↗</a>
           </div>
         </div>
-        <nav id="history-scans" aria-label="Original scans"></nav>
+        <div class="history-grid applied">
+          <div>
+            <h2>Heating an ingot · LPI, 1988</h2>
+            <a href="?mode=trainer&amp;program=history-ingot-print">Run the printed listing</a>
+            <p>Expect error 0076. The listing sets NP but tests NO. Fixing that name alone stops heating after one step.</p>
+            <a href="?mode=trainer&amp;program=history-ingot-heat">Run the corrected model</a>
+            <p>Loop while T &lt; TK. The sample reaches 90.152 at time 22. Edit the twelve replies to try a different target.</p>
+            <h2>Survey markers</h2>
+            <a href="?program=history-survey">Compare two sets of elevations and lengths</a>
+            <p>This short reconstruction uses ВНИМИ formulas. Compare the longer printer listings reconstructed from a 1986 appendix, <a href="?program=survey1">Искра-1Ш</a> and <a href="?program=survey2">Искра-2Ш</a>. Equation 9 counts movement toward the fixed marker as positive. The printer listings use the opposite sign. Their original tapes and raw observations are missing.</p>
+          </div>
+          <div>
+            <h2>Instrument timeline</h2>
+            <select id="instrument" aria-label="Virtual installation">
+              <option value="sweep">Tallinn · counter sweep</option>
+              <option value="industrial">Machine tool · two controllers</option>
+            </select>
+            <p>Step through a simulated recording. Timing, readings and load settings are synthetic.</p>
+            <input id="trace-step" type="range" min="0" value="0" aria-label="Event number">
+            <output id="trace-value" for="trace-step"></output>
+            <a id="trace-open">Run the arithmetic in П7</a>
+            <h2>Wood dust · reconstructed plot</h2>
+            <select id="wood-kind" aria-label="Sieve sample"></select>
+            <p>Cumulative fraction retained at each opening. Dots show sieve data, the solid line shows the П7 fit and dashes show the published fit.</p>
+            <svg id="sieve-curves" role="img" aria-label="Retained percentage against opening in micrometres" viewBox="0 0 340 177"></svg>
+            <div id="sieve-plot"></div>
+            <p id="sieve-fit"></p>
+            <a id="sieve-open">Run the fit with editable inputs</a>
+          </div>
+          <div>
+            <h2>Compare configurations</h2>
+            <p>Грубов · tables 21–22. Choose two factory executions. The labels describe museum support. This comparison leaves the machine unchanged.</p>
+            <div id="kits">
+              <select id="kit-a" aria-label="First execution"></select>
+              <select id="kit-b" aria-label="Second execution"></select>
+            </div>
+            <table id="equipment"><thead><tr><th>Component</th><th id="kit-left"></th><th id="kit-right"></th></tr></thead><tbody></tbody></table>
+            <label for="component">Handbook ratings</label>
+            <select id="component"></select>
+            <p id="rating" aria-live="polite"></p>
+            <a href="?program=history-statistics">Try statistics in П7</a>
+            <p>The 015-40 cassette is missing. This example computes mean, variance, lag-one correlation and two bin counts.</p>
+          </div>
+        </div>
+        <nav id="history-scans" aria-label="Sources and research notes"></nav>
       </details>
       <details id="machine-code">
         <summary>Machine code lab <span>Assembler &amp; debugger</span></summary>

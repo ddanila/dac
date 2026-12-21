@@ -10,6 +10,15 @@ The engineering and calibration examples have abbreviated reports.
 Dryer gas ratios and humidity remain uncertain. Switching configurations
 clears RAM and changes the 007-30 keyboard legends and library.
 
+In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
+compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
+with the [heating adaptation](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-heat).
+Press **Restart & run**. The first stops at 0076. The second reaches
+90.152 at time 22 with synthetic inputs. The equipment comparison, virtual
+instrument timelines and sieve plot leave RAM unchanged. Opening a program
+link starts a new session. See the [research notes](https://github.com/ddanila/iskra-1256/blob/main/docs/applied.md)
+for assumptions and differences from published values.
+
 The standard exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
 Under **Restored software**, try the simulated Искра 015-11 two-channel

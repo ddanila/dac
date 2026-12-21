@@ -1284,3 +1284,41 @@ summary {
   font: 14px/1.7 monospace;
 }
 #history-scans { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1rem 0; }
+
+.applied { margin-top: 1.5rem; border-top: 1px solid var(--rule); padding: 1.25rem 0; }
+.applied h2:not(:first-child) { margin-top: 1.5rem; }
+.applied p { margin: .45rem 0 .9rem; }
+#trace-step { accent-color: var(--green); }
+#sieve-plot span:nth-child(3n) { text-align: right; }
+#trace-step { margin-inline: 0; }
+.applied select, #trace-step { width: 100%; min-width: 0; }
+#kits, #sieve-plot {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#sieve-plot {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+#sieve-plot meter { width: 100%; min-width: 0; }
+#equipment { width: 100%; font-size: .88rem; margin: .75rem 0; }
+#equipment :is(th,td):first-child { text-align: left; }
+#equipment :is(th,td):not(:first-child) { text-align: center; color: var(--green); }
+#trace-value {
+  display: block;
+  background: #0c1212;
+  color: var(--green);
+  padding: .8rem;
+  margin: .5rem 0 1rem;
+  font: 14px/1.6 monospace;
+}
+#sieve-curves {
+  display: block;
+  width: 100%;
+  margin-bottom: .75rem;
+  background: #0c1212;
+  fill: var(--light);
+  font-size: 12px;
+}
