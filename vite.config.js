@@ -168,6 +168,18 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
   return [image, {research, names, contracts}];
 }));
 
+// The classroom examples sit beside the historical measurement baseline.
+const literature = JSON.parse(readFileSync(new URL("./src/iskra-literature.json", import.meta.url)));
+const auditHash = createHash("sha256").update(readFileSync(new URL("./public/iskra-1256/audit.wasm", import.meta.url))).digest("hex");
+if (literature.wasm !== auditHash || Object.values(firmware).some(bank => bank.research !== literature.research))
+  throw Error("Iskra literature and circuit evidence come from different revisions");
+const historyIds = new Set();
+for (const item of literature.programs) {
+  if (historyIds.has(item.id) || !item.contacts.length || !item.lines.length || !item.source || !item.url)
+    throw Error("Invalid historical program " + item.id);
+  historyIds.add(item.id);
+}
+
 function preservationInfo() {
   // Include local changes too: two builds of the same commit can differ.
   const inputs = execFileSync("git", ["ls-files", "-z", "--cached", "--others",

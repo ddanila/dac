@@ -1266,3 +1266,21 @@ summary {
   #reel-page { height: 330px; }
 }
 #reel-page mark { background: #ffe365; color: #172424; font-weight: bold; }
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 1.5rem;
+}
+.history-grid > div { min-width: 0; }
+.history-grid p { color: var(--light); }
+.history-grid h2 { font-size: 1.15rem; }
+#side2-preview {
+  background: #0c1212;
+  color: var(--green);
+  padding: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 14px/1.7 monospace;
+}
+#history-scans { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; padding: 1rem 0; }

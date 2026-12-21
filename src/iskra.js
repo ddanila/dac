@@ -1,3 +1,4 @@
+import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
 import { keyboard } from "./iskra-keyboard.js";
 import { draw } from "./iskra-display.js";
@@ -10,8 +11,8 @@ let currentRow = "";
 let sweep = null;
 const configuration = el("configuration");
 let trainer = false;
-let trainerLibrary;
-const catalog = () => (trainer ? trainerLibrary : machine);
+let trainerLibrary, standardLibrary;
+const catalog = () => (trainer ? trainerLibrary : standardLibrary);
 const selected = () =>
   catalog().programs.find((item) => item.id === program.value);
 const inputs = el("inputs");
@@ -684,7 +685,8 @@ program.onchange = () => {
     (["library-10", "library-12"].includes(id)
       ? " At the question mark, enter another argument."
       : "");
-  el("hint").textContent = "Worked example · " + expected + note;
+  const prefix = id.startsWith("history-") ? "Reconstruction · " : "Worked example · ";
+  el("hint").textContent = prefix + expected + note;
 };
 
 // Pin the manifest to this build as well as the module to its manifest.
@@ -1161,10 +1163,12 @@ function accuracyPanel() {
 async function load() {
   const data = await asset("machine.json", import.meta.env.VITE_ISKRA_MANIFEST);
   machine = JSON.parse(new TextDecoder().decode(data));
-  trainerLibrary = {
+  historyPanel();
+  standardLibrary = withHistory(machine, false);
+  trainerLibrary = withHistory({
     ...machine.trainer,
     programs: [...machine.trainer.programs, ...machine.trainer.exercises],
-  };
+  }, true);
 
   const compiled = await WebAssembly.compile(
     await asset("iskra.wasm", machine.sha256),
@@ -1286,18 +1290,17 @@ function configure(requested) {
         ["factory-", "Д15 · Factory diagnostics"],
         ["restored", "Restored software"],
       ];
+  groups.push(["history", "Historical applications · reconstructions"]);
   for (const [prefix, label] of groups) {
     const group = document.createElement("optgroup");
     group.label = label;
-    for (const item of catalog().programs)
-      if (
-        trainer
-          ? item.language === prefix
-          : prefix === "restored"
-            ? item.corrections
-            : item.id.startsWith(prefix)
-      )
-        group.append(new Option(item.title, item.id));
+    for (const item of catalog().programs) {
+      const historical = item.id.startsWith("history-");
+      if (historical !== (prefix === "history")) continue;
+      const matches = trainer ? item.language === prefix
+        : prefix === "restored" ? item.corrections : item.id.startsWith(prefix);
+      if (historical || matches) group.append(new Option(item.title, item.id));
+    }
     if (group.children.length) program.append(group);
   }
   program.value = catalog().programs.some((item) => item.id === requested)

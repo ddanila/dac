@@ -169,6 +169,7 @@
               Choose a listing to replay its keystrokes and sample inputs. Each
               replay starts with empty memory.
             </p>
+            <p><a id="open-history" href="#literature">Historical applications &amp; Side 2 ↓</a></p>
             <label for="program">Source listing</label>
             <select id="program" disabled></select>
             <details id="replies" hidden>
@@ -337,6 +338,32 @@
           <p id="reel-status" role="status"></p>
         </div>
       </section>
+      <details id="literature">
+        <summary>Historical applications <span>1986–1988 · Five sources</span></summary>
+        <div class="history-grid">
+          <div>
+            <h2>Run a reconstruction</h2>
+            <p>Each link selects a 4 KiB example and clears memory. Press Restart &amp; run to replay the keys.</p>
+            <a href="?program=history-nord-table-3">НОРД-4 · Quartz in an ore sample</a>
+            <p>Test the net intensity calculation against table 4. Some published rows remain unexplained.</p>
+            <a href="?program=history-link-read">Rostov · Read a sample</a>
+            <p>Device 32 supplies simulated measurements. The original interface protocol is unknown.</p>
+            <a href="?mode=trainer&amp;program=history-drawing">Leningrad · Draw a triangle</a>
+            <p>New FORTRAN IV exercises follow the topics described in the institute newspaper. For numerical methods, try the <a href="?mode=trainer&amp;program=f86-simp">Dushanbe integration example</a>.</p>
+          </div>
+          <div>
+            <h2>Side 2 · BASIC fragments</h2>
+            <p>Sverdlov described a cassette interpreter for the Iskra. These files fit PC cassette BASIC. The recording machine is unknown.</p>
+            <label for="side2-file">Read-only recording</label>
+            <select id="side2-file"></select>
+            <p id="side2-info" aria-live="polite"></p>
+            <pre id="side2-preview" tabindex="0" aria-label="Partial decoding with hexadecimal byte offsets"></pre>
+            <p>First three lines, with byte offsets in hex. Angle brackets preserve undecoded bytes.</p>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/literature.md">Methods and open questions ↗</a>
+          </div>
+        </div>
+        <nav id="history-scans" aria-label="Original scans"></nav>
+      </details>
       <details id="machine-code">
         <summary>Machine code lab <span>Assembler &amp; debugger</span></summary>
         <div id="lab">Preparing the independent machine…</div>

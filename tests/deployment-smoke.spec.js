@@ -98,7 +98,7 @@ test('Iskra accepts edited inputs and runs both registers of КЛАВ', async ({
   const program = page.locator('#program');
   const play = page.locator('#play');
   const screen = page.locator('#screen');
-  await expect(program.locator('optgroup')).toHaveCount(4);
+  await expect(program.locator('optgroup')).toHaveCount(5);
   await page.locator('#replies summary').click();
   await page.locator('#inputs').fill('1\n0\n0\n0\n1\n0');
   await play.click();
