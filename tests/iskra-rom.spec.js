@@ -12,17 +12,32 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     ['zero', gaps.length, ''],
     ['bounded-only', gaps.filter(r => r.tier === 'bounded').length, 'Bounded recording only'],
     ['selector', gaps.filter(r => r.tier === 'selector').length, 'forced A3'],
-    ['unresolved', gaps.filter(r => r.tier === 'unresolved').length, 'Padding remains unproved'],
-    ['slots', gaps.filter(r => r.slot).length, 'Forced read at $0064'],
-    ['pattern', 91, '· $38'],
-    ['pairs', 15, 'TABLE RET byte pattern'],
+    ['unresolved', evidence.counts.open, 'Synthetic selector only'],
+    ['slots', gaps.filter(r => r.slot && r.tier==='unresolved').length, 'Forced read at $0064'],
+    ['media', gaps.filter(r => r.tier === 'media').length, 'Completed cassette fault replay'],
+    ['media-bounded', 2, 'No completed wait verified'],
+    ['excluded', evidence.counts.excluded, 'Proven unreachable'],
+    ['pattern', 81, '· $38'],
+    ['pairs', 14, 'TABLE RET byte pattern'],
   ]) {
     await filter.selectOption(key);
     await expect(page.locator('#rom-count')).toHaveText(count+' matches');
     await expect(page.locator('#rom-byte')).toContainText(text);
     await expect(page.locator('#rom-totals')).toHaveText(total);
   }
+  await expect(page.locator('#rom-accounted')).toContainText('16,191 accounted for');
+  await filter.selectOption('media');
+  for (const [address, item] of Object.entries(evidence.extra)) {
+    if (item.tier !== 'media') continue;
+    const addr = Number(address).toString(16).padStart(4,'0').toUpperCase();
+    await page.fill('#rom-address',addr);
+    await page.press('#rom-address','Tab');
+    await expect(page.locator('#rom-byte h3')).toContainText('$'+addr);
+    await page.getByRole('button',{name:'Replay cassette fault'}).click();
+    await expect(page.locator('#rom-byte pre').last()).toContainText('4,089', {timeout:15000});
+  }
   await page.selectOption('#rom-image',{index:0});
+  await expect(page.locator('#rom-closure')).toBeHidden();
   await expect(filter.locator('[value="selector"]')).toHaveCount(0);
   await expect(filter).toHaveValue('all');
 });

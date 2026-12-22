@@ -21,12 +21,15 @@ export async function mountAudit(host, machine, asset, trainer) {
   if (!images[0].wasm || images[0].wasm!==images[1].wasm)
     throw Error("Different replay builds");
   // An older supplement must never change a refreshed map or block replay.
-  const available = versions.trainer === evidence.map &&
+  const available = !!evidence.counts && versions.trainer === evidence.map &&
     images[1].revision === evidence.revision && images[1].wasm === evidence.wasm;
   const filters = {
     "bounded-only": ["Only in bounded recordings", r => r.tier === "bounded"],
     "selector": ["Only with synthetic selector", r => r.tier === "selector"],
-    "unresolved": ["Still unresolved", r => r.tier === "unresolved"],
+    "media": ["Cassette fault · completed", r => r.tier === "media"],
+    "media-bounded": ["Cassette fault · bounded", r => r.tier === "media-bounded"],
+    "excluded": ["Proven unreachable in CPU model", r => r.tier === "excluded"],
+    "unresolved": ["Still unresolved (including synthetic)", r => ["unresolved","selector"].includes(r.tier)],
     "slots": ["Unresolved data slots", r => r.tier === "unresolved" && r.slot],
     "pattern": ["Unresolved raw $38", (r, i) => r.tier === "unresolved" &&
       r.kind === "raw" && data.rom.slice(2*i, 2*i+2) === "38"],
@@ -51,6 +54,14 @@ export async function mountAudit(host, machine, asset, trainer) {
       </select></label>
     </div>
     <p id="rom-totals"></p>
+    <section id="rom-closure" hidden>
+      <p id="rom-accounted"></p>
+      <details><summary>Coverage by configuration and proof assumptions</summary>
+        <p>Each row covers its own workloads. The stock keyboard row includes tests with the cassette disconnected. Open bytes include forced selectors. An exclusion rules out fetches, operands and lookups from power or reset in the functional model, allowing arbitrary memory values and device replies. It does not establish historical padding.</p>
+        <table><thead><tr><th>Profile</th><th>Completed</th><th>Bounded only</th><th>Excluded</th><th>Open</th></tr></thead>
+          <tbody id="rom-profiles"></tbody></table>
+      </details>
+    </section>
     <details id="rom-bounded" hidden>
       <summary>Bounded circuit recordings</summary>
       <p>Each link opens a ROM read. DISPATCH selects a destination and TABLE loads the byte into ACC.
@@ -174,6 +185,21 @@ export async function mountAudit(host, machine, asset, trainer) {
       el("filter").querySelector('[value="'+key+'"]')?.remove();
       if (available && data.image === "trainer") el("filter").add(new Option(title, key));
     }
+    const show = available && data.image === "trainer";
+    el("closure").hidden = !show;
+    if (show) {
+      const {completed, bounded: partial, excluded, open} = evidence.counts;
+      el("accounted").textContent = "Including cassette fault tests · " + count(completed) +
+        " completed + " + partial + " bounded only + " + excluded + " excluded by proof = " +
+        count(16384-open) + " accounted for (" + ((16384-open)*100/16384).toFixed(2) +
+        "%). " + open + " remain open. Map colors use the original session set.";
+      el("profiles").replaceChildren();
+      for (const [name, stats] of Object.entries(evidence.profiles)) {
+        const row = node("tr","");
+        row.append(node("th",name), ...["completed","bounded","excluded","open"].map(k=>node("td",count(stats[k] || 0))));
+        el("profiles").append(row);
+      }
+    }
     bounded.clear();
     el("prefixes").replaceChildren();
     el("bounded").hidden = !data.prefixes?.length;
@@ -246,13 +272,34 @@ export async function mountAudit(host, machine, asset, trainer) {
       const note = {
         bounded: "Bounded recording only · "+reading(extra.bounded),
         selector: "Synthetic selector only · "+reading(extra.selector)+" · forced A3 at $06C8",
+        excluded: "Proven unreachable in the functional CPU model from power or reset. No fetch, argument or lookup is possible under the stated assumptions.",
+        media: "Completed cassette fault replay · table read.",
+        "media-bounded": "Bounded cassette fault recording · table read. No completed wait verified.",
         unresolved: "Unresolved · no evidence of use in the tested paths. Padding remains unproved.",
       }[extra.tier];
       const info = node("p", note);
+      if (extra.media) {
+        const {run,step} = extra.media;
+        const mask = run.p12.xorByte?.mask ?? (1 << run.p12.flipBit.bit);
+        info.append(" Dispatch $0F54 at step "+count(step)+". Change payload $29 on "+run.p12.loadFrom+
+          " with XOR $"+hex(mask).slice(-2)+", retain the original checksum, then press TAPE and A.");
+        if (extra.tier === "media") {
+          const play = node("button","Replay cassette fault");
+          const screen = node("pre","");
+          play.onclick = () => {
+            worker?.terminate();
+            el("play").disabled = play.disabled = true;
+            worker = replay(run,screen,()=>{ el("play").disabled = play.disabled = false; });
+          };
+          detail.append(play,screen);
+        }
+      } else if (extra.may) {
+        info.append(" Roles still possible in the model · "+reading(extra.may)+".");
+      }
       if (extra.slot) info.append(" Forced read at $"+hex(extra.slot[0])+" with ACC=$"+hex(extra.slot[1]).slice(-2)+".");
       if (extra.pair !== undefined) info.append(" TABLE RET byte pattern at $"+hex(extra.pair)+".");
       const method = node("a","How we tested these bytes ↗");
-      method.href = "https://github.com/ddanila/iskra-1256/blob/"+evidence.research+"/docs/trainer-rom.md";
+      method.href = "https://github.com/ddanila/iskra-1256/blob/"+evidence.research+"/docs/trainer-rom.md#accounting-for-every-byte";
       info.append(" ",method);
       detail.append(info);
     }

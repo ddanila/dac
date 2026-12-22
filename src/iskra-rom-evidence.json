@@ -1,5 +1,5 @@
 {
- "research": "a830981e87c4e408976dcbc545c272f9d55f1c28",
+ "research": "8c86dce88234ab5ddf38b166aebc03aeb67a551a",
  "revision": "e1ad8565ba5dcf06a843a71f8c5571929d0883b3",
  "wasm": "434375f35c8b3192d6406c31f04130b965c8c4a6aa3a6cdf514103cf42bed30e",
  "map": "c2ba72be3c620f25972084badca976b0431db36f8e36e28fae3482faff1a5165",
@@ -8,7 +8,8 @@
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "36": {
    "tier": "unresolved",
@@ -18,7 +19,8 @@
     36
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "37": {
    "tier": "unresolved",
@@ -28,13 +30,15 @@
     37
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "39": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "52": {
    "tier": "unresolved",
@@ -44,7 +48,8 @@
     52
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "53": {
    "tier": "unresolved",
@@ -54,13 +59,15 @@
     53
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "55": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "58": {
    "tier": "unresolved",
@@ -70,7 +77,8 @@
     58
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "61": {
    "tier": "unresolved",
@@ -80,7 +88,8 @@
     61
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "64": {
    "tier": "unresolved",
@@ -90,7 +99,8 @@
     64
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "65": {
    "tier": "unresolved",
@@ -100,7 +110,8 @@
     65
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "66": {
    "tier": "unresolved",
@@ -110,7 +121,8 @@
     66
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "68": {
    "tier": "unresolved",
@@ -120,7 +132,8 @@
     68
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "69": {
    "tier": "unresolved",
@@ -130,423 +143,492 @@
     69
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "75": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "76": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "77": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "94": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "506": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "507": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "508": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "509": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "510": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 510,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "511": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 510,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "575": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "576": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "696": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "697": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "766": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 766,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "767": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 766,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "991": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "992": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "993": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "994": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1045": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1071": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1199": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 1199,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1200": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 1199,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1285": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1286": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1287": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1314": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1315": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1316": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1345": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1356": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1367": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1378": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1389": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1400": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1411": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1422": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1449": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "1461": {
    "tier": "bounded",
    "kind": "data",
    "pair": 1461,
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1462": {
    "tier": "bounded",
    "kind": "data",
    "pair": 1461,
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1508": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1531": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1535": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1539": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1653": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1669": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1739": {
    "tier": "selector",
    "kind": "instruction",
    "bounded": 0,
-   "selector": 1
+   "selector": 1,
+   "may": 5
   },
   "1740": {
    "tier": "selector",
    "kind": "instruction",
    "bounded": 0,
-   "selector": 1
+   "selector": 1,
+   "may": 5
   },
   "1741": {
    "tier": "selector",
    "kind": "operand",
    "bounded": 0,
-   "selector": 2
+   "selector": 2,
+   "may": 7
   },
   "1742": {
    "tier": "selector",
    "kind": "instruction",
    "bounded": 0,
-   "selector": 1
+   "selector": 1,
+   "may": 7
   },
   "1743": {
    "tier": "selector",
    "kind": "operand",
    "bounded": 0,
-   "selector": 2
+   "selector": 2,
+   "may": 7
   },
   "1744": {
    "tier": "selector",
    "kind": "instruction",
    "bounded": 0,
-   "selector": 1
+   "selector": 1,
+   "may": 5
   },
   "1745": {
    "tier": "selector",
    "kind": "instruction",
    "bounded": 0,
-   "selector": 1
+   "selector": 1,
+   "may": 5
   },
   "1746": {
    "tier": "selector",
    "kind": "operand",
    "bounded": 0,
-   "selector": 2
+   "selector": 2,
+   "may": 6
   },
   "1826": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1827": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1828": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1997": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "1998": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "1999": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2000": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2001": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2002": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "2003": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2004": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "2005": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2013": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2015": {
    "tier": "unresolved",
@@ -556,195 +638,226 @@
     5
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2044": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2045": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2046": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2046,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2047": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2046,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2174": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2175": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2176": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2177": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2230": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2231": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "2232": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "2301": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2302": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2302,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2303": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2302,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "2351": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2364": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2364,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2365": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 2364,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2366": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "2367": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "2388": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "2544": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "3399": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3400": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3401": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3402": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3444": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3445": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3562": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3563": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 3563,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3564": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 3563,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3691": {
    "tier": "unresolved",
@@ -754,7 +867,8 @@
     107
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "3819": {
    "tier": "unresolved",
@@ -764,392 +878,903 @@
     235
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "3839": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "3844": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6,
+   "media": {
+    "address": 3844,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0f04",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 174
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "287a675cd99e89639eb944ae822ca4455f9ea53f60a632cb8e13302de9125109",
+    "trace": "e934e8feab53a46a4411a210781451542633e8dd0d229615f256ce14b564dda7"
+   }
   },
   "3845": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5,
+   "media": {
+    "address": 3845,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0f05",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 175
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "5b1d845c40a39d5078e3c4cf10eb05c31f74139d2e08c15a5a458b159e62a923",
+    "trace": "583aae2a098252456a592e8ee0af6961037539af5873dbd665d89f61c8f25b55"
+   }
   },
   "3846": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 3846,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0f06",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 176
+      }
+     },
+     "retired": 4105624
+    },
+    "medium": "be5117cbd70170b0723f632f325f896892946c4442f23e31103c2cb35e15f1ae",
+    "trace": "48d4b9663883097435523556bfd59f498b7d3aed3245bb7f21c6c4ed3cfb22f2"
+   }
   },
   "3952": {
-   "tier": "unresolved",
+   "tier": "media-bounded",
    "kind": "data",
    "slot": [
     3950,
     0
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6,
+   "media": {
+    "address": 3952,
+    "status": "bounded",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0f70",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 26
+      }
+     }
+    },
+    "medium": "930ab26c7a2526c6db36d9ccee275c12c02cf72aa5d79f06a7690b543134e1ce",
+    "trace": "1b85f215600a0494144f66ff603e93551f294bf619f9827cc36dc2d4f96a0bc1"
+   }
   },
   "4047": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4047,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fcf",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 121
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "d4a732c86b4ee4305a9cfd7ef86ffad4fc178c10cf42b773cb99c8298d32cd46",
+    "trace": "d5a1526b190ae5a12487fc300170f2b0b593ef93fb2b895ed059d6839529f0c3"
+   }
   },
   "4048": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4048,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd0",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 122
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "edddde11a2cd194cace7c9d748892afa02eaf13601b16558ecee01a1a5224203",
+    "trace": "e5f67329da2159d984592fbc8ac18fd621358b8339af408094af05fd75b077a4"
+   }
   },
   "4049": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4049,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd1",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 123
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "26e54fded91169dda2c9f7194888df4f3303f99ebbe31fd5e6417e44da2aa257",
+    "trace": "eea146ee6f299a9c63a4e8af994cc1afc87e1b88cdc6597cda8e62b4c77c0977"
+   }
   },
   "4050": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4050,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd2",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 124
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "73223ff1348e6a1eae2a056d6d176482d582a3f608675d0471f2da6357c93335",
+    "trace": "2a59249bbd26f3c8ac0c06a7bd88c049c2e444d2ebd43c9686e49e38cbd69ba0"
+   }
   },
   "4051": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4051,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd3",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 125
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "a4de23ed578c7316661820b6a3d81f00365cd5d067fa7d6067d5cd61a557b0cc",
+    "trace": "9a8022dcd8f8676b84878784633164719dd0f783a424fb3b73fcfbcc68274b94"
+   }
   },
   "4052": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4052,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd4",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 126
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "6e8dea75298c4128bd3a2adac5700f307b8bd47635d5eb808ce7c8d829e9f6fe",
+    "trace": "b5c2a35b4fe29119251b1c540f65d382988af6e15863155442c1933dbe38f28c"
+   }
   },
   "4053": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4053,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd5",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 127
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "db16611ec71a4773923943b9c69198f2328002a52129a38050d169d0f3a3b6fe",
+    "trace": "bbcbc19516128563762775f5e9484053c39449adc49bf9a6a9669561d331bc03"
+   }
   },
   "4054": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4054,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd6",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "flipBit": {
+       "offset": 41,
+       "bit": 7
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "ccd7b224b79f9fbb334e5bb78d59746822c36407cc079a8e46bf34a841f3ced4",
+    "trace": "4bd25dfeb45c6c1afc8a97560ca1f9b27459a6e8950a31fde267b8367751d995"
+   }
   },
   "4055": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4055,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd7",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 129
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "e1a25576005f6c96f514fe650179010d64c2402b8066bb499fa13354ecd8af95",
+    "trace": "d32c2bf81a67bafe96d2c0499535ad233e9d6b594b63842ff1d2a2a174bc50d9"
+   }
   },
   "4056": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4056,
+    "status": "matched",
+    "step": 4091307,
+    "run": {
+     "id": "p12-offset-byte-0fd8",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-algol",
+      "atBeginning": true,
+      "flipBit": {
+       "offset": 41,
+       "bit": 7
+      }
+     },
+     "retired": 4091368
+    },
+    "medium": "5d0e1dda1f38c9038fdbf492c06ee50385bff71c3c86eda8d71063462f4861bb",
+    "trace": "3ed642596435c386e4a3fdce8cb0ea4cc6af7647086c1c1c9eab29e7302e257e"
+   }
   },
   "4057": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4057,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fd9",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 131
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "a45006d830cc587d77fb37acf55b7bbee81fee19039974c402f6d87e2ce13b94",
+    "trace": "1b4dea2257360349cf452db39b51c637a824c6e2c3288bfacbff64b8c9ed47e2"
+   }
   },
   "4058": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4058,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fda",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 132
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "1c63adc180af63c3f8eac5c6cd7e623eae51bb79ef38a103d568662cf00dd08d",
+    "trace": "5a93e4720223f9e03e7effb85b76589da92359765bb32e51481e1956ef508426"
+   }
   },
   "4059": {
-   "tier": "unresolved",
+   "tier": "media",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7,
+   "media": {
+    "address": 4059,
+    "status": "matched",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fdb",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 133
+      }
+     },
+     "retired": 4092399
+    },
+    "medium": "2bc35af5624c4b461490ad89c456c1ba5af097dba66867a449b6571ea768473b",
+    "trace": "d39a0691a99a10d59ed6b5c1d46597767a570db96f29ad9254f199598df54dcf"
+   }
   },
   "4095": {
-   "tier": "unresolved",
+   "tier": "media-bounded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5,
+   "media": {
+    "address": 4095,
+    "status": "bounded",
+    "step": 4092338,
+    "run": {
+     "id": "p12-offset-byte-0fff",
+     "image": "trainer",
+     "ramKiB": 4,
+     "contacts": [
+      "27",
+      "ba"
+     ],
+     "p12": {
+      "loadFrom": "p12-record-cold",
+      "atBeginning": true,
+      "xorByte": {
+       "offset": 41,
+       "mask": 169
+      }
+     }
+    },
+    "medium": "7d8c0cd0f807e50e655070f05dfb588d2aaf94724c32a2f334fee34fc87f5a71",
+    "trace": "5ca2f4a25fd62a7a424d295039690d1c1226921770900a136b327f2dcdb3003e"
+   }
   },
   "4350": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "4351": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "4380": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "4605": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "4606": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 4606,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "4607": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 4606,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "4862": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 4862,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "4863": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 4862,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5372": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "5373": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "5374": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "pair": 5374,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "5375": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "pair": 5374,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "5604": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5605": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5606": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5607": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5608": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "5609": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "5610": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5611": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5612": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5613": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5614": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5615": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "5624": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 5624,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "8618": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "8637": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "8702": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "8703": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "8757": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8762": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "8770": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8771": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8799": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "8882": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8903": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8904": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8905": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8906": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "8907": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "9047": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 9047,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9048": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 9047,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9082": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9223": {
    "tier": "unresolved",
@@ -1159,129 +1784,150 @@
     4
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "9470": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "9471": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9701": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9702": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "9703": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "9704": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "9705": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9706": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9707": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9723": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9797": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9903": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "9904": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 9904,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9905": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 9904,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "9983": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "10239": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "10261": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "10262": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "10495": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "10524": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "10562": {
    "tier": "unresolved",
@@ -1291,305 +1937,355 @@
     1
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "11006": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "11007": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "11263": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "11264": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 11264,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11265": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 11264,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11690": {
    "tier": "bounded",
    "kind": "instruction",
    "bounded": 1,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11691": {
    "tier": "bounded",
    "kind": "operand",
    "bounded": 2,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "11692": {
    "tier": "bounded",
    "kind": "instruction",
    "bounded": 1,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11693": {
    "tier": "bounded",
    "kind": "operand",
    "bounded": 2,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "11694": {
    "tier": "bounded",
    "kind": "instruction",
    "bounded": 1,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11695": {
    "tier": "bounded",
    "kind": "operand",
    "bounded": 2,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "11696": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "11883": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "11903": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "12030": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "12031": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "12288": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 12288,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "12289": {
    "tier": "unresolved",
    "kind": "raw",
    "pair": 12288,
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "12471": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "12472": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "12541": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "12542": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "12543": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "12903": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "12904": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "13686": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13758": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13814": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13815": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "13941": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13942": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "13943": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13944": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "13945": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "13946": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "13969": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14221": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14222": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14223": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14224": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14225": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14285": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14286": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14290": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14291": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14293": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14335": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14655": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
-   "selector": 0
+   "selector": 0,
+   "may": 7
   },
   "14744": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "14826": {
    "tier": "unresolved",
@@ -1599,97 +2295,159 @@
     4
    ],
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "15094": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "15473": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "15474": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "15614": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "15615": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "15816": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "15832": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 5
   },
   "15833": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 6
   },
   "15834": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 4
   },
   "15982": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "15983": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "15984": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "15985": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "15986": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
   },
   "16127": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
-   "selector": 0
+   "selector": 0,
+   "may": 0
+  }
+ },
+ "proof": "2a995feb024ba88fc138fe1adbd82f971560f6158388c435440984c95b4190e8",
+ "counts": {
+  "completed": 16136,
+  "open": 193,
+  "bounded": 39,
+  "excluded": 16
+ },
+ "profiles": {
+  "4 KiB P12": {
+   "completed": 9222,
+   "open": 7144,
+   "bounded": 2,
+   "excluded": 16
+  },
+  "4 KiB cassette": {
+   "completed": 1301,
+   "open": 15067,
+   "excluded": 16
+  },
+  "4 KiB cassette disconnected": {
+   "completed": 5503,
+   "open": 10865,
+   "excluded": 16
+  },
+  "4 KiB keyboard": {
+   "completed": 15809,
+   "open": 522,
+   "bounded": 37,
+   "excluded": 16
+  },
+  "4 KiB printer disconnected": {
+   "completed": 5348,
+   "open": 11020,
+   "excluded": 16
+  },
+  "4 KiB printer timing": {
+   "completed": 6128,
+   "open": 10240,
+   "excluded": 16
+  },
+  "8 KiB keyboard": {
+   "completed": 7363,
+   "open": 9005,
+   "excluded": 16
   }
  }
 }

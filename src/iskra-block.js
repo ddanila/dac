@@ -65,11 +65,18 @@ export function blockSetup(run) {
 }
 
 export function prepareBlock(data, run, recorded) {
-  const { loadFrom, badChecksum, flipBit } = run.p12;
+  const { loadFrom, badChecksum, flipBit, xorByte } = run.p12;
   if (!loadFrom) return new Uint8Array();
   const medium = recorded ? recorded.slice() : bytes(data.p12Blocks[loadFrom]);
   if (badChecksum) medium[medium.length - 1]++;
   if (flipBit) medium[flipBit.offset] ^= 1 << flipBit.bit;
+  if (xorByte) {
+    const {offset, mask} = xorByte;
+    if (flipBit || badChecksum || !Number.isInteger(offset) || offset < 0 ||
+        offset >= medium.length-1 || !Number.isInteger(mask) || mask < 1 || mask > 255)
+      throw Error("Invalid cassette byte fault");
+    medium[offset] ^= mask;
+  }
   return medium;
 }
 
