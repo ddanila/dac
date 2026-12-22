@@ -17,10 +17,10 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     ['slots', gaps.filter(r => r.slot && r.tier==='unresolved').length, 'Forced read at $0069'],
     ['media', gaps.filter(r => r.tier === 'media').length, 'Completed cassette fault replay'],
     ['media-bounded', 2, 'No completed wait verified'],
-    ['edited', 7, 'Completed edited cassette replay'],
-    ['edited-bounded', 13, 'No completed wait verified'],
+    ['edited', 14, 'Completed edited cassette replay'],
+    ['edited-bounded', 6, 'No completed wait verified'],
     ['excluded', evidence.counts.excluded, 'Proven unreachable'],
-    ['pattern', 66, '· $38'],
+    ['pattern', 60, '· $38'],
     ['pairs', 12, 'TABLE RET byte pattern'],
   ]) {
     await filter.selectOption(key);
@@ -28,7 +28,7 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     await expect(page.locator('#rom-byte')).toContainText(text);
     await expect(page.locator('#rom-totals')).toHaveText(total);
   }
-  await expect(page.locator('#rom-accounted')).toContainText('16,252 accounted for');
+  await expect(page.locator('#rom-accounted')).toContainText('16,263 accounted for');
   await filter.selectOption('keyboard-bounded');
   const replay = page.getByRole('button',{name:'Replay keyboard sequence'});
   for (const addr of ['003A','0042','0045']) {

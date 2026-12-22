@@ -1,5 +1,5 @@
 {
- "research": "d5a0095a2e392ec1281c656f47ba67bd280abb88",
+ "research": "1eb2e9a4830374e68ff0367ec44b476cbc36631c",
  "revision": "e1ad8565ba5dcf06a843a71f8c5571929d0883b3",
  "wasm": "434375f35c8b3192d6406c31f04130b965c8c4a6aa3a6cdf514103cf42bed30e",
  "map": "c2ba72be3c620f25972084badca976b0431db36f8e36e28fae3482faff1a5165",
@@ -3898,7 +3898,7 @@
    "may": 0
   },
   "5604": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -3918,14 +3918,14 @@
      "address": 5604,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "483298e575bd8bf87465a453f7d1c568aa94c59fb85eaa9eaa1250caa2ecd823",
+     "retired": 1768405,
+     "trace": "8563c2680892aeb29b470117c3a11ecae1cff41f51c5dc07d01fe600e453152f",
      "medium": "aaba88ba7121d68fe493a1dc5207211a56cd10b433f366271ee2a6e7a054c7e1"
     }
    ]
   },
   "5605": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -3945,14 +3945,14 @@
      "address": 5605,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "8a1e3a727e03738258a6bb5445b2f00e756a659ee783612f0cb65f13b2d7cdd3",
+     "retired": 1768405,
+     "trace": "c00f067217fea472e0dd9db98790dd5cf4c95e70c56e5dd8ccd0e7e8b6c54fc5",
      "medium": "4c3fb99f400008e02dbca4e60c1217083739ea0fc9f40e1283fe978d311ddeb6"
     }
    ]
   },
   "5606": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -3972,14 +3972,14 @@
      "address": 5606,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "62bdd14c785c49147b4c357e39283236a522ae4b4edc79bbc51b219c644b6b42",
+     "retired": 1767198,
+     "trace": "b1206379d713e9357a44a23c8d23de81a05ebe8bac20d3c7f61da925c158b5c6",
      "medium": "4006ec752e40be89f4edd2b341adcf66f8295925a1266e7dbb4ee4bb337e92d6"
     }
    ]
   },
   "5607": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -3999,14 +3999,14 @@
      "address": 5607,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "0eb78d9ad3b1c0d8833c08e46d10c22026397e4a760c73e59661ca48bb314694",
+     "retired": 1767198,
+     "trace": "02b87b818dc3f4946fd9035ed39b7c926646e8735d9737d33e8c44354266edca",
      "medium": "c7733b0cac1b53756b8ac58b3b916a77fcacf6a59f044c730579aee8e56251eb"
     }
    ]
   },
   "5608": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -4026,14 +4026,14 @@
      "address": 5608,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "aa8723f93bb21ff2f4eb7235edef4609d6b19a5e41974b76380fa6987394c98a",
+     "retired": 1768405,
+     "trace": "51a74f00d70668d64256d3ffcd010fca2b7f3c9a1198900bee031b2624f2e47c",
      "medium": "9fdfd881da1afabff52a389a76bb539a4cadf159420c4eae9dcfe3f1b995a802"
     }
    ]
   },
   "5609": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -4053,14 +4053,14 @@
      "address": 5609,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "0e340b14d589014920684461f64776927bd1eb94e5e95f697c3827627651bc2d",
+     "retired": 1768405,
+     "trace": "d3e65703cb44c581c69fe2b39b689b7263dfb247c24a5531ef82814ada97b56a",
      "medium": "b5fac058f252c563856829ace730c17fb78eb499297508d30eb6846ce378b7db"
     }
    ]
   },
   "5610": {
-   "tier": "edited-bounded",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
@@ -4080,8 +4080,8 @@
      "address": 5610,
      "role": "L",
      "step": 1365994,
-     "retired": null,
-     "trace": "b0dde7ec56a77525e290fbc5af7e404f2423d353b98c53132b1faf57d7529d8a",
+     "retired": 1767198,
+     "trace": "efce5640a9882bd370f55a530a14bc4a1710ca4d84c74d1451128846e45e94c5",
      "medium": "e83d01b6e15978d6fa1301c8385ee6e7548133582735d0afca0bcdc68b123de0"
     }
    ]
@@ -4296,81 +4296,81 @@
    "may": 0
   },
   "8757": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8762": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 1
   },
   "8770": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8771": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8799": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 1
   },
   "8882": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8903": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8904": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8905": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8906": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "8907": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "9047": {
    "tier": "unresolved",
@@ -4453,7 +4453,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "9706": {
    "tier": "unresolved",
@@ -4481,14 +4481,14 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 1
   },
   "9903": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "9904": {
    "tier": "unresolved",
@@ -4496,7 +4496,7 @@
    "pair": 9904,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 1
   },
   "9905": {
    "tier": "unresolved",
@@ -4504,14 +4504,14 @@
    "pair": 9904,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 1
   },
   "9983": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "10239": {
    "tier": "excluded",
@@ -4813,7 +4813,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "14221": {
    "tier": "bounded",
@@ -4956,7 +4956,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "15614": {
    "tier": "unresolved",
@@ -5044,50 +5044,50 @@
   }
  },
  "proof": "2a995feb024ba88fc138fe1adbd82f971560f6158388c435440984c95b4190e8",
- "context": "5b39a0753b5a16041f937a6ce1b138493eb59e06fca06dffbe362e657b1d0443",
+ "context": "a638b5fe66d041c00aec4d9d65013adb686ee320d31e63336bcc2069188abcd4",
  "counts": {
-  "completed": 16157,
-  "open": 132,
-  "bounded": 69,
-  "excluded": 26
+  "completed": 16164,
+  "open": 121,
+  "bounded": 62,
+  "excluded": 37
  },
  "profiles": {
   "4 KiB P12": {
-   "completed": 9229,
-   "open": 7114,
-   "bounded": 15,
-   "excluded": 26
+   "completed": 9236,
+   "open": 7103,
+   "bounded": 8,
+   "excluded": 37
   },
   "4 KiB cassette": {
    "completed": 1301,
-   "open": 15057,
-   "excluded": 26
+   "open": 15046,
+   "excluded": 37
   },
   "4 KiB cassette disconnected": {
    "completed": 5503,
-   "open": 10855,
-   "excluded": 26
+   "open": 10844,
+   "excluded": 37
   },
   "4 KiB keyboard": {
    "completed": 15823,
-   "open": 481,
+   "open": 470,
    "bounded": 54,
-   "excluded": 26
+   "excluded": 37
   },
   "4 KiB printer disconnected": {
    "completed": 5348,
-   "open": 11010,
-   "excluded": 26
+   "open": 10999,
+   "excluded": 37
   },
   "4 KiB printer timing": {
    "completed": 6128,
-   "open": 10230,
-   "excluded": 26
+   "open": 10219,
+   "excluded": 37
   },
   "8 KiB keyboard": {
    "completed": 7363,
-   "open": 8995,
-   "excluded": 26
+   "open": 8984,
+   "excluded": 37
   }
  }
 }
