@@ -28,6 +28,8 @@ export async function mountAudit(host, machine, asset, trainer) {
     "selector": ["Only with synthetic selector", r => r.tier === "selector"],
     "media": ["Cassette fault · completed", r => r.tier === "media"],
     "media-bounded": ["Cassette fault · bounded", r => r.tier === "media-bounded"],
+    "edited": ["Edited cassette · completed", r => r.tier === "edited"],
+    "edited-bounded": ["Edited cassette · bounded", r => r.tier === "edited-bounded"],
     "excluded": ["Proven unreachable in CPU model", r => r.tier === "excluded"],
     "unresolved": ["Still unresolved (including synthetic)", r => ["unresolved","selector"].includes(r.tier)],
     "slots": ["Unresolved data slots", r => r.tier === "unresolved" && r.slot],
@@ -57,7 +59,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     <section id="rom-closure" hidden>
       <p id="rom-accounted"></p>
       <details><summary>Coverage by configuration and proof assumptions</summary>
-        <p>Each row covers its own workloads. The stock keyboard row includes tests with the cassette disconnected. Open bytes include forced selectors. An exclusion rules out fetches, operands and lookups from power or reset in the functional model, allowing arbitrary memory values and device replies. It does not establish historical padding.</p>
+        <p>Each row covers its own workloads. The stock keyboard row includes tests with the cassette disconnected. Open bytes include forced selectors. An exclusion rules out fetches, operands and lookups from power or reset in the functional model, allowing arbitrary initial memory and device replies. It does not establish historical padding.</p>
         <table><thead><tr><th>Profile</th><th>Completed</th><th>Bounded only</th><th>Excluded</th><th>Open</th></tr></thead>
           <tbody id="rom-profiles"></tbody></table>
       </details>
@@ -189,7 +191,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     el("closure").hidden = !show;
     if (show) {
       const {completed, bounded: partial, excluded, open} = evidence.counts;
-      el("accounted").textContent = "Including cassette fault tests · " + count(completed) +
+      el("accounted").textContent = "Including cassette faults and edited recordings · " + count(completed) +
         " completed + " + partial + " bounded only + " + excluded + " excluded by proof = " +
         count(16384-open) + " accounted for (" + ((16384-open)*100/16384).toFixed(2) +
         "%). " + open + " remain open. Map colors use the original session set.";
@@ -275,9 +277,33 @@ export async function mountAudit(host, machine, asset, trainer) {
         excluded: "Proven unreachable in the functional CPU model from power or reset. No fetch, argument or lookup is possible under the stated assumptions.",
         media: "Completed cassette fault replay · table read.",
         "media-bounded": "Bounded cassette fault recording · table read. No completed wait verified.",
+        edited: "Completed edited cassette replay.",
+        "edited-bounded": "Bounded edited cassette recording. No completed wait verified.",
         unresolved: "Unresolved · no evidence of use in the tested paths. Padding remains unproved.",
       }[extra.tier];
       const info = node("p", note);
+      for (const h of extra.routes || []) {
+        const [a,x,b,y] = h.change;
+        const edits = y ? [[a,x],[b,y]] : [[a,x]];
+        const loadFrom = "p12-record-"+h.source;
+        const contacts = h.key === 256 ? ["27"] : ["27",h.key.toString(16).padStart(2,"0")];
+        const description = edits.map(([offset,mask]) =>
+          "$"+hex(offset).slice(-2)+" XOR $"+hex(mask).slice(-2)).join(", ");
+        info.append(" "+({O:"Opcode",A:"Operand",L:"Lookup"})[h.role]+" at PC $"+hex(h.pc)+
+          ", step "+count(h.step)+". Edit "+loadFrom+" ("+description+"), recompute the checksum and press TAPE"+
+          (h.key === 256 ? "." : " then "+(h.key === 83 ? "DISPLAY" : "A")+"."));
+        if (h.retired) {
+          const play = node("button","Replay edited cassette · "+h.role);
+          const screen = node("pre","");
+          const run = {id:"edited-"+pc+"-"+h.role,image:"trainer",ramKiB:4,contacts,p12:{loadFrom,atBeginning:true,edits}};
+          play.onclick = () => {
+            worker?.terminate();
+            el("play").disabled = play.disabled = true;
+            worker = replay(run,screen,()=>{ el("play").disabled = play.disabled = false; });
+          };
+          detail.append(play,screen);
+        }
+      }
       if (extra.media) {
         const {run,step} = extra.media;
         const mask = run.p12.xorByte?.mask ?? (1 << run.p12.flipBit.bit);
@@ -293,7 +319,7 @@ export async function mountAudit(host, machine, asset, trainer) {
           };
           detail.append(play,screen);
         }
-      } else if (extra.may) {
+      } else if (!extra.routes && extra.may) {
         info.append(" Roles still possible in the model · "+reading(extra.may)+".");
       }
       if (extra.slot) info.append(" Forced read at $"+hex(extra.slot[0])+" with ACC=$"+hex(extra.slot[1]).slice(-2)+".");

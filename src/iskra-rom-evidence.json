@@ -1,5 +1,5 @@
 {
- "research": "8c86dce88234ab5ddf38b166aebc03aeb67a551a",
+ "research": "4566c18c84a760e601a04ac19975f6f58168e555",
  "revision": "e1ad8565ba5dcf06a843a71f8c5571929d0883b3",
  "wasm": "434375f35c8b3192d6406c31f04130b965c8c4a6aa3a6cdf514103cf42bed30e",
  "map": "c2ba72be3c620f25972084badca976b0431db36f8e36e28fae3482faff1a5165",
@@ -12,7 +12,7 @@
    "may": 5
   },
   "36": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "data",
    "slot": [
     100,
@@ -20,10 +20,30 @@
    ],
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      89,
+      0,
+      0,
+      1
+     ],
+     "key": 186,
+     "pc": 36,
+     "address": 36,
+     "role": "O",
+     "step": 1367064,
+     "retired": null,
+     "trace": "b65b873bcc4066375a703f7ce1b085f5c351c2115b1a6eb49add40b3b2cb4974",
+     "medium": "f37654165e0bdb567b3772bcef95c74d604cac3075e9e283860fccb61aa01cef"
+    }
+   ]
   },
   "37": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "data",
    "slot": [
     100,
@@ -31,7 +51,27 @@
    ],
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 7,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      89,
+      0,
+      0,
+      1
+     ],
+     "key": 186,
+     "pc": 36,
+     "address": 37,
+     "role": "A",
+     "step": 1367064,
+     "retired": null,
+     "trace": "11feeb61b7da0c7df5500e28eafe340a446e1eeb62f006070d5e6bf5bca4e8dd",
+     "medium": "f37654165e0bdb567b3772bcef95c74d604cac3075e9e283860fccb61aa01cef"
+    }
+   ]
   },
   "39": {
    "tier": "unresolved",
@@ -49,7 +89,7 @@
    ],
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 5
   },
   "53": {
    "tier": "unresolved",
@@ -211,12 +251,32 @@
    "may": 4
   },
   "511": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "pair": 510,
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "lines",
+     "change": [
+      204,
+      81,
+      0,
+      0,
+      1
+     ],
+     "key": 83,
+     "pc": 501,
+     "address": 511,
+     "role": "L",
+     "step": 1375912,
+     "retired": null,
+     "trace": "ee8bec8c1fe1d1f204faaf97a601d6d3567b7c928c247d5edfb249cb08d8356a",
+     "medium": "3b1b4be1bd2a6699c03b907917a4ece0e68a328a8f94c030a202499a8f1c1145"
+    }
+   ]
   },
   "575": {
    "tier": "unresolved",
@@ -252,7 +312,7 @@
    "pair": 766,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "767": {
    "tier": "unresolved",
@@ -260,7 +320,7 @@
    "pair": 766,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "991": {
    "tier": "unresolved",
@@ -281,7 +341,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "994": {
    "tier": "unresolved",
@@ -310,7 +370,7 @@
    "pair": 1199,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1200": {
    "tier": "unresolved",
@@ -318,14 +378,14 @@
    "pair": 1199,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1285": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "1286": {
    "tier": "bounded",
@@ -346,21 +406,21 @@
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 7
+   "may": 4
   },
   "1315": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 7
+   "may": 4
   },
   "1316": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 7
+   "may": 4
   },
   "1345": {
    "tier": "bounded",
@@ -374,35 +434,35 @@
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1367": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1378": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1389": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1400": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1411": {
    "tier": "bounded",
@@ -416,14 +476,14 @@
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1449": {
    "tier": "bounded",
    "kind": "data",
    "bounded": 4,
    "selector": 0,
-   "may": 6
+   "may": 4
   },
   "1461": {
    "tier": "bounded",
@@ -431,7 +491,7 @@
    "pair": 1461,
    "bounded": 4,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1462": {
    "tier": "bounded",
@@ -446,21 +506,21 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1531": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1535": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "1539": {
    "tier": "unresolved",
@@ -554,11 +614,31 @@
    "may": 7
   },
   "1828": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      92,
+      0,
+      0,
+      1
+     ],
+     "key": 186,
+     "pc": 1828,
+     "address": 1828,
+     "role": "O",
+     "step": 1366038,
+     "retired": 1369829,
+     "trace": "34ba9546f67e2e1285417d5b8b36b2a8b1e7502139eaa1a84f95a92d336806e8",
+     "medium": "ecf82062a78cbb6c309d918d119510ea47eb4c1ac38059c80279eb55dce64f50"
+    }
+   ]
   },
   "1997": {
    "tier": "unresolved",
@@ -600,7 +680,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "2003": {
    "tier": "unresolved",
@@ -614,7 +694,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "2005": {
    "tier": "unresolved",
@@ -711,14 +791,14 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "2232": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 5
   },
   "2301": {
    "tier": "unresolved",
@@ -756,7 +836,7 @@
    "pair": 2364,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "2365": {
    "tier": "unresolved",
@@ -764,21 +844,21 @@
    "pair": 2364,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "2366": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "2367": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 5
   },
   "2388": {
    "tier": "unresolved",
@@ -792,72 +872,72 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "3399": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3400": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3401": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3402": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3444": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3445": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3562": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3563": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "pair": 3563,
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3564": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "pair": 3563,
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "3691": {
    "tier": "unresolved",
@@ -868,7 +948,7 @@
    ],
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "3819": {
    "tier": "unresolved",
@@ -879,7 +959,7 @@
    ],
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "3839": {
    "tier": "unresolved",
@@ -1024,7 +1104,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4047,
     "status": "matched",
@@ -1056,7 +1136,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4048,
     "status": "matched",
@@ -1088,7 +1168,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4049,
     "status": "matched",
@@ -1120,7 +1200,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4050,
     "status": "matched",
@@ -1152,7 +1232,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4051,
     "status": "matched",
@@ -1184,7 +1264,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4052,
     "status": "matched",
@@ -1216,7 +1296,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4053,
     "status": "matched",
@@ -1248,7 +1328,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4054,
     "status": "matched",
@@ -1280,7 +1360,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4055,
     "status": "matched",
@@ -1312,7 +1392,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4056,
     "status": "matched",
@@ -1344,7 +1424,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4057,
     "status": "matched",
@@ -1376,7 +1456,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 6,
    "media": {
     "address": 4058,
     "status": "matched",
@@ -1408,7 +1488,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7,
+   "may": 5,
    "media": {
     "address": 4059,
     "status": "matched",
@@ -1440,7 +1520,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5,
+   "may": 4,
    "media": {
     "address": 4095,
     "status": "bounded",
@@ -1467,18 +1547,58 @@
    }
   },
   "4350": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      45,
+      0,
+      0,
+      1
+     ],
+     "key": 83,
+     "pc": 4301,
+     "address": 4350,
+     "role": "L",
+     "step": 1366042,
+     "retired": 1375015,
+     "trace": "acd6495d323909659691275054b2bbab46f81e09adef9b8dc263d47d08838443",
+     "medium": "a17b1fbc8ff137c49477beb43499bf61496410c09de2eb677319d8b232e9314f"
+    }
+   ]
   },
   "4351": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 6
+   "may": 6,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      48,
+      0,
+      0,
+      1
+     ],
+     "key": 83,
+     "pc": 4301,
+     "address": 4351,
+     "role": "L",
+     "step": 1367073,
+     "retired": 1380344,
+     "trace": "279643d98bf192a368166c03a65c13e5d25837b3abdc8cb7a3baaf26cc75906c",
+     "medium": "c6df8dab815285101e17e598d7f12d39d4a7c84e6aba7c90f0f4634c407c0fdf"
+    }
+   ]
   },
   "4380": {
    "tier": "unresolved",
@@ -1557,96 +1677,374 @@
    "may": 0
   },
   "5604": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      240,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5604,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "483298e575bd8bf87465a453f7d1c568aa94c59fb85eaa9eaa1250caa2ecd823",
+     "medium": "aaba88ba7121d68fe493a1dc5207211a56cd10b433f366271ee2a6e7a054c7e1"
+    }
+   ]
   },
   "5605": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      241,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5605,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "8a1e3a727e03738258a6bb5445b2f00e756a659ee783612f0cb65f13b2d7cdd3",
+     "medium": "4c3fb99f400008e02dbca4e60c1217083739ea0fc9f40e1283fe978d311ddeb6"
+    }
+   ]
   },
   "5606": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      240,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5606,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "62bdd14c785c49147b4c357e39283236a522ae4b4edc79bbc51b219c644b6b42",
+     "medium": "4006ec752e40be89f4edd2b341adcf66f8295925a1266e7dbb4ee4bb337e92d6"
+    }
+   ]
   },
   "5607": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      241,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5607,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "0eb78d9ad3b1c0d8833c08e46d10c22026397e4a760c73e59661ca48bb314694",
+     "medium": "c7733b0cac1b53756b8ac58b3b916a77fcacf6a59f044c730579aee8e56251eb"
+    }
+   ]
   },
   "5608": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      244,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5608,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "aa8723f93bb21ff2f4eb7235edef4609d6b19a5e41974b76380fa6987394c98a",
+     "medium": "9fdfd881da1afabff52a389a76bb539a4cadf159420c4eae9dcfe3f1b995a802"
+    }
+   ]
   },
   "5609": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 6
+   "may": 6,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      245,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5609,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "0e340b14d589014920684461f64776927bd1eb94e5e95f697c3827627651bc2d",
+     "medium": "b5fac058f252c563856829ace730c17fb78eb499297508d30eb6846ce378b7db"
+    }
+   ]
   },
   "5610": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      244,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5610,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "b0dde7ec56a77525e290fbc5af7e404f2423d353b98c53132b1faf57d7529d8a",
+     "medium": "e83d01b6e15978d6fa1301c8385ee6e7548133582735d0afca0bcdc68b123de0"
+    }
+   ]
   },
   "5611": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      245,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5611,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "293d1a11644cc39d61f96556e3f2400179495d299f665f5b90043a727a80c64c",
+     "medium": "053b0223bef202d5577d06b39582a46407718a04909d745a9edf3fb1feb46b40"
+    }
+   ]
   },
   "5612": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      248,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5612,
+     "role": "L",
+     "step": 1365994,
+     "retired": 1374366,
+     "trace": "a7ff76d5f5e09c5f9fe9e9eca079853b0a5631a13116e1eedd14c4c78d87374f",
+     "medium": "ac3233c4246c46d89bce9ba98d435c83f36ed186d7f9dd85fa97efd97e8ab2f5"
+    }
+   ]
   },
   "5613": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "cold",
+     "change": [
+      41,
+      249,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5613,
+     "role": "L",
+     "step": 1365994,
+     "retired": 1374275,
+     "trace": "93d560dbca685672f3201455e7785a14c64089cf080c65739137dbb148ceed45",
+     "medium": "640a65c9db08c45d294dcbecd6a9c2145c32be0fa55eb54b39c9de646a39ac03"
+    }
+   ]
   },
   "5614": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      248,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5614,
+     "role": "L",
+     "step": 1365994,
+     "retired": 1373056,
+     "trace": "af8b2d7148e79d8c381bbafc1285e24bcf3cae4d477e1db99638d19ebcdbcf92",
+     "medium": "df38d24f4bfb64260008ce5a941eb4262b8eccd42537c4ed23e8d18dab90d2d4"
+    }
+   ]
   },
   "5615": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 4,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      249,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5615,
+     "role": "L",
+     "step": 1365994,
+     "retired": null,
+     "trace": "613efaa62a2612e6354d0789bd921cdb9d8bd0ce26043ca2e320ce853d1d3752",
+     "medium": "afdce7268b6c3cbf3625909fda32a7b2e8f724d09100cb893725b742fcad3021"
+    }
+   ]
   },
   "5624": {
-   "tier": "unresolved",
+   "tier": "edited",
    "kind": "raw",
    "pair": 5624,
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "algol",
+     "change": [
+      41,
+      52,
+      0,
+      0,
+      1
+     ],
+     "key": 186,
+     "pc": 5624,
+     "address": 5624,
+     "role": "O",
+     "step": 1366044,
+     "retired": 1366196,
+     "trace": "c9456458c92c9c9c2711a7e68c971254a58a1dbcc71730d9e24e597d22cbab7e",
+     "medium": "98de740126c45d91ccbbc22ec94a52e33ab36d918b080a9d9a84ca3580b85bc2"
+    },
+    {
+     "source": "cold",
+     "change": [
+      41,
+      4,
+      88,
+      3,
+      1
+     ],
+     "key": 256,
+     "pc": 5618,
+     "address": 5624,
+     "role": "L",
+     "step": 1365994,
+     "retired": 1374471,
+     "trace": "42911a033ff45708bec8a5924d4755192562b62a526835383df5116327e702c0",
+     "medium": "ce598331e3a3440ca0b5190109fc080be58e080bdf46c3261f56bfd295e61341"
+    }
+   ]
   },
   "8618": {
    "tier": "excluded",
@@ -1869,7 +2267,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 6
+   "may": 4
   },
   "9904": {
    "tier": "unresolved",
@@ -1895,11 +2293,11 @@
    "may": 4
   },
   "10239": {
-   "tier": "unresolved",
+   "tier": "excluded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 4
+   "may": 0
   },
   "10261": {
    "tier": "unresolved",
@@ -1920,7 +2318,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 6
+   "may": 4
   },
   "10524": {
    "tier": "bounded",
@@ -2024,7 +2422,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "11883": {
    "tier": "unresolved",
@@ -2075,14 +2473,14 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "12472": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 5
   },
   "12541": {
    "tier": "unresolved",
@@ -2159,7 +2557,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 7
+   "may": 6
   },
   "13943": {
    "tier": "unresolved",
@@ -2271,7 +2669,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "14655": {
    "tier": "bounded",
@@ -2281,11 +2679,31 @@
    "may": 7
   },
   "14744": {
-   "tier": "unresolved",
+   "tier": "edited-bounded",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 5,
+   "routes": [
+    {
+     "source": "fortran",
+     "change": [
+      195,
+      16,
+      0,
+      0,
+      1
+     ],
+     "key": 83,
+     "pc": 14732,
+     "address": 14744,
+     "role": "L",
+     "step": 1373567,
+     "retired": null,
+     "trace": "117dc0705b5c2e3bc3929d6831b1811e9bc057b96cd1c9a047fa83f3775b46cc",
+     "medium": "186fe477dda0ff50d996eb209572535f06839486dc62ded31925f6fd6767a81a"
+    }
+   ]
   },
   "14826": {
    "tier": "unresolved",
@@ -2303,7 +2721,7 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "15473": {
    "tier": "unresolved",
@@ -2338,21 +2756,21 @@
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "15832": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 5
+   "may": 4
   },
   "15833": {
    "tier": "unresolved",
    "kind": "raw",
    "bounded": 0,
    "selector": 0,
-   "may": 6
+   "may": 4
   },
   "15834": {
    "tier": "unresolved",
@@ -2405,49 +2823,50 @@
   }
  },
  "proof": "2a995feb024ba88fc138fe1adbd82f971560f6158388c435440984c95b4190e8",
+ "context": "5b39a0753b5a16041f937a6ce1b138493eb59e06fca06dffbe362e657b1d0443",
  "counts": {
-  "completed": 16136,
-  "open": 193,
-  "bounded": 39,
-  "excluded": 16
+  "completed": 16143,
+  "open": 163,
+  "bounded": 52,
+  "excluded": 26
  },
  "profiles": {
   "4 KiB P12": {
-   "completed": 9222,
-   "open": 7144,
-   "bounded": 2,
-   "excluded": 16
+   "completed": 9229,
+   "open": 7114,
+   "bounded": 15,
+   "excluded": 26
   },
   "4 KiB cassette": {
    "completed": 1301,
-   "open": 15067,
-   "excluded": 16
+   "open": 15057,
+   "excluded": 26
   },
   "4 KiB cassette disconnected": {
    "completed": 5503,
-   "open": 10865,
-   "excluded": 16
+   "open": 10855,
+   "excluded": 26
   },
   "4 KiB keyboard": {
    "completed": 15809,
-   "open": 522,
+   "open": 512,
    "bounded": 37,
-   "excluded": 16
+   "excluded": 26
   },
   "4 KiB printer disconnected": {
    "completed": 5348,
-   "open": 11020,
-   "excluded": 16
+   "open": 11010,
+   "excluded": 26
   },
   "4 KiB printer timing": {
    "completed": 6128,
-   "open": 10240,
-   "excluded": 16
+   "open": 10230,
+   "excluded": 26
   },
   "8 KiB keyboard": {
    "completed": 7363,
-   "open": 9005,
-   "excluded": 16
+   "open": 8995,
+   "excluded": 26
   }
  }
 }

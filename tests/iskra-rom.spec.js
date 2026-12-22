@@ -13,19 +13,36 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     ['bounded-only', gaps.filter(r => r.tier === 'bounded').length, 'Bounded recording only'],
     ['selector', gaps.filter(r => r.tier === 'selector').length, 'forced A3'],
     ['unresolved', evidence.counts.open, 'Synthetic selector only'],
-    ['slots', gaps.filter(r => r.slot && r.tier==='unresolved').length, 'Forced read at $0064'],
+    ['slots', gaps.filter(r => r.slot && r.tier==='unresolved').length, 'Forced read at $0069'],
     ['media', gaps.filter(r => r.tier === 'media').length, 'Completed cassette fault replay'],
     ['media-bounded', 2, 'No completed wait verified'],
+    ['edited', 7, 'Completed edited cassette replay'],
+    ['edited-bounded', 13, 'No completed wait verified'],
     ['excluded', evidence.counts.excluded, 'Proven unreachable'],
-    ['pattern', 81, '· $38'],
-    ['pairs', 14, 'TABLE RET byte pattern'],
+    ['pattern', 67, '· $38'],
+    ['pairs', 12, 'TABLE RET byte pattern'],
   ]) {
     await filter.selectOption(key);
     await expect(page.locator('#rom-count')).toHaveText(count+' matches');
     await expect(page.locator('#rom-byte')).toContainText(text);
     await expect(page.locator('#rom-totals')).toHaveText(total);
   }
-  await expect(page.locator('#rom-accounted')).toContainText('16,191 accounted for');
+  await expect(page.locator('#rom-accounted')).toContainText('16,221 accounted for');
+  await filter.selectOption('edited-bounded');
+  await expect(page.getByRole('button',{name:/Replay edited cassette/})).toHaveCount(0);
+  await filter.selectOption('edited');
+  for (const [address,item] of Object.entries(evidence.extra)) {
+    if (item.tier !== 'edited') continue;
+    const addr = Number(address).toString(16).padStart(4,'0').toUpperCase();
+    await page.fill('#rom-address',addr);
+    await page.press('#rom-address','Tab');
+    await expect(page.locator('#rom-byte h3')).toContainText('$'+addr);
+    for (const h of item.routes) {
+      const button = page.getByRole('button',{name:'Replay edited cassette · '+h.role});
+      await button.click();
+      await expect(button.locator('+ pre')).toContainText('4,089', {timeout:15000});
+    }
+  }
   await filter.selectOption('media');
   for (const [address, item] of Object.entries(evidence.extra)) {
     if (item.tier !== 'media') continue;

@@ -68,6 +68,17 @@ export function prepareBlock(data, run, recorded) {
   const { loadFrom, badChecksum, flipBit, xorByte } = run.p12;
   if (!loadFrom) return new Uint8Array();
   const medium = recorded ? recorded.slice() : bytes(data.p12Blocks[loadFrom]);
+  if (run.p12.edits) {
+    if (flipBit || xorByte || badChecksum || ![1,2].includes(run.p12.edits.length))
+      throw Error("Invalid edited recording");
+    for (const [offset, mask] of run.p12.edits) {
+      if (!Number.isInteger(offset) || offset < 0 || offset >= medium.length-1 ||
+          !Number.isInteger(mask) || mask < 1 || mask > 255)
+        throw Error("Invalid payload edit");
+      medium[offset] ^= mask;
+    }
+    medium[medium.length-1] = medium.subarray(0,-1).reduce((a,b) => (a+b)&255, 0);
+  }
   if (badChecksum) medium[medium.length - 1]++;
   if (flipBit) medium[flipBit.offset] ^= 1 << flipBit.bit;
   if (xorByte) {
