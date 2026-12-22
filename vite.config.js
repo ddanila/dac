@@ -171,6 +171,9 @@ const firmware = Object.fromEntries(["p7", "trainer"].map(image => {
 // The classroom examples sit beside the historical measurement baseline.
 const literature = JSON.parse(readFileSync(new URL("./src/iskra-literature.json", import.meta.url)));
 const auditHash = createHash("sha256").update(readFileSync(new URL("./public/iskra-1256/audit.wasm", import.meta.url))).digest("hex");
+const researchData = readFileSync(new URL("./public/iskra-1256/research.json", import.meta.url));
+if (JSON.parse(researchData).wasm !== auditHash)
+  throw Error("Research workbench requires a matching audit module");
 if (literature.wasm !== auditHash || Object.values(firmware).some(bank => bank.research !== literature.research))
   throw Error("Iskra literature and circuit evidence come from different revisions");
 const historyIds = new Set();
@@ -203,6 +206,8 @@ export default defineConfig({
     },
   }],
   define: {
+    "import.meta.env.VITE_ISKRA_RESEARCH": JSON.stringify(createHash("sha256")
+      .update(researchData).digest("hex")),
     "import.meta.env.VITE_ISKRA_STOCK": JSON.stringify(stock),
     "import.meta.env.VITE_ISKRA_FIRMWARE": JSON.stringify(firmware),
     "import.meta.env.VITE_ISKRA_ROLES": JSON.stringify(

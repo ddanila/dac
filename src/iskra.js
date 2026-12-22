@@ -1187,6 +1187,19 @@ async function load() {
     throw Error("This Iskra build needs a newer emulator module");
   module = compiled;
   accuracyPanel();
+  const research = el("research");
+  research.ontoggle = async () => {
+    if (!research.open || research.dataset.loaded) return;
+    research.dataset.loaded = "1";
+    try {
+      const { mountResearch } = await import("./iskra-research.js");
+      await mountResearch(el("research-results"), asset);
+    } catch (error) {
+      el("research-results").textContent = error.message + ". Close and reopen to retry.";
+      delete research.dataset.loaded;
+    }
+  };
+  if (location.hash === "#research") research.open = true;
   const audit = el("rom-audit");
   audit.ontoggle = async () => {
     if (!audit.open || audit.dataset.loaded) return;

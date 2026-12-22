@@ -60,6 +60,14 @@ display bytes from the last contact. The separate
 [Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
 produces the pinned machine files in `public/iskra-1256/`.
 
+In the [research workbench](https://ddanila.github.io/dac/iskra-1256.html#research),
+write TRUE to X[1] and X[2] and compare the last digits of A. Each replay
+uses an isolated instance of the audit module. The circuit comparison
+comes from the recorded keyboard run. In П7 reconstruction, try 225A
+to inspect alternatives or 21F8 to see a synthetic condition guard.
+[Rebuild the supplement](https://github.com/ddanila/iskra-1256/blob/main/docs/behavior.md#publish-the-supplement)
+before replacing the audit module.
+
 [Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
 to compare the historical workloads with circuit-checked discoveries.
 Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45 with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
