@@ -249,6 +249,21 @@ Open the URL printed by Vite. The default Robotron exhibit boots the **historica
 
 ## CI and deployment
 
+Run `DAC_BASE=/dac/ npm run build:pages` to reproduce the Pages site.
+The [packer](scripts/pack-iskra.mjs) copies the complete public directory
+to `build/pages-public/`. It verifies each Iskra recording against its
+source digest. For ordinary traces it groups instruction fields into
+columns and stores differences from the previous visit to each address.
+The browser expands the columns after checking the download digest.
+Recordings that already share identical rows keep their original format.
+
+Each converted recording must decode to the same steps and metadata.
+The generated index retains the original hash as `sourceSha256` alongside
+the new download hash. CI checks the tar size before uploading to
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Use `npm run build` for the offline preservation package, which requires
+byte-for-byte copies of the files in `public/`.
+
 Pushes and pull requests run a bounded, single-worker Chromium smoke suite:
 real TOS/M boot and keyboard input, disk export, snapshot compatibility, analyzer,
 monitor lab, collection checks, and documentation links/ROM integrity. CI also

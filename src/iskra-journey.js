@@ -1,4 +1,5 @@
 import { printerSetup, printerBytes } from "./iskra-print.js";
+import { expandColumns } from "./iskra-columns.js";
 import { blockSetup } from "./iskra-block.js";
 
 // The explorer loads one verified, gzip-compressed recording on demand.
@@ -416,7 +417,7 @@ export function mountJourney(
     const stream = new Blob([bytes])
       .stream()
       .pipeThrough(new DecompressionStream("gzip"));
-    const path = await new Response(stream).json();
+    const path = expandColumns(await new Response(stream).json());
     if (path.rowPool) {
       // Only equal rows share storage. Every instruction keeps its step.
       for (let i = 0; i < path.steps.length; ++i) {

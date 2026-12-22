@@ -60,7 +60,12 @@ jobs:
       - name: Check PSU references
         if: steps.scope.outputs.scope == 'reference'
         run: npx playwright test tests/psu-docs.spec.js --workers=1
-      - run: DAC_BASE=/dac/ npm run build
+      - run: DAC_BASE=/dac/ npm run build:pages
+      - name: Check Pages archive size
+        run: |
+          bytes=$(tar --dereference --hard-dereference -C dist -cf - . | wc -c)
+          echo "Pages archive uses $bytes bytes"
+          test "$bytes" -lt 1000000000
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: dist

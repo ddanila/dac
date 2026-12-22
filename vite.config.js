@@ -195,7 +195,11 @@ function preservationInfo() {
   return {revision, pages: Object.values(pages), inputs: hash.digest("hex")};
 }
 
+// Pages uses a generated copy with compact recordings and matching digests.
+// The development server and preservation builds use the original exports.
+const publicDir = process.env.DAC_PAGES === "1" ? "build/pages-public" : "public";
 export default defineConfig({
+  publicDir,
   base: process.env.DAC_BASE || "/",
   plugins: [{
     name: "preservation-info",
@@ -217,7 +221,7 @@ export default defineConfig({
     ),
     "import.meta.env.VITE_ISKRA_SOURCES": JSON.stringify(
       Object.fromEntries(["p7", "trainer"].map(image => [image, createHash("sha256")
-        .update(readFileSync(new URL("./public/iskra-1256/" + image + ".json", import.meta.url)))
+        .update(readFileSync(new URL("./" + publicDir + "/iskra-1256/" + image + ".json", import.meta.url)))
         .digest("hex")]))
     ),
     "import.meta.env.VITE_ISKRA_TRAINER": JSON.stringify(
