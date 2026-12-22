@@ -1,3 +1,4 @@
+import evidence from "./iskra-rom-evidence.json";
 import { printerSetup, printerBytes } from "./iskra-print.js";
 import { blockSetup, checkBlock, prepareBlock, showBlocks } from "./iskra-block.js";
 
@@ -19,6 +20,19 @@ export async function mountAudit(host, machine, asset, trainer) {
   // The byte maps pin the replay build. The historical exhibit retains its own CPU report.
   if (!images[0].wasm || images[0].wasm!==images[1].wasm)
     throw Error("Different replay builds");
+  // An older supplement must never change a refreshed map or block replay.
+  const available = versions.trainer === evidence.map &&
+    images[1].revision === evidence.revision && images[1].wasm === evidence.wasm;
+  const filters = {
+    "bounded-only": ["Only in bounded recordings", r => r.tier === "bounded"],
+    "selector": ["Only with synthetic selector", r => r.tier === "selector"],
+    "unresolved": ["Still unresolved", r => r.tier === "unresolved"],
+    "slots": ["Unresolved data slots", r => r.tier === "unresolved" && r.slot],
+    "pattern": ["Unresolved raw $38", (r, i) => r.tier === "unresolved" &&
+      r.kind === "raw" && data.rom.slice(2*i, 2*i+2) === "38"],
+    "pairs": ["Unresolved TABLE RET starts", (r, i) => r.tier === "unresolved" && r.pair === i],
+  };
+  const supplement = i => available && data.image === "trainer" && evidence.extra[i];
   const module=await WebAssembly.compile(await asset("audit.wasm",images[0].wasm));
   host.innerHTML = `
     <p>Each square is one ROM byte. Colors and totals reflect completed sessions. Unseen bytes may still be executable. Reconstructed bytes remain experimental.</p>
@@ -156,6 +170,10 @@ export async function mountAudit(host, machine, asset, trainer) {
     return link;
   }
   function showBounded() {
+    for (const [key, [title]] of Object.entries(filters)) {
+      el("filter").querySelector('[value="'+key+'"]')?.remove();
+      if (available && data.image === "trainer") el("filter").add(new Option(title, key));
+    }
     bounded.clear();
     el("prefixes").replaceChildren();
     el("bounded").hidden = !data.prefixes?.length;
@@ -222,6 +240,22 @@ export async function mountAudit(host, machine, asset, trainer) {
     link.target="_blank";
     link.rel="noopener";
     detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements in completed sessions · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
+    const extra = supplement(pc);
+    if (extra) {
+      const reading = mask => roles.filter(([bit]) => mask & bit).map(([,label]) => label).join(", ");
+      const note = {
+        bounded: "Bounded recording only · "+reading(extra.bounded),
+        selector: "Synthetic selector only · "+reading(extra.selector)+" · forced A3 at $06C8",
+        unresolved: "Unresolved · no evidence of use in the tested paths. Padding remains unproved.",
+      }[extra.tier];
+      const info = node("p", note);
+      if (extra.slot) info.append(" Forced read at $"+hex(extra.slot[0])+" with ACC=$"+hex(extra.slot[1]).slice(-2)+".");
+      if (extra.pair !== undefined) info.append(" TABLE RET byte pattern at $"+hex(extra.pair)+".");
+      const method = node("a","How we tested these bytes ↗");
+      method.href = "https://github.com/ddanila/iskra-1256/blob/"+evidence.research+"/docs/trainer-rom.md";
+      info.append(" ",method);
+      detail.append(info);
+    }
     if (bounded.has(pc)) {
       const panel=node("details","");
       panel.open=bounded.get(pc).length<=3 || el("filter").value==="bounded";
@@ -267,6 +301,7 @@ export async function mountAudit(host, machine, asset, trainer) {
       const r=Number(data.roles[i]), notes=data.issues[i]||[];
       if (key==="all" || key==="baseline" || (r&Number(key)) ||
           (key==="bounded" && bounded.has(i)) ||
+          (filters[key] && supplement(i) && filters[key][1](supplement(i),i)) ||
           (key==="new" && data.roles[i]!==data.baseline[i]) ||
           (key==="mixed" && (r&(r-1))) || (key==="zero" && !r) ||
           (key==="issues" && notes.some(n=>/^(executed |operand in |read as data)/.test(n))) ||
