@@ -252,15 +252,25 @@ Open the URL printed by Vite. The default Robotron exhibit boots the **historica
 Run `DAC_BASE=/dac/ npm run build:pages` to reproduce the Pages site.
 The [packer](scripts/pack-iskra.mjs) copies the complete public directory
 to `build/pages-public/`. It verifies each Iskra recording against its
-source digest. For ordinary traces it groups instruction fields into
-columns and stores differences from the previous visit to each address.
-The browser expands the columns after checking the download digest.
-Recordings that already share identical rows keep their original format.
+source digest. For short keyboard runs it starts a fresh WebAssembly CPU
+and compares every contact boundary, instruction and RAM access with the
+original. An exact match lets the site ship just the keys, timing, guide,
+screen excerpt and verification data. The explorer regenerates the rows
+in a worker and verifies their SHA-256 digest before enabling navigation.
+Each card identifies a browser replay or saved recording.
+After building, run `DAC_BASE=/dac/ node scripts/check-iskra-pages.mjs`
+with Playwright Chromium installed to check both replay modes and recovery
+from a damaged module.
 
-Each converted recording must decode to the same steps and metadata.
-The generated index retains the original hash as `sourceSha256` alongside
-the new download hash. CI checks the tar size before uploading to
+For long runs, bounded prefixes, special devices and unmatched inputs,
+Pages keeps the recorded rows. The packer stores field differences
+between visits to each address when that saves space and checks the
+decoded result. Recordings that already share identical rows retain
+their format. The index retains the original hash as `sourceSha256`
+alongside the new download hash. CI checks the tar size before uploading to
 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
+Rebuild `public/iskra-1256/trace.wasm` with
+[`make browser-trace` in Iskra](https://github.com/ddanila/iskra-1256/blob/04dc1f554a70c069831a073f0623df3aa6c239c4/docs/firmware-audit.md#regenerating-keyboard-traces-in-dac).
 Use `npm run build` for the offline preservation package, which requires
 byte-for-byte copies of the files in `public/`.
 

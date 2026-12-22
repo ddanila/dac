@@ -3,6 +3,7 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { Worker, isMainThread, workerData } from "node:worker_threads";
 import { gzipSync, gunzipSync } from "node:zlib";
+import { generateTrace, maxSteps, maxWords, TraceMismatch, traceRows } from "../src/iskra-trace.js";
 import { expandColumns } from "../src/iskra-columns.js";
 
 const root = "build/pages-public";
@@ -26,7 +27,38 @@ function columns(steps) {
   return result;
 }
 
-function pack({ file, sha256 }) {
+const wasm = readFileSync("public/iskra-1256/trace.wasm");
+const module = new WebAssembly.Module(wasm);
+const wasmHash = digest(wasm);
+
+// Keep device trials, bounded prefixes and long paths as recordings.
+// The existing source file is the oracle even for an ordinary keyboard run.
+function recipe(metadata, steps, ramKiB) {
+  if (!ramKiB || steps.length > maxSteps || metadata.keys.some(([, key]) => !Number.isInteger(key)))
+    return null;
+  const words = steps.reduce((sum, row) => sum + 1 + row.length, 0);
+  if (words > maxWords) return null;
+  const replay = { ramKiB, steps: steps.length, words, wasm: wasmHash };
+  const path = { ...metadata, replay };
+  let output;
+  try {
+    output = generateTrace(module, path);
+  } catch (error) {
+    if (error instanceof TraceMismatch) return null;
+    throw error;
+  }
+  const rows = traceRows(output, steps.length);
+  for (let i = 0; i < steps.length; ++i) {
+    const row = steps[i];
+    if (row.length !== rows[i].length) return null;
+    for (let j = 0; j < row.length; ++j)
+      if (row[j] !== rows[i][j]) return null;
+  }
+  replay.sha256 = digest(output);
+  return gzipSync(JSON.stringify(path));
+}
+
+function pack({ file, sha256, ramKiB }) {
   const original = readFileSync(folder + file);
   if (digest(original) !== sha256) throw Error("Source digest mismatch " + file);
   const json = gunzipSync(original);
@@ -34,6 +66,11 @@ function pack({ file, sha256 }) {
   // materializing millions of repeated steps just to encode them again.
   if (json.includes('"rowPool":')) return;
   const { steps, ...metadata } = JSON.parse(json);
+  const inputs = recipe(metadata, steps, ramKiB);
+  if (inputs) {
+    writeFileSync(folder + file, inputs);
+    return true;
+  }
   const packed = gzipSync(JSON.stringify({ ...metadata, stepColumns: columns(steps) }));
   if (packed.length >= original.length) return;
   const restored = expandColumns(JSON.parse(gunzipSync(packed)));
@@ -43,7 +80,9 @@ function pack({ file, sha256 }) {
 }
 
 if (!isMainThread) {
-  for (const path of workerData) pack(path);
+  let generated = 0;
+  for (const path of workerData) if (pack(path)) ++generated;
+  process.stdout.write("Verified keyboard replays in worker " + generated + "\n");
 } else {
   rmSync(root, { force: true, recursive: true });
   cpSync("public", root, { recursive: true });
@@ -51,7 +90,17 @@ if (!isMainThread) {
     const file = folder + image + ".json";
     return { file, data: JSON.parse(readFileSync(file)) };
   });
-  const paths = images.flatMap(({ data }) => data.paths);
+  const paths = images.flatMap(({ data }) => {
+    const audit = JSON.parse(readFileSync(folder + "roles-" + data.image + ".json"));
+    const runs = new Map(audit.discoveries.map(run => [run.id, run]));
+    return data.paths.map(({file, sha256, session, prefix}) => {
+      const run = runs.get(session);
+      const kib = run?.ramKiB ?? 4;
+      const simple = !prefix && [4, 8].includes(kib) && !run?.p12 && !run?.adc &&
+        !run?.emptyTape && !run?.daro && !run?.printerDisconnected;
+      return { file, sha256, ramKiB: simple ? kib : null };
+    });
+  });
   if (new Set(paths.map(p => p.file)).size !== paths.length ||
       paths.some(p => !/^path-[\w.-]+\.bin$/.test(p.file)))
     throw Error("Expected unique local Iskra recording filenames");
@@ -64,9 +113,11 @@ if (!isMainThread) {
     worker.on("exit", code => code ? reject(Error("Packing failed")) : resolve());
   })));
   let before = 0, after = 0;
+  const required = new Set(["path-p7-add.bin", "path-trainer-a-add.bin"]);
   for (const { file, data } of images) {
     for (const path of data.paths) {
       const bytes = readFileSync(folder + path.file);
+      if (required.has(path.file) && JSON.parse(gunzipSync(bytes)).replay) required.delete(path.file);
       const hash = digest(bytes);
       if (hash !== path.sha256) {
         path.sourceSha256 = path.sha256;
@@ -77,5 +128,6 @@ if (!isMainThread) {
     }
     writeFileSync(file, JSON.stringify(data));
   }
+  if (required.size) throw Error("Missing browser replay controls " + [...required]);
   console.log("Iskra recordings verified", paths.length, "bytes", before, "->", after);
 }

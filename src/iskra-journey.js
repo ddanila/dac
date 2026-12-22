@@ -1,8 +1,24 @@
 import { printerSetup, printerBytes } from "./iskra-print.js";
+import { traceRows } from "./iskra-trace.js";
 import { expandColumns } from "./iskra-columns.js";
 import { blockSetup } from "./iskra-block.js";
 
-// The explorer loads one verified, gzip-compressed recording on demand.
+// Generate one verified keyboard run without touching the live machine.
+async function replayKeyboard(path, fetchBytes) {
+  const wasm = await fetchBytes("trace.wasm", path.replay.wasm);
+  const worker = new Worker(new URL("./iskra-trace.worker.js", import.meta.url), { type: "module" });
+  try {
+    const words = await new Promise((resolve, reject) => {
+      worker.onmessage = ({ data }) => data.error ? reject(Error(data.error)) : resolve(data.words);
+      worker.onerror = () => reject(Error("Unable to run the trace emulator"));
+      worker.postMessage({ wasm, path });
+    });
+    path.steps = traceRows(words, path.replay.steps);
+  } finally {
+    worker.terminate();
+  }
+}
+
 // Indices in the recording are zero-based. Retired instruction numbers start at one.
 const operators = {
   "integer-real": "ALGOL 60 · INTEGER I ← 3/2",
@@ -158,7 +174,7 @@ export function mountJourney(
   if (!data.paths?.length) return;
   root.innerHTML = `
  <details><summary>Follow execution · recorded programs</summary>
- <p>Step through an offline recording. Debug actions below open the isolated lab with its own state.</p>
+ <p>Step through a verified program. Each card identifies a browser replay or a saved recording. Debug actions open the isolated lab.</p>
  <div class="lab-bar"><select aria-label="Trace program"></select><select aria-label="Compare trace"></select></div>
  <div role="status"></div><section hidden>
  <div class="lab-bar"><select aria-label="Trace milestone"></select>
@@ -418,6 +434,7 @@ export function mountJourney(
       .stream()
       .pipeThrough(new DecompressionStream("gzip"));
     const path = expandColumns(await new Response(stream).json());
+    if (path.replay) await replayKeyboard(path, fetchBytes);
     if (path.rowPool) {
       // Only equal rows share storage. Every instruction keeps its step.
       for (let i = 0; i < path.steps.length; ++i) {
@@ -514,6 +531,8 @@ export function mountJourney(
     const row = rec.steps[i],
       [pc, next, kind, before, after, sp, newSp] = row;
     const checkpoint = rec.guide.findLast((g) => g[0] <= i);
+    if (!rec.prefix)
+      block.append(node("small", rec.replay ? "Browser replay · verified against recording" : "Saved recording"));
     if (rec.prefix)
       block.append(node("small", "Bounded circuit recording · ends at #" + rec.prefix.end));
     if (rec.prefix?.guard !== undefined && i === rec.steps.length - 1)
