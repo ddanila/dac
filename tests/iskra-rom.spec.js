@@ -11,15 +11,16 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
   for (const [key, count, text] of [
     ['zero', gaps.length, ''],
     ['bounded-only', gaps.filter(r => r.tier === 'bounded').length, 'Bounded recording only'],
-    ['selector', gaps.filter(r => r.tier === 'selector').length, 'forced A3'],
-    ['unresolved', evidence.counts.open, 'Synthetic selector only'],
+    ['keyboard', 11, 'Completed stock keyboard replay'],
+    ['keyboard-bounded', 14, 'Bounded stock keyboard recording'],
+    ['unresolved', evidence.counts.open, 'Unresolved'],
     ['slots', gaps.filter(r => r.slot && r.tier==='unresolved').length, 'Forced read at $0069'],
     ['media', gaps.filter(r => r.tier === 'media').length, 'Completed cassette fault replay'],
     ['media-bounded', 2, 'No completed wait verified'],
     ['edited', 7, 'Completed edited cassette replay'],
     ['edited-bounded', 13, 'No completed wait verified'],
     ['excluded', evidence.counts.excluded, 'Proven unreachable'],
-    ['pattern', 67, '· $38'],
+    ['pattern', 66, '· $38'],
     ['pairs', 12, 'TABLE RET byte pattern'],
   ]) {
     await filter.selectOption(key);
@@ -27,7 +28,19 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     await expect(page.locator('#rom-byte')).toContainText(text);
     await expect(page.locator('#rom-totals')).toHaveText(total);
   }
-  await expect(page.locator('#rom-accounted')).toContainText('16,221 accounted for');
+  await expect(page.locator('#rom-accounted')).toContainText('16,246 accounted for');
+  await filter.selectOption('keyboard-bounded');
+  const replay = page.getByRole('button',{name:'Replay keyboard sequence'});
+  await expect(replay).toHaveCount(0);
+  await filter.selectOption('keyboard');
+  for (const addr of ['0041','06CB','0EEB']) {
+    await page.fill('#rom-address',addr);
+    await page.press('#rom-address','Tab');
+    await expect(page.locator('#rom-byte h3')).toContainText('$'+addr);
+    if (addr === '06CB') await expect(page.locator('#rom-byte')).toContainText('falls through without a forced selector');
+    await replay.click();
+    await expect(page.locator('#rom-byte pre').last()).toContainText('Keyboard wait reached.', {timeout:15000});
+  }
   await filter.selectOption('edited-bounded');
   await expect(page.getByRole('button',{name:/Replay edited cassette/})).toHaveCount(0);
   await filter.selectOption('edited');
@@ -55,6 +68,6 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
   }
   await page.selectOption('#rom-image',{index:0});
   await expect(page.locator('#rom-closure')).toBeHidden();
-  await expect(filter.locator('[value="selector"]')).toHaveCount(0);
+  await expect(filter.locator('[value="keyboard"]')).toHaveCount(0);
   await expect(filter).toHaveValue('all');
 });

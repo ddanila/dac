@@ -25,13 +25,14 @@ export async function mountAudit(host, machine, asset, trainer) {
     images[1].revision === evidence.revision && images[1].wasm === evidence.wasm;
   const filters = {
     "bounded-only": ["Only in bounded recordings", r => r.tier === "bounded"],
-    "selector": ["Only with synthetic selector", r => r.tier === "selector"],
+    "keyboard": ["Stock keyboard · completed", r => r.tier === "keyboard"],
+    "keyboard-bounded": ["Stock keyboard · bounded", r => r.tier === "keyboard-bounded"],
     "media": ["Cassette fault · completed", r => r.tier === "media"],
     "media-bounded": ["Cassette fault · bounded", r => r.tier === "media-bounded"],
     "edited": ["Edited cassette · completed", r => r.tier === "edited"],
     "edited-bounded": ["Edited cassette · bounded", r => r.tier === "edited-bounded"],
     "excluded": ["Proven unreachable in CPU model", r => r.tier === "excluded"],
-    "unresolved": ["Still unresolved (including synthetic)", r => ["unresolved","selector"].includes(r.tier)],
+    "unresolved": ["Still unresolved", r => ["unresolved","selector"].includes(r.tier)],
     "slots": ["Unresolved data slots", r => r.tier === "unresolved" && r.slot],
     "pattern": ["Unresolved raw $38", (r, i) => r.tier === "unresolved" &&
       r.kind === "raw" && data.rom.slice(2*i, 2*i+2) === "38"],
@@ -59,7 +60,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     <section id="rom-closure" hidden>
       <p id="rom-accounted"></p>
       <details><summary>Coverage by configuration and proof assumptions</summary>
-        <p>Each row covers its own workloads. The stock keyboard row includes tests with the cassette disconnected. Open bytes include forced selectors. An exclusion rules out fetches, operands and lookups from power or reset in the functional model, allowing arbitrary initial memory and device replies. It does not establish historical padding.</p>
+        <p>Each row covers its own workloads. The stock keyboard row includes tests with the cassette disconnected. Only observed keyboard reads count toward stock coverage. An exclusion rules out fetches, operands and lookups from power or reset in the functional model, allowing arbitrary initial memory and device replies. It does not establish historical padding.</p>
         <table><thead><tr><th>Profile</th><th>Completed</th><th>Bounded only</th><th>Excluded</th><th>Open</th></tr></thead>
           <tbody id="rom-profiles"></tbody></table>
       </details>
@@ -191,7 +192,7 @@ export async function mountAudit(host, machine, asset, trainer) {
     el("closure").hidden = !show;
     if (show) {
       const {completed, bounded: partial, excluded, open} = evidence.counts;
-      el("accounted").textContent = "Including cassette faults and edited recordings · " + count(completed) +
+      el("accounted").textContent = "Including additional keyboard runs, cassette faults and edited recordings · " + count(completed) +
         " completed + " + partial + " bounded only + " + excluded + " excluded by proof = " +
         count(16384-open) + " accounted for (" + ((16384-open)*100/16384).toFixed(2) +
         "%). " + open + " remain open. Map colors use the original session set.";
@@ -267,13 +268,14 @@ export async function mountAudit(host, machine, asset, trainer) {
     link.href = "https://github.com/ddanila/iskra-1256/blob/"+data.revision+"/firmware/"+data.paths[file]+"#L"+line;
     link.target="_blank";
     link.rel="noopener";
-    detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements in completed sessions · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
+    detail.append(link,node("p",count(data.hits[pc] || 0)+" retirements in completed sessions on the original map · "+(data.issues[pc] || ["No source conflict"]).join(", ")));
     const extra = supplement(pc);
     if (extra) {
       const reading = mask => roles.filter(([bit]) => mask & bit).map(([,label]) => label).join(", ");
       const note = {
         bounded: "Bounded recording only · "+reading(extra.bounded),
-        selector: "Synthetic selector only · "+reading(extra.selector)+" · forced A3 at $06C8",
+        keyboard: "Completed stock keyboard replay.",
+        "keyboard-bounded": "Bounded stock keyboard recording. No completed wait verified.",
         excluded: "Proven unreachable in the functional CPU model from power or reset. No fetch, argument or lookup is possible under the stated assumptions.",
         media: "Completed cassette fault replay · table read.",
         "media-bounded": "Bounded cassette fault recording · table read. No completed wait verified.",
@@ -282,6 +284,27 @@ export async function mountAudit(host, machine, asset, trainer) {
         unresolved: "Unresolved · no evidence of use in the tested paths. Padding remains unproved.",
       }[extra.tier];
       const info = node("p", note);
+      if (extra.keyboard) {
+        const {id, role, pc: reader, contacts, step, retired} = extra.keyboard;
+        info.append(" "+({O:"Opcode",A:"Operand",L:"Lookup"})[role]+" at PC $"+hex(reader)+
+          ", step "+count(step)+". Cold power, 4 KiB RAM, no tape.");
+        if (extra.selector) info.append(" Dispatch at $0F54 enters via $0F8F and $06D9. The low digit of A3 is five. The branch at $06C9 falls through without a forced selector.");
+        if (retired) {
+          info.append(" Final wait after "+count(retired)+" instructions.");
+          const play = node("button","Replay keyboard sequence");
+          const screen = node("pre","");
+          const run = {id:"keyboard-"+id, image:"trainer",ramKiB:4,contacts,keyboardRoute:true};
+          play.onclick = () => {
+            worker?.terminate();
+            el("play").disabled = play.disabled = true;
+            worker = replay(run,screen,()=>{ el("play").disabled = play.disabled = false; });
+          };
+          detail.append(play,screen);
+        }
+        const keys = node("details","");
+        keys.append(node("summary","Keyboard contacts in hexadecimal"),node("p",contacts.join(" ")));
+        detail.append(keys);
+      }
       for (const h of extra.routes || []) {
         const [a,x,b,y] = h.change;
         const edits = y ? [[a,x],[b,y]] : [[a,x]];
@@ -319,7 +342,7 @@ export async function mountAudit(host, machine, asset, trainer) {
           };
           detail.append(play,screen);
         }
-      } else if (!extra.routes && extra.may) {
+      } else if (!extra.routes && !extra.keyboard && extra.may) {
         info.append(" Roles still possible in the model · "+reading(extra.may)+".");
       }
       if (extra.slot) info.append(" Forced read at $"+hex(extra.slot[0])+" with ACC=$"+hex(extra.slot[1]).slice(-2)+".");
@@ -468,7 +491,7 @@ export async function mountAudit(host, machine, asset, trainer) {
           return finish(error.message);
         }
       }
-      finish(output+extra+medium, f.block);
+      finish(output+extra+medium+(r.keyboardRoute ? "\n\nKeyboard wait reached." : ""), f.block);
     };
     cpu.postMessage({module,disconnected:r.disconnected,printerDisconnected:r.printerDisconnected,daro:r.daro,p12:r.p12,tape,captureTape,inspectZone:!!onZone,trainer:r.image==="trainer",reset:true,contacts:r.contacts,kib:r.ramKiB,adc:r.adc});
     return cpu;
