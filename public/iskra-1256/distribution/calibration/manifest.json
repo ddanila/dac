@@ -1,0 +1,28 @@
+{
+  "program": "calibration",
+  "version": "c1dde1333d94",
+  "ramKiB": 4,
+  "keyboard": "007-30 · 1",
+  "contacts": 18,
+  "shifted": 1,
+  "minutesAtTwoPerSecond": 0.1,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 2,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": []
+  },
+  "revision": "faa4ff3bb099f839c3f71656abea881725d63f2d",
+  "sha256": {
+    "calibration.json": "b0290b68514b058e2383edf9d0a9f799dda51b70809d50f5902c729feda70f5f",
+    "calibration.txt": "c1dde1333d9432ff9fcfd0f80d7d1c4bbe1224758ede274e2b280e299a38358b",
+    "calibration.html": "8b29735f1248e0b9fb4ce92217de45d3b403565989a0b997b47f9c7a48e868e9",
+    "calibration.flux": "235975ebf795991dd93cf061929dd0c4e38f63bb90d82f53249b0a66b5b8e246",
+    "calibration.tap": "ee5fa8710720dff0fab473a97e5aae0f3285cfd978f2a642c9d0ccac4b60246a",
+    "calibration.pdf": "d57c6ae87293f0e98a5856e0a1e33aa439074c6a676fa02366b745f1a91ad7a2"
+  }
+}
