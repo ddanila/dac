@@ -1350,7 +1350,10 @@ async function load() {
   configuration.value =
     params.get("mode") === "trainer" ? "trainer" : "standard";
   configuration.disabled = false;
-  configuration.onchange = () => configure();
+  configuration.onchange = () => {
+    laterKeyboard = false;
+    configure();
+  };
   cassetteReader(asset, (tape, record) => {
     if (trainer) return;
     const contacts = encode(record.command);
@@ -1367,6 +1370,13 @@ async function load() {
 
 const drafts = { standard: "", trainer: "" };
 const placeholder = el("draft").placeholder;
+// The М1 stays in place when its own switch selects П7.
+let laterKeyboard = false;
+function slide(toTrainer) {
+  laterKeyboard = true;
+  configuration.value = toTrainer ? "trainer" : "standard";
+  configure();
+}
 function configure(requested) {
   drafts[trainer ? "trainer" : "standard"] = el("draft").value;
   trainer = configuration.value === "trainer";
@@ -1381,7 +1391,12 @@ function configure(requested) {
   document
     .querySelectorAll("[data-standard]")
     .forEach((node) => (node.hidden = trainer));
-  clearModifiers = keyboard(controls, press, trainer);
+  clearModifiers = keyboard(
+    controls,
+    press,
+    trainer,
+    trainer || laterKeyboard ? slide : null,
+  );
   tokens = Object.keys(catalog().keys).sort((a, b) => b.length - a.length);
   program.replaceChildren();
   const groups = trainer

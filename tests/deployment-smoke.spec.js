@@ -245,6 +245,20 @@ test('Iskra switches ROMs and keyboard legends and runs the trainer library', as
   await expect(page.locator('#cassette')).toBeHidden();
   await expect(page.locator('#keys button')).toHaveCount(110);
   await expect(page.locator('[data-switch="100"]')).toHaveText('PROGRAMBEGIN');
+  // Contact order on the photographed 007-30М1 strip, left to right.
+  const strip = await page.locator('#keys .rail').evaluateAll(keys => keys
+    .sort((a,b) => parseFloat(a.style.left)-parseFloat(b.style.left)).map(k => Number(k.dataset.switch)));
+  expect(strip).toEqual([...Array.from({length:16},(_,i)=>92+i),86,87,88,91,90,89]);
+  const slide = page.getByRole('switch',{name:'Trainer firmware (T/R switch)'});
+  await expect(slide).toBeEnabled({timeout:30000});
+  await slide.click();
+  await expect(page.locator('#configuration')).toHaveValue('standard');
+  await expect(page.locator('[data-switch="92"]')).toHaveText('161');
+  await expect(slide).not.toBeChecked();
+  await expect(slide).toBeEnabled({timeout:30000});
+  await slide.click();
+  await expect(page.locator('#configuration')).toHaveValue('trainer');
+  await expect(slide).toBeChecked();
   const examples = {
     product: '45756.0', sum: 'A=55.0000', double: 'A=42.0000',
     calibration1: '2.3810', calibration2: '2.3438',

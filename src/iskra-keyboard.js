@@ -13,7 +13,7 @@ function row(x, y, first, legends) {
 for (let i = 0; i < 15; i++)
   key(92 + i, 170 + 55 * i, 431, i + 16 + "|" + (i + 1), "rail function");
 ["ВСТАВКА", "↑", "◀┄", "←", "→", "┄▶", "↓"].forEach((label, i) =>
-  key([107, 86, 87, 88, 91, 90, 89][i], 997 + 55 * i, 431, label, "rail"),
+  key([107, 86, 87, 88, 91, 90, 89][i], 997 + 55 * i, 431, label, i ? "rail" : "rail dark"),
 );
 key(108, 1406, 431, "RESET", "reset", 81);
 row(232, 526, 17, ';|+ 1|! 2|" 3|# 4|¤ 5|% 6|& 7|′ 8|( 9|) 0|π −|=');
@@ -53,13 +53,14 @@ key(11, 1165, 740, ".", "round");
   key([85, 81, 83, 80, 84][i], 1380, 526 + i * 53.5, label, "red"),
 );
 
-// 007-30 execution 3, appendix I. Switch codes and labels come from
-// the table. Positions are a reconstruction on the same chassis.
+// Trainer legends of the 007-30М1. Switch codes come from 007-30 execution 3,
+// appendix I. The 1989 keyboard in the Iskra repository's photographs prints
+// the same legends. Its strip keeps the contact positions of the 1982 one.
 const trainerLabels = new Map();
 function legends(first, labels) {
   labels.split(" ").forEach((label, i) => trainerLabels.set(first + i, label));
 }
-legends(17, ";|+ 1|TRUE 2|NOT 3|# 4|$ 5|OR 6|AND 7|' 8|( 9|) 0|FALSE −|=");
+legends(17, ";|+ 1|TRUE 2|NOT 3|# 4|¤ 5|OR 6|AND 7|' 8|( 9|) 0|FALSE −|=");
 legends(29, ":|* .|> ,|< /|? _ COMMENT");
 legends(35, "D-RUN TRAN EDIT ERASE LIST TAPE SUPPRES RECORD ( )");
 legends(45, "Й|J Ц|C У|U К|K Е|E Н|N Г|G Ш|[ Щ|] З|Z Х|H");
@@ -68,7 +69,7 @@ legends(67, "Ч|IMPL С|S М|M И|I Т|T Ь|X Б|B Ю|@ Я|Q");
 legends(76, "EXEC TRACE RUN DEBUG LINE DELETE CR/LF CHAR DISPLAY RECALL");
 legends(
   86,
-  "UNTIL DO CALL|WHILE WRITE(|ВЫВОД( READ(|ВВОД( GOTO SUBROUTINE|PROCEDURE FUNCTION|VALUE RETURN|SWITCH STOP|LABEL DIMENSION|ARRAY EXTERNAL|REAL COMMON|INTEGER FORMAT(|BOOLEAN PROGRAM|BEGIN END IF THEN CONTINUE|ELSE FOR := STEP",
+  "UNTIL DO CALL|WHILE WRITE(|ВЫВОД( READ(|ВВОД( GO\u00a0TO SUBROUTINE|PROCEDURE FUNCTION|VALUE RETURN|SWITCH STOP|LABEL DIMENSION|ARRAY EXTERNAL|REAL COMMON|INTEGER FORMAT(|BOOLEAN PROGRAM|BEGIN END IF THEN CONTINUE|ELSE FOR := STEP",
 );
 trainerLabels.set(109, "SHIFT");
 trainerLabels.set(110, "SHIFT LOCK");
@@ -78,14 +79,16 @@ function trainerKey(key) {
   const [main, lower] = trainerLabels.get(sw).split("|");
   const cap = { ...key, main, lower };
   if (sw >= 86 && sw <= 107) {
-    cap.x = 170 + (sw - 86) * 55;
-    cap.style = lower ? "rail function" : "rail";
+    cap.style = "rail" + (lower ? " function" : "") + (sw >= 92 ? " dark" : "");
   }
   return cap;
 }
 
-export function keyboard(panel, dispatch, trainer = false) {
+// Pass slide to draw the 007-30М1 with its T/R switch.
+export function keyboard(panel, dispatch, trainer = false, slide = null) {
   panel.replaceChildren();
+  panel.classList.toggle("m1", Boolean(slide));
+  panel.setAttribute("aria-label", slide ? "Искра 007-30М1" : "Искра 007-30");
   panel.classList.toggle("trainer", trainer);
   const layout = trainer ? switches.map(trainerKey) : switches.slice();
   let shift = false,
@@ -144,6 +147,19 @@ export function keyboard(panel, dispatch, trainer = false) {
       modifiers();
     };
     panel.append(button);
+  }
+  if (slide) {
+    const mode = document.createElement("input");
+    mode.type = "checkbox";
+    mode.setAttribute("role", "switch");
+    mode.className = "mode";
+    mode.checked = trainer;
+    mode.setAttribute("aria-label", "Trainer firmware (T/R switch)");
+    mode.title = "T · trainer / R · П7. Switching clears RAM.";
+    mode.style.left = (183 - 70 - 12) / 14 + "%";
+    mode.style.top = (556 - 350 - 26) / 4.6 + "%";
+    mode.onchange = () => slide(mode.checked);
+    panel.append(mode);
   }
   clear();
   return clear;
