@@ -1,0 +1,34 @@
+{
+  "program": "game2048",
+  "version": "422da91e7926",
+  "ramKiB": 4,
+  "keyboard": "007-30 · 1",
+  "contacts": 2925,
+  "shifted": 256,
+  "minutesAtTwoPerSecond": 24.4,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 14,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": [
+      "a935d50e4b1ae6c8",
+      "6a774f3c781ba200",
+      "614ae65bf3d2a6fa",
+      "9869730bae9fe816"
+    ]
+  },
+  "edition": "1.0",
+  "revision": "3528ac72975db6012a74a398e02784a8a2699d77",
+  "sha256": {
+    "game2048.html": "3527a1bcda6b7985f840c3daa090ca8c4a7a204e85a341b963376efacab6a9d1",
+    "game2048.flux": "e3c8914cf0fb704c0220dfab842f65287d544f8bf55d1570b3275d3c6d7374ac",
+    "game2048.pdf": "64ec3f6d6030a184caa8e047260ed6992696864a626a03a5ba8ee51d37a9fbc2",
+    "game2048.tap": "82eb28f86fe9e926365cdc05292bf4256c70a82303ae3e3b23117ba08ab3e59f",
+    "game2048.txt": "422da91e79267b3b794252adc7e7be9664034b4938a9b0d4d749a7c0359d8f2c",
+    "game2048.json": "c640403791bd31e4ea64139e030269c7476d057b4766d47beb8c548aa4c5c76d"
+  }
+}

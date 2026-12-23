@@ -153,6 +153,46 @@ test("Maze builds, walks, turns and shows its map", async ({page}) => {
   await expect(pad).toBeHidden();
 });
 
+test("2048 slides, joins and scores tiles", async ({page}) => {
+  await page.goto("/iskra-1256.html#game2048");
+  await page.locator("#live-game2048").click();
+  const screen = page.locator("#screen");
+  const pad = page.locator("#game2048-pad");
+  await expect(pad).toBeVisible({timeout: 20000});
+  await expect(page.locator("#maze-pad")).toBeHidden();
+  await expect(page.locator("#memory")).toHaveText("4");
+  // The typed listing shows the same words, so look for the title in its place.
+  await expect.poll(() => screen.textContent(), {timeout: 20000}).toMatch(/^ {44}2 0 4 8 /);
+  await page.locator("#live-speed").selectOption("2");
+  const board = async () => {
+    const rows = (await screen.textContent()).split("\n");
+    return {
+      tiles: [0, 1, 2, 3].flatMap(y => [0, 1, 2, 3].map(x =>
+        Number(rows[y * 4 + 1].slice(x * 10 + 2, x * 10 + 9).replace(".", "")))),
+      score: Number(rows[3].slice(44)),
+    };
+  };
+  const sum = async () => (await board()).tiles.reduce((a, b) => a + b);
+  await pad.getByRole("button", {name: "ПУСК"}).click();
+  await expect.poll(sum).toBeGreaterThan(3);
+  // The tiles are random. Every changed board gains a 2 or a 4.
+  for (let turn = 0; turn < 12; turn++) {
+    const before = await sum();
+    await page.keyboard.press(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"][turn % 4]);
+    await page.waitForTimeout(700);
+    expect([0, 2, 4]).toContain(await sum() - before);
+  }
+  const {tiles, score} = await board();
+  expect(tiles.every(tile => tile === 0 || Number.isInteger(Math.log2(tile)))).toBe(true);
+  // A tile made from 2s scores at most (exponent - 1) times itself, less for each 4 dealt.
+  const most = tiles.filter(Boolean).reduce((a, tile) => a + (Math.log2(tile) - 1) * tile, 0);
+  expect(score).toBeGreaterThan(0);
+  expect(score).toBeLessThanOrEqual(most);
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(pad).toBeHidden();
+});
+
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
   for (const width of [390, 1500]) {
     await page.setViewportSize({width, height: 900});
