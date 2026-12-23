@@ -78,6 +78,13 @@
             <button data-code="5">5 Undo</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="maze-pad" class="live-tools game-pad" role="group" aria-label="Maze controls" hidden>
+            <button data-code="4" aria-label="Turn left">4 ↶</button>
+            <button data-code="8" aria-label="Step ahead">8 ↑</button>
+            <button data-code="6" aria-label="Turn right">6 ↷</button>
+            <button data-code="5">5 Map</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -93,7 +100,7 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade, Sokoban and continuous input</summary>
+            <summary>Real-time П7 · Cascade, Sokoban, Maze and continuous input</summary>
             <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
               <a href="./iskra-1256/distribution/cascade/cascade.html">Type on a real Iskra</a>
@@ -111,6 +118,15 @@
                 <a id="sokoban-source">П7 listing</a> · <a id="sokoban-guide">Rules and origin</a></p>
             </div>
             <p>Use the arrow keys to walk and push, 5 to undo and ПУСК to start again.</p>
+            <div id="maze" class="live-game">
+              <button class="action" id="live-maze" disabled>Play Maze</button>
+              <a href="./iskra-1256/distribution/maze/maze.html">Type on a real Iskra</a>
+              <p><strong lang="ru">ЛАБИРИНТ</strong> · A first-person maze on the standard 4 KiB machine.
+                Every game builds a new one. Find the way out.
+                <a id="maze-source">П7 listing</a> · <a id="maze-guide">How it works</a></p>
+            </div>
+            <p>Press ПУСК and wait about 12 seconds for the maze. Use ↑ to step ahead, ← and → to turn
+              and 5 for the map.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed

@@ -9,7 +9,7 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
   await expect(controls.first()).toBeAttached();
   const legends = await controls.evaluateAll(buttons =>
     Object.fromEntries(buttons.map(b => [b.dataset.switch, b.title])));
-  for (const program of ["calibration", "cascade", "sokoban"]) {
+  for (const program of ["calibration", "cascade", "sokoban", "maze"]) {
     const read = name => readFileSync(new URL("../public" + base + program + "/" + name, import.meta.url));
     const manifest = JSON.parse(read("manifest.json"));
     for (const [file, hash] of Object.entries(manifest.sha256))

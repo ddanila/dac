@@ -1,5 +1,6 @@
 import cascade from "./iskra-cascade.json";
 import sokoban from "./iskra-sokoban.json";
+import maze from "./iskra-maze.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -52,7 +53,7 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const liveGames = { cascade, sokoban };
+const liveGames = { cascade, sokoban, maze };
 for (const [name, { research }] of Object.entries(liveGames)) {
   const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
   el(name + "-source").href = repo + "/software/" + name + ".txt";
@@ -115,7 +116,7 @@ async function launchLive(demo) {
 }
 el("live-demo").onclick = () => launchLive(liveManifest);
 el("live-draft").onclick = () => launchLive(false);
-if (["#live-panel", "#cascade", "#sokoban"].includes(location.hash)) el("live-panel").open = true;
+if (["#live-panel", "#cascade", "#sokoban", "#maze"].includes(location.hash)) el("live-panel").open = true;
 
 const controls = el("keys");
 let clearModifiers = keyboard(controls, press);
@@ -145,7 +146,7 @@ el("zoom").onclick = () => {
 function setBusy(busy, error = "") {
   if (!busy) live = false;
   if (!live) showPad();
-  el("live-cascade").disabled = el("live-sokoban").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
+  el("live-cascade").disabled = el("live-sokoban").disabled = el("live-maze").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
   el("live-stop").disabled = el("live-reset").disabled = el("live-pause").disabled = !live;
   configuration.disabled = busy || !module;
   el("message").textContent = error;

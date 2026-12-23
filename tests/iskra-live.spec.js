@@ -122,6 +122,37 @@ test("Sokoban pushes a box, takes it back and starts again", async ({page}) => {
   await expect(pad).toBeHidden();
 });
 
+test("Maze builds, walks, turns and shows its map", async ({page}) => {
+  await page.goto("/iskra-1256.html#maze");
+  await page.locator("#live-maze").click();
+  const screen = page.locator("#screen");
+  const pad = page.locator("#maze-pad");
+  await expect(pad).toBeVisible({timeout: 20000});
+  await expect(page.locator("#sokoban-pad")).toBeHidden();
+  await expect(page.locator("#memory")).toHaveText("4");
+  await expect(screen).toContainText("KAPTA", {timeout: 12000});
+  // Building takes 12 nominal seconds.
+  await page.locator("#live-speed").selectOption("2");
+  await pad.getByRole("button", {name: "ПУСК"}).click();
+  await expect(screen).toContainText(/ШAГИ +0/, {timeout: 20000});
+  const compass = async () => (await screen.textContent()).match(/KOMПAC (\S+)/)?.[1];
+  const names = ["CEBEP", "BOCTOK", "ЮГ", "ЗAПAД"];
+  // The first heading is open, east or south. The maze itself is random.
+  const heading = names.indexOf(await compass());
+  expect([1, 2]).toContain(heading);
+  await page.keyboard.press("ArrowUp");
+  await expect(screen).toContainText(/ШAГИ +1(?!\d)/);
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(compass).toBe(names[heading + 1]);
+  await expect(screen).toContainText(/ШAГИ +1(?!\d)/);
+  await pad.getByRole("button", {name: "5 Map"}).click();
+  await expect.poll(async () => (await screen.textContent()).split("\n").slice(0, 15)
+    .map(row => row.slice(44, 59)).join("\n")).toMatch(/^:{15}\n[^]*\*[^]*\n:{15}$/);
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(pad).toBeHidden();
+});
+
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
   for (const width of [390, 1500]) {
     await page.setViewportSize({width, height: 900});
