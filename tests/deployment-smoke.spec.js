@@ -253,7 +253,10 @@ test('Iskra switches ROMs and keyboard legends and runs the trainer library', as
   await expect(slide).toBeEnabled({timeout:30000});
   await slide.click();
   await expect(page.locator('#configuration')).toHaveValue('standard');
-  await expect(page.locator('[data-switch="92"]')).toHaveText('161');
+  // The 1989 strip prints no П7 operator numbers, so the tooltip gives them.
+  await expect(page.locator('[data-switch="92"]')).toHaveText('SUBROUTINEPROCEDURE');
+  await expect(page.locator('[data-switch="92"]')).toHaveAttribute('title',/^S92 · 16 \/ 1 /);
+  await expect(page.locator('[data-switch="78"] .idle')).toHaveText('RUN');
   await expect(slide).not.toBeChecked();
   await expect(slide).toBeEnabled({timeout:30000});
   await slide.click();

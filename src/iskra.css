@@ -446,61 +446,98 @@ summary {
     0 0.18cqw 0.14cqw #000,
     inset 0.08cqw 0.08cqw 0.15cqw #747374;
 }
+/* A subset of osifont. See public/iskra-1256/NOTICE.txt. */
+@font-face {
+  font-family: "Iskra legends";
+  src: url("./iskra-legends.woff2") format("woff2");
+}
 #keys span {
   position: relative;
-  display: grid;
-  place-items: center;
-  white-space: pre-line;
-  background: linear-gradient(130deg, #fffce7, #e9e1c7);
-  width: 74%;
-  height: 68%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: linear-gradient(130deg, #fbf9f4, #e6e1d8);
+  width: 77%;
+  height: 74%;
   border-radius: 0.2cqw;
   box-shadow:
     0 0 0.16cqw #fff9,
-    inset 0.08cqw 0.12cqw 0.15cqw #9a8b72;
+    inset 0.06cqw 0.09cqw 0.13cqw #9a9288;
+}
+#keys small {
+  font-family: "Iskra legends", Arial, sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  color: #3a3836;
+}
+#keys .bold {
+  -webkit-text-stroke: 0.075em;
+}
+#keys .sign {
+  letter-spacing: -0.02em;
+}
+#keys small.arrow {
+  font-family: Arial, sans-serif;
+}
+#keys .rule {
+  width: 84%;
+  height: 0.07cqw;
+  margin: 0;
+  background: #55524f;
+}
+#keys .mark {
+  font-family: Arial, sans-serif;
+}
+#keys [data-rows="3"] small,
+#keys [data-rows="4"] small,
+#keys [data-rows="5"] small {
+  line-height: 0.88;
+}
+/* 1982: main legend above, second register in the lower right corner. */
+#keys:not(.m1) .letter,
+#keys:not(.m1) button:not(.rail) span:has(.low) {
+  justify-content: flex-start;
+  padding-top: 0.24cqw;
+}
+#keys:not(.m1) button:not(.rail) .low {
+  position: absolute;
+  bottom: 0.2cqw;
+}
+#keys .corner {
+  right: 0.26cqw;
+}
+#keys .bar {
+  position: absolute;
+  top: 0.4cqw;
+  width: 68%;
+  height: 0.12cqw;
+  background: #3a3836;
+}
+/* 1989: up to four centred lines. The other firmware's legends stay visible. */
+#keys.m1 span {
+  justify-content: space-evenly;
+  padding: 0;
+}
+#keys.m1 [data-rows="2"]:not(:has(.rule)) {
+  justify-content: center;
+  gap: 0.28cqw;
+}
+#keys .idle {
+  opacity: 0.42;
 }
 #keys .round span {
   border-radius: 8cqw;
   height: 77%;
   width: 79%;
-  font-size: 1.55cqw;
   box-shadow:
-    inset 0.1cqw 0.16cqw 0.2cqw #a89c83,
-    0 0 0.18cqw #fbf3da;
-}
-#keys .word {
-  font-size: 0.77cqw;
-  font-stretch: condensed;
+    inset 0.1cqw 0.16cqw 0.2cqw #a8a095,
+    0 0 0.18cqw #fbf7ee;
 }
 #keys .wide span {
   width: 85%;
-  font-size: 0.97cqw;
-}
-#keys .double span {
-  font-size: 0.62cqw;
-  line-height: 1.35;
-}
-#keys .wide.double span {
-  font-size: 0.88cqw;
-}
-#keys small {
-  position: absolute;
-  bottom: 3%;
-  right: 5%;
-  font-size: 0.7cqw;
-  letter-spacing: -0.03em;
-}
-#keys .secondary span {
-  padding-bottom: 0.55cqw;
-  font-size: 1.13cqw;
-}
-#keys .secondary.word span {
-  font-size: 0.72cqw;
-}
-#keys .secondary.word small,
-#keys small.long {
-  right: auto;
-  font-size: 0.57cqw;
 }
 #keys .red {
   background: linear-gradient(110deg, #f14327, #b41d11 75%);
@@ -523,13 +560,14 @@ summary {
 #keys .rail span {
   height: 63%;
   width: 100%;
+  padding: 0;
   align-self: end;
-  font-size: 1.44cqw;
+  justify-content: space-evenly;
   box-shadow: none;
   background: #efe8d0;
 }
-#keys .rail.word span {
-  font-size: 0.58cqw;
+#keys.m1 .rail span {
+  background: #eeebe4;
 }
 #keys .rail:before {
   content: "";
@@ -538,23 +576,16 @@ summary {
   background: linear-gradient(#ffffef, #e7dcb6);
   box-shadow: 0 0.16cqw 0.2cqw #0009;
 }
-#keys .function:before {
+#keys .dark:before,
+#keys:not(.m1) .function:before {
   background: linear-gradient(#56565d, #26262d);
 }
-#keys .function span {
-  font-size: 0.8cqw;
-  line-height: 1.12;
-  text-align: right;
-  display: block;
+#keys:not(.m1) .function span {
+  align-items: flex-end;
   padding-right: 10%;
   background: linear-gradient(#efe8d0 48%, #403f39 49% 52%, #efe8d0 53%);
 }
-#keys .function small {
-  font-size: 0.8cqw;
-  right: 10%;
-}
 #keys .reset span {
-  font-size: 0.93cqw;
   background: #f8f6ed;
   width: 97%;
   height: 100%;
@@ -569,6 +600,30 @@ summary {
   background: #c53624;
   border-radius: 0.15cqw;
 }
+#keys .cover,
+#keys .lamp {
+  position: absolute;
+  z-index: 1;
+}
+#keys .cover {
+  width: 1.3%;
+  height: 7%;
+  background: linear-gradient(100deg, #2f2f34, #1b1b1f);
+  box-shadow: 0 0 0.1cqw #000;
+}
+#keys .lamp {
+  left: 10.2%;
+  top: 72.2%;
+  width: 0.72cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #6a5a58, #241a1a 65%);
+  box-shadow: 0 0 0.12cqw #000;
+}
+#keys.locked .lamp {
+  background: radial-gradient(circle at 40% 35%, #ffd9cc, #f0301c 60%);
+  box-shadow: 0 0 0.9cqw #ff4a32;
+}
 #keys button:hover,
 #keys button:focus-visible {
   filter: brightness(1.14);
@@ -581,8 +636,7 @@ summary {
   filter: brightness(0.85);
   outline: 2px solid #ffcd67;
 }
-#keys.lower .secondary small,
-#keys.lower .function span {
+#keys.lower .low:not(.idle) {
   color: #bc2815;
 }
 .base,
@@ -847,39 +901,6 @@ summary {
   top: 0;
   width: 100%;
   height: 40%;
-}
-#keys.trainer .function:before {
-  background: linear-gradient(#ffffef, #e7dcb6);
-}
-#keys .dark:before,
-#keys.trainer .dark:before {
-  background: linear-gradient(#56565d, #26262d);
-}
-#keys.trainer .function span {
-  background: #efe8d0;
-}
-#keys.trainer .rail span {
-  font-size: 0.69cqw;
-  line-height: 1.15;
-  padding: 0;
-  text-align: center;
-}
-#keys.trainer .rail small {
-  inset: auto 0 0;
-  font-size: 0.66cqw;
-}
-#keys.trainer .compact span,
-#keys.trainer .compact small {
-  font-size: 0.55cqw;
-  letter-spacing: -0.035em;
-}
-#keys.trainer .rail.compact span,
-#keys.trainer .rail.compact small {
-  font-size: 0.53cqw;
-  line-height: 1.65;
-}
-#keys.trainer .wide span {
-  font-size: 0.82cqw;
 }
 #rally {
   margin: 14px 0;
