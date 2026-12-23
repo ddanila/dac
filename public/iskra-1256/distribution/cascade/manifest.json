@@ -1,14 +1,14 @@
 {
   "program": "cascade",
-  "version": "1712a402a316",
+  "version": "7434f9e5106d",
   "ramKiB": 4,
   "keyboard": "007-30 · 1",
-  "contacts": 4255,
-  "shifted": 309,
-  "minutesAtTwoPerSecond": 35.5,
+  "contacts": 3932,
+  "shifted": 299,
+  "minutesAtTwoPerSecond": 32.8,
   "verification": {
     "hardware": "unverified",
-    "zones": 21,
+    "zones": 20,
     "crb": [
       "base",
       "01",
@@ -21,13 +21,14 @@
       "89f4487596247737"
     ]
   },
-  "revision": "faa4ff3bb099f839c3f71656abea881725d63f2d",
+  "edition": "1.1",
+  "revision": "0ecf11d35dc765eef481301cb89acee7d17686b4",
   "sha256": {
-    "cascade.tap": "150a073b99dfd9cdf22809d872aba7ecb1ffe21225550683b806113f666cc28e",
-    "cascade.pdf": "64d73129d75e5f73083f2e2b650665b3badad9a4636ae92fa32e662d1cc41eca",
-    "cascade.html": "b655f427eb3557985d5eba0afbfcb5596724713df28347b1b1611949206d1895",
-    "cascade.txt": "1712a402a316df786109c806b7e77e3012898cf1e43efa304a3265416caeb9d4",
-    "cascade.flux": "04e6702ddf7f05fcb507317bf0b11794940e53a97f90e537f261c5ea1568ebe3",
-    "cascade.json": "dca8398ec4392dd1f1ffd7bfe8b775ddf20d219235bab8ec99322d035d2db616"
+    "cascade.tap": "6bc6c1f94f4738ed22ebcff1b8297b61be2822dce5b2ad4896868bd0909ef591",
+    "cascade.pdf": "45f8b7d10249fe4d007bb819b02ddbadbb680b028151c041b6de7e0d3a71b537",
+    "cascade.html": "6b71bfa3faeb91a1fb8fed5f694062d603873ebcfb422d5989614fcbfb61c26f",
+    "cascade.txt": "7434f9e5106de20d39783f6db0385383dad6533a47a3f11ff56e6c689c429d24",
+    "cascade.flux": "1d4fc198f5248980b4e92591c28f3722fb4d3362899e195f4ce59cff1846ddc9",
+    "cascade.json": "2a6875f601a77c176aaf85047aebd97dee3603fff965310600bdc6a00c74a7ab"
   }
 }
