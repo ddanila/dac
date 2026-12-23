@@ -328,6 +328,28 @@ test('Iskra executes negative integer powers in both trainer dialects', async ({
   }
 });
 
+test('Iskra keeps a draft typed while the machine loads', async ({page}) => {
+  for (const [query, source, expected] of [
+    ['?mode=trainer', 'BEGIN\nREAL A;A:=0**(-1);ВЫВОД(A) END', '0115 ERROR'],
+    ['', '#ПЕЧАТЬ("ЧЕРНОВИК",,)\nСЧЕТ', 'ЧEPHOBИK'],
+  ]) {
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/*.wasm*', async route => { await held; await route.continue(); });
+    await page.goto('/iskra-1256.html' + query);
+    await page.locator('details:has(#draft) > summary').click();
+    const run = page.locator('#run-draft');
+    await expect(run).toBeDisabled();
+    await page.locator('#draft').fill(source);
+    release();
+    await expect(run).toBeEnabled();
+    await expect(page.locator('#draft')).toHaveValue(source);
+    await run.click();
+    await expect(page.locator('#screen')).toContainText(expected);
+    await page.unroute('**/*.wasm*');
+  }
+});
+
 test('Iskra trainer accepts edited data, source and physical keys', async ({page}) => {
   await page.goto('/iskra-1256.html?mode=trainer&program=double');
   await expect(page.locator('#program')).toHaveValue('double');

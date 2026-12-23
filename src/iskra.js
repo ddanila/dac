@@ -1376,6 +1376,8 @@ async function load() {
     power(contacts, false, tape);
     el(print ? "printer" : "dots").scrollIntoView({ block: "center" });
   });
+  // Keep a draft typed during loading with the mode it was typed for.
+  trainer = configuration.value === "trainer";
   configure(params.get("program"));
 }
 
