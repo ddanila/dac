@@ -97,6 +97,31 @@ test("Cascade steers, rotates and settles on the standard machine", async ({page
   await expect(pad).toBeHidden();
 });
 
+test("Sokoban pushes a box, takes it back and starts again", async ({page}) => {
+  await page.goto("/iskra-1256.html#sokoban");
+  await page.locator("#live-sokoban").click();
+  const screen = page.locator("#screen");
+  const pad = page.locator("#sokoban-pad");
+  await expect(pad).toBeVisible({timeout: 20000});
+  await expect(page.locator("#cascade-pad")).toBeHidden();
+  await expect(page.locator("#memory")).toHaveText("4");
+  const count = (moves, pushes) =>
+    expect(screen).toContainText(new RegExp(`XOДЫ +${moves} +TOЛЧKИ +${pushes}(?!\\d)`), {timeout: 12000});
+  await count(0, 0);
+  // Wait for each step. The game ignores keys while it draws.
+  for (const [i, key] of ["Up", "Left", "Left", "Left", "Up", "Up", "Up", "Left"].entries()) {
+    await page.keyboard.press("Arrow" + key);
+    await count(i + 1, i === 7 ? 1 : 0);
+  }
+  await pad.getByRole("button", {name: "5 Undo"}).click();
+  await count(7, 0);
+  await pad.getByRole("button", {name: "ПУСК"}).click();
+  await count(0, 0);
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(pad).toBeHidden();
+});
+
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
   for (const width of [390, 1500]) {
     await page.setViewportSize({width, height: 900});

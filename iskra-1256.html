@@ -62,12 +62,20 @@
               </div>
             </div>
           </div>
-          <div id="cascade-pad" class="live-tools" role="group" aria-label="Cascade controls" hidden>
+          <div id="cascade-pad" class="live-tools game-pad" role="group" aria-label="Cascade controls" hidden>
             <button data-code="4" aria-label="Left">4 ←</button>
             <button data-code="5" aria-label="Rotate">5 ↻</button>
             <button data-code="6" aria-label="Right">6 →</button>
             <button data-code="2" aria-label="Down">2 ↓</button>
             <button data-code="0">0 Drop</button>
+            <button data-code="81">ПУСК</button>
+          </div>
+          <div id="sokoban-pad" class="live-tools game-pad" role="group" aria-label="Sokoban controls" hidden>
+            <button data-code="4" aria-label="Left">4 ←</button>
+            <button data-code="8" aria-label="Up">8 ↑</button>
+            <button data-code="2" aria-label="Down">2 ↓</button>
+            <button data-code="6" aria-label="Right">6 →</button>
+            <button data-code="5">5 Undo</button>
             <button data-code="81">ПУСК</button>
           </div>
           <div class="keyboard-viewport">
@@ -85,8 +93,8 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade and continuous input</summary>
-            <div id="cascade">
+            <summary>Real-time П7 · Cascade, Sokoban and continuous input</summary>
+            <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
               <a href="./iskra-1256/distribution/cascade/cascade.html">Type on a real Iskra</a>
               <p><strong lang="ru">КАСКАД</strong> · Cascade 2.1 for the standard 4 KiB machine, with the seven Tetris pieces.
@@ -95,6 +103,14 @@
             </div>
             <p>Use ← and → to move, ↑ to turn, ↓ to step and 0 to drop.
               At game over press ПУСК to play again.</p>
+            <div id="sokoban" class="live-game">
+              <button class="action" id="live-sokoban" disabled>Play Sokoban</button>
+              <a href="./iskra-1256/distribution/sokoban/sokoban.html">Type on a real Iskra</a>
+              <p><strong lang="ru">СОКОБАН</strong> · The first level of the DOS game on the standard 4 KiB machine.
+                Push every box onto a target.
+                <a id="sokoban-source">П7 listing</a> · <a id="sokoban-guide">Rules and origin</a></p>
+            </div>
+            <p>Use the arrow keys to walk and push, 5 to undo and ПУСК to start again.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed

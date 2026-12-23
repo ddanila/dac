@@ -1,4 +1,5 @@
 import cascade from "./iskra-cascade.json";
+import sokoban from "./iskra-sokoban.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -51,11 +52,19 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const cascadeRepo = "https://github.com/ddanila/iskra-1256/blob/" + cascade.research;
-el("cascade-source").href = cascadeRepo + "/software/cascade.txt";
-el("cascade-guide").href = cascadeRepo + "/docs/cascade.md";
-for (const button of el("cascade-pad").querySelectorAll("button"))
+const liveGames = { cascade, sokoban };
+for (const [name, { research }] of Object.entries(liveGames)) {
+  const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
+  el(name + "-source").href = repo + "/software/" + name + ".txt";
+  el(name + "-guide").href = repo + "/docs/" + name + ".md";
+  el("live-" + name).onclick = () => launchLive(liveGames[name]);
+}
+for (const button of document.querySelectorAll(".game-pad button"))
   button.onclick = () => liveControl({ key: Number(button.dataset.code) });
+function showPad(demo) {
+  for (const [name, game] of Object.entries(liveGames))
+    el(name + "-pad").hidden = demo !== game;
+}
 function liveControl(control) {
   if (live) worker.postMessage({ liveControl: control });
 }
@@ -92,10 +101,11 @@ async function launchLive(demo) {
     if (demo) el("ram").value = "4";
     el("live-panel").open = true;
     power(contacts, false, undefined, undefined, true);
-    el("cascade-pad").hidden = demo !== cascade;
-    if (demo === cascade) setCloseup(true);
+    const game = Object.values(liveGames).includes(demo);
+    showPad(demo);
+    if (game) setCloseup(true);
     el("focus-crt").focus({ preventScroll: true });
-    if (demo === cascade) document.querySelector(".cabinet").scrollIntoView({ block: "center" });
+    if (game) document.querySelector(".cabinet").scrollIntoView({ block: "center" });
     else el("dots").scrollIntoView({ block: "nearest" });
   } catch (error) {
     if (request !== boot) return;
@@ -103,10 +113,9 @@ async function launchLive(demo) {
     el("message").textContent = error.message;
   }
 }
-el("live-cascade").onclick = () => launchLive(cascade);
 el("live-demo").onclick = () => launchLive(liveManifest);
 el("live-draft").onclick = () => launchLive(false);
-if (["#live-panel", "#cascade"].includes(location.hash)) el("live-panel").open = true;
+if (["#live-panel", "#cascade", "#sokoban"].includes(location.hash)) el("live-panel").open = true;
 
 const controls = el("keys");
 let clearModifiers = keyboard(controls, press);
@@ -135,8 +144,8 @@ el("zoom").onclick = () => {
 };
 function setBusy(busy, error = "") {
   if (!busy) live = false;
-  if (!live) el("cascade-pad").hidden = true;
-  el("live-cascade").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
+  if (!live) showPad();
+  el("live-cascade").disabled = el("live-sokoban").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
   el("live-stop").disabled = el("live-reset").disabled = el("live-pause").disabled = !live;
   configuration.disabled = busy || !module;
   el("message").textContent = error;

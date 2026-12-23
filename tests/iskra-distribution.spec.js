@@ -9,17 +9,17 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
   await expect(controls.first()).toBeAttached();
   const legends = await controls.evaluateAll(buttons =>
     Object.fromEntries(buttons.map(b => [b.dataset.switch, b.title])));
-  for (const program of ["calibration", "cascade"]) {
+  for (const program of ["calibration", "cascade", "sokoban"]) {
     const read = name => readFileSync(new URL("../public" + base + program + "/" + name, import.meta.url));
     const manifest = JSON.parse(read("manifest.json"));
     for (const [file, hash] of Object.entries(manifest.sha256))
       expect(createHash("sha256").update(read(file)).digest("hex")).toBe(hash);
     const guide = JSON.parse(read(program + ".json"));
-    if (program === "cascade") {
-      const live = JSON.parse(readFileSync(new URL("../src/iskra-cascade.json", import.meta.url)));
-      expect(manifest.edition).toBe("2.1");
+    if (program !== "calibration") {
+      const live = JSON.parse(readFileSync(new URL(`../src/iskra-${program}.json`, import.meta.url)));
+      expect(manifest.edition).toBe(program === "cascade" ? "2.1" : "1.0");
       expect(live.research).toBe(manifest.revision);
-      expect(live.lines.join("\n") + "\n").toBe(read("cascade.txt").toString());
+      expect(live.lines.join("\n") + "\n").toBe(read(program + ".txt").toString());
       expect(live.contacts.length - 2).toBe(guide.contacts);
     }
     const steps = [...guide.rows.flatMap(r => r.steps), ...Object.values(guide.commands).flat()];
@@ -31,7 +31,7 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
 test("Phone guide bookmarks a checked group without the emulator", async ({page}) => {
   await page.setViewportSize({width: 360, height: 800});
   await page.goto("/iskra-1256.html#cascade");
-  await page.getByRole("link", {name: "Type on a real Iskra"}).click();
+  await page.locator("#cascade").getByRole("link", {name: "Type on a real Iskra"}).click();
   await expect(page.locator("#position")).toContainText("Statement 1 of");
   await page.locator(".key").nth(1).click();
   await expect(page.locator("#hint")).toContainText("НИЖНИЙ РЕГИСТР + Е");

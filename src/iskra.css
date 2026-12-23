@@ -1445,7 +1445,7 @@ summary {
 .live-tools select { width: auto; }
 #live-time { font-variant-numeric: tabular-nums; color: var(--green); }
 
-#cascade {
+.live-game {
   display: flex;
   flex-wrap: wrap;
   gap: .75rem;
@@ -1455,11 +1455,11 @@ summary {
   background: #192d29;
   border-left: 3px solid var(--green);
 }
-#cascade p { flex: 1 1 18rem; margin: 0; }
-#cascade strong { letter-spacing: .12em; color: var(--green); }
-#cascade-pad { justify-content: center; padding: .5rem 0; }
-#live-cascade { width: auto; }
-#cascade-pad button {
+.live-game p { flex: 1 1 18rem; margin: 0; }
+.live-game strong { letter-spacing: .12em; color: var(--green); }
+.game-pad { justify-content: center; padding: .5rem 0; }
+.live-game .action { width: auto; }
+.game-pad button {
   min-width: 44px;
   min-height: 44px;
   padding: 0 .45rem;
@@ -1469,8 +1469,8 @@ summary {
   border-radius: 5px;
   color: var(--green);
 }
-#cascade-pad button:active { background: var(--green); color: #18221a; }
+.game-pad button:active { background: var(--green); color: #18221a; }
 @media (max-width: 440px) {
-  #cascade-pad { gap: .25rem; }
-  #cascade-pad button { padding: 0 .2rem; font-size: .9rem; }
+  .game-pad { gap: .25rem; }
+  .game-pad button { padding: 0 .2rem; font-size: .9rem; }
 }
