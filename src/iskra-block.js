@@ -26,6 +26,8 @@ export function blockSetup(run) {
       "p12-record-link": "FORTRAN IV EXTERNAL F",
       "p12-record-true": "ALGOL 60 after C:=TRUE and the pending B:=1",
       "p12-record-false": "ALGOL 60 after C:=FALSE and the pending B:=1",
+      "p12-record-finish": "ALGOL 60 after END$",
+      "p12-record-common": "FORTRAN IV after COMMON",
       "p12-record-trial": "FORTRAN IV after FUNCTION F(X)",
     }[loadFrom];
     text.push("Load " + (source || "the block") + " from " + loadFrom + ".");
@@ -208,15 +210,17 @@ export function showBlocks(host, data, replay, workers, inspect) {
       <div id="rom-field-paths"></div>
       <h4>What happens to an unfinished translation?</h4>
       <p>Press RECORD after the last character below. Each fresh trainer loads
-      one copy and continues typing. Compare the first semicolon in ALGOL or
-      the line break after the FORTRAN heading.
-      <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-pause.md">Follow the grammar stack ↗</a></p>
+      one copy and continues typing. Watch how the next key uses the saved field.
+      Follow <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-pause.md">the grammar stack ↗</a>
+      or <a href="https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-skip.md">a skipped alternative ↗</a>.</p>
       <label>Saved field
         <select id="rom-pause">
           <option value="class">ALGOL · saved class $20</option>
           <option value="low">ALGOL · saved class $01</option>
           <option value="live">ALGOL · live class $20</option>
           <option value="cursor">FORTRAN · grammar page</option>
+          <option value="finish-skip">ALGOL · offset after END$</option>
+          <option value="common-skip">FORTRAN · offset after COMMON</option>
         </select>
       </label>
       <p id="rom-pause-change"></p>
@@ -263,7 +267,6 @@ export function showBlocks(host, data, replay, workers, inspect) {
     const block = data.p12Blocks[loadFrom];
     const before = bytes(block)[flipBit.offset];
     const address = flipBit.offset + (flipBit.offset >= 24 ? 8 : 0);
-    const heading = pause.value === "cursor";
     el("pause-source").textContent = block.source;
     el("pause-resume").textContent = data.p12Resumes[changed.id].slice("<TAPE>".length)
       .replace(/^\n/, "<ENTER>\n");
@@ -271,11 +274,12 @@ export function showBlocks(host, data, replay, workers, inspect) {
       "Flip bit " + flipBit.bit + " of payload " + byte(flipBit.offset) +
       ". RAM " + byte(address) + " changes from " + byte(before) +
       " to " + byte(before ^ (1 << flipBit.bit)) + ".";
-    el("pause-keys").textContent = heading
-      ? "Only the page fault takes $2EF3 to $2EF9. The next grammar return recovers page five."
-      : pause.value === "live"
-        ? "The pop at $24E0 replaces the live class. All three stop at error 1700."
-        : "The first two stop at the semicolon with error 1700. Only the changed field permits the rest of the line.";
+    el("pause-keys").textContent = ({
+      cursor: "Only the page fault takes $2EF3 to $2EF9. The next grammar return recovers page five.",
+      live: "The pop at $24E0 replaces the live class. All three stop at error 1700.",
+      "finish-skip": "Only the changed offset reads $23B4. Step past $87 and compare the next $88. All three stop normally.",
+      "common-skip": "Only the changed offset reads $23BB. Watch $8E skip the count reset, then execute it on the next pass. All three print 2.",
+    })[pause.value] || "The first two stop at the semicolon with error 1700. Only the changed field permits the rest of the line.";
     for (const id of ["original", "sum", "copy"]) el("pause-" + id).textContent = "";
   };
   pause.onchange = describePause;
@@ -285,7 +289,10 @@ export function showBlocks(host, data, replay, workers, inspect) {
     describePause();
     const id = "pause-" + pause.value;
     const source = runs.get("p12-" + id).p12.loadFrom;
-    const heading = pause.value === "cursor";
+    const [intact, sum] = pause.value === "cursor"
+      ? ["pause-heading", "pause-check"]
+      : ["clean", "sum"].map((kind) =>
+          id.endsWith("-skip") ? id.slice(0, -4) + kind : "pause-" + kind);
     run(source.slice(4), "pause-original", null, (block) => {
       if (!block) {
         resume.disabled = pause.disabled = false;
@@ -295,8 +302,8 @@ export function showBlocks(host, data, replay, workers, inspect) {
       const done = () => {
         if (!--pending) resume.disabled = pause.disabled = false;
       };
-      run(heading ? "pause-heading" : "pause-clean", "pause-original", block, done);
-      run(heading ? "pause-check" : "pause-sum", "pause-sum", block, done);
+      run(intact, "pause-original", block, done);
+      run(sum, "pause-sum", block, done);
       run(id, "pause-copy", block, done);
     });
   };
@@ -413,6 +420,8 @@ export function showBlocks(host, data, replay, workers, inspect) {
     ["Original page", "pause-heading", "1BDD"],
     ["Sum without page change", "pause-check", "1BDD"],
     ["Grammar page", "pause-cursor", "2EF3"],
+    ["Skip $87", "pause-finish-skip", "23AB"],
+    ["Skip $8E", "pause-common-skip", "23AB"],
   ]) {
     const name = "p12-" + id;
     const line = document.createElement("div");

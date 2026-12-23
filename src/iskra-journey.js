@@ -66,6 +66,8 @@ function label(name) {
 }
 
 const studies = new Map([
+  ["Two routes to error 0114", ["bounds", "bounds"]],
+  ["Skipping grammar alternatives", ["skip", "pause"]],
   ["A suspended assignment", ["pause", "pause"]],
   ["A suspended grammar trial", ["pause", "pause"]],
   ["Hyperbolic functions", ["scientific", "scientific"]],

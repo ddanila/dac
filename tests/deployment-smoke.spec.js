@@ -2822,3 +2822,49 @@ test('Iskra compares the same selector change in both scientific libraries', asy
     await expect(journey.locator('.path-cards')).toContainText('Offset $19 supplies $D1');
   }
 });
+
+test('Iskra follows the two offset changes through skipped grammar actions', async ({page}) => {
+  test.setTimeout(120000);
+  await page.goto('/iskra-1256.html#rom-audit');
+  await page.selectOption('#rom-image', {index: 1});
+  await page.locator('#rom-controller > summary').click();
+  const panel = page.locator('#rom-controller');
+  const play = panel.locator('#rom-pause-play');
+  for (const [field, sender, after, offset, slot, result] of [
+    ['finish-skip', 'END$', '$<DISPLAY>', '$9E to $9A', '$23B4', '0017 STOP'],
+    ['common-skip', 'COMMON', 'A=2.', '$C6 to $C7', '$23BB', '0.200000E+01'],
+  ]) {
+    await panel.getByLabel('Saved field').selectOption(field);
+    await expect(panel.locator('#rom-pause-change')).toContainText('RAM $69 changes from ' + offset);
+    await expect(panel.locator('#rom-pause-source')).toContainText(sender);
+    await expect(panel.locator('#rom-pause-resume')).toContainText(after);
+    await expect(panel.locator('#rom-pause-keys')).toContainText(slot);
+    await play.click();
+    await expect(play).toBeEnabled({timeout:30000});
+    for (const id of ['original','sum','copy']) {
+      const output = panel.locator('#rom-pause-' + id);
+      await expect(output).toContainText(result);
+      if (id === 'original') await expect(output).not.toContainText('0145 ERROR');
+      else await expect(output).toContainText('0145 ERROR');
+    }
+  }
+  await panel.getByRole('link', {name:'Step through p12-pause-common-skip'}).click();
+  const journey = page.locator('#lab-research .fw-journey');
+  await journey.getByLabel('Trace milestone').selectOption({label:'Skip the clear'});
+  await expect(journey.locator('.path-cards')).toContainText('Skip the clear', {timeout:30000});
+  await journey.locator('.path-examples > summary').click();
+  await expect(journey.locator('.path-programs').getByRole('link',{name:'Walkthrough'}))
+    .toHaveAttribute('href',/trainer-skip\.md$/);
+});
+
+test('Iskra locates the two 0114 reads in adjacent columns', async ({page}) => {
+  for (const [run, slot] of [['minus-overflow', '$0048'], ['bound-overflow', '$0049']]) {
+    await page.goto('/iskra-1256.html?mode=trainer&firmware=trainer&pc=0059&recording=' + run + '#machine-code');
+    const journey = page.locator('#lab-research .fw-journey');
+    await expect(journey.locator('.path-cards')).toContainText('Read the error number', {timeout:30000});
+    await expect(journey.locator('.path-cards')).toContainText('gives ' + slot);
+    await journey.locator('.path-examples > summary').click();
+    await expect(journey.locator('.path-programs').getByRole('link',{name:'Walkthrough'}))
+      .toHaveAttribute('href',/trainer-bounds\.md$/);
+  }
+});
