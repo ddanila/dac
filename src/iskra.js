@@ -1,3 +1,4 @@
+import cascade from "./iskra-cascade.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -50,6 +51,11 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
+const cascadeRepo = "https://github.com/ddanila/iskra-1256/blob/" + cascade.research;
+el("cascade-source").href = cascadeRepo + "/software/cascade.txt";
+el("cascade-guide").href = cascadeRepo + "/docs/cascade.md";
+for (const button of el("cascade-pad").querySelectorAll("button"))
+  button.onclick = () => liveControl({ key: Number(button.dataset.code) });
 function liveControl(control) {
   if (live) worker.postMessage({ liveControl: control });
 }
@@ -65,7 +71,7 @@ document.addEventListener("visibilitychange", () => liveControl({ hidden: docume
 document.addEventListener("keydown", event => {
   if (!live || paused || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest("input,textarea,select,#machine-code,#accuracy")) return;
-  const key = { ArrowUp: 8, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
+  const key = { ArrowUp: el("cascade-pad").hidden ? 8 : 5, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
     ?? (/^[0-9]$/.test(event.key) ? Number(event.key) : undefined);
   if (key === undefined) return;
   event.preventDefault();
@@ -74,27 +80,33 @@ document.addEventListener("keydown", event => {
 async function launchLive(demo) {
   const request = boot;
   try {
-    const contacts = demo ? liveManifest.contacts :
+    const contacts = demo ? demo.contacts :
       sessionContacts(el("draft").value, el("numbered").checked);
     if (contacts.some(token => token.includes("+")))
       throw Error("Use regular draft mode for scheduled stops.");
     setBusy(true);
+    if (demo && demo.sha256 !== liveManifest.sha256)
+      throw Error("The live listing and machine builds differ.");
     liveModule ??= await WebAssembly.compile(await asset("live.wasm", liveManifest.sha256));
     if (request !== boot) return;
     if (demo) el("ram").value = "4";
     el("live-panel").open = true;
     power(contacts, false, undefined, undefined, true);
+    el("cascade-pad").hidden = demo !== cascade;
+    if (demo === cascade) setCloseup(true);
     el("focus-crt").focus({ preventScroll: true });
-    el("dots").scrollIntoView({ block: "nearest" });
+    if (demo === cascade) document.querySelector(".cabinet").scrollIntoView({ block: "center" });
+    else el("dots").scrollIntoView({ block: "nearest" });
   } catch (error) {
     if (request !== boot) return;
     setBusy(false);
     el("message").textContent = error.message;
   }
 }
-el("live-demo").onclick = () => launchLive(true);
+el("live-cascade").onclick = () => launchLive(cascade);
+el("live-demo").onclick = () => launchLive(liveManifest);
 el("live-draft").onclick = () => launchLive(false);
-if (location.hash === "#live-panel") el("live-panel").open = true;
+if (["#live-panel", "#cascade"].includes(location.hash)) el("live-panel").open = true;
 
 const controls = el("keys");
 let clearModifiers = keyboard(controls, press);
@@ -109,11 +121,13 @@ function keysBusy(busy, error = false) {
   }
 }
 keysBusy(true);
-el("dots").onclick = el("focus-crt").onclick = () => {
-  const close = document.querySelector(".cabinet").classList.toggle("closeup");
+el("dots").onclick = el("focus-crt").onclick = () => setCloseup();
+function setCloseup(value) {
+  const cabinet = document.querySelector(".cabinet");
+  const close = cabinet.classList.toggle("closeup", value ?? !cabinet.classList.contains("closeup"));
   el("focus-crt").setAttribute("aria-pressed", String(close));
   el("focus-crt").textContent = close ? "Show cabinet" : "Magnify CRT";
-};
+}
 el("zoom").onclick = () => {
   const magnified = controls.classList.toggle("magnified");
   el("zoom").setAttribute("aria-pressed", String(magnified));
@@ -121,7 +135,8 @@ el("zoom").onclick = () => {
 };
 function setBusy(busy, error = "") {
   if (!busy) live = false;
-  el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
+  if (!live) el("cascade-pad").hidden = true;
+  el("live-cascade").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
   el("live-stop").disabled = el("live-reset").disabled = el("live-pause").disabled = !live;
   configuration.disabled = busy || !module;
   el("message").textContent = error;

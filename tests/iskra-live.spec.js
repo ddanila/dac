@@ -73,3 +73,24 @@ test("visibility freezes the clock without catch-up or synthetic input", async (
   await page.locator("#live-reset").click();
   await expect(page.locator("#state")).toHaveText("Ready");
 });
+
+test("Cascade steers, rotates and settles on the standard machine", async ({page}) => {
+  await page.goto("/iskra-1256.html#cascade");
+  await page.locator("#live-cascade").click();
+  await expect(page.locator("#live-time")).toContainText("measured", {timeout: 20000});
+  await expect(page.locator("#memory")).toHaveText("4");
+  const pad = page.locator("#cascade-pad");
+  await expect(pad).toBeVisible();
+  const field = () => page.locator("#screen").evaluate(el =>
+    el.textContent.split("\n").map(row => row.slice(0, 24)).join("\n"));
+  await expect.poll(field).toContain("[]        XXXX");
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(field).toContain("[]      XXXX");
+  await page.keyboard.press("ArrowUp");
+  await expect.poll(field).toContain("[]    XXXX");
+  await pad.getByRole("button", {name:"0 Drop"}).click();
+  await expect.poll(field).toContain("[]    ####");
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(pad).toBeHidden();
+});

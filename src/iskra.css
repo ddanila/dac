@@ -1364,3 +1364,33 @@ summary {
 .live-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .live-tools select { width: auto; }
 #live-time { font-variant-numeric: tabular-nums; color: var(--green); }
+
+#cascade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  margin-top: .8rem;
+  padding: .8rem;
+  background: #192d29;
+  border-left: 3px solid var(--green);
+}
+#cascade p { flex: 1 1 18rem; margin: 0; }
+#cascade strong { letter-spacing: .12em; color: var(--green); }
+#cascade-pad { justify-content: center; padding: .5rem 0; }
+#live-cascade { width: auto; }
+#cascade-pad button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .45rem;
+  touch-action: manipulation;
+  background: #263838;
+  border: 1px solid #607068;
+  border-radius: 5px;
+  color: var(--green);
+}
+#cascade-pad button:active { background: var(--green); color: #18221a; }
+@media (max-width: 440px) {
+  #cascade-pad { gap: .25rem; }
+  #cascade-pad button { padding: 0 .2rem; font-size: .9rem; }
+}

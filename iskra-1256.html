@@ -62,6 +62,14 @@
               </div>
             </div>
           </div>
+          <div id="cascade-pad" class="live-tools" role="group" aria-label="Cascade controls" hidden>
+            <button data-code="4" aria-label="Left">4 ←</button>
+            <button data-code="5" aria-label="Rotate">5 ↻</button>
+            <button data-code="6" aria-label="Right">6 →</button>
+            <button data-code="2" aria-label="Down">2 ↓</button>
+            <button data-code="0">0 Drop</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -77,9 +85,15 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · continuous keyboard input</summary>
-            <p>Run a 4 KiB motion demo or your own draft. In the demo use 4 and 6
-              or the arrow keys to pass the obstacle. Each run restarts the machine.</p>
+            <summary>Real-time П7 · Cascade and continuous input</summary>
+            <div id="cascade">
+              <button class="action" id="live-cascade" disabled>Play Cascade</button>
+              <p><strong lang="ru">КАСКАД</strong> · A new game for the standard 4 KiB machine.
+                Fill a row to clear it. Loose blocks fall and can clear another row for double points.
+                <a id="cascade-source">П7 listing</a> · <a id="cascade-guide">Rules and timing</a></p>
+            </div>
+            <p>Use ← and → to move, ↑ to turn, ↓ to step and 0 to drop.
+              At game over press ПУСК to play again.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed
@@ -95,7 +109,8 @@
               <button id="live-reset" disabled>Reset</button>
             </div>
             <p id="live-time"></p>
-            <p>Timing uses estimated CPU instruction times. Switching tabs pauses
+            <p>The motion demo uses 4 and 6 to steer past an obstacle. Each run restarts the machine.
+              Timing uses estimated CPU instruction times. Switching tabs pauses
               the clock. <a id="live-source">Read the demo listing</a></p>
           </details>
           <div id="rally" hidden>
