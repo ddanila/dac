@@ -1,10 +1,10 @@
 {
   "program": "cascade",
-  "version": "96c3936d1c79",
+  "version": "b9f2e828dc58",
   "ramKiB": 4,
   "keyboard": "007-30 · 1",
   "contacts": 3878,
-  "shifted": 294,
+  "shifted": 328,
   "minutesAtTwoPerSecond": 32.3,
   "verification": {
     "hardware": "unverified",
@@ -15,20 +15,20 @@
       "02"
     ],
     "gameScreens": [
-      "90d4f852c28f8e95",
-      "094b732a92322e95",
-      "84158d7ba6f8ce95",
-      "89f4487596247737"
+      "66abe47b2b9e5585",
+      "96eee6ea0deb2585",
+      "3f95151269f9f585",
+      "b174d11d3e868c75"
     ]
   },
-  "edition": "1.2",
-  "revision": "9b51eeeffa47b15a254fc1d62d61f7f05f1d6db3",
+  "edition": "1.3",
+  "revision": "397cb06ebcbc15143c478165a710f82b6648ca10",
   "sha256": {
-    "cascade.tap": "ebe69224eb697a24e4851a74aeba520c4cad2b62a17d8005cb0aeccacca026b6",
-    "cascade.pdf": "ff9f5d5437d8bec359f515ff8f05d5670dcf9aad46bab278ced526f87ee2060d",
-    "cascade.html": "8b634ec7219ea5db7f970ed4a4fbc1ef7af9bd972baad12ce180d5487de5621d",
-    "cascade.txt": "96c3936d1c794d5c7b9c201ba17182d641e9d0aba7210e9f556536c7f5b577d5",
-    "cascade.flux": "81e29cc59efdf9a6f832d14b16d754c1c468c942754ce83fd340751289cf0c20",
-    "cascade.json": "4803c8abf7f5cf5f6dc09c54e7db0a2bb219fbd520ef2d9087dd513a1829e1e0"
+    "cascade.json": "9be762e1f36bdb338ddf836bae2d69268a34df2ccbd9a9d7f62b767d5b0d830d",
+    "cascade.txt": "b9f2e828dc58d85ed911abe624eb3d509f4d72c0a664ef41dc71c8f126abdd1c",
+    "cascade.pdf": "1509d32e5da225ef82d3d0bdd40568e83f5b8b4a2a9bec84f5b3003ac234c3a2",
+    "cascade.tap": "b6551fe4ab1aa7f944f3569a3c6a8a56299cf87be9b6b7d05d55560bcd955daa",
+    "cascade.flux": "1203243ec97448ef4dc1e60aff9bb9948143dac11ad9b6fdc90a0dda7e0fd35b",
+    "cascade.html": "ba0295bbc1f61d6fd58a98852d2a2bec4391a4de82877d7c4fcab1dc3bfa50fa"
   }
 }
