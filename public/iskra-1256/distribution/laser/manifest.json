@@ -1,0 +1,34 @@
+{
+  "program": "laser",
+  "version": "e2352b4498e5",
+  "ramKiB": 4,
+  "keyboard": "007-30 · 1",
+  "contacts": 4518,
+  "shifted": 367,
+  "minutesAtTwoPerSecond": 37.6,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 23,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": [
+      "52f08ba480cf6641",
+      "8c4d28bfe1b80c69",
+      "75e7d4ce983d9857",
+      "64cb23535a1da664"
+    ]
+  },
+  "edition": "1.0",
+  "revision": "d22760a31820307b06bc1dac653fa7389854b58e",
+  "sha256": {
+    "laser.txt": "e2352b4498e5f64e225b5806c03ad8063d94ca508b183c6461a6748c815ac3b9",
+    "laser.pdf": "01e2b5f4df713607685584a7f7199f0f13811eb99d949257dfcfe454b3e9914e",
+    "laser.tap": "153cc4b8cf8c103617cc5b1d318591652987a6fc250b30346e44cba4dc86f1ff",
+    "laser.json": "10c08aaeadd582d492612243e805d12eebb87c740e4af01d69de3065e0ce387a",
+    "laser.html": "92eaf0a073f5725164e3a49595c5c3f8eacfc4527d5d8fc8f769fa8b42077efb",
+    "laser.flux": "ceac1c485d44bb9ca821f5f884fb667464c7970bdff48a70be41d1ef7846029a"
+  }
+}

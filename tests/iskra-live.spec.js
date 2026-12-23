@@ -193,6 +193,40 @@ test("2048 slides, joins and scores tiles", async ({page}) => {
   await expect(pad).toBeHidden();
 });
 
+test("Laser chooses and turns mirrors", async ({page}) => {
+  await page.goto("/iskra-1256.html#laser");
+  await page.locator("#live-laser").click();
+  const screen = page.locator("#screen");
+  const pad = page.locator("#laser-pad");
+  await expect(pad).toBeVisible({timeout: 20000});
+  await expect(page.locator("#game2048-pad")).toBeHidden();
+  await expect(page.locator("#memory")).toHaveText("4");
+  // The typed listing shows the same words, so look for the title in its place.
+  await expect.poll(() => screen.textContent(), {timeout: 20000}).toMatch(/^Л A З E P /);
+  await page.locator("#live-speed").selectOption("2");
+  await pad.getByRole("button", {name: "ПУСК"}).click();
+  await expect(screen).toContainText(/XOДЫ +0/, {timeout: 25000});
+  const cursor = async () => {
+    const text = await screen.textContent();
+    return {at: text.search(/\[[/\\]\]/), mirror: text.match(/\[([/\\])\]/)?.[1]};
+  };
+  await expect.poll(async () => (await cursor()).at).toBeGreaterThan(0);
+  await expect(screen).toContainText(/\n>/);
+  const first = await cursor();
+  await pad.getByRole("button", {name: "5 Turn"}).click();
+  await expect(screen).toContainText(/XOДЫ +1(?!\d)/, {timeout: 10000});
+  expect(await cursor()).toEqual({at: first.at, mirror: first.mirror === "/" ? "\\" : "/"});
+  // One turn can solve the first level, and then the cursor stays.
+  if (!/ГOTOBO!/.test(await screen.textContent())) {
+    await page.keyboard.press("ArrowRight");
+    await expect.poll(async () => (await cursor()).at).not.toBe(first.at);
+    await expect.poll(async () => (await cursor()).at).toBeGreaterThan(0);
+  }
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(pad).toBeHidden();
+});
+
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
   for (const width of [390, 1500]) {
     await page.setViewportSize({width, height: 900});

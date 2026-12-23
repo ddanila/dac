@@ -92,6 +92,14 @@
             <button data-code="6" aria-label="Right">6 →</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="laser-pad" class="live-tools game-pad" role="group" aria-label="Laser controls" hidden>
+            <button data-code="4" aria-label="Previous mirror">4 ←</button>
+            <button data-code="8" aria-label="Mirror above">8 ↑</button>
+            <button data-code="2" aria-label="Mirror below">2 ↓</button>
+            <button data-code="6" aria-label="Next mirror">6 →</button>
+            <button data-code="5">5 Turn</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -107,7 +115,7 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048 and continuous input</summary>
+            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser and continuous input</summary>
             <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
               <a href="./iskra-1256/distribution/cascade/cascade.html">Type on a real Iskra</a>
@@ -142,6 +150,14 @@
                 <a id="game2048-source">П7 listing</a> · <a id="game2048-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК to start, then slide the tiles with the arrow keys.</p>
+            <div id="laser" class="live-game">
+              <button class="action" id="live-laser" disabled>Play Laser</button>
+              <a href="./iskra-1256/distribution/laser/laser.html">Type on a real Iskra</a>
+              <p><strong lang="ru">ЛАЗЕР</strong> · Mirrors and a beam on the standard 4 KiB machine.
+                Light every target at once. Each level is random and has a solution.
+                <a id="laser-source">П7 listing</a> · <a id="laser-guide">Rules and levels</a></p>
+            </div>
+            <p>Press ПУСК for a level. Choose a mirror with the arrow keys and turn it with 5.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed
