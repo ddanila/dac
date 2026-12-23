@@ -9,7 +9,7 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
   await expect(controls.first()).toBeAttached();
   const legends = await controls.evaluateAll(buttons =>
     Object.fromEntries(buttons.map(b => [b.dataset.switch, b.title])));
-  for (const folder of ["calibration", "cascade", "cascade-1.3", "cascade-1.2", "cascade-1.1", "cascade-1.0"]) {
+  for (const folder of ["calibration", "cascade", "cascade-2.0", "cascade-1.3", "cascade-1.2", "cascade-1.1", "cascade-1.0"]) {
     const program = folder.split("-")[0];
     const read = name => readFileSync(new URL("../public" + base + folder + "/" + name, import.meta.url));
     const manifest = JSON.parse(read("manifest.json"));
@@ -18,7 +18,7 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
     const guide = JSON.parse(read(program + ".json"));
     if (folder === "cascade") {
       const live = JSON.parse(readFileSync(new URL("../src/iskra-cascade.json", import.meta.url)));
-      expect(manifest.edition).toBe("2.0");
+      expect(manifest.edition).toBe("2.1");
       expect(live.research).toBe(manifest.revision);
       expect(live.lines.join("\n") + "\n").toBe(read("cascade.txt").toString());
       expect(live.contacts.length - 2).toBe(guide.contacts);
@@ -74,11 +74,11 @@ test("Phone guide bookmarks a checked group without the emulator", async ({page}
 
 test("Cascade editions retain separate bookmarks", async ({page}) => {
   await page.goto(base + "cascade/cascade.html");
-  await expect(page.locator("#title")).toContainText("Cascade 2.0");
+  await expect(page.locator("#title")).toContainText("Cascade 2.1");
   await page.click("#next");
   await page.click("#previous");
   await expect(page.locator("#position")).toContainText("Statement 1 of");
-  await expect(page.locator("#title")).toContainText("Cascade 1.3");
+  await expect(page.locator("#title")).toContainText("Cascade 2.0");
   await page.click("#next");
   await page.click("#next");
   await page.goBack();

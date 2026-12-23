@@ -85,10 +85,14 @@ const data = {"program":"calibration","version":"c1dde1333d94","ramKiB":4,"keybo
 const {program,version,rows,blocks,layout,commands}=data;
 const $=id=>document.getElementById(id);
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const game=program==='cascade', title=game?'Cascade · КАСКАД':'Calibration · 2 + 3';
+const game=program==='cascade', title=game?'Cascade '+data.edition+' · КАСКАД':'Calibration · 2 + 3';
 const other=game?'calibration':'cascade';
 document.title=title+' | Iskra-1256';
 $('title').textContent=title;
+if(game && data.edition==='2.1'){
+  $('stats').insertAdjacentHTML('afterend',
+    '<p>Already started typing? Continue <a id="previous" href="../cascade-2.0/cascade.html">Cascade 2.0</a>, <a id="small" href="../cascade-1.3/cascade.html">1.3</a>, <a id="brackets" href="../cascade-1.2/cascade.html">1.2</a>, <a id="earlier" href="../cascade-1.1/cascade.html">1.1</a> or <a id="classic" href="../cascade-1.0/cascade.html">1.0</a>. Statement numbers differ between editions.</p>');
+}
 $('other').href='../'+other+'/'+other+'.html';
 $('other').textContent=game?'Practice first →':'Type Cascade →';
 $('pdf').href=program+'.pdf';
