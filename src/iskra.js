@@ -1,3 +1,4 @@
+import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
 import { keyboard } from "./iskra-keyboard.js";
@@ -46,13 +47,62 @@ function guide() {
     "Press " +
     key.title;
 }
+let live = false, paused = false, liveModule, boot = 0;
+el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
+  liveManifest.research + "/software/motion.txt";
+function liveControl(control) {
+  if (live) worker.postMessage({ liveControl: control });
+}
+el("live-speed").onchange = e => liveControl({ speed: Number(e.target.value) });
+el("live-pause").onclick = () => {
+  paused = !paused;
+  el("live-pause").textContent = paused ? "Resume" : "Pause";
+  liveControl({ paused });
+};
+el("live-stop").onclick = () => press(79, false);
+el("live-reset").onclick = () => press(108, false);
+document.addEventListener("visibilitychange", () => liveControl({ hidden: document.hidden }));
+document.addEventListener("keydown", event => {
+  if (!live || paused || event.ctrlKey || event.metaKey || event.altKey ||
+      event.target.closest("input,textarea,select,#machine-code,#accuracy")) return;
+  const key = { ArrowUp: 8, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
+    ?? (/^[0-9]$/.test(event.key) ? Number(event.key) : undefined);
+  if (key === undefined) return;
+  event.preventDefault();
+  if (!event.repeat) liveControl({ key });
+});
+async function launchLive(demo) {
+  const request = boot;
+  try {
+    const contacts = demo ? liveManifest.contacts :
+      sessionContacts(el("draft").value, el("numbered").checked);
+    if (contacts.some(token => token.includes("+")))
+      throw Error("Use regular draft mode for scheduled stops.");
+    setBusy(true);
+    liveModule ??= await WebAssembly.compile(await asset("live.wasm", liveManifest.sha256));
+    if (request !== boot) return;
+    if (demo) el("ram").value = "4";
+    el("live-panel").open = true;
+    power(contacts, false, undefined, undefined, true);
+    el("focus-crt").focus({ preventScroll: true });
+    el("dots").scrollIntoView({ block: "nearest" });
+  } catch (error) {
+    if (request !== boot) return;
+    setBusy(false);
+    el("message").textContent = error.message;
+  }
+}
+el("live-demo").onclick = () => launchLive(true);
+el("live-draft").onclick = () => launchLive(false);
+if (location.hash === "#live-panel") el("live-panel").open = true;
+
 const controls = el("keys");
 let clearModifiers = keyboard(controls, press);
 function keysBusy(busy, error = false) {
   for (const key of controls.children) {
     key.disabled =
       !worker ||
-      (busy &&
+      (busy && !live &&
         key.dataset.switch !== "108" &&
         (trainer || key.dataset.switch !== "79")) ||
       (error && key.dataset.switch !== "108");
@@ -70,6 +120,9 @@ el("zoom").onclick = () => {
   el("zoom").textContent = magnified ? "Fit keyboard" : "Magnify keys";
 };
 function setBusy(busy, error = "") {
+  if (!busy) live = false;
+  el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
+  el("live-stop").disabled = el("live-reset").disabled = el("live-pause").disabled = !live;
   configuration.disabled = busy || !module;
   el("message").textContent = error;
   el("state").textContent = error
@@ -200,7 +253,12 @@ function render({
   }
 }
 
-function power(contacts = [], manual = false, tape, game) {
+function power(contacts = [], manual = false, tape, game, continuous = false) {
+  ++boot;
+  live = continuous;
+  paused = false;
+  el("live-pause").textContent = "Pause";
+  el("live-time").textContent = live ? "Loading program…" : "";
   el("rally").hidden = true;
   el("island").hidden = true;
   el("cruise").checked = false;
@@ -218,12 +276,21 @@ function power(contacts = [], manual = false, tape, game) {
     type: "module",
   });
   worker.onmessage = (event) => {
-    if (event.target === worker) render(event.data);
+    if (event.target !== worker) return;
+    if (event.data.clock !== undefined) {
+      const { clock, rate, paused } = event.data;
+      el("live-time").textContent = (clock / 1e7).toFixed(2) + " s · " +
+        (paused ? "Paused" : rate.toFixed(2) + "× measured");
+      return;
+    }
+    if (live && event.data.done) el("live-time").textContent = "Clock stopped";
+    render(event.data);
   };
   worker.onerror = () =>
     setBusy(false, "Could not run the machine. Try a cold restart.");
   worker.postMessage({
-    module,
+    module: live ? liveModule : module,
+    live: live ? { speed: Number(el("live-speed").value), hidden: document.hidden } : null,
     trainer,
     reset: true,
     game,
@@ -404,6 +471,10 @@ el("console").onsubmit = (event) => {
   send(text);
 };
 function press(sw, lower) {
+  if (live && sw !== 108 && sw !== 79) {
+    liveControl({ key: (sw - 1) | (lower ? 128 : 0) });
+    return;
+  }
   if (trainer && sw === 108) return power();
   if (sw === 108) {
     line.value = "";

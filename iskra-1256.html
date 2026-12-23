@@ -76,6 +76,28 @@
             <button id="zoom" aria-pressed="false">Magnify keys</button>
             <button id="restart">↻ Cold restart</button>
           </div>
+          <details data-standard id="live-panel">
+            <summary>Real-time П7 · continuous keyboard input</summary>
+            <p>Run a 4 KiB motion demo or your own draft. In the demo use 4 and 6
+              or the arrow keys to pass the obstacle. Each run restarts the machine.</p>
+            <div class="live-tools">
+              <button id="live-demo" disabled>Start motion demo</button>
+              <label>Speed
+                <select id="live-speed">
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1× nominal</option>
+                  <option value="2">2×</option>
+                  <option value="0">Maximum</option>
+                </select>
+              </label>
+              <button id="live-pause" disabled>Pause</button>
+              <button id="live-stop" disabled>ОСТАН</button>
+              <button id="live-reset" disabled>Reset</button>
+            </div>
+            <p id="live-time"></p>
+            <p>Timing uses estimated CPU instruction times. Switching tabs pauses
+              the clock. <a id="live-source">Read the demo listing</a></p>
+          </details>
           <div id="rally" hidden>
             <button type="button" class="action" id="racket">Serve</button>
             <p>Share one button or use Space. Return the ball as it passes between the two # marks at your end.</p>
@@ -228,6 +250,7 @@
               <button id="copy-listing" disabled>
                 Replace draft with selected example
               </button>
+              <button data-standard id="live-draft" disabled>Restart &amp; run draft in real time</button>
               <button id="run-draft" class="action" disabled>
                 Restart &amp; run draft <span>▶</span>
               </button>

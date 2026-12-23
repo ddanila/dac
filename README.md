@@ -21,6 +21,19 @@ for assumptions and differences from published values.
 
 The standard exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
 `372*123` with the assignment helper or edit the inputs of a Д14 program.
+Open [Real-time П7](https://ddanila.github.io/dac/iskra-1256.html#live-panel)
+and choose **Start motion demo**. Press 6 to pass the obstacle and 4 to
+move back. The program runs in 4 KiB and reaches the last row without
+scrolling. To try your own listing, end the draft with СЧЕТ and choose
+**Restart & run draft in real time**. Pause freezes the CPU. ОСТАН sends
+a keyboard contact. Reset restarts the firmware. The clock uses
+[nominal instruction times](https://github.com/ddanila/iskra-1256/blob/main/docs/functional.md#continuous-execution).
+
+To update this optional module, run `make check-realtime-browser` in a
+committed Iskra checkout with WASI configured. Copy its `build/browser/live.json`
+to `src/iskra-live.json` and the matching `build/browser/iskra.wasm` to
+`public/iskra-1256/live.wasm`. The historical module stays pinned.
+
 Under **Restored software**, try the simulated Искра 015-11 two-channel
 capture, Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), analytical chemistry
 examples, 99 Bottles or Treasure Island. The titration formulas are experimental

@@ -1,3 +1,5 @@
+import { liveClock } from "./iskra-clock.js";
+let clock;
 let cpu;
 let game,
   flight = false;
@@ -5,6 +7,11 @@ let running = false,
   stop = false,
   reset = false;
 const hex = (n) => n.toString(16).padStart(4, "0").toUpperCase();
+
+function flushPaper() {
+  const count = cpu.take_print();
+  if (count) postMessage({ paper: new Uint8Array(cpu.memory.buffer, cpu.print_data(), count) });
+}
 
 function frame(done, error = "", zone, block) {
   const cells = new Uint8Array(cpu.memory.buffer, cpu.cells(), 16 * 64);
@@ -37,6 +44,10 @@ function frame(done, error = "", zone, block) {
 }
 
 self.onmessage = async ({ data }) => {
+  if (data.liveControl) {
+    clock?.message(data.liveControl);
+    return;
+  }
   if (data.interrupt === "return") {
     if (running && flight) cpu.return_key();
     return;
@@ -44,6 +55,7 @@ self.onmessage = async ({ data }) => {
   if (running) {
     if (data.interrupt === "reset") reset = true;
     if (data.interrupt === "stop") stop = true;
+    if (reset || stop) clock?.message({});
     return;
   }
   running = true;
@@ -51,6 +63,10 @@ self.onmessage = async ({ data }) => {
     if (data.module) {
       cpu = (await WebAssembly.instantiate(data.module)).exports;
       cpu._initialize();
+      if (data.live) {
+        clock = liveClock(cpu, frame, flushPaper);
+        clock.message(data.live);
+      }
       if (data.disconnected) cpu.attach_cassette(0);
       if (data.printerDisconnected) cpu.attach_printer(0);
       if (data.daro) {
@@ -79,7 +95,8 @@ self.onmessage = async ({ data }) => {
     }
     const input = data.reset ? ["power", ...data.contacts] : data.contacts;
     let last = performance.now();
-    for (const token of input) {
+    let enterLive = !!clock;
+    for (const [index, token] of input.entries()) {
       // A trainer key may request contact 4E after one 6,000-instruction
       // paced slice. The ROM polls the keyboard at its own boundaries.
       const timed = token.endsWith("@6000");
@@ -98,10 +115,18 @@ self.onmessage = async ({ data }) => {
         if (status !== 1) throw Error("Trainer stopped before the scheduled key");
         status = cpu.slice(-4, 0);
       }
+      // A program may never yield at a keyboard read after RUN.
+      if (enterLive && index === input.length - 1 && (status === 0 || status === 1)) {
+        await clock.run(() => reset || stop);
+        status = cpu.slice(reset ? -2 : -4, 0);
+        reset = stop = enterLive = false;
+        clock = undefined;
+      }
       while (status === 1) {
         frame(false);
         await new Promise((resolve) => setTimeout(resolve, delayMs));
         if (reset || stop) {
+          enterLive = false;
           input.length = 0;
           flight = false;
           cpu.pace(0);
@@ -132,6 +157,7 @@ self.onmessage = async ({ data }) => {
         last = performance.now();
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (reset || stop) {
+          enterLive = false;
           input.length = 0;
           const result = cpu.advance(reset ? -2 : 0x4e, 0);
           if (result) throw Error("Interrupt stopped at " + hex(cpu.pc()));
@@ -159,6 +185,7 @@ self.onmessage = async ({ data }) => {
   } catch (error) {
     postMessage({ error: error.message, done: true });
   } finally {
+    clock = undefined;
     flight = running = reset = stop = false;
   }
 };

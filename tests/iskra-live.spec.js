@@ -1,0 +1,75 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const demo = JSON.parse(readFileSync(new URL("../src/iskra-live.json", import.meta.url)));
+
+test("4 KiB continuous motion, steering and interruption", async ({ page }) => {
+  await page.goto("/iskra-1256.html#live-panel");
+  await page.locator("#live-demo").click();
+  const clock = page.locator("#live-time");
+  const screen = page.locator("#screen");
+  await expect(clock).toContainText("measured");
+  await expect(screen).toContainText("++");
+  await expect(page.locator("#memory")).toHaveText("4");
+  await expect(page.locator("#island")).toBeHidden();
+  await page.keyboard.press("ArrowRight");
+  // The guest clears the previous pair before printing the next one.
+  // Observe each frame so polling cannot repeatedly sample the erase.
+  const atColumn = x => page.waitForFunction(column =>
+    document.querySelector("#screen").textContent.split("\n")
+      .some(row => row.indexOf("XX") === column), x, { polling: "raf", timeout: 5000 });
+  await atColumn(10);
+  await page.locator('#keys [data-switch="5"]').click();
+  await atColumn(8);
+  await page.locator("#live-pause").click();
+  await expect(clock).toContainText("Paused");
+  const stamp = await clock.textContent();
+  await page.waitForTimeout(300);
+  expect(await clock.textContent()).toBe(stamp);
+  await page.locator("#live-speed").selectOption("2");
+  await page.locator("#live-pause").click();
+  await expect(clock).toContainText("measured");
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await page.locator("#live-demo").click();
+  await expect(clock).toContainText("measured");
+  await page.locator("#live-pause").click();
+  await expect(clock).toContainText("Paused");
+  await page.locator("#live-reset").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(screen).not.toContainText("++");
+});
+
+test("continuous mode accepts a user listing and exits on cold restart", async ({ page }) => {
+  await page.goto("/iskra-1256.html");
+  await page.locator("details:has(#draft) > summary").click();
+  await page.locator("#draft").fill(demo.lines.join("\n"));
+  await page.locator("#live-draft").click();
+  await expect(page.locator("#live-time")).toContainText("measured");
+  await expect(page.locator("#screen")).toContainText("++");
+  await page.locator("#restart").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(page.locator("#live-time")).toBeEmpty();
+});
+
+test("visibility freezes the clock without catch-up or synthetic input", async ({ page }) => {
+  await page.goto("/iskra-1256.html");
+  await page.locator("#live-panel summary").click();
+  await page.locator("#live-demo").click();
+  const clock = page.locator("#live-time");
+  await expect(clock).toContainText("measured");
+  const visibility = hidden => page.evaluate(hidden => {
+    Object.defineProperty(document, "hidden", { configurable: true, value: hidden });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await visibility(true);
+  await expect(clock).toContainText("Paused");
+  const time = parseFloat(await clock.textContent());
+  await page.waitForTimeout(800);
+  await visibility(false);
+  await expect(clock).toContainText("measured");
+  expect(parseFloat(await clock.textContent()) - time).toBeLessThan(0.5);
+  await expect(page.locator("#cruise")).not.toBeChecked();
+  await page.locator("#live-speed").selectOption("0");
+  await page.locator("#live-reset").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+});
