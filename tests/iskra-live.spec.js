@@ -96,3 +96,23 @@ test("Cascade steers, rotates and settles on the standard machine", async ({page
   await expect(page.locator("#state")).toHaveText("Ready");
   await expect(pad).toBeHidden();
 });
+
+test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
+  for (const width of [390, 1500]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto("/iskra-1256.html");
+    await expect(page.locator("#state")).toHaveText("Ready");
+    for (let view = 0; view < 2; view++) {
+      const [text, tube] = await page.evaluate(() => ["#dots", ".tube"].map(s => {
+        const {left, right, top, bottom, width, height} = document.querySelector(s).getBoundingClientRect();
+        return {left, right, top, bottom, ratio: width / height};
+      }));
+      expect(Math.abs(text.ratio - 230 / 150)).toBeLessThan(0.02);
+      expect(text.left).toBeGreaterThan(tube.left);
+      expect(text.right).toBeLessThan(tube.right);
+      expect(text.top).toBeGreaterThan(tube.top);
+      expect(text.bottom).toBeLessThan(tube.bottom);
+      await page.locator("#focus-crt").click();
+    }
+  }
+});
