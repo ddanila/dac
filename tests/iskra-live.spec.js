@@ -83,15 +83,15 @@ test("Cascade steers, rotates and settles on the standard machine", async ({page
   await expect(pad).toBeVisible();
   const field = () => page.locator("#screen").evaluate(el =>
     el.textContent.split("\n").map(row => row.slice(0, 24)).join("\n"));
-  await expect.poll(field).toContain("<!        [][]");
+  await expect.poll(field).toContain("<!        [][][]");
   await page.keyboard.press("ArrowLeft");
-  await expect.poll(field).toContain("<!      [][]");
+  await expect.poll(field).toContain("<!      [][][]");
   await page.keyboard.press("ArrowUp");
-  await expect.poll(field).toMatch(/<! {6}\[\] .*\n<! {4}\[\]\[\] /);
+  await expect.poll(field).toMatch(/<! {6}\[\] .*\n<! {4}\[\]\[\] .*\n<! {6}\[\] /);
   await pad.getByRole("button", {name:"0 Drop"}).click();
   // Settled and falling cells look alike, so look for the piece on the floor.
-  await expect.poll(async () => (await field()).split("\n").slice(14, 16).map(row => row.slice(0, 12)))
-    .toEqual(["<!      []  ", "<!    [][]  "]);
+  await expect.poll(async () => (await field()).split("\n").slice(13, 16).map(row => row.slice(0, 12)))
+    .toEqual(["<!      []  ", "<!    [][]  ", "<!      []  "]);
   await page.locator("#live-stop").click();
   await expect(page.locator("#state")).toHaveText("Ready");
   await expect(pad).toBeHidden();
