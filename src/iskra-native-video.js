@@ -1,13 +1,44 @@
 import { draw } from "./iskra-display.js";
 
-function player(prefix, title, guide) {
-  const el = id => document.getElementById(prefix + "-" + id);
+const films = new Map([
+  ["orbit", {
+    prefix: "orbit", title: "Orbit", guide: "orbit",
+    description: "Eight scenes follow a spacecraft from launch to landing. Updating individual cells fits 2,190 frames into 33.5 KiB of the 60 KiB tape budget.",
+  }],
+  ["night-tide", {
+    prefix: "night", title: "Night Tide", guide: "native-video",
+    description: "A sailboat crosses the moon in a 30-second loop at 15 fps. Redrawing changed rows takes 16 KiB of tape.",
+  }],
+]);
+const el = id => document.getElementById("film-" + id);
+const time = seconds => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+
+function player({ prefix, title, guide, description }) {
   const play = el("play"), pause = el("pause"), stop = el("stop");
   const base = `./iskra-1256/${prefix}/`;
   let first = 0, cpu, info, memory, last, deadline, raf, paused = false;
 
+  const controller = new AbortController();
+  const { signal } = controller;
+  const canvas = el("crt");
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  canvas.setAttribute("aria-label", title + " on the experimental Iskra");
+  el("description").textContent = description;
+  el("progress").hidden = true;
+  el("scene").textContent = el("clock").textContent = "";
+  el("status").textContent = "Ready · 64 × 16 display";
+  play.textContent = "Play " + title;
+  play.disabled = false;
+  pause.disabled = stop.disabled = true;
+  pause.textContent = "Pause";
+  for (const [id, file] of Object.entries({
+    asm: "player.asm", rom: "player.rom", tape: "movie.tap", manifest: "manifest.json",
+  })) el(id).href = base + file;
+  const notes = revision => `https://github.com/ddanila/iskra-1256/blob/${revision}/docs/${guide}.md`;
+  el("notes").href = notes("main");
+
   async function get(name) {
-    const response = await fetch(base + name);
+    const response = await fetch(base + name, { signal });
     if (!response.ok) throw Error("Missing " + name);
     return response;
   }
@@ -25,14 +56,13 @@ function player(prefix, title, guide) {
     const frame = (cpu.count() - first - 1) % info.frames + 1;
     const elapsed = Math.floor((frame - 1) / info.fps);
     const scene = info.scenes?.findLast(item => item.second <= elapsed);
-    const time = Math.floor(elapsed / 60) + ":" + String(elapsed % 60).padStart(2, "0");
+
     el("clock").textContent = cpu.count() ? `Frame ${frame} / ${info.frames} · ${cpu.steps().toLocaleString()} instructions` : "";
-    if (scene) {
-      el("scene").textContent = `${time} / 3:39 · ${scene.name}`;
-      el("progress").value = frame;
-    }
+    el("scene").textContent = `${time(elapsed)} / ${time(info.seconds)}` + (scene ? " · " + scene.name : "");
+    el("progress").value = frame;
   }
   function fail(error) {
+    if (signal.aborted) return;
     cancelAnimationFrame(raf);
     el("status").textContent = "Playback failed · " + error.message;
     play.disabled = false;
@@ -71,6 +101,7 @@ function player(prefix, title, guide) {
         info = await (await get("manifest.json")).json();
         const [wasm, rom, tape] = await Promise.all(["player.wasm", "player.rom", "movie.tap"].map(verified));
         const { instance } = await WebAssembly.instantiate(wasm);
+        if (signal.aborted) return;
         cpu = instance.exports;
         first = 0;
         cpu._initialize();
@@ -78,7 +109,10 @@ function player(prefix, title, guide) {
         memory.set(rom, cpu.rom());
         memory.set(tape, cpu.media());
         if (!cpu.init(64, tape.length)) throw Error("Invalid tape length");
-        el("notes").href = `https://github.com/ddanila/iskra-1256/blob/${info.revision}/docs/${guide}.md`;
+        el("notes").href = notes(info.revision);
+        el("progress").max = info.frames;
+        el("progress").value = 0;
+        el("progress").hidden = false;
         el("status").textContent = "Reading cassette…";
       } else {
         hold(78);
@@ -128,17 +162,57 @@ function player(prefix, title, guide) {
     try {
       hold(78);
       el("clock").textContent = "";
-      if (info.scenes) {
-        el("scene").textContent = "0:00 / 3:39";
-        el("progress").value = 0;
-      }
+      el("scene").textContent = "0:00 / " + time(info.seconds);
+      el("progress").value = 0;
       el("status").textContent = "Stopped";
       pause.disabled = stop.disabled = true;
       pause.textContent = "Pause";
       play.textContent = "Play " + title;
     } catch (error) { fail(error); }
   };
+  return () => {
+    controller.abort();
+    cancelAnimationFrame(raf);
+    play.onclick = pause.onclick = stop.onclick = null;
+  };
 }
 
-player("night", "Night Tide", "native-video");
-player("orbit", "Orbit", "orbit");
+export function videoProject(leaveStock) {
+  const panel = document.getElementById("bad-apple");
+  const choice = el("choice");
+  const stock = [...panel.querySelectorAll("[data-film]")];
+  let selected, dispose;
+
+  function select(id) {
+    if (id === selected) return;
+    if (dispose) dispose();
+    else if (selected) leaveStock(selected);
+    selected = choice.value = id;
+    const film = films.get(id);
+    el("native").hidden = !film;
+    el("stock").hidden = !!film;
+    for (const sample of stock) sample.hidden = sample.dataset.film !== id;
+    dispose = film && player(film);
+  }
+  function followLink() {
+    const hash = location.hash.slice(1);
+    const id = hash === panel.id ? "orbit" : hash;
+    if (![...choice.options].some(option => option.value === id)) return;
+    select(id);
+    panel.open = true;
+    panel.scrollIntoView({ block: "start" });
+  }
+  choice.onchange = () => {
+    select(choice.value);
+    history.replaceState(history.state, "", "#" + selected);
+  };
+  panel.addEventListener("toggle", () => {
+    if (panel.open) select(choice.value);
+    else if (dispose) {
+      dispose();
+      dispose = selected = undefined;
+    }
+  });
+  window.addEventListener("hashchange", followLink);
+  followLink();
+}

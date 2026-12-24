@@ -1475,17 +1475,20 @@ summary {
   .game-pad button { padding: 0 .2rem; font-size: .9rem; }
 }
 
-#orbit, #night-tide {
+#bad-apple {
   margin-block: 2rem;
   padding-block: 1.5rem;
   border-block: 1px solid currentColor;
   scroll-margin-top: 1rem;
 }
-#orbit-crt, #night-crt {
+#bad-apple > summary { font-size: 1.25rem; }
+#bad-apple > p { max-width: 70ch; }
+#film-choice { max-width: 100%; margin-bottom: 1rem; }
+#film-crt {
   width: 100%;
   height: auto;
   background: #051310;
   border-radius: .6rem;
 }
-#orbit-progress { width: 100%; accent-color: var(--green); }
-#orbit-scene, #orbit-clock, #night-clock { font-variant-numeric: tabular-nums; }
+#film-progress { width: 100%; accent-color: var(--green); }
+#film-scene, #film-clock { font-variant-numeric: tabular-nums; }

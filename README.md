@@ -10,13 +10,9 @@ The engineering and calibration examples have abbreviated reports.
 Dryer gas ratios and humidity remain uncertain. Switching configurations
 clears RAM and changes the 007-30 keyboard legends and library.
 
-[Orbit](https://ddanila.github.io/dac/iskra-1256.html#orbit) follows a spacecraft
-through eight scenes. The machine decodes 2,190 frames from 33.5 KiB of tape.
-
-[Night Tide](https://ddanila.github.io/dac/iskra-1256.html#night-tide)
-plays a silent film on a separate experimental 64 KiB Iskra. Its custom
-ROM loads the cassette before playback. The browser accelerates loading
-and leaves the stock machine untouched.
+The [Bad Apple!! video project](https://ddanila.github.io/dac/iskra-1256.html#bad-apple)
+compares stock П7 animation with experimental ROM playback on the same display.
+Original silent test clips demonstrate the techniques. The target footage remains untested.
 
 In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
 compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)

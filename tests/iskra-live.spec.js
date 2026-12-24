@@ -306,12 +306,12 @@ test("Eclipse plays from one artwork tape and can be paused and restarted", asyn
 
 test("Night Tide runs a separate ROM and leaves the stock session intact", async ({ page }) => {
   await page.goto("/iskra-1256.html#night-tide");
-  const play = page.locator("#night-play"), pause = page.locator("#night-pause");
-  const status = page.locator("#night-status"), frame = page.locator("#night-clock");
+  const play = page.locator("#film-play"), pause = page.locator("#film-pause");
+  const status = page.locator("#film-status"), frame = page.locator("#film-clock");
   await play.click();
   await expect(status).toContainText("Playing");
   await expect(frame).toContainText("/ 450");
-  const visible = () => page.locator("#night-crt").evaluate(canvas =>
+  const visible = () => page.locator("#film-crt").evaluate(canvas =>
     canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data.some(Boolean));
   await pause.click();
   await expect(status).toHaveText("Paused");
@@ -319,7 +319,7 @@ test("Night Tide runs a separate ROM and leaves the stock session intact", async
   const frozen = await frame.textContent();
   await pause.click();
   await expect(frame).not.toHaveText(frozen);
-  await page.locator("#night-stop").click();
+  await page.locator("#film-stop").click();
   await expect(status).toHaveText("Stopped");
   expect(await visible()).toBe(false);
   await play.click();
@@ -329,20 +329,49 @@ test("Night Tide runs a separate ROM and leaves the stock session intact", async
 
 test("Orbit decodes its own tape and responds to guest controls", async ({ page }) => {
   await page.goto("/iskra-1256.html#orbit");
-  const play = page.locator("#orbit-play"), pause = page.locator("#orbit-pause");
-  const clock = page.locator("#orbit-clock");
+  const play = page.locator("#film-play"), pause = page.locator("#film-pause");
+  const clock = page.locator("#film-clock");
   await play.click();
-  await expect(page.locator("#orbit-scene")).toContainText("Observatory");
+  await expect(page.locator("#film-scene")).toContainText("Observatory");
   await expect(clock).toContainText("/ 2190");
   await pause.click();
-  await expect(page.locator("#orbit-status")).toHaveText("Paused");
+  await expect(page.locator("#film-status")).toHaveText("Paused");
   const frozen = await clock.textContent();
   await pause.click();
   await expect(clock).not.toHaveText(frozen);
   await play.click();
-  await expect(page.locator("#orbit-scene")).toContainText("0:00");
-  await page.locator("#orbit-stop").click();
+  await expect(page.locator("#film-scene")).toContainText("0:00");
+  await page.locator("#film-stop").click();
   await expect(clock).toBeEmpty();
-  await expect(page.locator("#night-play")).toHaveText("Play Night Tide");
+  await expect(play).toHaveText("Play Orbit");
   await expect(page.locator("#memory")).toHaveText("4");
+});
+
+test("One video project switches tests without leaving a hidden player running", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/iskra-1256.html#bad-apple");
+  const project = page.locator("#bad-apple");
+  const choice = project.getByLabel("Playback test");
+  const play = project.locator("#film-play");
+  await expect(choice).toHaveValue("orbit");
+  await expect(project.locator("canvas")).toHaveCount(1);
+  await expect(page.locator("#live-panel [id^=live-video], #live-panel #live-journey, #live-panel #live-eclipse")).toHaveCount(0);
+  await expect(play).toHaveText("Play Orbit");
+  await play.click();
+  await choice.selectOption("night-tide");
+  await expect(play).toHaveText("Play Night Tide");
+  await expect(project.locator("#film-tape")).toHaveAttribute("href", /night\/movie.tap$/);
+  await play.click();
+  await expect(project.locator("#film-clock")).toContainText("/ 450");
+  await choice.selectOption("journey");
+  await expect(project.locator("canvas")).toBeHidden();
+  await expect(project.locator("#live-journey")).toBeVisible();
+  await expect(project.locator("#live-video")).toBeHidden();
+  await page.reload();
+  await expect(choice).toHaveValue("journey");
+  await choice.selectOption("orbit");
+  await expect(project.locator("#film-clock")).toBeEmpty();
+  await expect(project.locator("#film-tape")).toHaveAttribute("href", /orbit\/movie.tap$/);
+  await expect(project.locator("canvas")).toBeVisible();
+  expect(await project.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });

@@ -10,6 +10,7 @@ import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
 import { keyboard } from "./iskra-keyboard.js";
+import { videoProject } from "./iskra-native-video.js";
 import { draw } from "./iskra-display.js";
 const el = (id) => document.getElementById(id);
 const line = el("line");
@@ -124,7 +125,10 @@ async function launchLive(demo) {
 }
 el("live-demo").onclick = () => launchLive(liveManifest);
 el("live-draft").onclick = () => launchLive(false);
-if (location.hash === "#live-panel" || Object.hasOwn(liveGames, location.hash.slice(1)))
+videoProject(previous => {
+  if (live && !paused && !el(previous + "-pad").hidden) el("live-pause").click();
+});
+if (location.hash === "#live-panel" || document.querySelector("#live-panel > .live-game:target"))
   el("live-panel").open = true;
 
 const controls = el("keys");

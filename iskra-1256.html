@@ -159,29 +159,6 @@
                 <a id="game2048-source">П7 listing</a> · <a id="game2048-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК to start, then slide the tiles with the arrow keys.</p>
-            <div id="eclipse" class="live-game">
-              <button class="action" id="live-eclipse" disabled>Load Eclipse</button>
-              <p><strong>Eclipse</strong> · Press ПУСК to start. Follow a bird over the hills as the moon
-                turns dark and the skyline rises. Stock П7 builds 75 seconds of motion from a single
-                2 KiB cassette load. The browser speeds up the load. Playback runs in 4 KiB RAM.
-                <a id="eclipse-source">П7 listing</a> · <a id="eclipse-guide">How it works and benchmarks</a> ·
-                <a id="eclipse-program" download="eclipse.txt">Download listing</a> ·
-                <a id="eclipse-tape" download="eclipse.tap">Download artwork tape</a></p>
-            </div>
-            <p><a href="#night-tide">Try Night Tide</a> or <a href="#orbit">Orbit on a 64 KiB machine ↓</a></p>
-            <div id="journey" class="live-game">
-              <button class="action" id="live-journey" disabled>Load Night Journey</button>
-              <p><strong>Night Journey</strong> · Press ПУСК to read the cassette. Watch a steam train, a sailboat
-                and a balloon cross the 32 × 8 screen. The browser speeds up the tape load.
-                Stock П7 draws the loop from 4 KiB RAM.
-                <a id="journey-source">П7 listing</a> · <a id="journey-guide">Cassette and timing</a></p>
-            </div>
-            <div id="video" class="live-game">
-              <button class="action" id="live-video" disabled>Load Reef Crossing</button>
-              <p><strong>Reef Crossing</strong> · Press ПУСК to start. Two fish swim past the reef,
-                then turn back in negative. The stock 4 KiB П7 machine draws the silent loop.
-                <a id="video-source">П7 listing</a> · <a id="video-guide">Timing and experimental ROM</a></p>
-            </div>
             <div id="laser" class="live-game">
               <button class="action" id="live-laser" disabled>Play Laser</button>
               <a href="./iskra-1256/distribution/laser/laser.html">Type on a real Iskra</a>
@@ -205,6 +182,7 @@
               <button id="live-reset" disabled>Reset</button>
             </div>
             <p id="live-time"></p>
+            <p><a href="#bad-apple">Explore video playback on П7 and the experimental ROM ↓</a></p>
             <p>The motion demo uses 4 and 6 to steer past an obstacle. Each run restarts the machine.
               Timing uses estimated CPU instruction times. Switching tabs pauses
               the clock. <a id="live-source">Read the demo listing</a></p>
@@ -472,61 +450,70 @@
           <p id="reel-status" role="status"></p>
         </div>
       </section>
-      <section id="orbit" class="history-grid" aria-labelledby="orbit-title">
-        <div>
-          <h2 id="orbit-title">Орбита · Orbit</h2>
-          <p>Follow a spacecraft from launch through an eclipse and back home.
-            Eight scenes play in 3 minutes 39 seconds on an experimental 64 KiB Iskra.
-            The custom ROM reads a 33.5 KiB cassette, then draws each frame on the
-            64 × 16 БОСГИ display. Tape loading is accelerated.</p>
-          <div class="live-tools">
-            <button type="button" class="run" id="orbit-play">Play Orbit</button>
-            <button type="button" id="orbit-pause" disabled>Pause</button>
-            <button type="button" id="orbit-stop" disabled>Stop</button>
+      <details id="bad-apple">
+        <summary>Bad Apple!! · Iskra video project</summary>
+        <p>Can the Iskra play the full silhouette animation? These original silent tests
+          explore that question. The experimental machine plays 3 minutes 39 seconds
+          at 10 fps. The actual Bad Apple!! footage remains untested.</p>
+        <label for="film-choice">Playback test</label>
+        <select id="film-choice">
+          <optgroup label="Experimental ROM · 64 KiB">
+            <option value="orbit">Orbit · Full-length playback</option>
+            <option value="night-tide">Night Tide · Row updates</option>
+          </optgroup>
+          <optgroup label="Stock П7 · 4 KiB">
+            <option value="eclipse">Eclipse · Procedural animation</option>
+            <option value="journey">Night Journey · Cassette artwork</option>
+            <option value="video">Reef Crossing · Negative images</option>
+          </optgroup>
+        </select>
+        <div id="film-native" class="history-grid">
+          <div>
+            <p id="film-description"></p>
+            <p>The ROM preloads the cassette at accelerated speed.
+              Playback runs on a separate machine and leaves your П7 session open.</p>
+            <div class="live-tools">
+              <button type="button" class="run" id="film-play">Play</button>
+              <button type="button" id="film-pause" disabled>Pause</button>
+              <button type="button" id="film-stop" disabled>Stop</button>
+            </div>
+            <p id="film-status" role="status"></p>
+            <p><a id="film-asm" download>Assembly</a> ·
+              <a id="film-rom" download>ROM</a> ·
+              <a id="film-tape" download>Cassette</a> ·
+              <a id="film-manifest">Measurements</a> ·
+              <a id="film-notes">How it works</a></p>
           </div>
-          <p id="orbit-status" role="status">Ready · 10 frames per second</p>
-          <p>Compare <a href="#eclipse">Eclipse</a>, which builds scenes on stock П7
-            in 4 KiB, and <a href="#night-tide">Night Tide</a>, which redraws changed rows.
-            Orbit can update individual cells.</p>
-          <p><a href="./iskra-1256/orbit/player.asm" download>Assembly</a> ·
-            <a href="./iskra-1256/orbit/player.rom" download>ROM</a> ·
-            <a href="./iskra-1256/orbit/movie.tap" download>Cassette</a> ·
-            <a href="./iskra-1256/orbit/manifest.json">Measurements</a> ·
-            <a id="orbit-notes" href="https://github.com/ddanila/iskra-1256/blob/main/docs/orbit.md">How it works</a></p>
-        </div>
-        <div>
-          <canvas id="orbit-crt" width="920" height="600" aria-label="Orbit on the experimental Iskra"></canvas>
-          <progress id="orbit-progress" max="2190" value="0" aria-label="Orbit playback"></progress>
-          <div id="orbit-scene">0:00 / 3:39</div>
-          <small id="orbit-clock"></small>
-        </div>
-      </section>
-      <section id="night-tide" class="history-grid" aria-labelledby="night-title">
-        <div>
-          <h2 id="night-title">Night Tide · Experimental ROM</h2>
-          <p>Watch the sails cross the moon on a 64 × 16 БОСГИ display. This silent,
-            30-second loop runs in a separate Iskra with 64 KiB of RAM.
-            Your П7 session stays open.</p>
-          <p>The ROM reads the entire 16 KiB cassette before playback. The browser
-            accelerates tape access. A timed two-zone model suggests about 92 seconds
-            to load at normal speed.</p>
-          <div class="live-tools">
-            <button type="button" class="run" id="night-play">Play Night Tide</button>
-            <button type="button" id="night-pause" disabled>Pause</button>
-            <button type="button" id="night-stop" disabled>Stop</button>
+          <div>
+            <canvas id="film-crt" width="920" height="600"></canvas>
+            <progress id="film-progress" aria-label="Playback position"></progress>
+            <div id="film-scene"></div>
+            <small id="film-clock"></small>
           </div>
-          <p id="night-status" role="status">Ready · 15 frames per second</p>
-          <p><a href="./iskra-1256/night/player.asm" download>Assembly</a> ·
-            <a href="./iskra-1256/night/player.rom" download>ROM</a> ·
-            <a href="./iskra-1256/night/movie.tap" download>Cassette</a> ·
-            <a href="./iskra-1256/night/manifest.json">Measurements</a> ·
-            <a id="night-notes" href="https://github.com/ddanila/iskra-1256/blob/main/docs/native-video.md">How it works</a></p>
         </div>
-        <div>
-          <canvas id="night-crt" width="920" height="600" aria-label="Night Tide on the experimental Iskra"></canvas>
-          <small id="night-clock"></small>
+        <div id="film-stock" hidden>
+          <p data-trainer hidden>Switch the machine above to Standard · П7 to run this test.</p>
+          <p data-standard>Loading restarts the main machine with 4 KiB of RAM.
+            Press ПУСК above the keyboard to start playback.</p>
+          <div data-film="eclipse" hidden>
+            <button class="action" id="live-eclipse" disabled>Load Eclipse</button>
+            <p>П7 builds 75 seconds of motion from 2 KiB of cassette artwork.</p>
+            <a id="eclipse-source">П7 listing</a> · <a id="eclipse-guide">How it works</a> ·
+            <a id="eclipse-program" download="eclipse.txt">Download listing</a> ·
+            <a id="eclipse-tape" download="eclipse.tap">Download artwork tape</a>
+          </div>
+          <div data-film="journey" hidden>
+            <button class="action" id="live-journey" disabled>Load Night Journey</button>
+            <p>A train, a sailboat and a balloon share eight tape zones on the 32 × 8 screen.</p>
+            <a id="journey-source">П7 listing</a> · <a id="journey-guide">Cassette and timing</a>
+          </div>
+          <div data-film="video" hidden>
+            <button class="action" id="live-video" disabled>Load Reef Crossing</button>
+            <p>Two fish cross the reef, then turn back in negative.</p>
+            <a id="video-source">П7 listing</a> · <a id="video-guide">Timing and experimental ROM</a>
+          </div>
         </div>
-      </section>
+      </details>
       <details id="literature">
         <summary>Historical applications <span id="source-count"></span></summary>
         <div class="history-grid">
@@ -749,6 +736,5 @@
       </section>
     </main>
     <script type="module" src="/src/iskra.js"></script>
-    <script type="module" src="/src/iskra-native-video.js"></script>
   </body>
 </html>
