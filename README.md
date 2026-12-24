@@ -12,7 +12,8 @@ clears RAM and changes the 007-30 keyboard legends and library.
 
 The [Bad Apple!! video project](https://ddanila.github.io/dac/iskra-1256.html#bad-apple)
 compares stock П7 animation with experimental ROM playback on the same display.
-Original silent test clips demonstrate the techniques. The target footage remains untested.
+Original silent test clips demonstrate the techniques. The [BBC frame study](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md)
+estimates storage separately. Playback of the target footage remains unverified.
 
 In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
 compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
