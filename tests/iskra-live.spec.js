@@ -272,3 +272,34 @@ test("Night Journey reads its eight zones and draws on stock П7", async ({ page
   await expect(page.locator("#state")).toHaveText("Ready");
   await expect(page.locator("#zones")).toHaveText("Zone position 8 of 8");
 });
+
+test("Eclipse plays from one artwork tape and can be paused and restarted", async ({ page }) => {
+  const film = JSON.parse(readFileSync(new URL("../src/iskra-eclipse.json", import.meta.url)));
+  await page.goto("/iskra-1256.html#eclipse");
+  for (const [link, expected] of [["program", Buffer.from(film.lines.join("\n") + "\n")],
+    ["tape", Buffer.from(film.tape, "base64")]]) {
+    const download = page.waitForEvent("download");
+    await page.locator("#eclipse-" + link).click();
+    expect(readFileSync(await (await download).path())).toEqual(expected);
+  }
+  await page.locator("#live-eclipse").click();
+  const clock = page.locator("#live-time");
+  await expect(clock).toContainText("measured");
+  await expect(page.locator("#memory")).toHaveText("4");
+  await page.locator("#eclipse-pad button").click();
+  await expect(page.locator("#screen")).toContainText("...+Ж", { timeout: 8000 });
+  await page.locator("#live-pause").click();
+  await expect(clock).toContainText("Paused");
+  await page.locator("#live-speed").selectOption("2");
+  await page.locator("#live-pause").click();
+  await expect(clock).toContainText("measured");
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(page.locator("#zones")).toHaveText("Zone position 8 of 8");
+  await page.locator("#live-eclipse").click();
+  await expect(clock).toContainText("measured");
+  await page.locator("#eclipse-pad button").click();
+  await expect(page.locator("#screen")).toContainText("...+Ж", { timeout: 8000 });
+  await page.locator("#live-reset").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+});

@@ -92,6 +92,9 @@
             <button data-code="6" aria-label="Right">6 →</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="eclipse-pad" class="live-tools game-pad" role="group" aria-label="Eclipse controls" hidden>
+            <button data-code="81">ПУСК · Start</button>
+          </div>
           <div id="journey-pad" class="live-tools game-pad" role="group" aria-label="Night Journey controls" hidden>
             <button data-code="81">ПУСК · Start</button>
           </div>
@@ -156,6 +159,15 @@
                 <a id="game2048-source">П7 listing</a> · <a id="game2048-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК to start, then slide the tiles with the arrow keys.</p>
+            <div id="eclipse" class="live-game">
+              <button class="action" id="live-eclipse" disabled>Load Eclipse</button>
+              <p><strong>Eclipse</strong> · Press ПУСК to start. Follow a bird over the hills as the moon
+                turns dark and the skyline rises. Stock П7 builds 75 seconds of motion from a single
+                2 KiB cassette load. The browser speeds up the load. Playback runs in 4 KiB RAM.
+                <a id="eclipse-source">П7 listing</a> · <a id="eclipse-guide">How it works and benchmarks</a> ·
+                <a id="eclipse-program" download="eclipse.txt">Download listing</a> ·
+                <a id="eclipse-tape" download="eclipse.tap">Download artwork tape</a></p>
+            </div>
             <div id="journey" class="live-game">
               <button class="action" id="live-journey" disabled>Load Night Journey</button>
               <p><strong>Night Journey</strong> · Press ПУСК to read the cassette. Watch a steam train, a sailboat
