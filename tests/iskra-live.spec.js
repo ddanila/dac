@@ -97,131 +97,43 @@ test("Cascade steers, rotates and settles on the standard machine", async ({page
   await expect(pad).toBeHidden();
 });
 
-test("Sokoban pushes a box, takes it back and starts again", async ({page}) => {
-  await page.goto("/iskra-1256.html#sokoban");
-  await page.locator("#live-sokoban").click();
+// The Iskra repository checks every rule of these games against a separate model.
+// Here each one starts, takes its touch controls and the keyboard, and stops.
+for (const {game, title, begin, started, key, after} of [
+  {game: "sokoban", title: /XOДЫ +0/, key: "ArrowUp", after: /XOДЫ +1(?!\d)/},
+  {game: "maze", title: /KAPTA/, begin: "ПУСК", started: /ШAГИ +0/, key: "ArrowUp", after: /ШAГИ +1(?!\d)/},
+  // The typed listings show the same words, so look for these titles in their place.
+  {game: "game2048", title: /^ {44}2 0 4 8 /, begin: "ПУСК", started: /^.{0,39}\d/m},
+  {game: "laser", title: /^Л A З E P /, begin: "ПУСК", started: /XOДЫ +0/, key: "5", after: /XOДЫ +1(?!\d)/},
+  {game: "xonix", title: /^\s*K C O H И K C/, begin: "ПУСК", started: /\[\][^]*УPOBEHЬ +1/, key: "ArrowDown", after: /\+\+/},
+]) test(`${game} starts, answers a key and stops`, async ({page}) => {
+  await page.goto("/iskra-1256.html#" + game);
+  await page.locator("#live-" + game).click();
   const screen = page.locator("#screen");
-  const pad = page.locator("#sokoban-pad");
+  const pad = page.locator(`#${game}-pad`);
   await expect(pad).toBeVisible({timeout: 20000});
-  await expect(page.locator("#cascade-pad")).toBeHidden();
+  await expect(page.locator(".game-pad:visible")).toHaveCount(1);
   await expect(page.locator("#memory")).toHaveText("4");
-  const count = (moves, pushes) =>
-    expect(screen).toContainText(new RegExp(`XOДЫ +${moves} +TOЛЧKИ +${pushes}(?!\\d)`), {timeout: 12000});
-  await count(0, 0);
-  // Wait for each step. The game ignores keys while it draws.
-  for (const [i, key] of ["Up", "Left", "Left", "Left", "Up", "Up", "Up", "Left"].entries()) {
-    await page.keyboard.press("Arrow" + key);
-    await count(i + 1, i === 7 ? 1 : 0);
+  await page.locator("#live-speed").selectOption("2");
+  const shows = pattern => expect.poll(() => screen.textContent(), {timeout: 25000}).toMatch(pattern);
+  await shows(title);
+  if (begin) {
+    await pad.getByRole("button", {name: begin}).click();
+    await shows(started);
   }
-  await pad.getByRole("button", {name: "5 Undo"}).click();
-  await count(7, 0);
-  await pad.getByRole("button", {name: "ПУСК"}).click();
-  await count(0, 0);
-  await page.locator("#live-stop").click();
-  await expect(page.locator("#state")).toHaveText("Ready");
-  await expect(pad).toBeHidden();
-});
-
-test("Maze builds, walks, turns and shows its map", async ({page}) => {
-  await page.goto("/iskra-1256.html#maze");
-  await page.locator("#live-maze").click();
-  const screen = page.locator("#screen");
-  const pad = page.locator("#maze-pad");
-  await expect(pad).toBeVisible({timeout: 20000});
-  await expect(page.locator("#sokoban-pad")).toBeHidden();
-  await expect(page.locator("#memory")).toHaveText("4");
-  await expect(screen).toContainText("KAPTA", {timeout: 12000});
-  // Building takes 12 nominal seconds.
-  await page.locator("#live-speed").selectOption("2");
-  await pad.getByRole("button", {name: "ПУСК"}).click();
-  await expect(screen).toContainText(/ШAГИ +0/, {timeout: 20000});
-  const compass = async () => (await screen.textContent()).match(/KOMПAC (\S+)/)?.[1];
-  const names = ["CEBEP", "BOCTOK", "ЮГ", "ЗAПAД"];
-  // The first heading is open, east or south. The maze itself is random.
-  const heading = names.indexOf(await compass());
-  expect([1, 2]).toContain(heading);
-  await page.keyboard.press("ArrowUp");
-  await expect(screen).toContainText(/ШAГИ +1(?!\d)/);
-  await page.keyboard.press("ArrowRight");
-  await expect.poll(compass).toBe(names[heading + 1]);
-  await expect(screen).toContainText(/ШAГИ +1(?!\d)/);
-  await pad.getByRole("button", {name: "5 Map"}).click();
-  await expect.poll(async () => (await screen.textContent()).split("\n").slice(0, 15)
-    .map(row => row.slice(44, 59)).join("\n")).toMatch(/^:{15}\n[^]*\*[^]*\n:{15}$/);
-  await page.locator("#live-stop").click();
-  await expect(page.locator("#state")).toHaveText("Ready");
-  await expect(pad).toBeHidden();
-});
-
-test("2048 slides, joins and scores tiles", async ({page}) => {
-  await page.goto("/iskra-1256.html#game2048");
-  await page.locator("#live-game2048").click();
-  const screen = page.locator("#screen");
-  const pad = page.locator("#game2048-pad");
-  await expect(pad).toBeVisible({timeout: 20000});
-  await expect(page.locator("#maze-pad")).toBeHidden();
-  await expect(page.locator("#memory")).toHaveText("4");
-  // The typed listing shows the same words, so look for the title in its place.
-  await expect.poll(() => screen.textContent(), {timeout: 20000}).toMatch(/^ {44}2 0 4 8 /);
-  await page.locator("#live-speed").selectOption("2");
-  const board = async () => {
-    const rows = (await screen.textContent()).split("\n");
-    return {
-      tiles: [0, 1, 2, 3].flatMap(y => [0, 1, 2, 3].map(x =>
-        Number(rows[y * 4 + 1].slice(x * 10 + 2, x * 10 + 9).replace(".", "")))),
-      score: Number(rows[3].slice(44)),
-    };
-  };
-  const sum = async () => (await board()).tiles.reduce((a, b) => a + b);
-  await pad.getByRole("button", {name: "ПУСК"}).click();
-  await expect.poll(sum).toBeGreaterThan(3);
-  // The tiles are random. Every changed board gains a 2 or a 4.
-  for (let turn = 0; turn < 12; turn++) {
-    const before = await sum();
-    await page.keyboard.press(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"][turn % 4]);
-    // The longest slides take almost 1.5 s, halved at double speed.
-    await page.waitForTimeout(1000);
-    expect([0, 2, 4]).toContain(await sum() - before);
-  }
-  const {tiles, score} = await board();
-  expect(tiles.every(tile => tile === 0 || Number.isInteger(Math.log2(tile)))).toBe(true);
-  // A tile made from 2s scores at most (exponent - 1) times itself, less for each 4 dealt.
-  const most = tiles.filter(Boolean).reduce((a, tile) => a + (Math.log2(tile) - 1) * tile, 0);
-  expect(score).toBeGreaterThan(0);
-  expect(score).toBeLessThanOrEqual(most);
-  await page.locator("#live-stop").click();
-  await expect(page.locator("#state")).toHaveText("Ready");
-  await expect(pad).toBeHidden();
-});
-
-test("Laser chooses and turns mirrors", async ({page}) => {
-  await page.goto("/iskra-1256.html#laser");
-  await page.locator("#live-laser").click();
-  const screen = page.locator("#screen");
-  const pad = page.locator("#laser-pad");
-  await expect(pad).toBeVisible({timeout: 20000});
-  await expect(page.locator("#game2048-pad")).toBeHidden();
-  await expect(page.locator("#memory")).toHaveText("4");
-  // The typed listing shows the same words, so look for the title in its place.
-  await expect.poll(() => screen.textContent(), {timeout: 20000}).toMatch(/^Л A З E P /);
-  await page.locator("#live-speed").selectOption("2");
-  await pad.getByRole("button", {name: "ПУСК"}).click();
-  await expect(screen).toContainText(/XOДЫ +0/, {timeout: 25000});
-  const cursor = async () => {
-    const text = await screen.textContent();
-    return {at: text.search(/\[[/\\]\]/), mirror: text.match(/\[([/\\])\]/)?.[1]};
-  };
-  await expect.poll(async () => (await cursor()).at).toBeGreaterThan(0);
-  await expect(screen).toContainText(/\n>/);
-  const first = await cursor();
-  await pad.getByRole("button", {name: "5 Turn"}).click();
-  await expect(screen).toContainText(/XOДЫ +1(?!\d)/, {timeout: 10000});
-  expect(await cursor()).toEqual({at: first.at, mirror: first.mirror === "/" ? "\\" : "/"});
-  // One turn can solve the first level, and then the cursor stays.
-  if (!/ГOTOBO!/.test(await screen.textContent())) {
-    await page.keyboard.press("ArrowRight");
-    await expect.poll(async () => (await cursor()).at).not.toBe(first.at);
-    await expect.poll(async () => (await cursor()).at).toBeGreaterThan(0);
+  if (key) {
+    await page.keyboard.press(key);
+    await shows(after);
+  } else {
+    // The tiles are random, so one direction may move nothing.
+    const before = await screen.textContent();
+    await expect(async () => {
+      for (const arrow of ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"]) {
+        await page.keyboard.press(arrow);
+        await page.waitForTimeout(400);
+      }
+      expect(await screen.textContent()).not.toBe(before);
+    }).toPass({timeout: 15000});
   }
   await page.locator("#live-stop").click();
   await expect(page.locator("#state")).toHaveText("Ready");

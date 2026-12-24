@@ -298,7 +298,8 @@ byte-for-byte copies of the files in `public/`.
 
 Pushes and pull requests run a bounded, single-worker Chromium smoke suite:
 real TOS/M boot and keyboard input, disk export, snapshot compatibility, analyzer,
-monitor lab, collection checks, and documentation links/ROM integrity. CI also
+monitor lab, collection checks, the real-time Iskra programs and typing kits, and
+documentation links/ROM integrity. CI also
 checks test discovery, scope planning and the production build. The deployment
 suite is listed explicitly in `scripts/ci-scope.mjs`; adding a feature does not
 automatically add its full test suite to every push.

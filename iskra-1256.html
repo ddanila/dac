@@ -109,6 +109,14 @@
             <button data-code="5">5 Turn</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="xonix-pad" class="live-tools game-pad" role="group" aria-label="Xonix controls" hidden>
+            <button data-code="4" aria-label="Left">4 ←</button>
+            <button data-code="8" aria-label="Up">8 ↑</button>
+            <button data-code="2" aria-label="Down">2 ↓</button>
+            <button data-code="6" aria-label="Right">6 →</button>
+            <button data-code="5">5 Stop</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -124,7 +132,7 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser and continuous input</summary>
+            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser, Xonix and continuous input</summary>
             <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
               <a href="./iskra-1256/distribution/cascade/cascade.html">Type on a real Iskra</a>
@@ -167,6 +175,14 @@
                 <a id="laser-source">П7 listing</a> · <a id="laser-guide">Rules and levels</a></p>
             </div>
             <p>Press ПУСК for a level. Choose a mirror with the arrow keys and turn it with 5.</p>
+            <div id="xonix" class="live-game">
+              <button class="action" id="live-xonix" disabled>Play Xonix</button>
+              <a href="./iskra-1256/distribution/xonix/xonix.html">Type on a real Iskra</a>
+              <p><strong lang="ru">К С О Н И К С</strong> · Land, sea and enemies on the standard 4 KiB machine.
+                Cut off three quarters of the sea. Each level up to the fourth adds an enemy.
+                <a id="xonix-source">П7 listing</a> · <a id="xonix-guide">Rules and timing</a></p>
+            </div>
+            <p>Press ПУСК, steer with the arrow keys and stop with 5. Keep enemies off your trail until you reach land.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed

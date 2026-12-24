@@ -19,6 +19,8 @@ export const smokeFiles = [
   'kolobok.spec.js', 'ps2-model-80.spec.js',
   'deployment-smoke.spec.js', 'ci-shards.spec.js', 'runtime-builds.spec.js',
   'analyzer.spec.js', 'monitor-lab.spec.js', 'collection.spec.js', 'psu-docs.spec.js',
+  // Real-time programs and typing kits are what visitors use most.
+  'iskra-live.spec.js', 'iskra-distribution.spec.js',
 ];
 // Daily checks add persistence, input, media and native serial integration.
 // Exhaustive CAD/learning scenarios remain an explicit manual choice.
