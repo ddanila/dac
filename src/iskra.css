@@ -1474,3 +1474,17 @@ summary {
   .game-pad { gap: .25rem; }
   .game-pad button { padding: 0 .2rem; font-size: .9rem; }
 }
+
+#night-tide {
+  margin-block: 2rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid currentColor;
+  scroll-margin-top: 1rem;
+}
+#night-crt {
+  width: 100%;
+  height: auto;
+  background: #051310;
+  border-radius: .6rem;
+}
+#night-clock { font-variant-numeric: tabular-nums; }

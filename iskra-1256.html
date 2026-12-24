@@ -168,6 +168,7 @@
                 <a id="eclipse-program" download="eclipse.txt">Download listing</a> ·
                 <a id="eclipse-tape" download="eclipse.tap">Download artwork tape</a></p>
             </div>
+            <p><a href="#night-tide">Try Night Tide on an experimental 64 KiB machine ↓</a></p>
             <div id="journey" class="live-game">
               <button class="action" id="live-journey" disabled>Load Night Journey</button>
               <p><strong>Night Journey</strong> · Press ПУСК to read the cassette. Watch a steam train, a sailboat
@@ -471,6 +472,32 @@
           <p id="reel-status" role="status"></p>
         </div>
       </section>
+      <section id="night-tide" class="history-grid" aria-labelledby="night-title">
+        <div>
+          <h2 id="night-title">Night Tide · Experimental ROM</h2>
+          <p>Watch the sails cross the moon on a 64 × 16 БОСГИ display. This silent,
+            30-second loop runs in a separate Iskra with 64 KiB of RAM.
+            Your П7 session stays open.</p>
+          <p>The ROM reads the entire 16 KiB cassette before playback. The browser
+            accelerates tape access. A timed two-zone model suggests about 92 seconds
+            to load at normal speed.</p>
+          <div class="live-tools">
+            <button type="button" class="run" id="night-play">Play Night Tide</button>
+            <button type="button" id="night-pause" disabled>Pause</button>
+            <button type="button" id="night-stop" disabled>Stop</button>
+          </div>
+          <p id="night-status" role="status">Ready · 15 frames per second</p>
+          <p><a href="./iskra-1256/night/player.asm" download>Assembly</a> ·
+            <a href="./iskra-1256/night/player.rom" download>ROM</a> ·
+            <a href="./iskra-1256/night/movie.tap" download>Cassette</a> ·
+            <a href="./iskra-1256/night/manifest.json">Measurements</a> ·
+            <a id="night-notes" href="https://github.com/ddanila/iskra-1256/blob/main/docs/native-video.md">How it works</a></p>
+        </div>
+        <div>
+          <canvas id="night-crt" width="920" height="600" aria-label="Night Tide on the experimental Iskra"></canvas>
+          <small id="night-clock"></small>
+        </div>
+      </section>
       <details id="literature">
         <summary>Historical applications <span id="source-count"></span></summary>
         <div class="history-grid">
@@ -693,5 +720,6 @@
       </section>
     </main>
     <script type="module" src="/src/iskra.js"></script>
+    <script type="module" src="/src/iskra-native-video.js"></script>
   </body>
 </html>

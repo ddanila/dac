@@ -303,3 +303,26 @@ test("Eclipse plays from one artwork tape and can be paused and restarted", asyn
   await page.locator("#live-reset").click();
   await expect(page.locator("#state")).toHaveText("Ready");
 });
+
+test("Night Tide runs a separate ROM and leaves the stock session intact", async ({ page }) => {
+  await page.goto("/iskra-1256.html#night-tide");
+  const play = page.locator("#night-play"), pause = page.locator("#night-pause");
+  const status = page.locator("#night-status"), frame = page.locator("#night-clock");
+  await play.click();
+  await expect(status).toContainText("Playing");
+  await expect(frame).toContainText("/ 450");
+  const visible = () => page.locator("#night-crt").evaluate(canvas =>
+    canvas.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data.some(Boolean));
+  await pause.click();
+  await expect(status).toHaveText("Paused");
+  expect(await visible()).toBe(true);
+  const frozen = await frame.textContent();
+  await pause.click();
+  await expect(frame).not.toHaveText(frozen);
+  await page.locator("#night-stop").click();
+  await expect(status).toHaveText("Stopped");
+  expect(await visible()).toBe(false);
+  await play.click();
+  await expect(status).toContainText("Playing");
+  await expect(page.locator("#memory")).toHaveText("4");
+});

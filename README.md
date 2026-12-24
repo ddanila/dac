@@ -10,6 +10,11 @@ The engineering and calibration examples have abbreviated reports.
 Dryer gas ratios and humidity remain uncertain. Switching configurations
 clears RAM and changes the 007-30 keyboard legends and library.
 
+[Night Tide](https://ddanila.github.io/dac/iskra-1256.html#night-tide)
+plays a silent film on a separate experimental 64 KiB Iskra. Its custom
+ROM loads the cassette before playback. The browser accelerates loading
+and leaves the stock machine untouched.
+
 In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
 compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
 with the [heating adaptation](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-heat).

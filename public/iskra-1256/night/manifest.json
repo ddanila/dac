@@ -1,0 +1,32 @@
+{
+  "width": 64,
+  "height": 16,
+  "fps": 15,
+  "frames": 450,
+  "kib": 64,
+  "seconds": 30.0,
+  "archive": 13132,
+  "payload": 16336,
+  "tape": 16384,
+  "romUsed": 446,
+  "rows": {
+    "run": 871,
+    "packed": 528,
+    "skip": 5801
+  },
+  "firstTicks": 7664582,
+  "loopTicks": 299999973,
+  "maxDriftTicks": 12158,
+  "finalDriftTicks": -27,
+  "drawTicks": 28900542,
+  "unpacedTicks": 67457257,
+  "steps": 13284161,
+  "sha256": {
+    "player.rom": "0662575265ce23b97c48fb16a4b68c67cae65bd69e1c308da3ddb7235b01d0ff",
+    "movie.tap": "c616ac21de5d43779fbeda47b588d00ae560db8bd388360e28dd8aa6fcc49589",
+    "movie.isv": "dd6cb453a26f41337956617d609157d19993956ea232471171926a9db61143f5",
+    "player.wasm": "b275560996a3948f0bdbf35d18475492e18d61074b37f12ce45e722da0a89d83",
+    "player.asm": "dce561284dd06a768308a19a7fc255d01e5078cfb687acb990fd3a88f9cc70f5"
+  },
+  "revision": "cd4798bb9b37b55bf9860751ee3e434f3ae3958c"
+}
