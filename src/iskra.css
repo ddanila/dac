@@ -1483,6 +1483,7 @@ summary {
 }
 #bad-apple > summary { font-size: 1.25rem; }
 #bad-apple > p { max-width: 70ch; }
+#film-file { display: block; max-width: 100%; margin-top: .5rem; }
 #film-choice { max-width: 100%; margin-bottom: 1rem; }
 #film-crt {
   width: 100%;

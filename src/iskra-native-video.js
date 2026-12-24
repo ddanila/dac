@@ -5,6 +5,10 @@ const films = new Map([
     prefix: "orbit", title: "Orbit", guide: "orbit",
     description: "Eight scenes follow a spacecraft from launch to landing. Updating individual cells fits 2,190 frames into 33.5 KiB of the 60 KiB tape budget.",
   }],
+  ["local-video", {
+    prefix: "orbit", title: "local video", guide: "video-feasibility", local: true,
+    description: "Choose a silent .iskra-video file made with the Iskra converter.",
+  }],
   ["night-tide", {
     prefix: "night", title: "Night Tide", guide: "native-video",
     description: "A sailboat crosses the moon in a 30-second loop at 15 fps. Redrawing changed rows takes 16 KiB of tape.",
@@ -13,7 +17,23 @@ const films = new Map([
 const el = id => document.getElementById("film-" + id);
 const time = seconds => Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 
-function player({ prefix, title, guide, description }) {
+async function readLocal(file) {
+  // IVLOCAL1, fps, little-endian frame count, ROM, whole tape zones, SHA-256.
+  const tapeStart = 13 + 16384;
+  const length = file.size - tapeStart - 32;
+  if (length < 256 || length > 61440 || length % 256) throw Error("Invalid cassette size");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const fps = bytes[8], frames = new DataView(bytes.buffer).getUint32(9, true);
+  if (new TextDecoder().decode(bytes.subarray(0, 8)) !== "IVLOCAL1" ||
+      ![5, 8, 9, 10, 12, 15].includes(fps) || !frames || frames > fps * 1200)
+    throw Error("Invalid Iskra video header");
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes.subarray(0, -32)));
+  if (!digest.every((b, i) => b === bytes[bytes.length - 32 + i]))
+    throw Error("File checksum mismatch");
+  return { fps, frames, rom: bytes.subarray(13, tapeStart), tape: bytes.subarray(tapeStart, -32) };
+}
+
+function player({ prefix, title, guide, description, local = false }) {
   const play = el("play"), pause = el("pause"), stop = el("stop");
   const base = `./iskra-1256/${prefix}/`;
   let first = 0, cpu, info, memory, last, deadline, raf, paused = false;
@@ -28,7 +48,25 @@ function player({ prefix, title, guide, description }) {
   el("scene").textContent = el("clock").textContent = "";
   el("status").textContent = "Ready · 64 × 16 display";
   play.textContent = "Play " + title;
-  play.disabled = false;
+  const picker = el("file");
+  el("local").hidden = !local;
+  el("downloads").hidden = local;
+  play.disabled = local;
+  if (local) {
+    el("status").textContent = "Choose a file to begin";
+    picker.onchange = () => {
+      cancelAnimationFrame(raf);
+      cpu = memory = null;
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+      el("progress").hidden = true;
+      el("scene").textContent = el("clock").textContent = "";
+      pause.disabled = stop.disabled = true;
+      pause.textContent = "Pause";
+      play.textContent = "Play local video";
+      play.disabled = !picker.files.length;
+      el("status").textContent = play.disabled ? "Choose a file to begin" : "Ready · 64 × 16 display";
+    };
+  }
   pause.disabled = stop.disabled = true;
   pause.textContent = "Pause";
   for (const [id, file] of Object.entries({
@@ -64,6 +102,7 @@ function player({ prefix, title, guide, description }) {
   function fail(error) {
     if (signal.aborted) return;
     cancelAnimationFrame(raf);
+    picker.disabled = false;
     el("status").textContent = "Playback failed · " + error.message;
     play.disabled = false;
     pause.disabled = stop.disabled = true;
@@ -86,6 +125,7 @@ function player({ prefix, title, guide, description }) {
           paint();
         }
       }
+      if (local && !cpu.count() && cpu.ticks() > 40000000) throw Error("Guest failed to start");
       raf = requestAnimationFrame(tick);
     } catch (error) { fail(error); }
   }
@@ -98,10 +138,20 @@ function player({ prefix, title, guide, description }) {
     try {
       if (!cpu) {
         el("status").textContent = "Checking player and cassette…";
+        if (local) picker.disabled = true;
         info = await (await get("manifest.json")).json();
-        const [wasm, rom, tape] = await Promise.all(["player.wasm", "player.rom", "movie.tap"].map(verified));
+        let wasm, rom, tape;
+        if (local) {
+          const clip = await readLocal(picker.files[0]);
+          wasm = await verified("player.wasm");
+          ({ rom, tape } = clip);
+          info = { fps: clip.fps, frames: clip.frames, seconds: clip.frames / clip.fps, revision: "main" };
+        } else {
+          [wasm, rom, tape] = await Promise.all(["player.wasm", "player.rom", "movie.tap"].map(verified));
+        }
         const { instance } = await WebAssembly.instantiate(wasm);
         if (signal.aborted) return;
+        picker.disabled = false;
         cpu = instance.exports;
         first = 0;
         cpu._initialize();
@@ -172,6 +222,9 @@ function player({ prefix, title, guide, description }) {
   };
   return () => {
     controller.abort();
+    picker.onchange = null;
+    picker.disabled = false;
+    picker.value = "";
     cancelAnimationFrame(raf);
     play.onclick = pause.onclick = stop.onclick = null;
   };

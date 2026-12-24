@@ -375,3 +375,45 @@ test("One video project switches tests without leaving a hidden player running",
   await expect(project.locator("canvas")).toBeVisible();
   expect(await project.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
 });
+
+test("Local video stays in the tab and uses the museum emulator", async ({ page }) => {
+  const { createHash } = await import("node:crypto");
+  const source = file => readFileSync(new URL("../public/iskra-1256/orbit/" + file, import.meta.url));
+  const { frames, fps } = JSON.parse(source("manifest.json"));
+  const header = Buffer.alloc(13);
+  header.write("IVLOCAL1");
+  header[8] = fps;
+  header.writeUInt32LE(frames, 9);
+  const body = Buffer.concat([header, source("player.rom"), source("movie.tap")]);
+  const buffer = process.env.ISKRA_TEST_VIDEO ? readFileSync(process.env.ISKRA_TEST_VIDEO)
+    : Buffer.concat([body, createHash("sha256").update(body).digest()]);
+  const file = { name: "private.iskra-video", mimeType: "application/octet-stream", buffer };
+  await page.setViewportSize({ width: 390, height: 850 });
+  await page.goto("/iskra-1256.html#local-video");
+  const play = page.locator("#film-play"), picker = page.locator("#film-file");
+  const status = page.locator("#film-status");
+  await expect(play).toBeDisabled();
+  await expect(page.locator("#film-downloads")).toBeHidden();
+  const requests = [];
+  page.on("request", r => requests.push(r));
+  const broken = Buffer.from(buffer);
+  broken[15] ^= 1;
+  await picker.setInputFiles({ ...file, buffer: broken });
+  await play.click();
+  await expect(status).toContainText("checksum mismatch");
+  await picker.setInputFiles(file);
+  await play.click();
+  await expect(status).toHaveText("Playing · " + buffer[8] + " fps");
+  await expect(page.locator("#film-clock")).toContainText("/ " + buffer.readUInt32LE(9));
+  await page.locator("#film-pause").click();
+  await expect(status).toHaveText("Paused");
+  await play.click();
+  await expect(status).toContainText("Playing");
+  await page.locator("#film-choice").selectOption("orbit");
+  await expect(picker).toHaveValue("");
+  await expect(page.locator("#film-downloads")).toBeVisible();
+  expect(requests.every(r => r.method() === "GET" && !/private|movie\.tap|player\.rom/.test(r.url()))).toBe(true);
+  await page.locator("#film-choice").selectOption("local-video");
+  await expect(play).toBeDisabled();
+  expect(await page.locator("#bad-apple").evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
+});

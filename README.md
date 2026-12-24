@@ -15,6 +15,10 @@ compares stock П7 animation with experimental ROM playback on the same display.
 Original silent test clips demonstrate the techniques. The [BBC frame study](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md)
 estimates storage separately. Playback of the target footage remains unverified.
 
+[Convert a local clip](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md#local-playback-in-dac)
+and open the resulting `.iskra-video` file in [Your own video](https://ddanila.github.io/dac/iskra-1256.html#local-video).
+It stays in your browser. See [media credits](NOTICE.md).
+
 In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
 compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
 with the [heating adaptation](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-heat).

@@ -455,11 +455,13 @@
         <p>The experimental Iskra plays Orbit for 3 minutes 39 seconds at 10 fps.
           A <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md">size study of the BBC Micro frames</a>
           estimates 59 KiB at 64 × 16 and 9 fps. Playback of Bad Apple!! remains unverified.
-          The clips here are original silent tests.</p>
+          The built-in clips are original silent tests.
+          <a href="https://github.com/ddanila/dac/blob/main/NOTICE.md">Credits and media rights</a></p>
         <label for="film-choice">Playback test</label>
         <select id="film-choice">
           <optgroup label="Experimental ROM · 64 KiB">
             <option value="orbit">Orbit · Full-length playback</option>
+            <option value="local-video">Your own video · Local file</option>
             <option value="night-tide">Night Tide · Row updates</option>
           </optgroup>
           <optgroup label="Stock П7 · 4 KiB">
@@ -471,6 +473,12 @@
         <div id="film-native" class="history-grid">
           <div>
             <p id="film-description"></p>
+            <div id="film-local" hidden>
+              <label for="film-file">Local Iskra video</label>
+              <input id="film-file" type="file" accept=".iskra-video">
+              <p>Use a file you converted yourself. It stays in this tab.
+                <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md#local-playback-in-dac">Conversion instructions</a></p>
+            </div>
             <p>The ROM preloads the cassette at accelerated speed.
               Playback runs on a separate machine and leaves your П7 session open.</p>
             <div class="live-tools">
@@ -479,10 +487,10 @@
               <button type="button" id="film-stop" disabled>Stop</button>
             </div>
             <p id="film-status" role="status"></p>
-            <p><a id="film-asm" download>Assembly</a> ·
+            <p><span id="film-downloads"><a id="film-asm" download>Assembly</a> ·
               <a id="film-rom" download>ROM</a> ·
               <a id="film-tape" download>Cassette</a> ·
-              <a id="film-manifest">Measurements</a> ·
+              <a id="film-manifest">Measurements</a> ·</span>
               <a id="film-notes">How it works</a></p>
           </div>
           <div>

@@ -1,5 +1,5 @@
 import {execFileSync} from 'node:child_process';
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
 // Both metadata queries are noninteractive. Avoid creating a blocked stdin pipe.
@@ -197,6 +197,10 @@ function preservationInfo() {
 
 // Pages uses a generated copy with compact recordings and matching digests.
 // The development server and preservation builds use the original exports.
+for (const name of readdirSync("public", { recursive: true })) {
+  if (name.toLowerCase().endsWith(".iskra-video"))
+    throw Error("Keep local Iskra video files outside the public directory");
+}
 const publicDir = process.env.DAC_PAGES === "1" ? "build/pages-public" : "public";
 export default defineConfig({
   publicDir,
