@@ -247,3 +247,16 @@ test("CRT text keeps the specified 230 by 150 proportions in both views", async 
     }
   }
 });
+
+test("Reef Crossing plays both polarities through the stock keyboard", async ({ page }) => {
+  await page.goto("/iskra-1256.html#video");
+  await page.locator("#live-video").click();
+  await expect(page.locator("#live-time")).toContainText("measured");
+  await expect(page.locator("#memory")).toHaveText("4");
+  await page.locator("#video-pad button").click();
+  const screen = page.locator("#screen");
+  await expect(screen).toContainText("ЖЖЖЖЖЖЖЖЖЖ");
+  await page.waitForFunction(() => document.querySelector("#screen").textContent.split("Ж").length > 280, null, { timeout: 8000 });
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+});
