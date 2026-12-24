@@ -168,7 +168,7 @@
                 <a id="eclipse-program" download="eclipse.txt">Download listing</a> ·
                 <a id="eclipse-tape" download="eclipse.tap">Download artwork tape</a></p>
             </div>
-            <p><a href="#night-tide">Try Night Tide on an experimental 64 KiB machine ↓</a></p>
+            <p><a href="#night-tide">Try Night Tide</a> or <a href="#orbit">Orbit on a 64 KiB machine ↓</a></p>
             <div id="journey" class="live-game">
               <button class="action" id="live-journey" disabled>Load Night Journey</button>
               <p><strong>Night Journey</strong> · Press ПУСК to read the cassette. Watch a steam train, a sailboat
@@ -470,6 +470,35 @@
           </div>
           <div id="reel-page" role="region" aria-label="Recovered listing" tabindex="0"></div>
           <p id="reel-status" role="status"></p>
+        </div>
+      </section>
+      <section id="orbit" class="history-grid" aria-labelledby="orbit-title">
+        <div>
+          <h2 id="orbit-title">Орбита · Orbit</h2>
+          <p>Follow a spacecraft from launch through an eclipse and back home.
+            Eight scenes play in 3 minutes 39 seconds on an experimental 64 KiB Iskra.
+            The custom ROM reads a 33.5 KiB cassette, then draws each frame on the
+            64 × 16 БОСГИ display. Tape loading is accelerated.</p>
+          <div class="live-tools">
+            <button type="button" class="run" id="orbit-play">Play Orbit</button>
+            <button type="button" id="orbit-pause" disabled>Pause</button>
+            <button type="button" id="orbit-stop" disabled>Stop</button>
+          </div>
+          <p id="orbit-status" role="status">Ready · 10 frames per second</p>
+          <p>Compare <a href="#eclipse">Eclipse</a>, which builds scenes on stock П7
+            in 4 KiB, and <a href="#night-tide">Night Tide</a>, which redraws changed rows.
+            Orbit can update individual cells.</p>
+          <p><a href="./iskra-1256/orbit/player.asm" download>Assembly</a> ·
+            <a href="./iskra-1256/orbit/player.rom" download>ROM</a> ·
+            <a href="./iskra-1256/orbit/movie.tap" download>Cassette</a> ·
+            <a href="./iskra-1256/orbit/manifest.json">Measurements</a> ·
+            <a id="orbit-notes" href="https://github.com/ddanila/iskra-1256/blob/main/docs/orbit.md">How it works</a></p>
+        </div>
+        <div>
+          <canvas id="orbit-crt" width="920" height="600" aria-label="Orbit on the experimental Iskra"></canvas>
+          <progress id="orbit-progress" max="2190" value="0" aria-label="Orbit playback"></progress>
+          <div id="orbit-scene">0:00 / 3:39</div>
+          <small id="orbit-clock"></small>
         </div>
       </section>
       <section id="night-tide" class="history-grid" aria-labelledby="night-title">

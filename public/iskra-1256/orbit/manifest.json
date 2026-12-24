@@ -1,0 +1,80 @@
+{
+  "width": 64,
+  "height": 16,
+  "fps": 10,
+  "frames": 2190,
+  "kib": 64,
+  "seconds": 219.0,
+  "archive": 50240,
+  "payload": 34135,
+  "tape": 34304,
+  "romUsed": 774,
+  "rows": {
+    "dictionaryBytes": 0,
+    "runs": 482,
+    "packed": 70,
+    "hold": 176,
+    "sparse": 8210
+  },
+  "firstTicks": 15348872,
+  "loopTicks": 2190000049,
+  "maxDriftTicks": 250,
+  "finalDriftTicks": 49,
+  "drawTicks": 11403216,
+  "unpacedTicks": 149248529,
+  "steps": 95204521,
+  "sha256": {
+    "player.rom": "27450bf3ad6783fd0d7a5a13a3264dfd096c42b5a0af83cc964d409688bb727e",
+    "movie.tap": "8758406ee5fd94ebc325e38481365e174deda30905c65e821050e409c39eabb7",
+    "movie.isv": "d9a43abce5c9dabad25aab2b5968bb1e9cfadc754a93c281740d545f44d1f271",
+    "player.wasm": "b275560996a3948f0bdbf35d18475492e18d61074b37f12ce45e722da0a89d83",
+    "player.asm": "570e7b1f02cf8d8011a3361ffff4859e76714f3a5b392f9f70daf26f9856c506"
+  },
+  "format": "ICV3",
+  "interval": 10,
+  "displayBytes": 372949,
+  "ramEnd": 38400,
+  "scenes": [
+    {
+      "name": "Observatory",
+      "second": 0,
+      "displayBytes": 24985
+    },
+    {
+      "name": "Launch",
+      "second": 24,
+      "displayBytes": 33524
+    },
+    {
+      "name": "Ascent",
+      "second": 51,
+      "displayBytes": 83368
+    },
+    {
+      "name": "Orbit",
+      "second": 81,
+      "displayBytes": 60416
+    },
+    {
+      "name": "Eclipse",
+      "second": 117,
+      "displayBytes": 35228
+    },
+    {
+      "name": "Re-entry",
+      "second": 141,
+      "displayBytes": 49659
+    },
+    {
+      "name": "Landing",
+      "second": 171,
+      "displayBytes": 67587
+    },
+    {
+      "name": "Night sky",
+      "second": 201,
+      "displayBytes": 18182
+    }
+  ],
+  "revision": "4e2f4c4af92d44ada6230b6de71f260d35d7bb52"
+}

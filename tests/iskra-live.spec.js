@@ -326,3 +326,23 @@ test("Night Tide runs a separate ROM and leaves the stock session intact", async
   await expect(status).toContainText("Playing");
   await expect(page.locator("#memory")).toHaveText("4");
 });
+
+test("Orbit decodes its own tape and responds to guest controls", async ({ page }) => {
+  await page.goto("/iskra-1256.html#orbit");
+  const play = page.locator("#orbit-play"), pause = page.locator("#orbit-pause");
+  const clock = page.locator("#orbit-clock");
+  await play.click();
+  await expect(page.locator("#orbit-scene")).toContainText("Observatory");
+  await expect(clock).toContainText("/ 2190");
+  await pause.click();
+  await expect(page.locator("#orbit-status")).toHaveText("Paused");
+  const frozen = await clock.textContent();
+  await pause.click();
+  await expect(clock).not.toHaveText(frozen);
+  await play.click();
+  await expect(page.locator("#orbit-scene")).toContainText("0:00");
+  await page.locator("#orbit-stop").click();
+  await expect(clock).toBeEmpty();
+  await expect(page.locator("#night-play")).toHaveText("Play Night Tide");
+  await expect(page.locator("#memory")).toHaveText("4");
+});

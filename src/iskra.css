@@ -1475,16 +1475,17 @@ summary {
   .game-pad button { padding: 0 .2rem; font-size: .9rem; }
 }
 
-#night-tide {
+#orbit, #night-tide {
   margin-block: 2rem;
   padding-block: 1.5rem;
   border-block: 1px solid currentColor;
   scroll-margin-top: 1rem;
 }
-#night-crt {
+#orbit-crt, #night-crt {
   width: 100%;
   height: auto;
   background: #051310;
   border-radius: .6rem;
 }
-#night-clock { font-variant-numeric: tabular-nums; }
+#orbit-progress { width: 100%; accent-color: var(--green); }
+#orbit-scene, #orbit-clock, #night-clock { font-variant-numeric: tabular-nums; }
