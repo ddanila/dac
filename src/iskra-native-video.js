@@ -1,6 +1,10 @@
 import { draw } from "./iskra-display.js";
 
 const films = new Map([
+  ["bad-apple", {
+    prefix: "bad-apple", title: "Bad Apple!!", guide: "video-feasibility",
+    description: "The silhouettes run for 3 minutes 39 seconds at 8 fps. Drawing only what changes fits 1,752 screens on one cassette.",
+  }],
   ["orbit", {
     prefix: "orbit", title: "Orbit", guide: "orbit",
     description: "Eight scenes follow a spacecraft from launch to landing. Updating individual cells fits 2,190 frames into 33.5 KiB of the 60 KiB tape budget.",
@@ -248,8 +252,7 @@ export function videoProject(leaveStock) {
     dispose = film && player(film);
   }
   function followLink() {
-    const hash = location.hash.slice(1);
-    const id = hash === panel.id ? "orbit" : hash;
+    const id = location.hash.slice(1);
     if (![...choice.options].some(option => option.value === id)) return;
     select(id);
     panel.open = true;

@@ -265,11 +265,13 @@ test("One video project switches tests without leaving a hidden player running",
   const project = page.locator("#bad-apple");
   const choice = project.getByLabel("Playback test");
   const play = project.locator("#film-play");
-  await expect(choice).toHaveValue("orbit");
+  await expect(choice).toHaveValue("bad-apple");
+  await expect(project.getByRole("link", { name: /Anira/ })).toBeVisible();
   await expect(project.locator("canvas")).toHaveCount(1);
   await expect(page.locator("#live-panel [id^=live-video], #live-panel #live-journey, #live-panel #live-eclipse")).toHaveCount(0);
-  await expect(play).toHaveText("Play Orbit");
+  await expect(play).toHaveText("Play Bad Apple!!");
   await play.click();
+  await expect(project.locator("#film-clock")).toContainText("/ 1752");
   await choice.selectOption("night-tide");
   await expect(play).toHaveText("Play Night Tide");
   await expect(project.locator("#film-tape")).toHaveAttribute("href", /night\/movie.tap$/);

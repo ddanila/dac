@@ -11,9 +11,9 @@ Dryer gas ratios and humidity remain uncertain. Switching configurations
 clears RAM and changes the 007-30 keyboard legends and library.
 
 The [Bad Apple!! video project](https://ddanila.github.io/dac/iskra-1256.html#bad-apple)
-compares stock П7 animation with experimental ROM playback on the same display.
-Original silent test clips demonstrate the techniques. The [BBC frame study](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md)
-estimates storage separately. Playback of the target footage remains unverified.
+plays a silent fan conversion of the film on an experimental Iskra. Original test clips
+compare that ROM with stock П7 animation on the same display. The [conversion notes](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md)
+explain how it fits on one cassette.
 
 [Convert a local clip](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md#local-playback-in-dac)
 and open the resulting `.iskra-video` file in [Your own video](https://ddanila.github.io/dac/iskra-1256.html#local-video).
