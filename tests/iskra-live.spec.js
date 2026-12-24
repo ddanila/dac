@@ -260,3 +260,15 @@ test("Reef Crossing plays both polarities through the stock keyboard", async ({ 
   await page.locator("#live-stop").click();
   await expect(page.locator("#state")).toHaveText("Ready");
 });
+
+test("Night Journey reads its eight zones and draws on stock П7", async ({ page }) => {
+  await page.goto("/iskra-1256.html#journey");
+  await page.locator("#live-journey").click();
+  await expect(page.locator("#live-time")).toContainText("measured");
+  await expect(page.locator("#memory")).toHaveText("4");
+  await page.locator("#journey-pad button").click();
+  await expect(page.locator("#screen")).toContainText("ЖЖЖЖЖЖЖЖЖЖЖЖЖ", { timeout: 8000 });
+  await page.locator("#live-stop").click();
+  await expect(page.locator("#state")).toHaveText("Ready");
+  await expect(page.locator("#zones")).toHaveText("Zone position 8 of 8");
+});

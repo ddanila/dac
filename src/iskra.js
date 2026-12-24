@@ -2,6 +2,7 @@ import cascade from "./iskra-cascade.json";
 import sokoban from "./iskra-sokoban.json";
 import maze from "./iskra-maze.json";
 import game2048 from "./iskra-game2048.json";
+import journey from "./iskra-journey.json";
 import video from "./iskra-video.json";
 import laser from "./iskra-laser.json";
 import liveManifest from "./iskra-live.json";
@@ -56,7 +57,7 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const liveGames = { cascade, sokoban, maze, game2048, laser, video };
+const liveGames = { cascade, sokoban, maze, game2048, laser, video, journey };
 for (const [name, { research }] of Object.entries(liveGames)) {
   const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
   el(name + "-source").href = repo + "/software/" + name + ".txt";
@@ -104,7 +105,8 @@ async function launchLive(demo) {
     if (request !== boot) return;
     if (demo) el("ram").value = "4";
     el("live-panel").open = true;
-    power(contacts, false, undefined, undefined, true);
+    const tape = demo?.tape ? Uint8Array.from(atob(demo.tape), c => c.charCodeAt(0)) : undefined;
+    power(contacts, false, tape, undefined, true);
     const game = Object.values(liveGames).includes(demo);
     showPad(demo);
     if (game) setCloseup(true);
@@ -119,7 +121,8 @@ async function launchLive(demo) {
 }
 el("live-demo").onclick = () => launchLive(liveManifest);
 el("live-draft").onclick = () => launchLive(false);
-if (["#live-panel", "#cascade", "#sokoban", "#maze", "#game2048", "#laser", "#video"].includes(location.hash)) el("live-panel").open = true;
+if (location.hash === "#live-panel" || Object.hasOwn(liveGames, location.hash.slice(1)))
+  el("live-panel").open = true;
 
 const controls = el("keys");
 let clearModifiers = keyboard(controls, press);
@@ -149,7 +152,8 @@ el("zoom").onclick = () => {
 function setBusy(busy, error = "") {
   if (!busy) live = false;
   if (!live) showPad();
-  el("live-cascade").disabled = el("live-sokoban").disabled = el("live-maze").disabled = el("live-game2048").disabled = el("live-video").disabled = el("live-laser").disabled = el("live-demo").disabled = el("live-draft").disabled = busy || !module || trainer;
+  for (const name of [...Object.keys(liveGames), "demo", "draft"])
+    el("live-" + name).disabled = busy || !module || trainer;
   el("live-stop").disabled = el("live-reset").disabled = el("live-pause").disabled = !live;
   configuration.disabled = busy || !module;
   el("message").textContent = error;
