@@ -17,7 +17,7 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
     const guide = JSON.parse(read(program + ".json"));
     if (program !== "calibration") {
       const live = JSON.parse(readFileSync(new URL(`../src/iskra-${program}.json`, import.meta.url)));
-      expect(manifest.edition).toBe(program === "cascade" ? "2.1" : "1.0");
+      expect(manifest.edition).toBe({cascade: "2.1", game2048: "1.1"}[program] ?? "1.0");
       expect(live.research).toBe(manifest.revision);
       expect(live.lines.join("\n") + "\n").toBe(read(program + ".txt").toString());
       expect(live.contacts.length - 2).toBe(guide.contacts);

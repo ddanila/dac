@@ -179,7 +179,8 @@ test("2048 slides, joins and scores tiles", async ({page}) => {
   for (let turn = 0; turn < 12; turn++) {
     const before = await sum();
     await page.keyboard.press(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"][turn % 4]);
-    await page.waitForTimeout(700);
+    // The longest slides take almost 1.5 s, halved at double speed.
+    await page.waitForTimeout(1000);
     expect([0, 2, 4]).toContain(await sum() - before);
   }
   const {tiles, score} = await board();
