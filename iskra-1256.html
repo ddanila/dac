@@ -490,7 +490,7 @@
       </section>
       <details id="device-lab">
         <summary>Peripheral lab · converters, tape and character display</summary>
-        <p>These benches run independently of the keyboard emulator.
+        <p>The benches run separately. The cassette replay below restarts the keyboard emulator.
           <a id="peripheral-source">Drawings, assumptions and reproduction</a></p>
         <h3>015-10 → 015-11</h3>
         <label>Input
@@ -505,6 +505,22 @@
         <p><output id="peripheral-bytes"></output></p>
         <p>Each change starts a fresh conversion. Command 12 holds sign and bit 8.
           Command 14 reads the remaining bits and releases the sample. Times use manual limits.</p>
+        <h3>Can П7 load a program through analog input?</h3>
+        <p>Yes, with a blank cassette. The 015-11 reserves most of the first byte
+          for each voltage sample. A typed receiver extracts source characters from
+          the second bytes, checks their sum and records the lines with ВЫВОДА.
+          П7 can then load the recording with ВВОДП.</p>
+        <label>Recorded benchmark <select id="peripheral-size"></select></label>
+        <p><output id="peripheral-timing"></output></p>
+        <p>Simulated 4 KiB machine, 12 characters per line. The analog route includes
+          unpacking, writing, rewinding, clearing and loading. Both times exclude typing.
+          The voltage source was synchronized in the emulator.
+          <a id="peripheral-study">Read the measurements and limitations</a></p>
+        <div data-standard>
+          <button type="button" disabled id="peripheral-replay">Restart П7 and run the two-line tape</button>
+          <p>Replaces current RAM and tape. Replays only the verified cassette stage.
+            Look for 5.0000000 on the display.</p>
+        </div>
         <h3>П7 · reconstructed АНАЛОГ</h3>
         <p id="peripheral-run"></p>
         <label>Recorded run <select id="peripheral-case"><option value="screen">Output 36 connected</option>

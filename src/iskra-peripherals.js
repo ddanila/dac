@@ -1,12 +1,20 @@
+import loader from "./iskra-loader.json";
 import report from "./iskra-lab.json";
 
-export function peripheralLab(asset) {
+export function peripheralLab(asset, replay) {
   const panel = document.querySelector("#device-lab");
   const field = name => panel.querySelector("#peripheral-" + name);
   field("source").href = "https://github.com/ddanila/iskra-1256/blob/" + report.revision + "/docs/supplement.md";
+  field("study").href = "https://github.com/ddanila/iskra-1256/blob/" + loader.revision + "/docs/analog-loader.md";
+  for (const example of loader.examples)
+    field("size").add(new Option(example.lines + " lines · " + example.payloadBytes + " bytes"));
+  field("replay").onclick = () => replay(Uint8Array.from(atob(loader.tape), c => c.charCodeAt(0)));
   let lab;
   const hex = n => n.toString(16).toUpperCase().padStart(2, "0");
   function update() {
+    const comparison = loader.examples[field("size").selectedIndex];
+    field("timing").textContent = "Cassette " + comparison.loadSeconds.toFixed(2) +
+      " s · Analog via cassette " + comparison.totalSeconds.toFixed(2) + " s";
     const run = field("case").value;
     field("run").textContent = run === "screen"
       ? "Output 36 feeds every input. Both processor models agreed after " +

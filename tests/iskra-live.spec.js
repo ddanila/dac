@@ -351,3 +351,15 @@ test("independent converter and external tape benches", async ({page}) => {
   await page.locator("#peripheral-width").selectOption("1");
   await expect(page.locator("#peripheral-pattern")).toContainText("¤");
 });
+
+test("analog receiver benchmark and verified two-line cassette", async ({page}) => {
+  await page.goto("/iskra-1256.html#device-lab");
+  const timing = page.locator("#peripheral-timing");
+  await expect(timing).toContainText("Analog via cassette");
+  const first = await timing.textContent();
+  await page.locator("#peripheral-size").selectOption({index: 2});
+  await expect(timing).not.toHaveText(first);
+  await page.locator("#peripheral-replay").click();
+  await expect(page.locator("#screen")).toContainText("5.0000000");
+  await expect(page.locator("#memory")).toHaveText("4");
+});

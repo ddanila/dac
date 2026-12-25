@@ -190,6 +190,7 @@ function setBusy(busy, error = "") {
     el("restore").disabled =
     el("mooring").disabled =
     el("tape").disabled =
+    el("peripheral-replay").disabled =
     el("save-tape").disabled =
     el("manual").disabled =
     program.disabled =
@@ -1463,4 +1464,11 @@ function configure(requested) {
 }
 load().catch((error) => setBusy(false, error.message + ". Reload to retry."));
 
-peripheralLab(asset);
+peripheralLab(asset, tape => {
+  if (trainer || !module) return;
+  automaticRam = false;
+  el("ram").value = "4";
+  el("adc").checked = false;
+  power([...encode("ВВОДП(,)"), ...encode("СЧЕТ")], false, tape);
+  el("dots").scrollIntoView({ block: "center" });
+});
