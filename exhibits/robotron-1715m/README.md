@@ -44,5 +44,5 @@ Retain original photographs and hashes, board/package markings, revision and
 modification details, dimensions with measurement methods, and raw timing captures
 with setup information. Keep ROM reads separate from reference binaries. Resolve
 what existing evidence can establish before requesting new observations; the
-[verification guide](../../docs/robotron/keyboard-controller-verification.md)
+[controller plan](../../docs/robotron/keyboard-controller-plan.md#what-blocks-the-historical-board)
 identifies the controller's remaining questions.

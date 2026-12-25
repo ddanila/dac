@@ -5,8 +5,7 @@ owns connectivity; generated decks and HDL consume it. OpenSCAD displays physica
 geometry and evidence. Standard S600 firmware permits reference qualification
 without the museum's replacement-ROM dump or timing measurements.
 
-The [plan](keyboard-controller-plan.md) owns scope and next steps. The
-[requirement audit](keyboard-controller-verification.md) owns remaining proof.
+The [plan](keyboard-controller-plan.md) owns scope, remaining proof and next steps.
 The core's [analog operating guide](https://github.com/ddanila/dac-emulation/blob/main/verification/robotron-keyboard/analog/README.md)
 owns build instructions, commands, runtime constraints and retained report links.
 
@@ -37,7 +36,7 @@ solver question. A broad tool survey is not an implementation dependency.
 
 Consult the core's retained reports for configuration-specific results. Functional
 serial agreement does not waive clock-phase, receiver-voltage or reset-recovery
-failures. The [requirement audit](keyboard-controller-verification.md) records
+failures. The [plan](keyboard-controller-plan.md) records
 which remaining findings affect plan completion.
 
 ## Model evidence and acceptance

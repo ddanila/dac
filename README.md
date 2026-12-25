@@ -42,8 +42,8 @@ Inspection guides cover [controls and debugging](docs/robotron/inspection-workbe
 [measurements and evidence](docs/robotron/inspection-workbench.md#measurements), and
 [checkpoints and disk comparisons](docs/robotron/inspection-and-checkpoints.md).
 
-In progress: [keyboard controller reconstruction and circuit review](docs/robotron/keyboard-controller-progress.md),
-following the [synchronization plan](docs/robotron/keyboard-controller-plan.md).
+Keyboard controller: [what is proved and what is left](docs/robotron/keyboard-controller-plan.md)
+and the [maintenance workflow](docs/robotron/keyboard-controller-progress.md).
 
 ## Model 80 BIOS animation
 

@@ -104,7 +104,7 @@ same input. The museum's `tests/keyboard-dive.spec.js` covers the reference
 contact-to-screen journey, waveform navigation and responsive presentation.
 
 The [controller simulation guide](keyboard-controller-simulation.md) and
-[qualification audit](keyboard-controller-verification.md) retain electrical and
+[controller plan](keyboard-controller-plan.md) retain electrical and
 specimen limitations. A successful interactive trace does not promote those
 separate claims.
 
