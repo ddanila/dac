@@ -1,6 +1,7 @@
 # DAC — Danila’s Archive of Computing
 
-[Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser.
+[Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser,
+or pick one of its [games](https://ddanila.github.io/dac/iskra-games.html).
 In the same exhibit, switch to the [programming trainer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer).
 The original П10 and П9 firmware runs FORTRAN IV and ALGOL 60 examples.
 Try the [boiler](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=boiler),

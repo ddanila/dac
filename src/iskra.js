@@ -1396,6 +1396,9 @@ async function load() {
   // Keep a draft typed during loading with the mode it was typed for.
   trainer = configuration.value === "trainer";
   configure(params.get("program"));
+  // The gallery links straight into a running game.
+  const play = params.get("play");
+  if (!trainer && Object.hasOwn(liveGames, play)) launchLive(liveGames[play]);
 }
 
 const drafts = { standard: "", trainer: "" };

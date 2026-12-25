@@ -333,6 +333,22 @@ test("Local video stays in the tab and uses the museum emulator", async ({ page 
   expect(await page.locator("#bad-apple").evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
 });
 
+test("the gallery shows every game and starts it", async ({page}) => {
+  await page.goto("/iskra-games.html");
+  const cards = page.locator(".cards li");
+  const names = await cards.evaluateAll(items => items.map(item => item.id));
+  for (const image of await page.locator(".shot img").all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.getByRole("link", {name: "Play Junkyard"}).click();
+  await expect(page.locator("#junkyard-pad")).toBeVisible({timeout: 20000});
+  await expect(page.locator("#live-time")).toContainText("measured");
+  // Each card names a program that the machine page can start, and none is missing.
+  const pads = await page.locator(".game-pad").evaluateAll(all => all.map(pad => pad.id.replace("-pad", "")));
+  expect(names.toSorted()).toEqual(pads.toSorted());
+});
+
 const openBenches = async page => {
   const closed = page.locator("#device-lab .lab-bench:not([open]) > summary");
   while (await closed.count()) await closed.first().click();

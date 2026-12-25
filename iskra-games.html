@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#151b1b" />
+    <meta name="description" content="Play games written for the Iskra-1256, a Soviet programmable calculator with 4 KiB of memory." />
+    <title>Games for the Iskra-1256 · Danila’s Archive of Computing</title>
+    <link rel="stylesheet" href="/src/iskra-games.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./"><b>DAC</b> <span>Danila’s Archive<br />of Computing</span></a>
+      <a href="./iskra-1256.html">The machine →</a>
+    </header>
+    <main>
+      <h1>Games for the Iskra-1256</h1>
+      <p class="intro">New games for a Soviet programmable calculator. Each one runs on the standard
+        machine with 4 KiB of memory and is written in П7, the language in its ROM.
+        Play opens the emulator and starts the game. When you see the title, press <b>ПУСК</b> below the screen.
+        Sokoban and Cascade start by themselves.</p>
+      <ul class="cards">
+        <li id="cascade">
+          <a class="shot" href="./iskra-1256.html?play=cascade" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/cascade.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Cascade <span lang="ru">КАСКАД</span></h3>
+          <p>Tetris with gravity. Clear a row and the loose blocks above it fall, sometimes clearing another for double points.</p>
+          <p class="keys">← → move · ↑ turn · ↓ step · 0 drop</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=cascade" aria-label="Play Cascade">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/cascade.md">Rules</a>
+            <a href="./iskra-1256/distribution/cascade/cascade.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/cascade.txt">Listing</a></p>
+        </li>
+        <li id="junkyard">
+          <a class="shot" href="./iskra-1256.html?play=junkyard" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/junkyard.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Junkyard <span lang="ru">СВАЛКА</span></h3>
+          <p>Every robot steps towards you after each of your moves. Make them crash into each other or into scrap.</p>
+          <p class="keys">1–9 move as on a number pad · 5 wait · 0 jump</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=junkyard" aria-label="Play Junkyard">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/junkyard.md">Rules</a>
+            <a href="./iskra-1256/distribution/junkyard/junkyard.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/junkyard.txt">Listing</a></p>
+        </li>
+        <li id="xonix">
+          <a class="shot" href="./iskra-1256.html?play=xonix" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/xonix.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Xonix <span lang="ru">КСОНИКС</span></h3>
+          <p>Leave the shore, draw a line across the sea and cut off three quarters of it before an enemy touches your trail.</p>
+          <p class="keys">Arrow keys steer · 5 stop</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=xonix" aria-label="Play Xonix">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/xonix.md">Rules</a>
+            <a href="./iskra-1256/distribution/xonix/xonix.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/xonix.txt">Listing</a></p>
+        </li>
+        <li id="sokoban">
+          <a class="shot" href="./iskra-1256.html?play=sokoban" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/sokoban.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Sokoban <span lang="ru">СОКОБАН</span></h3>
+          <p>The first level of the DOS game. Push every box onto a target. You can push but never pull.</p>
+          <p class="keys">Arrow keys walk and push · 5 undo</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=sokoban" aria-label="Play Sokoban">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/sokoban.md">Rules</a>
+            <a href="./iskra-1256/distribution/sokoban/sokoban.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/sokoban.txt">Listing</a></p>
+        </li>
+        <li id="maze">
+          <a class="shot" href="./iskra-1256.html?play=maze" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/maze.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Maze <span lang="ru">ЛАБИРИНТ</span></h3>
+          <p>Find the way out of a new maze in first person. Building it takes about 12 seconds.</p>
+          <p class="keys">↑ step ahead · ← → turn · 5 map</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=maze" aria-label="Play Maze">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/maze.md">Rules</a>
+            <a href="./iskra-1256/distribution/maze/maze.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/maze.txt">Listing</a></p>
+        </li>
+        <li id="game2048">
+          <a class="shot" href="./iskra-1256.html?play=game2048" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/game2048.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>2048</h3>
+          <p>Slide the tiles and join equal ones until one of them reads 2048.</p>
+          <p class="keys">Arrow keys slide the tiles</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=game2048" aria-label="Play 2048">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/game2048.md">Rules</a>
+            <a href="./iskra-1256/distribution/game2048/game2048.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/game2048.txt">Listing</a></p>
+        </li>
+        <li id="laser">
+          <a class="shot" href="./iskra-1256.html?play=laser" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/laser.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Laser <span lang="ru">ЛАЗЕР</span></h3>
+          <p>Turn the mirrors until the beam lights every target at once. Each level is random and has a solution.</p>
+          <p class="keys">Arrow keys choose a mirror · 5 turn it</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=laser" aria-label="Play Laser">Play</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/laser.md">Rules</a>
+            <a href="./iskra-1256/distribution/laser/laser.html">Type it in</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/laser.txt">Listing</a></p>
+        </li>
+      </ul>
+      <h2>Films</h2>
+      <p class="intro">Animations for the same 4 KiB machine. Press <b>ПУСК</b> to start one.
+        With an experimental ROM and 64 KiB, the Iskra also plays
+        <a href="./iskra-1256.html#bad-apple">Bad Apple!!</a>,
+        <a href="./iskra-1256.html#orbit">Orbit</a> and
+        <a href="./iskra-1256.html#night-tide">Night Tide</a>.</p>
+      <ul class="cards">
+        <li id="eclipse">
+          <a class="shot" href="./iskra-1256.html?play=eclipse" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/eclipse.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Eclipse</h3>
+          <p>Clouds, a lighthouse and an eclipse. П7 builds 75 seconds of motion from 2 KiB of cassette artwork.</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=eclipse" aria-label="Watch Eclipse">Watch</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/eclipse.md">How it works</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/eclipse.txt">Listing</a></p>
+        </li>
+        <li id="journey">
+          <a class="shot" href="./iskra-1256.html?play=journey" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/journey.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Night Journey</h3>
+          <p>A train, a sailboat and a balloon read from cassette onto the 32 × 8 screen.</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=journey" aria-label="Watch Night Journey">Watch</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/journey.md">How it works</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/journey.txt">Listing</a></p>
+        </li>
+        <li id="video">
+          <a class="shot" href="./iskra-1256.html?play=video" tabindex="-1" aria-hidden="true"><img src="/iskra-1256/games/video.webp" width="960" height="600" alt="" loading="lazy"></a>
+          <h3>Reef Crossing</h3>
+          <p>Two fish cross the reef, then turn back in negative.</p>
+          <p class="links"><a class="play" href="./iskra-1256.html?play=video" aria-label="Watch Reef Crossing">Watch</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/video.md">How it works</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/software/video.txt">Listing</a></p>
+        </li>
+      </ul>
+      <p class="note">The pictures show the emulated display. Speed follows the instruction times in the
+        machine’s manual and has not been measured on a real Iskra.
+        If you have one, <b>Type it in</b> is a key-by-key guide with tape files.</p>
+    </main>
+  </body>
+</html>

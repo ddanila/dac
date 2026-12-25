@@ -1,0 +1,34 @@
+/* Colors match the machine page. */
+:root {
+  font: 16px/1.5 Arial, Helvetica, sans-serif;
+  color: #eeeae1;
+  background: #151b1b;
+  --green: #c1d79c;
+  --rule: #394140;
+  --light: #b7c0ba;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { width: min(1280px, 93%); margin: auto; }
+header { display: flex; align-items: center; justify-content: space-between; height: 74px; border-bottom: 1px solid var(--rule); }
+header a { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; font-size: 14px; }
+header b { font-size: 30px; letter-spacing: -2px; }
+header span { font-size: 11px; line-height: 1.05; }
+a { color: var(--green); text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #679eea; outline-offset: 2px; }
+h1 { margin: 2rem 0 .5rem; font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; }
+h2 { margin: 3rem 0 .5rem; font-weight: 500; letter-spacing: -.025em; }
+.intro, .note { max-width: 44rem; margin: 0 0 1.5rem; color: var(--light); }
+.note { margin: 3rem 0; padding-top: 1.2rem; border-top: 1px solid var(--rule); font-size: .9rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 2rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.cards li { display: flex; flex-direction: column; scroll-margin-top: 1rem; }
+.cards p { margin: 0 0 .5rem; }
+.shot { display: block; overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: #0c1a16; }
+.shot:hover { border-color: var(--green); }
+.shot img { display: block; width: 100%; height: auto; }
+h3 { margin: .8rem 0 .3rem; font-size: 1.15rem; }
+h3 span { margin-left: .4rem; color: var(--light); font-size: .8rem; font-weight: normal; letter-spacing: .12em; }
+.keys { color: var(--light); font-size: .85rem; }
+.cards .links { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: auto; padding-top: .3rem; font-size: .9rem; }
+.links a { padding: .5rem 0; }
+.links .play { padding: .5rem 1.4rem; border-radius: 5px; background: var(--green); color: #18221a; font-weight: bold; text-decoration: none; }
