@@ -387,3 +387,34 @@ test("recorded converter phases and processor trials", async ({page}) => {
   await expect(field("differences")).toContainText("W2 differences 0");
   await expect(field("drawings")).toHaveAttribute("href", /\/docs\/revision\.md$/);
 });
+
+test("internal recording and experimental sweep", async ({page}) => {
+  await page.goto("/iskra-1256.html#device-lab");
+  const field = name => page.locator("#peripheral-" + name);
+  await expect(field("pulse")).toContainText("Ninth bit · Track 2");
+  await expect(field("archive")).toContainText("55040 of 55040");
+  await field("fill").selectOption("1");
+  await expect(field("pulse")).toContainText("Ninth bit · Track 1");
+  await field("slot").press("End");
+  await expect(field("pulse")).toContainText("Separator · Both tracks");
+  await field("slot").press("Home");
+  await field("byte").selectOption("00");
+  await expect(field("pulse")).toContainText("Data bit 0 · Track 2");
+  await expect(field("evidence")).toHaveAttribute("href", /[a-f0-9]{40}\/docs\/scanout.md$/);
+  const ink = () => field("raster").evaluate(canvas => {
+    const { data } = canvas.getContext("2d").getImageData(0, 0, 512, 256);
+    let count = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 1] === 255) count++;
+    return count;
+  });
+  const normal = await ink();
+  expect(normal).toBeGreaterThan(0);
+  await expect(field("scan")).toContainText("33/282 · Row 3");
+  await field("width").selectOption("1");
+  await expect(field("scan")).toContainText("Row 2");
+  expect(await ink()).toBeGreaterThan(normal * 2);
+  await field("board").selectOption("10000000");
+  await field("line").press("End");
+  await expect(field("scan")).toContainText("313/313 · Vertical blanking");
+  await expect(field("motion")).toContainText("170 of 404");
+});

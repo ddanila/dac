@@ -1,3 +1,4 @@
+import scan from "./iskra-scanout.json";
 import fidelity from "./iskra-fidelity.json";
 import loader from "./iskra-loader.json";
 import report from "./iskra-lab.json";
@@ -20,6 +21,53 @@ export function peripheralLab(asset, replay) {
   function plot(name, values) {
     const path = values.map((v, i) => (i ? "V" : "M8 ") + (70 - v / 80) + "H" + x(i + 1));
     field(name).setAttribute("d", path.join(" "));
+  }
+  field("evidence").href = "https://github.com/ddanila/iskra-1256/blob/" + scan.revision + "/docs/scanout.md";
+  for (const key of ["85", "00", "FF", "31"]) field("byte").add(new Option("$" + key, key));
+  function recording() {
+    const fill = field("fill").value;
+    const slots = scan.samples[field("byte").value][fill];
+    const i = field("slot").valueAsNumber;
+    field("marker").setAttribute("x", 36 + i * 32);
+    field("pulses").setAttribute("d", [1, 2].map(track =>
+      "M36 " + (track * 37 - 5) + slots.map(mask =>
+        mask & track ? "h12v-22h8v22h12" : "h32").join("")).join(" "));
+    const label = i === 9 ? "Separator" : i === 8 ? "Ninth bit" : "Data bit " + i;
+    field("pulse").textContent = (i + 1) + "/10 · " + label + " · " +
+      (slots[i] === 3 ? "Both tracks" : "Track " + slots[i]);
+    field("archive").textContent = (fill === "0" ? scan.words : 0) +
+      " of " + scan.words + " intact stereo words match this ninth bit.";
+  }
+  function sweep() {
+    const hz = Number(field("board").value);
+    const canvas = field("raster");
+    canvas.height = Math.ceil(hz / 50 / 640);
+    const line = field("line");
+    line.max = canvas.height - 1;
+    const y = line.valueAsNumber;
+    const scale = field("width").value === "0" ? 1 : 2;
+    const data = atob(scan.alphabet[64 / scale]);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#25343b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#081718";
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.fillStyle = "#b9ffd4";
+    for (let i = 0; i < data.length; i++) {
+      const row = data.charCodeAt(i);
+      if (!row) continue;
+      for (let b = 0; b < 5; b++) if (row & (128 >> b))
+        ctx.fillRect(((i * 8 + b) * scale) % 512, Math.floor(i * scale / 64) * scale, scale, scale);
+    }
+    ctx.fillStyle = "#ffa04b";
+    ctx.fillRect(0, y, 640, 1);
+    field("scan").textContent = (y + 1) + "/" + canvas.height + " · " +
+      (y >= 256 ? "Vertical blanking" : "Row " + (1 + Math.floor(y / (16 * scale)))) +
+      " · " + (hz / 640) + " lines/s";
+    const run = scan.runs.find(r => r.hz === hz && r.offset === 0);
+    field("motion").textContent = "Night crossing at 64 columns, aligned start · " +
+      run.partial + " of " + run.sweeps + " simulated sweeps mixed views. In " +
+      run.split + " sweeps a character changed during its seven ink lines.";
   }
   function update() {
     const model = field("model").value;
@@ -59,6 +107,8 @@ export function peripheralLab(asset, replay) {
       : "The functional processor writes to 37 instead. Inputs still read 36, so channel 1 fails the low-range check.";
     field("screen").textContent = report[run];
     field("pattern").textContent = report.patterns[field("width").value].join("\n").trimEnd();
+    recording();
+    sweep();
     if (!lab) return;
     const wide = Number(field("range").value);
     const mv = Number(field("level").value) * (wide ? 10 : 1);
