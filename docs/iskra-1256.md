@@ -1,0 +1,185 @@
+# Using the Iskra-1256 exhibit
+
+## Calculator and programming trainer
+
+[Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser,
+or pick one of its [games](https://ddanila.github.io/dac/iskra-games.html).
+In the same exhibit, switch to the [programming trainer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer).
+The original П10 and П9 firmware runs FORTRAN IV and ALGOL 60 examples.
+Try the [boiler](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=boiler),
+the [dryer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=dryer)
+or the [ALGOL loop](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=sum).
+The engineering and calibration examples have abbreviated reports.
+Dryer gas ratios and humidity remain uncertain. Switching configurations
+clears RAM and changes the 007-30 keyboard legends and library.
+
+## Films
+
+The [Bad Apple!! video project](https://ddanila.github.io/dac/iskra-1256.html#bad-apple)
+plays a silent fan conversion of the film on an experimental Iskra. Original test clips
+compare that ROM with stock П7 animation on the same display. The [conversion notes](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md)
+explain how it fits on one cassette.
+
+[Convert a local clip](https://github.com/ddanila/iskra-1256/blob/main/docs/video-feasibility.md#local-playback-in-dac)
+and open the resulting `.iskra-video` file in [Your own video](https://ddanila.github.io/dac/iskra-1256.html#local-video).
+It stays in your browser. See [media credits](../NOTICE.md).
+
+## Historical applications
+
+In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
+compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
+with the [heating adaptation](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-heat).
+Press **Restart & run**. The first stops at 0076. The second reaches
+90.152 at time 22 with synthetic inputs. The equipment comparison, virtual
+instrument timelines and sieve plot leave RAM unchanged. Opening a program
+link starts a new session. See the [research notes](https://github.com/ddanila/iskra-1256/blob/main/docs/applied.md)
+for assumptions and differences from published values.
+
+The standard exhibit defaults to 4 KiB and supports up to 64 KiB. It runs the guarded П7 reconstruction in a worker. Try
+`372*123` with the assignment helper or edit the inputs of a Д14 program.
+
+## Real-time programs
+
+Open [Real-time П7](https://ddanila.github.io/dac/iskra-1256.html#live-panel)
+and choose **Start motion demo**. Press 6 to pass the obstacle and 4 to
+move back. The program runs in 4 KiB and reaches the last row without
+scrolling. To try your own listing, end the draft with СЧЕТ and choose
+**Restart & run draft in real time**. Pause freezes the CPU. ОСТАН sends
+a keyboard contact. Reset restarts the firmware. The clock uses
+[nominal instruction times](https://github.com/ddanila/iskra-1256/blob/main/docs/functional.md#continuous-execution).
+
+To update this optional module, run `make check-realtime-browser` in a
+committed Iskra checkout with WASI configured. Copy its `build/browser/live.json`
+to `src/iskra-live.json` and the matching `build/browser/iskra.wasm` to
+`public/iskra-1256/live.wasm`. The historical module stays pinned.
+
+## Restored software
+
+Under **Restored software**, try the simulated Искра 015-11 two-channel
+capture, Жизнь (8 KiB), Искра-1Ш and Искра-2Ш (printer), analytical chemistry
+examples, 99 Bottles or Treasure Island. The titration formulas are experimental
+readings of damaged text. See the correction notes for each example.
+The 1988 capture subroutine reads two synthetic 512-byte blocks. The museum caller displays nine pairs of raw test codes. Selecting the example enables the device on the next cold start.
+In Treasure Island, steer with 1–9 or the arrow keys. The program treats 5 as stationary.
+The Memory & cassette section loads logical .tap files and saves programs.
+
+## Recovered cassette
+
+Open the [recovered cassette](https://ddanila.github.io/dac/iskra-1256.html#recovered)
+to read the П7 listings and compare the March 1989 entries. **Restart &
+print table** clears RAM, selects 64 KiB, mounts the original image and
+sends the load and run commands. The printer panel receives the output.
+Text downloads preserve the recorded mix of ASCII and Cyrillic. Use the
+TAP for replay. Incomplete and numeric records have a reading view only.
+
+To refresh this exhibit, run `make cassette-recovery-test` in the
+[research checkout](https://github.com/ddanila/iskra-1256/tree/a0a36600b0d4256b1456b326572b808185f83bda/captures/cassettes/recovered).
+From DAC, run `node scripts/import-iskra-cassette.mjs ../iskra-1256`.
+The importer checks the pinned catalogue and keeps one image per digest.
+The site build and browser need neither the research checkout nor the WAVs.
+
+## Printer and your own programs
+
+The printer study exercises device 12 with the partial 1987 mooring transcription.
+Download its printout from the printer panel below the keyboard. Open **Source &
+correction notes** for the changes and remaining uncertainties. Choose КЛАВ to replay all 214 key codes or
+follow the highlighted keys manually. Under **Paste or edit a program**, run
+a local keyboard session or a consecutively numbered listing. For example,
+paste the following and leave numbered mode off.
+
+```
+#2^21=>А00
+#ПЕЧАТЬ(А00,)
+СЧЕТ
+```
+
+The expected result is 2097152.0. In a session, prefix raw hexadecimal
+contact sequences with `@`. A trailing ` ~35` schedules ОСТАН after 35
+display bytes from the last contact. The separate
+[Iskra build](https://github.com/ddanila/iskra-1256#museum-browser-build)
+produces the pinned machine files in `public/iskra-1256/`.
+
+## Research workbench
+
+In the [research workbench](https://ddanila.github.io/dac/iskra-1256.html#research),
+write TRUE to X[1] and X[2] and compare the last digits of A. Each replay
+uses an isolated instance of the audit module. The circuit comparison
+comes from the recorded keyboard run. In П7 reconstruction, try 225A
+to inspect alternatives or 21F8 to see a synthetic condition guard.
+[Rebuild the supplement](https://github.com/ddanila/iskra-1256/blob/main/docs/behavior.md#publish-the-supplement)
+before replacing the audit module.
+
+## Firmware byte map
+
+[Explore firmware byte coverage](https://ddanila.github.io/dac/iskra-1256.html#rom-audit)
+to compare the historical workloads with circuit-checked discoveries.
+Replay both П7 jumps to compare НЕ ВЫПОЛНЕН at $1A45 with ВЫПОЛНЕН at $1A3A. Compare ПРОГР 1 with ПРОГР 1 ПЕЧАТЬ to
+follow the listing loop. Switch to the trainer to interrupt CHAR mode
+and trace the PAUSE diagnostic from its branch to its spelling.
+Compare **paper-list-busy** with **paper-list-fault** for the
+[015-30 printer interface](https://github.com/ddanila/iskra-1256/blob/main/firmware/printer.md).
+The replay reports printer bytes separately from the CRT. ␍ marks a
+carriage return and ␊ a line feed. Busy counts specify replies to
+polls. In П7, **print-console** redirects the prompt while the
+program still writes to the CRT. On the trainer, **input-a-record-next**
+shows why typing a second digit after error 0035 produces twelve.
+Open **Trainer dictionary** to inspect lookups and replay
+END OF FILE with an empty virtual cassette. PR shares its spelling with
+PROGRAM. Reading those letters alone cannot prove PR was selected.
+Under **Cassette execution**, select **Record and load both programs**.
+The П12 model saves 9+3 in ALGOL and FORTRAN. A new machine loads each
+recording, then receives DISPLAY. In the [changed checksum replay](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=15AF&recording=p12-checksum#machine-code)
+the program still runs after 0145. Open **Trace the transfers** to
+compare write protection, missing replies and loss of readiness.
+In [the missing final poll](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=1F62&recording=p12-end-poll#machine-code)
+use **Device selected at** to find the command that redirected the stop
+request to the CRT. Follow **Next command** to see how one lost reply
+produces two 0143 messages.
+The [trainer block guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-block.md)
+explains the controller assumptions and the register gap.
+Choose **Compare the same digit after TAPE** to change one bit in
+the payload or the checksum. In [the two returns after the payload change](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=2296&recording=p12-wait-cold#machine-code)
+use **Previous RET** and **Saved by** to find both pending calls.
+The [stack guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-waits.md)
+explains why the circuit saves the operand address. In [the RUN recording](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=222E&recording=wait-wrap#machine-code)
+use **Replaces** to find the abandoned input field.
+
+Every recording card has a **Link to step**. Follow [the second use
+of E](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=13A2&recording=editfield-twice&step=114555#machine-code)
+and compare [the second pass through parentheses](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=13A2&recording=editfield-repeat&step=123625#machine-code).
+Both execute the same branch. Only the second program reads the E
+descriptor again. The [FORMAT guide](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-format.md)
+also explains why [a fixed field can print E+96](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=00BF&recording=wide-160#machine-code).
+
+Under **Compare the short TAP adapter**, compare disconnected TAPE,
+empty TAPE and RECORD. Expand the captured zone to inspect the first
+readback mismatch.
+Each replay runs in its own worker. Both maps pin the same `audit.wasm`,
+independently of the historical exhibit. The [research report](https://github.com/ddanila/iskra-1256/blob/main/docs/firmware-audit.md)
+explains the evidence limits and how to regenerate the maps.
+
+Open [the bounded GO TO recording](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=3504&bounded=scan-page#machine-code)
+and step once. The operand of CALL now executes as PAGE. The byte map
+keeps these [bounded dispatches](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-tags.md)
+separate from completed sessions. To compare the [keyboard maps](https://github.com/ddanila/iskra-1256/blob/main/firmware/keyboard.md),
+look up the shifted plus sign in **pad-ops**. In П7 try shifted S106
+and S107, then compare the operator number and the table lookup.
+
+In [the shared CALL](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=3816&bounded=place-c0#machine-code)
+step once to $38B4. A JMP supplies the first byte and an ADD supplies
+the second. The destination $2924 starts a sequence of register stores
+in a dispatch table. The last step shows why the recording ends before
+$292A. Compare [a priority read](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&firmware=trainer&pc=394D&bounded=place-df#machine-code)
+to see a TABLE instruction load zero and continue at the next address.
+[The keyboard recipe](https://github.com/ddanila/iskra-1256/blob/main/firmware/trainer-position.md)
+gives the exact spaces and array bounds.
+
+## Machine code lab
+
+In the [machine code lab](https://ddanila.github.io/dac/iskra-1256.html#machine-code),
+load either stock image and open the symbolic disassembly. The lab marks
+instructions seen in completed sessions as `executed`, those seen
+only in bounded recordings as `bounded` and other reviewed instructions
+as `source`. Compare the trainer operands at $0808 and $0950 with the
+[alternate entries](https://github.com/ddanila/iskra-1256/blob/main/firmware/alternate-paths.md)
+that execute those same bytes.

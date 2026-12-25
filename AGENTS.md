@@ -9,6 +9,10 @@ of programs, tests, routines, replays and coverage. Link to those sources.
 Adding an item should only need a prose change when it changes what readers
 need to know or do.
 
+Describe the current state. Keep an old version, a rejected experiment or a
+fixed fault only when its result still teaches the reader something. Git
+history keeps the rest. Run `node scripts/check-docs.mjs` after editing prose.
+
 ## Iskra research and presentation
 
 Use DAC to inspect, explain and replay verified findings. Run firmware

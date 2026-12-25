@@ -44,6 +44,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DAC_FULL_SUITE: ${{ inputs.full_suite }}
+      - name: Check documentation links
+        run: node scripts/check-docs.mjs
       - name: Fetch and verify deployment photos
         run: node scripts/ci-photos.mjs --all
       - run: npm ci

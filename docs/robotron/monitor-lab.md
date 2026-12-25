@@ -107,7 +107,7 @@ Single probes include the sync filter and neck cathode. Local comparisons use
 the same time and voltage axes. This electrical bench has no screen animation.
 
 The bundled 60 µs recording passed timestep and cable-section refinement.
-[Verification results](../../monitor/video-path-verification.json) record
+[Verification results](../../public/monitor/video-path-verification.json) record
 all ten cases: nine accepted characterizations; stuck-intensity is withheld
 because its pulse-width change exceeded 1%. These are numerical checks, not
 physical fault validation. Generic semiconductors, cable values and omitted
