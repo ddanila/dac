@@ -106,6 +106,7 @@ for (const {game, title, begin, started, key, after} of [
   {game: "game2048", title: /^ {44}2 0 4 8 /, begin: "ПУСК", started: /^.{0,39}\d/m},
   {game: "laser", title: /^Л A З E P /, begin: "ПУСК", started: /XOДЫ +0/, key: "5", after: /XOДЫ +1(?!\d)/},
   {game: "xonix", title: /^\s*K C O H И K C/, begin: "ПУСК", started: /\[\][^]*УPOBEHЬ +1/, key: "ArrowDown", after: /\+\+/},
+  {game: "junkyard", title: /^\s*C B A Л K A/, begin: "ПУСК", started: /\[\][^]*УP +1  POБOTЫ +4/, key: "0", after: /ПPЫЖKИ +1(?!\d)/},
 ]) test(`${game} starts, answers a key and stops`, async ({page}) => {
   await page.goto("/iskra-1256.html#" + game);
   await page.locator("#live-" + game).click();

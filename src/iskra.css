@@ -1458,6 +1458,9 @@ summary {
 .live-game p { flex: 1 1 18rem; margin: 0; }
 .live-game strong { letter-spacing: .12em; color: var(--green); }
 .game-pad { justify-content: center; padding: .5rem 0; }
+/* Laid out like the number pad, because the digits are directions. */
+#junkyard-pad:not([hidden]) { display: grid; grid-template-columns: repeat(3, 5rem); }
+#junkyard-pad [data-code="81"] { grid-column: span 2; }
 .live-game .action { width: auto; }
 .game-pad button {
   min-width: 44px;

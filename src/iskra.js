@@ -7,6 +7,7 @@ import journey from "./iskra-journey.json";
 import video from "./iskra-video.json";
 import laser from "./iskra-laser.json";
 import xonix from "./iskra-xonix.json";
+import junkyard from "./iskra-junkyard.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -60,7 +61,7 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, video, journey, eclipse };
+const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, video, journey, eclipse };
 el("eclipse-program").href = "data:text/plain;charset=utf-8," + encodeURIComponent(eclipse.lines.join("\n") + "\n");
 el("eclipse-tape").href = "data:application/octet-stream;base64," + eclipse.tape;
 for (const [name, { research }] of Object.entries(liveGames)) {

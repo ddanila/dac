@@ -117,6 +117,19 @@
             <button data-code="5">5 Stop</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="junkyard-pad" class="live-tools game-pad" role="group" aria-label="Junkyard controls" hidden>
+            <button data-code="7" aria-label="Up and left">7 ↖</button>
+            <button data-code="8" aria-label="Up">8 ↑</button>
+            <button data-code="9" aria-label="Up and right">9 ↗</button>
+            <button data-code="4" aria-label="Left">4 ←</button>
+            <button data-code="5">5 Wait</button>
+            <button data-code="6" aria-label="Right">6 →</button>
+            <button data-code="1" aria-label="Down and left">1 ↙</button>
+            <button data-code="2" aria-label="Down">2 ↓</button>
+            <button data-code="3" aria-label="Down and right">3 ↘</button>
+            <button data-code="0">0 Jump</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -132,7 +145,7 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser, Xonix and continuous input</summary>
+            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser, Xonix, Junkyard and continuous input</summary>
             <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
               <a href="./iskra-1256/distribution/cascade/cascade.html">Type on a real Iskra</a>
@@ -183,6 +196,14 @@
                 <a id="xonix-source">П7 listing</a> · <a id="xonix-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК, steer with the arrow keys and stop with 5. Keep enemies off your trail until you reach land.</p>
+            <div id="junkyard" class="live-game">
+              <button class="action" id="live-junkyard" disabled>Play Junkyard</button>
+              <a href="./iskra-1256/distribution/junkyard/junkyard.html">Type on a real Iskra</a>
+              <p><strong lang="ru">С В А Л К А</strong> · A robot chase on the standard 4 KiB machine.
+                Every robot takes one step towards you after each of yours. Make them crash into each other or into scrap.
+                <a id="junkyard-source">П7 listing</a> · <a id="junkyard-guide">Rules and timing</a></p>
+            </div>
+            <p>Press ПУСК, then move with 1–9 as on a number pad. 5 waits and scores double, 0 jumps to a random cell.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed
