@@ -8,7 +8,7 @@
   "archive": 73974,
   "payload": 61018,
   "tape": 61184,
-  "romUsed": 1197,
+  "romUsed": 853,
   "rows": {
     "edges": 10478,
     "hold": 100,
@@ -20,18 +20,18 @@
     "shift": 278,
     "packed": 132
   },
-  "firstTicks": 26740902,
-  "loopTicks": 2189999979,
-  "maxDriftTicks": 246,
-  "finalDriftTicks": -21,
+  "firstTicks": 26738842,
+  "loopTicks": 2190000033,
+  "maxDriftTicks": 208,
+  "finalDriftTicks": 33,
   "drawTicks": 374860068,
-  "unpacedTicks": 681192687,
-  "steps": 95871095,
+  "unpacedTicks": 677680345,
+  "steps": 95879007,
   "sha256": {
-    "player.rom": "f4380bf61f2d43eb5c9befcdb264d19312a360a611a091c53e54d73b064f0a1e",
-    "movie.tap": "b21b43282184fe22579be01e6d5a2a59c2a4362bb4cfc0be8d65925f26e7a5aa",
+    "player.rom": "cbb69095ecb9aef92f43f04213bcc03b67868e02d6c5a1e49ed1e4e83609550b",
+    "movie.tap": "28c2792acf4535c69f0b2a8ec4d07e2fbd0da0b2fcc71c03c01de7442239d932",
     "player.wasm": "b275560996a3948f0bdbf35d18475492e18d61074b37f12ce45e722da0a89d83",
-    "player.asm": "411a4655608c1ce44d2fed70b9a3c3a4a152b24aa23bd057873f78730d5b347b"
+    "player.asm": "893e5dbf5fedce85f221a9ef0cf40e5096a9b28aa1590ba995f85ade06a74fae"
   },
-  "revision": "1c5882c70e4354ffcb09b48620c753f334f6e2de"
+  "revision": "28bd48292d5930ed542947ab73d29fe7402271e7"
 }
