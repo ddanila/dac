@@ -249,7 +249,7 @@ test('Iskra switches ROMs and keyboard legends and runs the trainer library', as
   const strip = await page.locator('#keys .rail').evaluateAll(keys => keys
     .sort((a,b) => parseFloat(a.style.left)-parseFloat(b.style.left)).map(k => Number(k.dataset.switch)));
   expect(strip).toEqual([...Array.from({length:16},(_,i)=>92+i),86,87,88,91,90,89]);
-  const slide = page.getByRole('switch',{name:'Trainer firmware (T/R switch)'});
+  const slide = page.getByRole('switch',{name:'Trainer firmware (Т/В switch)'});
   await expect(slide).toBeEnabled({timeout:30000});
   await slide.click();
   await expect(page.locator('#configuration')).toHaveValue('standard');

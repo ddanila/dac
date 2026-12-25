@@ -873,7 +873,7 @@ summary {
   cursor: pointer;
 }
 #keys .mode:before {
-  content: "R";
+  content: "В";
   position: absolute;
   inset: 50% 0 0;
   display: grid;
@@ -889,7 +889,7 @@ summary {
   box-shadow: inset 0.08cqw 0.08cqw 0.12cqw #77777c;
 }
 #keys .mode:checked:before {
-  content: "T";
+  content: "Т";
   inset: 0 0 50%;
 }
 #keys .mode:checked:after {

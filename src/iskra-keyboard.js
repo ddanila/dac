@@ -124,7 +124,7 @@ function firstRows({ sw, main, lower, style }) {
   return rows;
 }
 
-// Pass slide to draw the 007-30М1 with its T/R switch.
+// Pass slide to draw the 007-30М1 with its Т/В switch (Cyrillic).
 export function keyboard(panel, dispatch, trainer = false, slide = null) {
   panel.replaceChildren();
   panel.classList.toggle("m1", Boolean(slide));
@@ -228,8 +228,8 @@ export function keyboard(panel, dispatch, trainer = false, slide = null) {
     mode.type = "checkbox";
     mode.setAttribute("role", "switch");
     mode.checked = trainer;
-    mode.setAttribute("aria-label", "Trainer firmware (T/R switch)");
-    mode.title = "T · trainer / R · П7. Switching clears RAM.";
+    mode.setAttribute("aria-label", "Trainer firmware (Т/В switch)");
+    mode.title = "Т · trainer / В · П7. Switching clears RAM.";
     mode.onchange = () => slide(mode.checked);
   }
   panel.append(mode);
