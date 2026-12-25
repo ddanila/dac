@@ -363,3 +363,27 @@ test("analog receiver benchmark and verified two-line cassette", async ({page}) 
   await expect(page.locator("#screen")).toContainText("5.0000000");
   await expect(page.locator("#memory")).toHaveText("4");
 });
+
+test("recorded converter phases and processor trials", async ({page}) => {
+  await page.goto("/iskra-1256.html#device-lab");
+  const field = name => page.locator("#peripheral-" + name);
+  await expect(field("conversion")).toContainText("Published -2560 mV");
+  await expect(field("frame")).toContainText("Rejected");
+  await field("phase").press("Home");
+  await expect(field("conversion")).toContainText("Pending");
+  await field("phase").press("End");
+  await field("model").selectOption("ideal");
+  await expect(field("conversion")).toContainText("Published 150 mV");
+  await expect(field("frame")).toContainText("RAM matches");
+  await field("wave").selectOption("threshold");
+  await field("model").selectOption("sar");
+  await expect(field("conversion")).toContainText("Published 2550 mV");
+  await field("model").selectOption("sar-tolerance");
+  await expect(field("conversion")).toContainText("Published 2560 mV");
+  await field("drift").selectOption("0.001");
+  await field("offset").selectOption("0");
+  await expect(field("frame")).toContainText("RAM matches");
+  await field("flags").selectOption("48");
+  await expect(field("differences")).toContainText("W2 differences 0");
+  await expect(field("drawings")).toHaveAttribute("href", /\/docs\/revision\.md$/);
+});
