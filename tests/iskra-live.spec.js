@@ -332,3 +332,22 @@ test("Local video stays in the tab and uses the museum emulator", async ({ page 
   await expect(play).toBeDisabled();
   expect(await page.locator("#bad-apple").evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
 });
+
+test("independent converter and external tape benches", async ({page}) => {
+  await page.goto("/iskra-1256.html");
+  await page.locator('a[href="#device-lab"]').click();
+  const bytes = page.locator("#peripheral-bytes");
+  await expect(bytes).toHaveText("-300 mV · bytes 81 2C · 200 µs");
+  await page.locator("#peripheral-range").selectOption("1");
+  await page.locator("#peripheral-channel").fill("32");
+  await page.locator("#peripheral-port").selectOption("39");
+  await expect(bytes).toHaveText("-3000 mV · bytes 81 2C · 150 µs");
+  await expect(page.locator("#peripheral-read")).toHaveText("Read both tracks");
+  await page.locator("#peripheral-protect").check();
+  await expect(page.locator("#peripheral-read")).toHaveText("No pulse recorded");
+  await expect(page.locator("#peripheral-screen")).toContainText("AHAЛOГ");
+  await page.locator("#peripheral-case").selectOption("unwired");
+  await expect(page.locator("#peripheral-screen")).toContainText("HE ПPOШEЛ");
+  await page.locator("#peripheral-width").selectOption("1");
+  await expect(page.locator("#peripheral-pattern")).toContainText("¤");
+});

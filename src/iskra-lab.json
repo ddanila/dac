@@ -1,0 +1,74 @@
+{
+  "revision": "5a9b942052b7bb1043d237f03d78d9c6cd4d212c",
+  "sha256": "239830f19db94ca986b2d5e57edb04be9f520007d38b0971f8c4ce8f0238cdb8",
+  "steps": 43837501,
+  "screen": "TECT AHAЛOГ ПPOШEЛ\n\n26 CTOП\n:",
+  "unwired": "TECT AHAЛOГ HE ПPOШEЛ ДИAПAЗOH 0.5B KAHAЛ  1\n\n70 CTOП\n:",
+  "patterns": [
+    [
+      "   ! \" # ¤ % & ' ( ) * + , - . / 0 1 2 3 4 5 6 7 8 9 : ; < = >",
+      "? @ A B C D E F G H I J K L M N O P Q R S T U V W X Y Z [ \\ ] ^",
+      "Ъ Ю А Б Ц Д Е Ф Г Х И Й К Л М Н О П Я Р С Т У Ж В Ь Ы З Ш Э Щ Ч",
+      "",
+      "?",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "   ! \" # ¤ % & ' ( ) * + , - . /",
+      " 0 1 2 3 4 5 6 7 8 9 : ; < = > ?",
+      " @ A B C D E F G H I J K L M N O",
+      " P Q R S T U V W X Y Z [ \\ ] ^ Ъ",
+      " Ю А Б Ц Д Е Ф Г Х И Й К Л М Н О",
+      " П Я Р С Т У Ж В Ь Ы З Ш Э Щ Ч",
+      "?",
+      ""
+    ]
+  ],
+  "checks": {
+    "factory-01": {
+      "status": "PASS",
+      "detail": "",
+      "steps": 4859536
+    },
+    "factory-02": {
+      "status": "PASS",
+      "detail": "",
+      "steps": 892730
+    },
+    "factory-03": {
+      "status": "PARTIAL",
+      "detail": "20 iterations, no timing calibration",
+      "steps": 6417749
+    },
+    "factory-04": {
+      "status": "PASS",
+      "detail": "",
+      "steps": 794204
+    },
+    "factory-06": {
+      "status": "PARTIAL",
+      "detail": "patterns checked, physical display unverified",
+      "steps": 3503315
+    },
+    "factory-07": {
+      "status": "PASS",
+      "detail": "",
+      "steps": 628830
+    },
+    "factory-keyboard": {
+      "status": "PASS",
+      "detail": "",
+      "steps": 4295760
+    }
+  }
+}

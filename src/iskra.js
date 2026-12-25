@@ -1,3 +1,4 @@
+import { peripheralLab } from "./iskra-peripherals.js";
 import cascade from "./iskra-cascade.json";
 import sokoban from "./iskra-sokoban.json";
 import maze from "./iskra-maze.json";
@@ -1461,3 +1462,5 @@ function configure(requested) {
   power();
 }
 load().catch((error) => setBusy(false, error.message + ". Reload to retry."));
+
+peripheralLab(asset);

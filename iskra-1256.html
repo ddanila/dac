@@ -395,8 +395,9 @@
             </select>
             <label data-standard>
               <input type="checkbox" id="adc" />
-              Simulate 015-11 on next cold start
+              Simulate 015-11 on next cold start (1988 two-channel capture)
             </label>
+            <a href="#device-lab" data-standard>Try the peripheral lab ↓</a>
             <details id="cassette" data-standard>
               <summary>005-33 · logical tape</summary>
               <p>
@@ -487,6 +488,42 @@
           <p id="reel-status" role="status"></p>
         </div>
       </section>
+      <details id="device-lab">
+        <summary>Peripheral lab · converters, tape and character display</summary>
+        <p>These benches run independently of the keyboard emulator.
+          <a id="peripheral-source">Drawings, assumptions and reproduction</a></p>
+        <h3>015-10 → 015-11</h3>
+        <label>Input
+          <select id="peripheral-port">
+            <option>36</option><option>37</option><option>38</option><option>39</option>
+            <option value="0">Direct voltage</option>
+          </select>
+        </label>
+        <label>Channel <input id="peripheral-channel" type="number" min="1" max="32" value="1"></label>
+        <label>Range <select id="peripheral-range"><option value="0">±0.5 V</option><option value="1">±5 V</option></select></label>
+        <label>Voltage <input id="peripheral-level" type="range" min="-500" max="500" value="-300"></label>
+        <p><output id="peripheral-bytes"></output></p>
+        <p>Each change starts a fresh conversion. Command 12 holds sign and bit 8.
+          Command 14 reads the remaining bits and releases the sample. Times use manual limits.</p>
+        <h3>П7 · reconstructed АНАЛОГ</h3>
+        <p id="peripheral-run"></p>
+        <label>Recorded run <select id="peripheral-case"><option value="screen">Output 36 connected</option>
+          <option value="unwired">Output 37 disconnected</option></select></label>
+        <pre id="peripheral-screen" style="overflow:auto"></pre>
+        <h3>005-36-01 · external connector</h3>
+        <p>Write one pulse, brake and read it backwards. This uses estimated drive timing.
+          The 015-22 host interface is unknown. Use the keyboard emulator for internal 005-33 tape.</p>
+        <label>Pulse <select id="peripheral-tracks"><option value="3">Both tracks</option>
+          <option value="1">Track 1</option><option value="2">Track 2</option></select></label>
+        <label><input id="peripheral-protect" type="checkbox">Write protect</label>
+        <p><output id="peripheral-read"></output></p>
+        <h3>БОСИ-1024 · character path</h3>
+        <p>Д15 processor test 6 on П7. These are captured character cells.
+          Album 932 shows different sweep and synchronization boards from БОСГИ.
+          The patterns do not establish raster timing or graphics support.</p>
+        <label>Display <select id="peripheral-width"><option value="0">64 × 16</option><option value="1">32 × 8</option></select></label>
+        <pre id="peripheral-pattern" style="overflow:auto"></pre>
+      </details>
       <details id="bad-apple">
         <summary>Bad Apple!! · Iskra video project</summary>
         <p>The experimental Iskra plays the whole film from one 60 KiB cassette, without sound.
