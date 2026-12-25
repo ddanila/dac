@@ -333,9 +333,16 @@ test("Local video stays in the tab and uses the museum emulator", async ({ page 
   expect(await page.locator("#bad-apple").evaluate(n => n.scrollWidth <= n.clientWidth)).toBe(true);
 });
 
+const openBenches = async page => {
+  const closed = page.locator("#device-lab .lab-bench:not([open]) > summary");
+  while (await closed.count()) await closed.first().click();
+};
+
 test("independent converter and external tape benches", async ({page}) => {
   await page.goto("/iskra-1256.html");
   await page.locator('a[href="#device-lab"]').click();
+  await expect(page.locator("#device-lab .lab-bench[open]")).toHaveCount(1);
+  await openBenches(page);
   const bytes = page.locator("#peripheral-bytes");
   await expect(bytes).toHaveText("-300 mV · bytes 81 2C · 200 µs");
   await page.locator("#peripheral-range").selectOption("1");
@@ -354,6 +361,7 @@ test("independent converter and external tape benches", async ({page}) => {
 
 test("analog receiver benchmark and verified two-line cassette", async ({page}) => {
   await page.goto("/iskra-1256.html#device-lab");
+  await openBenches(page);
   const timing = page.locator("#peripheral-timing");
   await expect(timing).toContainText("Analog via cassette");
   const first = await timing.textContent();
@@ -366,8 +374,11 @@ test("analog receiver benchmark and verified two-line cassette", async ({page}) 
 
 test("recorded converter phases and processor trials", async ({page}) => {
   await page.goto("/iskra-1256.html#device-lab");
+  await openBenches(page);
   const field = name => page.locator("#peripheral-" + name);
   await expect(field("conversion")).toContainText("Published -2560 mV");
+  await expect(field("frame")).toContainText("Accepted");
+  await field("offset").selectOption("500");
   await expect(field("frame")).toContainText("Rejected");
   await field("phase").press("Home");
   await expect(field("conversion")).toContainText("Pending");
@@ -390,6 +401,7 @@ test("recorded converter phases and processor trials", async ({page}) => {
 
 test("internal recording and experimental sweep", async ({page}) => {
   await page.goto("/iskra-1256.html#device-lab");
+  await openBenches(page);
   const field = name => page.locator("#peripheral-" + name);
   await expect(field("pulse")).toContainText("Ninth bit · Track 2");
   await expect(field("archive")).toContainText("55040 of 55040");

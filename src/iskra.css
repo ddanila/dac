@@ -1478,6 +1478,15 @@ summary {
   .game-pad button { padding: 0 .2rem; font-size: .9rem; }
 }
 
+#device-lab .lab-bench { padding: .7rem 0; border-top: 1px solid var(--rule); }
+#device-lab .lab-bench h3 { display: inline; }
+#device-lab .lab-bench label { display: inline-flex; align-items: center; gap: .5rem; max-width: calc(100% - 1rem); margin-right: 1rem; }
+#device-lab .lab-bench select { width: auto; min-width: 0; }
+#device-lab .lab-bench .action { width: auto; }
+/* Fit all 64 columns on a phone. A character is about 0.6 em wide. */
+#device-lab .cells { container-type: inline-size; }
+#device-lab .cells pre { font-size: min(1em, 2.35cqw); }
+
 #bad-apple {
   margin-block: 2rem;
   padding-block: 1.5rem;

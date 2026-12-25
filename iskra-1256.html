@@ -490,124 +490,140 @@
       </section>
       <details id="device-lab">
         <summary>Peripheral lab · converters, tape and character display</summary>
-        <p>The benches run separately. The cassette replay below restarts the keyboard emulator.
+        <p>Open a bench to try it. The benches run separately. The cassette replay below restarts the keyboard emulator.
           <a id="peripheral-source">Drawings, assumptions and reproduction</a></p>
-        <h3>015-10 → 015-11</h3>
-        <label>Input
-          <select id="peripheral-port">
-            <option>36</option><option>37</option><option>38</option><option>39</option>
-            <option value="0">Direct voltage</option>
-          </select>
-        </label>
-        <label>Channel <input id="peripheral-channel" type="number" min="1" max="32" value="1"></label>
-        <label>Range <select id="peripheral-range"><option value="0">±0.5 V</option><option value="1">±5 V</option></select></label>
-        <label>Voltage <input id="peripheral-level" type="range" min="-500" max="500" value="-300"></label>
-        <p><output id="peripheral-bytes"></output></p>
-        <p>Each change starts a fresh conversion. Command 12 holds sign and bit 8.
-          Command 14 reads the remaining bits and releases the sample. Times use manual limits.</p>
-        <h3>Inside one 48 µs conversion</h3>
-        <p>Recorded simulations on the ±5 V range. The step changes sign just after
-          the first comparison. Move through the phases to see which bits survive.</p>
-        <label>Converter <select id="peripheral-model">
-          <option value="ideal">Ideal · sample at completion</option>
-          <option value="sar" selected>Successive approximation</option>
-          <option value="sar-tolerance">Successive · thresholds 5 mV lower</option>
-        </select></label>
-        <label>Signal <select id="peripheral-wave">
-          <option value="step">Step</option><option value="ramp">Ramp</option>
-          <option value="threshold">Threshold · 2555 mV</option>
-        </select></label>
-        <svg viewBox="0 0 480 140" style="display:block;width:100%;max-width:36rem" role="img"
-             aria-label="Input in blue and signed trial voltage in orange over sixteen phases">
-          <path d="M8 70H472" stroke="currentColor" opacity=".35"/>
-          <path id="peripheral-input" stroke="#3385cc" fill="none" stroke-width="3"/>
-          <path id="peripheral-trial" stroke="#ce711c" fill="none" stroke-width="2.5" stroke-dasharray="6 3"/>
-          <path id="peripheral-cursor" stroke="currentColor" opacity=".7"/>
-        </svg>
-        <label>Phase <input id="peripheral-phase" type="range" min="0" max="15" value="15"></label>
-        <output id="peripheral-phase-time"></output>
-        <p><output id="peripheral-conversion"></output></p>
-        <p>Blue shows the input. Orange shows the next trial. Each retained step is 10 mV.
-          <a id="peripheral-converter-study">Timing and assumptions</a></p>
-        <h3>Can П7 load a program through analog input?</h3>
-        <p>Yes, with a blank cassette. The 015-11 reserves most of the first byte
-          for each voltage sample. A typed receiver extracts source characters from
-          the second bytes, checks their sum and records the lines with ВЫВОДА.
-          П7 can then load the recording with ВВОДП.</p>
-        <label>Recorded benchmark <select id="peripheral-size"></select></label>
-        <p><output id="peripheral-timing"></output></p>
-        <label>Data sender clock <select id="peripheral-drift">
-          <option value="0">Nominal</option><option value="-0.001">−0.1%</option>
-          <option value="0.001">+0.1%</option>
-        </select></label>
-        <label>Start offset <select id="peripheral-offset">
-          <option value="-800">−80 µs</option><option value="-400">−40 µs</option>
-          <option value="0">Aligned</option><option value="400">+40 µs</option>
-          <option value="500" selected>+50 µs</option><option value="800">+80 µs</option>
-        </select></label>
-        <p><output id="peripheral-frame"></output></p>
-        <p>Simulated 4 KiB machine, 12 characters per line. The analog route includes
-          unpacking, writing, rewinding, clearing and loading. Both times exclude typing.
-          The voltage source was synchronized in the emulator.
-          <a id="peripheral-study">Read the measurements and limitations</a></p>
-        <div data-standard>
-          <button type="button" disabled id="peripheral-replay">Restart П7 and run the two-line tape</button>
-          <p>Replaces current RAM and tape. Replays only the verified cassette stage.
-            Look for 5.0000000 on the display.</p>
-        </div>
-        <h3>П7 · reconstructed АНАЛОГ</h3>
-        <p id="peripheral-run"></p>
-        <label>Recorded run <select id="peripheral-case"><option value="screen">Output 36 connected</option>
-          <option value="unwired">Output 37 disconnected</option></select></label>
-        <pre id="peripheral-screen" style="overflow:auto"></pre>
-        <h3>Processor drawings · carry flags</h3>
-        <p>Album 932 confirms the flag clock connection at X6:32. Its exact timing remains open.
-          Compare the circuit and instruction models during П7 startup on the pinned machine.</p>
-        <label>Flag experiment <select id="peripheral-flags">
-          <option value="baseline">Baseline</option><option value="4">Pass low carry</option>
-          <option value="8">Capture after RAM reply</option><option value="48">Both changes</option>
-        </select></label>
-        <p><output id="peripheral-differences"></output>
-          <a id="peripheral-drawings">Connector evidence and open questions</a></p>
-        <h3>П12 · internal 005-33 recording</h3>
-        <p>Read the two tracks from left to right. Each slot lasts 0.5 ms in the model.
-          Both tracks pulse together to separate words.</p>
-        <label>Byte <select id="peripheral-byte"></select></label>
-        <label>Ninth bit <select id="peripheral-fill"><option value="0">0 · observed</option>
-          <option value="1">1 · hypothetical</option></select></label>
-        <svg viewBox="0 0 360 78" style="display:block;width:100%;max-width:36rem" role="img"
-          aria-label="Track 1 above track 2, with selected pulse slot highlighted">
-          <rect id="peripheral-marker" width="32" height="78" fill="currentColor" opacity=".14"/>
-          <g fill="currentColor" font-size="12"><text x="8" y="29">T1</text><text x="8" y="66">T2</text></g>
-          <path id="peripheral-pulses" stroke="currentColor" stroke-width="2" fill="none"/>
-        </svg>
-        <label>Slot <input type="range" min="0" max="9" value="8" id="peripheral-slot"></label>
-        <output id="peripheral-pulse"></output>
-        <p id="peripheral-archive"></p>
-        <h3>005-36-01 · external connector</h3>
-        <p>Write one pulse, brake and read it backwards. This uses estimated drive timing.
-          The 015-22 host interface is unknown. Use the keyboard emulator for internal 005-33 tape.</p>
-        <label>Pulse <select id="peripheral-tracks"><option value="3">Both tracks</option>
-          <option value="1">Track 1</option><option value="2">Track 2</option></select></label>
-        <label><input id="peripheral-protect" type="checkbox">Write protect</label>
-        <p><output id="peripheral-read"></output></p>
-        <h3>БОСИ-1024 · character path</h3>
-        <p>Д15 processor test 6 on П7. These are captured character cells.
-          Album 932 shows different sweep and synchronization boards from БОСГИ.
-          The patterns do not establish raster timing or graphics support.</p>
-        <label>Display <select id="peripheral-width"><option value="0">64 × 16</option><option value="1">32 × 8</option></select></label>
-        <pre id="peripheral-pattern" style="overflow:auto"></pre>
-        <h3>Experimental sweep</h3>
-        <p>Use the display selector above to change the Д15 alphabet. Both models assume
-          a 50 Hz reference. The highlighted line belongs to the first sweep.</p>
-        <label>Board <select id="peripheral-board"><option value="9000000">БОСГИ · 9 MHz</option>
-          <option value="10000000">БОСИ · 10 MHz</option></select></label>
-        <canvas id="peripheral-raster" width="640" height="282" style="display:block;width:100%;max-width:40rem"
-          aria-label="Alphabet with horizontal and vertical blanking"></canvas>
-        <label>Line <input id="peripheral-line" type="range" min="0" max="281" value="32"></label>
-        <output id="peripheral-scan"></output>
-        <p id="peripheral-motion"></p>
-        <a id="peripheral-evidence">Recording and sweep experiments</a>
+        <details class="lab-bench" open>
+          <summary><h3>015-10 → 015-11</h3></summary>
+          <label>Input
+            <select id="peripheral-port">
+              <option>36</option><option>37</option><option>38</option><option>39</option>
+              <option value="0">Direct voltage</option>
+            </select>
+          </label>
+          <label>Channel <input id="peripheral-channel" type="number" min="1" max="32" value="1"></label>
+          <label>Range <select id="peripheral-range"><option value="0">±0.5 V</option><option value="1">±5 V</option></select></label>
+          <label>Voltage <input id="peripheral-level" type="range" min="-500" max="500" value="-300"></label>
+          <p><output id="peripheral-bytes"></output></p>
+          <p>Each change starts a fresh conversion. Command 12 holds sign and bit 8.
+            Command 14 reads the remaining bits and releases the sample. Times use manual limits.</p>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>Inside one 48 µs conversion</h3></summary>
+          <p>Recorded simulations on the ±5 V range. The step changes sign just after
+            the first comparison. Move through the phases to see which bits survive.</p>
+          <label>Converter <select id="peripheral-model">
+            <option value="ideal">Ideal · sample at completion</option>
+            <option value="sar" selected>Successive approximation</option>
+            <option value="sar-tolerance">Successive · thresholds 5 mV lower</option>
+          </select></label>
+          <label>Signal <select id="peripheral-wave">
+            <option value="step">Step</option><option value="ramp">Ramp</option>
+            <option value="threshold">Threshold · 2555 mV</option>
+          </select></label>
+          <svg viewBox="0 0 480 140" style="display:block;width:100%;max-width:36rem" role="img"
+               aria-label="Input in blue and signed trial voltage in orange over sixteen phases">
+            <path d="M8 70H472" stroke="currentColor" opacity=".35"/>
+            <path id="peripheral-input" stroke="#3385cc" fill="none" stroke-width="3"/>
+            <path id="peripheral-trial" stroke="#ce711c" fill="none" stroke-width="2.5" stroke-dasharray="6 3"/>
+            <path id="peripheral-cursor" stroke="currentColor" opacity=".7"/>
+          </svg>
+          <label>Phase <input id="peripheral-phase" type="range" min="0" max="15" value="15"></label>
+          <output id="peripheral-phase-time"></output>
+          <p><output id="peripheral-conversion"></output></p>
+          <p>Blue shows the input. Orange shows the next trial. Each retained step is 10 mV.
+            <a id="peripheral-converter-study">Timing and assumptions</a></p>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>Can П7 load a program through analog input?</h3></summary>
+          <p>Yes, with a blank cassette. The 015-11 reserves most of the first byte
+            for each voltage sample. A typed receiver extracts source characters from
+            the second bytes, checks their sum and records the lines with ВЫВОДА.
+            П7 can then load the recording with ВВОДП.</p>
+          <label>Recorded benchmark <select id="peripheral-size"></select></label>
+          <p><output id="peripheral-timing"></output></p>
+          <label>Data sender clock <select id="peripheral-drift">
+            <option value="0">Nominal</option><option value="-0.001">−0.1%</option>
+            <option value="0.001">+0.1%</option>
+          </select></label>
+          <label>Start offset <select id="peripheral-offset">
+            <option value="-800">−80 µs</option><option value="-400">−40 µs</option>
+            <option value="0" selected>Aligned</option><option value="400">+40 µs</option>
+            <option value="500">+50 µs</option><option value="800">+80 µs</option>
+          </select></label>
+          <p><output id="peripheral-frame"></output></p>
+          <p>Simulated 4 KiB machine, 12 characters per line. The analog route includes
+            unpacking, writing, rewinding, clearing and loading. Both times exclude typing.
+            The voltage source was synchronized in the emulator.
+            <a id="peripheral-study">Read the measurements and limitations</a></p>
+          <div data-standard>
+            <button type="button" class="action" disabled id="peripheral-replay">Restart П7 and run the two-line tape</button>
+            <p>Replaces current RAM and tape. Replays only the verified cassette stage.
+              Look for 5.0000000 on the display.</p>
+          </div>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>П7 · reconstructed АНАЛОГ</h3></summary>
+          <p id="peripheral-run"></p>
+          <label>Recorded run <select id="peripheral-case"><option value="screen">Output 36 connected</option>
+            <option value="unwired">Output 37 disconnected</option></select></label>
+          <pre id="peripheral-screen" style="overflow:auto"></pre>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>Processor drawings · carry flags</h3></summary>
+          <p>Album 932 confirms the flag clock connection at X6:32. Its exact timing remains open.
+            Compare the circuit and instruction models during П7 startup on the pinned machine.</p>
+          <label>Flag experiment <select id="peripheral-flags">
+            <option value="baseline">Baseline</option><option value="4">Pass low carry</option>
+            <option value="8">Capture after RAM reply</option><option value="48">Both changes</option>
+          </select></label>
+          <p><output id="peripheral-differences"></output>
+            <a id="peripheral-drawings">Connector evidence and open questions</a></p>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>П12 · internal 005-33 recording</h3></summary>
+          <p>Read the two tracks from left to right. Each slot lasts 0.5 ms in the model.
+            Both tracks pulse together to separate words.</p>
+          <label>Byte <select id="peripheral-byte"></select></label>
+          <label>Ninth bit <select id="peripheral-fill"><option value="0">0 · observed</option>
+            <option value="1">1 · hypothetical</option></select></label>
+          <svg viewBox="0 0 360 78" style="display:block;width:100%;max-width:36rem" role="img"
+            aria-label="Track 1 above track 2, with selected pulse slot highlighted">
+            <rect id="peripheral-marker" width="32" height="78" fill="currentColor" opacity=".14"/>
+            <g fill="currentColor" font-size="12"><text x="8" y="29">T1</text><text x="8" y="66">T2</text></g>
+            <path id="peripheral-pulses" stroke="currentColor" stroke-width="2" fill="none"/>
+          </svg>
+          <label>Slot <input type="range" min="0" max="9" value="8" id="peripheral-slot"></label>
+          <output id="peripheral-pulse"></output>
+          <p id="peripheral-archive"></p>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>005-36-01 · external connector</h3></summary>
+          <p>Write one pulse, brake and read it backwards. This uses estimated drive timing.
+            The 015-22 host interface is unknown. Use the keyboard emulator for internal 005-33 tape.</p>
+          <label>Pulse <select id="peripheral-tracks"><option value="3">Both tracks</option>
+            <option value="1">Track 1</option><option value="2">Track 2</option></select></label>
+          <label><input id="peripheral-protect" type="checkbox">Write protect</label>
+          <p>Result: <output id="peripheral-read"></output></p>
+        </details>
+        <details class="lab-bench">
+          <summary><h3>БОСИ-1024 · characters and sweep</h3></summary>
+          <p>Д15 processor test 6 on П7. These are captured character cells.
+            Album 932 shows different sweep and synchronization boards from БОСГИ.
+            The patterns do not establish raster timing or graphics support.</p>
+          <label>Display <select id="peripheral-width"><option value="0">64 × 16</option><option value="1">32 × 8</option></select></label>
+          <div class="cells"><pre id="peripheral-pattern"></pre></div>
+          <h4>Experimental sweep</h4>
+          <p>Use the display selector above to change the Д15 alphabet. Both models assume
+            a 50 Hz reference. The highlighted line belongs to the first sweep.</p>
+          <label>Board <select id="peripheral-board"><option value="9000000">БОСГИ · 9 MHz</option>
+            <option value="10000000">БОСИ · 10 MHz</option></select></label>
+          <canvas id="peripheral-raster" width="640" height="282" style="display:block;width:100%;max-width:40rem"
+            aria-label="Alphabet with horizontal and vertical blanking"></canvas>
+          <label>Line <input id="peripheral-line" type="range" min="0" max="281" value="32"></label>
+          <output id="peripheral-scan"></output>
+          <p id="peripheral-motion"></p>
+          <a id="peripheral-evidence">Recording and sweep experiments</a>
+        </details>
       </details>
       <details id="bad-apple">
         <summary>Bad Apple!! · Iskra video project</summary>
