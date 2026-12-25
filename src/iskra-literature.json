@@ -1,6 +1,6 @@
 {
-  "research": "e1ad8565ba5dcf06a843a71f8c5571929d0883b3",
-  "wasm": "434375f35c8b3192d6406c31f04130b965c8c4a6aa3a6cdf514103cf42bed30e",
+  "research": "c15fd6dec57ea9b6c7787c7c22dfe76e26c6ddb3",
+  "wasm": "3bb0a3276bbda6e86ae3eeb6d9f771fefb990792f129ca54cf9e8bafe330f98d",
   "programs": [
     {
       "id": "history-nord-table-3",
@@ -8020,7 +8020,7 @@
       [
         "015-10",
         "567",
-        "unmodeled",
+        "partial",
         null,
         null,
         null
@@ -8064,7 +8064,7 @@
       [
         "005-36-01",
         "6",
-        "unmodeled",
+        "partial",
         80,
         11,
         [

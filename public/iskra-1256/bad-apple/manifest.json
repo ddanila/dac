@@ -30,7 +30,7 @@
   "sha256": {
     "player.rom": "cbb69095ecb9aef92f43f04213bcc03b67868e02d6c5a1e49ed1e4e83609550b",
     "movie.tap": "28c2792acf4535c69f0b2a8ec4d07e2fbd0da0b2fcc71c03c01de7442239d932",
-    "player.wasm": "b275560996a3948f0bdbf35d18475492e18d61074b37f12ce45e722da0a89d83",
+    "player.wasm": "106f2c8ae4b18a72d7189143d42fd7077989f6737be193b6eab8d22682a14c00",
     "player.asm": "893e5dbf5fedce85f221a9ef0cf40e5096a9b28aa1590ba995f85ade06a74fae"
   },
   "revision": "28bd48292d5930ed542947ab73d29fe7402271e7"
