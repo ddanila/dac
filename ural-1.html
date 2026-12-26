@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ural-1 · Danila’s Archive of Computing</title>
+    <link rel="stylesheet" href="./src/ural/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="./">DAC <span>/ Working collection</span></a
+      ><a href="https://github.com/ddanila/ural-1/blob/main/evidence/devices.md"
+        >Sources &amp; verification ↗</a
+      >
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <small>PENZA · 1959 &nbsp; / &nbsp; VACUUM-TUBE COMPUTER</small>
+          <h1>Урал <em>Ural-1</em></h1>
+        </div>
+        <div class="lesson">
+          <b id="lesson">01 &nbsp; Divide two fractions</b>
+          <p id="guide">
+            Press Initial start. Watch zones 2–4 load, then see (91/256) ÷
+            (7/16) appear on paper as 320000000000 in octal, or 13/16.
+          </p>
+        </div>
+      </section>
+      <div class="bar" id="transport">
+        <button id="start" data-action="1" class="primary">
+          ▶ Initial start
+        </button>
+        <button id="run" data-action="2">Run</button
+        ><button id="pause" data-action="3">Pause</button>
+        <button id="step" data-action="6">Step tact</button
+        ><button id="reset" data-action="4">Reset</button>
+        <label><input id="aids" type="checkbox" checked /> Modern aids</label>
+        <output id="status">Preparing machine…</output>
+      </div>
+      <div id="error" role="alert"></div>
+      <div
+        class="machine"
+        tabindex="0"
+        aria-label="Operator console. Scroll horizontally on small screens."
+      >
+        <div class="cabinet">
+          <div id="panel"></div>
+          <div id="desk"></div>
+        </div>
+      </div>
+      <div id="readout">
+        <span id="path"></span><span id="registers"></span>
+      </div>
+      <section class="instruments">
+        <article>
+          <small>01 / INPUT</small>
+          <h2>Punched tape</h2>
+          <select id="deck" aria-label="Choose a punched tape">
+            <option value="visitor">Division · 13/16</option>
+            <option value="roundtrip">Magnetic round trip</option>
+            <option value="playback">Read zone 0011</option>
+          </select>
+          <p id="deckInfo">
+            Zhdanyuk’s loader with a substitute calculation and decimal sample.
+            Reset preserves the drum.
+          </p>
+          <label
+            >Open local .upt <input id="upt" type="file" accept=".upt"
+          /></label>
+          <h2>Magnetic tape</h2>
+          <p id="drive">No tape mounted</p>
+          <div class="buttons">
+            <button id="blank">New blank</button
+            ><button id="save">Save .umt</button
+            ><button id="eject">Eject</button>
+          </div>
+          <label
+            >Open local .umt <input id="umt" type="file" accept=".umt"
+          /></label>
+          <label><input type="checkbox" id="protect" /> Write protect</label>
+        </article>
+        <article>
+          <small>02 / STORAGE</small>
+          <h2>Magnetic drum</h2>
+          <div class="buttons">
+            <button id="prev" aria-label="Previous drum page">−</button>
+            <input
+              id="address"
+              aria-label="Drum half address in octal"
+              maxlength="4"
+              value="0000"
+              size="5"
+            /><button id="next" aria-label="Next drum page">+</button>
+            <label
+              ><input id="follow" type="checkbox" checked /> Follow PC</label
+            >
+          </div>
+          <pre id="drum"></pre>
+        </article>
+        <article>
+          <small>03 / OUTPUT</small>
+          <h2>Printer</h2>
+          <pre id="paper" aria-live="polite"></pre>
+          <button id="clear">Tear off paper</button>
+          <p>
+            The radix point is implied. Decimal mode reads packed digits. It
+            does not convert an octal fraction.
+          </p>
+        </article>
+      </section>
+      <details>
+        <summary>Operator’s guide and reconstruction notes</summary>
+        <p>
+          Initial start seeks zone 2. Run resumes the current command. Pause
+          freezes the simulation. Step tact advances even within a group. The
+          historical single-step key excludes groups. Reset clears the counter
+          and aborts unfinished recording. To erase the drum, latch both erase
+          keys for one second.
+        </p>
+        <p>
+          Select digits by column, then press И to transfer or Вз to release.
+          Select the control address to inspect the drum. Program print I lists
+          commands without executing. II prints commands and results. The
+          diamond marks output routed to the simulated punch.
+        </p>
+        <p>
+          For a magnetic round trip, reset, choose New blank, select Magnetic
+          round trip and press Initial start. Save the result, eject and reopen
+          it, then choose Read zone 0011 and start again. Local files stay in
+          the browser. Recording replaces a complete zone. Reset discards a
+          partial replacement.
+        </p>
+        <p>
+          Panel geometry follows the surviving 1959 console and Zhdanyuk figures
+          1 and 6. The clock, power hardware and mechanical timing are
+          illustrative. Modern aids add octal digits, transfer labels and
+          English help. Focus a desk control to read its source. Use Tab and
+          Space to operate the switches.
+        </p>
+      </details>
+    </main>
+    <script type="module" src="./src/ural/main.js"></script>
+  </body>
+</html>

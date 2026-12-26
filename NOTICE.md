@@ -23,3 +23,13 @@ Use videos you have permission to
 convert. Keep personal files outside the public directory and releases.
 The browser reads your selected file locally and discards it when you
 switch tests or close the project panel.
+
+### Ural-1
+
+The browser core comes from [dac-emulation](https://github.com/ddanila/dac-emulation)
+under MIT. The original panel drawing uses the surviving 1959 machine as
+a visual reference. The punched decks are editorial reconstructions from
+[Ural-1](https://github.com/ddanila/ural-1). The seven boot words in the
+visitor deck are from Zhdanyuk pp. 17–19 and are outside the MIT grant.
+The remaining input is substitute data and the division example follows the
+technical description, vol. 2, p. 47. No original tape or photo is distributed.
