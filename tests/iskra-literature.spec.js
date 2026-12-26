@@ -172,13 +172,3 @@ test("Rostov exchange programs are credited and shown as original listings", asy
   await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(741);
   expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
 });
-
-test("magazine listings from 1985 and 1990 start from the catalogue", async ({page}) => {
-  await page.goto("/iskra-1256.html?program=vocabulary");
-  await expect(page.locator("#ram")).toHaveValue("8");
-  await page.click("#play");
-  await expect(page.locator("#screen")).toContainText("APPLICATION", {timeout: 20000});
-  await page.goto("/iskra-1256.html?program=crane");
-  await page.click("#play");
-  await expect(page.locator("#screen")).toContainText(/43/, {timeout: 20000});
-});

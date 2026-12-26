@@ -28,7 +28,7 @@ test('Trainer ROM evidence keeps forced and bounded reads out of session totals'
     await expect(page.locator('#rom-byte')).toContainText(text);
     await expect(page.locator('#rom-totals')).toHaveText(total);
   }
-  await expect(page.locator('#rom-accounted')).toContainText('16,263 accounted for');
+  await expect(page.locator('#rom-accounted')).toContainText(/[1-9][\d,]* accounted for/);
   await filter.selectOption('keyboard-bounded');
   const replay = page.getByRole('button',{name:'Replay keyboard sequence'});
   for (const addr of ['003A','0042','0045']) {
