@@ -349,6 +349,9 @@ verification, saved work, and evidence limits.
 
 ### Juku machine profiles
 
+See the [Juku exhibit plan](docs/juku-exhibit-plan.md) for the proposed
+classroom activity and 3D reconstruction.
+
 With power off, choose a Juku hardware profile in the media controls before loading
 its firmware and disk. The selector describes the controller, keyboard, firmware
 association and qualification level. Selection is explicit; loading a ROM does
