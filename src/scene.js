@@ -247,7 +247,8 @@ export function createScene(
     undefined,
     () => {},
   );
-  let kind = 2,
+  let kind = interaction.initialKind ?? 2,
+    juku, jukuLoading = false, jukuError = false, robotronLoading = false,
     robotron,
     powered = false,
     modelError = false;
@@ -257,7 +258,7 @@ export function createScene(
     loadingBar = document.getElementById("model-loading-bar"),
     loadingPercent = document.getElementById("model-loading-percent");
   function loadingProgress(percent) {
-    if (modelError) return;
+    if (modelError || kind === 0) return;
     loadingPercent.textContent = `${percent}%`;
     loadingBar.setAttribute("aria-valuenow", String(percent));
     loadingBar.firstElementChild.style.width = `${percent}%`;
@@ -270,7 +271,43 @@ export function createScene(
     planeHelper.visible=kind===2&&section.axis!=='off'&&!!section.showPlane;
     renderRequested = true;
     renderer.shadowMap.needsUpdate = true;
-    machine.visible = kind !== 2 || !robotron;
+    renderer.toneMappingExposure = kind === 0 ? .68 : 1.05;
+    machine.visible = kind !== 0 && (kind !== 2 || !robotron);
+    if (robotron) robotron.group.visible = kind === 2;
+    if (juku) juku.group.visible = kind === 0;
+    loadingBar.hidden = loadingPercent.hidden = kind === 0;
+    delete loading.dataset.error;
+    if (kind === 0) {
+      detailLoading.hidden = true;
+      loading.hidden = !!juku;
+      container.dataset.model = juku ? 'juku' : jukuError ? 'unavailable' : 'loading';
+      container.setAttribute('aria-busy',String(!juku && !jukuError));
+      document.getElementById('model-note').textContent = 'JUKU · RECONSTRUCTED EXTERIOR';
+      document.getElementById('model-loading-title').textContent =
+        jukuError ? 'Juku model unavailable' : 'Loading Juku';
+      document.getElementById('model-loading-detail').textContent =
+        'Use Screen and the Juku keyboard to operate the computer.';
+      if (!juku && !jukuLoading && !jukuError) {
+        jukuLoading = true;
+        import('./juku-model.js').then(m => m.loadJuku(()=>{renderRequested=true;}))
+          .then(model => {
+            juku = model;
+            scene.add(model.group);
+            model.power(powered);
+            visibility();
+          }).catch(error => {
+            console.warn('Juku model unavailable',error);
+            jukuError = true;
+            visibility();
+          });
+      }
+      return;
+    }
+    document.getElementById('model-loading-title').textContent = 'Loading the Robotron';
+    if (kind === 2 && !robotronLoading) {
+      loadingProgress(0);
+      startRobotron();
+    }
     loading.hidden = kind !== 2 || !!robotron;
     container.setAttribute("aria-busy", String(kind === 2 && !robotron && !modelError));
     if (modelError) {
@@ -279,7 +316,6 @@ export function createScene(
       document.getElementById("model-loading-title").textContent = "3D model couldn’t load";
       document.getElementById("model-loading-detail").textContent = "You can still use the computer controls below.";
     }
-    if (robotron) robotron.group.visible = kind === 2;
     container.dataset.model =
       kind === 2
         ? robotron
@@ -297,35 +333,38 @@ export function createScene(
             ? "MODEL UNAVAILABLE · PROVISIONAL GEOMETRY"
             : "LOADING DANILA’S MACHINE…";
   }
-  visibility();
   let crtSettings={};
   const soundPoint=new THREE.Vector3();
   const detailLoading=document.createElement("div");detailLoading.id="detail-loading";detailLoading.hidden=true;detailLoading.setAttribute("role","status");container.append(detailLoading);
-  loadRobotron(texture, loadingProgress, state=>{
-    sectionRoot=null;container.dataset.details=state;detailLoading.hidden=state==="ready";
-    detailLoading.textContent=state==="error"?"Some interior details could not load. Reopen this assembly to retry.":"Loading interior details…";
-    renderRequested=true;renderer.shadowMap.needsUpdate=true;
-  },keys=>interaction.onKeysReady?.(keys,false))
-    .then((model) => {
-      evidenceView=createEvidenceView(model);evidenceView.set(evidenceEnabled);
-      robotron = model;measurement.scale(model.group.scale.x);
-      model.displaySettings(crtSettings);
-      scene.add(model.group);measurement.configure(model.group,model.identity);measurement.options({visible:sectionVisible});
-      window.dispatchEvent(new CustomEvent("dac-model-ready",{detail:{evidence:model.evidence}}));
-      model.power(powered);
-      model.modifiers(modifiers);
-      model.media(mediaPresent);
-      if (driveState.snapshot) model.drives(...driveState.snapshot);
-      interaction.onKeysReady?.(model.keys);
-      visibility();
-      fitRearView();
-    })
-    .catch((error) => {
-      console.error("Robotron model failed to load", error);
-      modelError = true;
-      visibility();
-      fitRearView();
-    });
+  function startRobotron() {
+    robotronLoading = true;
+    loadRobotron(texture, loadingProgress, state=>{
+      sectionRoot=null;container.dataset.details=state;detailLoading.hidden=kind!==2||state==="ready";
+      detailLoading.textContent=state==="error"?"Some interior details could not load. Reopen this assembly to retry.":"Loading interior details…";
+      renderRequested=true;renderer.shadowMap.needsUpdate=true;
+    },keys=>interaction.onKeysReady?.(keys,false))
+      .then((model) => {
+        evidenceView=createEvidenceView(model);evidenceView.set(evidenceEnabled);
+        robotron = model;measurement.scale(model.group.scale.x);
+        model.displaySettings(crtSettings);
+        scene.add(model.group);measurement.configure(model.group,model.identity);measurement.options({visible:sectionVisible});
+        window.dispatchEvent(new CustomEvent("dac-model-ready",{detail:{evidence:model.evidence}}));
+        model.power(powered);
+        model.modifiers(modifiers);
+        model.media(mediaPresent);
+        if (driveState.snapshot) model.drives(...driveState.snapshot);
+        interaction.onKeysReady?.(model.keys);
+        visibility();
+        fitRearView();
+      })
+      .catch((error) => {
+        console.error("Robotron model failed to load", error);
+        modelError = true;
+        visibility();
+        fitRearView();
+      });
+  }
+  visibility();
   const ray = new THREE.Raycaster(),
     point = new THREE.Vector2();
   let down;
@@ -348,6 +387,10 @@ export function createScene(
     if (changed?.shadows) renderer.shadowMap.needsUpdate = true;
     machine.updateWorldMatrix(true, true);
     robotron?.group.updateWorldMatrix(true, true);
+    if (kind === 0) {
+      juku?.group.updateWorldMatrix(true,true);
+      return juku && ray.intersectObject(juku.group,true)[0]?.object;
+    }
     const hit = kind === 2 && robotron
       ? ray.intersectObjects(visiblePickTargets(robotron.group), false).find(hit=>sectionVisible(hit.point))
       : ray.intersectObject(power)[0];
@@ -356,6 +399,7 @@ export function createScene(
     return hit?.object;
   }
   function cancelGesture() {
+    if (down?.juku) interaction.onJukuKey(down.object.userData.contact,false);
     robotron?.resetPressed(false);
     if (down?.key)
       robotron?.keyState(down.key.id, false);
@@ -383,6 +427,13 @@ export function createScene(
       disk: measurement.enabled||evidenceView?.active?undefined:hit?.userData.removedDisk,
       dragged: false,
     };
+    if (kind === 0 && hit?.userData.contact !== undefined && interaction.jukuEnabled()) {
+      container.focus({preventScroll:true});
+      controls.enabled = false;
+      down.juku = true;
+      renderer.domElement.setPointerCapture(e.pointerId);
+      interaction.onJukuKey(hit.userData.contact,true);
+    }
     if (down.disk !== undefined) {
       controls.enabled = false;
       down.ghost=robotron.diskDragCopy(down.disk);scene.add(down.ghost);
@@ -423,6 +474,12 @@ export function createScene(
     }
     const hit = hitAt(e),
       key = hit?.userData.key;
+    if (kind === 0) {
+      const label = hit?.name === "reset_button" ? "Reset" : interaction.jukuEnabled() && hit?.userData.legend;
+      renderer.domElement.style.cursor = label ? 'pointer' : 'grab';
+      interaction.onHover?.(label || '');
+      return;
+    }
     renderer.domElement.style.cursor =
       hit &&
       (key ||
@@ -463,6 +520,10 @@ export function createScene(
       return;
     container.focus({ preventScroll: true });
     if (!hit) return;
+    if (kind === 0) {
+      if (hit === gesture.object && hit.name === "reset_button") onReset?.();
+      return;
+    }
     if(evidenceView?.active){interaction.onEvidence?.(evidenceView.info(hit));return;}
     if(measurement.enabled){try{measurement.pick(lastHit);}catch(error){window.dispatchEvent(new CustomEvent("measurement-error",{detail:error.message}));}renderRequested=true;return;}
     if (gesture.key && hit?.userData.key?.id === gesture.key.id) {
@@ -486,7 +547,7 @@ export function createScene(
   let fittedView;
   controls.addEventListener("start", () => { fittedView = undefined; });
   function fitRearView() {
-    if (!robotron || !["back", "rear-panel"].includes(fittedView)) return;
+    if (kind !== 2 || !robotron || !["back", "rear-panel"].includes(fittedView)) return;
     robotron.group.updateWorldMatrix(true, true);
     const bounds = new THREE.Box3(), corners = [];
     robotron.group.traverseVisible((mesh) => {
@@ -520,11 +581,15 @@ export function createScene(
     camera.position.copy(center).addScaledVector(direction, distance);
     controls.update();
   }
+  function updateZoom() {
+    camera.zoom = kind === 0 ? Math.min(1,camera.aspect / (fittedView === 'keyboard' ? 1.95 : 1.2))
+      : container.clientWidth < 500 && !container.closest(".typing") ? .56 : 1;
+    camera.updateProjectionMatrix();
+  }
   const observer = new ResizeObserver(() => {
     const { width, height } = container.getBoundingClientRect();
     camera.aspect = width / height;
-    camera.zoom = width < 500 && !container.closest(".typing") ? 0.56 : 1;
-    camera.updateProjectionMatrix();
+    updateZoom();
     renderer.setSize(width, height);
     fitRearView();
     renderRequested = true;
@@ -688,6 +753,7 @@ export function createScene(
     update: () => {
       // Keep the latest raster for the next render, but do not redraw the whole
       // machine for offscreen CRT updates (for example, while typing below it).
+      if (kind === 0) return; // Juku displays the guest canvas directly.
       presentation.update();
       renderRequested ||= kind !== 2 || !robotron ||
         inCameraView(robotron.objects.get("crt-glass"), camera);
@@ -715,11 +781,14 @@ export function createScene(
       caseOpen = false;
       assembliesLifted = false;
       kind = value;
+      updateZoom();
       visibility();
     },
+    jukuKeys: held => juku?.keys(held),
     resetFeedback: () => {robotron?.resetFeedback();renderRequested=true;},
     power: (on) => {
       powered = on;
+      juku?.power(on);
       renderRequested = true;
       robotron?.power(on);
       powerMat.emissive.set(on ? 0x724023 : 0);
@@ -835,11 +904,19 @@ export function createScene(
         ];
         views.overview = views.assembly;
       }
+      if (kind === 0) Object.assign(views,{
+        overview:[[.94,2.18,2.35],[0,.16,0]],
+        keyboard:[[0,1.58,.74],[0,.27,.33]],
+        front:[[0,1.7,2.95],[0,.12,0]],
+        back:[[0,.53,-2.8],[0,.14,0]],
+        under:[[0,-3.15,.42],[0,.1,0]],
+      });
       const view = views[name] || views.overview;
       const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.enableDamping=damping;
       camera.position.set(...view[0]);
       controls.target.set(...view[1]);
       fittedView = name;
+      updateZoom();
       fitRearView();
       controls.update();
     },

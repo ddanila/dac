@@ -1,0 +1,131 @@
+import {test, expect} from '@playwright/test';
+import {readFileSync} from 'node:fs';
+
+const glyphs = readFileSync(new URL('../public/emulator/demo/glyphs.bin',import.meta.url));
+const chars = ' JUKAW';
+const font = Object.fromEntries([...chars].map(c=>[
+  Array.from({length:14},(_,y)=>glyphs[(y+1)*128+c.charCodeAt(0)]).join(','), c
+]));
+
+// Decode guest pixels directly. The museum UI has no copy of lesson progress.
+async function display(page) {
+  return page.locator('#screen').evaluate((screen,font)=>{
+    const ctx = screen.getContext('2d');
+    function letter(x,y) {
+      const pixels = ctx.getImageData(x,y,8,14).data;
+      const rows = Array.from({length:14},(_,r)=>{
+        let bits = 0;
+        for(let i=0;i<8;i++) bits = bits*2 + Number(pixels[4*(r*8+i)+1]>180);
+        return bits;
+      });
+      return font[rows.join(',')] ?? '?';
+    }
+    return [104,136,168,200].map(x=>letter(x,150)).join('').trimEnd() +
+      (letter(128,180)==='W' ? '!' : '');
+  },font);
+}
+async function boot(page) {
+  await page.goto('/?machine=juku');
+  await expect(page.locator('#power')).toBeEnabled({timeout:15000});
+  await page.click('#power');
+  await expect(page.locator('#status')).toHaveText('Running');
+  await page.click('[data-view=typing]');
+  await expect(page.locator('#screen')).toHaveAttribute('width','320');
+  await expect.poll(()=>page.locator('#screen').evaluate(e=>
+    e.getContext('2d').getImageData(30,222,1,1).data[1])).toBeGreaterThan(180);
+}
+
+test('direct entrance isolates reference media and supports machine changes',async({page})=>{
+  const requests = [];
+  page.on('request',r=>{if(/\/(media\/robotron|models\/robotron-1715m)\//.test(r.url()))requests.push(r.url());});
+  await page.goto('/?machine=juku');
+  await expect(page.locator('#media-label')).toContainText('classroom');
+  await page.reload();
+  await expect(page.locator('#power')).toBeEnabled();
+  await expect(page.locator('#status')).toHaveText('Powered off');
+  await expect(page.locator('#juku-profile')).toHaveValue('mainboard-juku');
+  await expect(page.locator('#guided-activities')).toBeHidden();
+  await expect(page.locator('#inspection-notes')).toBeHidden();
+  expect(requests).toEqual([]);
+  await page.selectOption('#machine','1');
+  await expect(page.locator('#media-label')).toHaveText('DAC diagnostic ROM');
+  await page.selectOption('#machine','0');
+  await expect(page.locator('#media-label')).toContainText('classroom');
+  await page.locator('#media-controls').evaluate(e=>e.open=true);
+  await page.click('#demo');
+  await expect(page.locator('#fidelity')).toContainText('pixel diagnostic');
+  await page.click('#juku-lesson');
+  await expect(page.locator('#media-label')).toContainText('classroom');
+  await page.goto('/?machine=1715');
+  await expect(page.locator('#machine')).toHaveValue('3',{timeout:15000});
+});
+
+test.use({hasTouch:true});
+for(const input of ['host','panel','model']) test('Juku classroom via '+input,async({page})=>{
+  if(input==='panel'){
+    await page.setViewportSize({width:390,height:844});
+    await page.route('**/juku.glb*',r=>r.abort());
+  } else await page.setViewportSize({width:1350,height:950});
+  await boot(page);
+  if(input==='panel'){
+    await expect(page.locator('#viewport')).toHaveAttribute('data-model','unavailable');
+    await page.locator('#juku-keyboard-controls').evaluate(e=>e.open=true);
+  }
+  if(input==='model')await expect(page.locator('#viewport')).toHaveAttribute('data-model','juku');
+  if(input==='host'){
+    await page.locator('#screen').focus();
+    await page.keyboard.down('a');
+    await expect.poll(()=>display(page)).toBe('A');
+    await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+    await page.keyboard.up('a');
+  }
+  let typed='';
+  for (const key of 'JUKU'){
+    if(input==='host') await page.keyboard.press(key.toLowerCase());
+    if(input==='panel') await page.locator('#juku-keyboard-panel').getByRole('button',{name:key,exact:true}).tap();
+    if(input==='model'){
+      const box = await page.locator('#viewport canvas').boundingBox();
+      const [x,y]={J:[.522,.56],U:[.515,.45],K:[.562,.56]}[key];
+      await page.mouse.move(box.x+box.width*x,box.y+box.height*y);
+      await expect(page.locator('#hover-key')).toHaveText(key);
+      await page.mouse.down();
+      await page.mouse.up();
+    }
+    typed+=key;
+    await expect.poll(()=>display(page)).toBe(typed+(typed==='JUKU'?'!':''));
+  }
+  await page.click('#reset');
+  await expect.poll(()=>display(page)).toBe('');
+  await page.click('#power');
+  await expect(page.locator('#status')).toHaveText('Powered off');
+  await expect(page.locator('#error')).toBeEmpty();
+});
+
+test('lesson progress survives camera changes, checkpoint restore and replay',async({page})=>{
+  await boot(page);
+  await page.locator('#record-controls').evaluate(e=>e.open=true);
+  await page.click('#record-start');
+  await expect(page.locator('#record-status')).toContainText('Recording from restart');
+  await page.locator('#paste-controls').evaluate(e=>e.open=true);
+  await page.fill('#paste-text','ju');
+  await page.click('#paste-send');
+  await expect.poll(()=>display(page)).toBe('JU');
+  await expect(page.locator('#paste-status')).toHaveText('Typing complete.');
+  const download=page.waitForEvent('download');
+  await page.click('#record-stop');
+  await page.locator('#record-file').setInputFiles(await (await download).path());
+  await expect(page.locator('#record-status')).toContainText('Replay verified',{timeout:15000});
+  await page.click('[data-view=under]');
+  await expect.poll(()=>display(page)).toBe('JU');
+  await page.locator('#checkpoint-controls').evaluate(e=>e.open=true);
+  await page.fill('#checkpoint-name','Halfway');
+  await page.click('#checkpoint-save');
+  await expect(page.locator('#checkpoint-status')).toContainText('saved');
+  await page.click('#power');
+  await page.click('#checkpoint-restore');
+  await expect(page.locator('#checkpoint-status')).toContainText('restored');
+  await page.click('#screen-view');
+  await expect.poll(()=>display(page)).toBe('JU');
+  await page.keyboard.type('ku');
+  await expect.poll(()=>display(page)).toBe('JUKU!');
+});

@@ -153,7 +153,15 @@ async function saveMounts() {
 }
 const pendingInputs=[];
 const manualHeld=new Set();
-function clearKeyboardTransport() {pendingInputs.length=0;manualHeld.clear();}
+// A tap can arrive entirely between worker ticks. Give the classroom ROM
+// time to scan each transition, including the idle sweep between letters.
+// Record the actual slices so replay uses the same guest timing.
+let classroom = false, scanClocks = 0;
+function clearKeyboardTransport() {
+  pendingInputs.length = 0;
+  manualHeld.clear();
+  scanClocks = 0;
+}
 function stopPaste(message = "Typing cancelled.") {
   if (!paste) return;
   const release=paste.release;paste=null;
@@ -178,10 +186,12 @@ function applyInput(d) {
   return true;
 }
 function drainInput() {
-  while(pendingInputs.length) {
+  while(pendingInputs.length && !scanClocks) {
     try {if(!applyInput(pendingInputs[0]))break;}
     catch(error) {pendingInputs.shift();throw error;}
-    pendingInputs.shift();
+    const event = pendingInputs.shift();
+    if (classroom && (event.type === "keyboard-contact" || (event.type === "key" && event.key)))
+      scanClocks = 12000;
   }
 }
 function queueInput(d) {
@@ -447,12 +457,13 @@ function tick() {
         break;
       }
       drainInput();
-      const budget = Math.min(paste ? 10000 : 100000, Math.ceil(owed));
+      const budget = Math.min(scanClocks || 100000, paste ? 10000 : 100000, Math.ceil(owed));
       const used = debugArmed?module._dac_debug_run(handle,budget):module._dac_run(handle, budget);
       if(debugArmed&&module._dac_debug_hit(handle)){const reason=module._dac_debug_hit(handle);debugPaused=true;debugArmed=false;module._dac_debug_break(handle,0);module._dac_timeline_stop(handle);owed=0;debugState(reason===2?"Paused at the target instruction fetch boundary.":"Paused after the clock containing the matching bus event.");if(reason===3&&journeyDebugArmed){journeyDebugArmed=false;handleJourney({type:"journey-triggered"},{module,handle,build,paused:true}).catch(e=>postMessage({type:"journey-error",message:e.message}));}else if(reason===3)handleKeyboardDive({type:"dive-refresh"},{module,handle,build,paused:true}).catch(e=>postMessage({type:"dive-error",message:e.message}));frame();}
       recordEvent([0, budget]);
       if (!used) break;
       owed -= used;
+      scanClocks = Math.max(0,scanClocks-used);
       drainInput();
       if (paste) {
         if(!manualHeld.size && !pendingInputs.length)paste.advance(used, applyInput);
@@ -697,6 +708,7 @@ async function receive(d) {
       }
 
       kind = d.kind;
+      classroom = kind === 0 && d.classroom;
       clearKeyboardTransport();
       handle = module._dac_create(kind);
       if (!handle) throw Error("Cannot create machine");

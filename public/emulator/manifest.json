@@ -18,6 +18,8 @@
     "i8080-LICENSE": "c924d3588bdec43adb9be0732e37d393f1c054cdebea3e0496c7d237e307680a",
     "juku-keyboards.json": "38a031445f18bca9181b991ed57713f8bed1a3ade78f73660eb64d31da4a4b04",
     "robotron-reference-LICENSE": "7a198aa8879f6c87b7c018f36ffdf428ec30cacd0f81dc001131920aa59a532c",
-    "demo/manifest.json": "caa277fe9648b670e8b43dd2a7b3f039c0ae595fb79eac4cc176b32132aebce6"
-  }
+    "demo/manifest.json": "2aa628feaa74ef1797ddec43f798733e84eced171b0d233f011841acb977d908",
+    "demo/juku-classroom.bin": "7c53ea80942b3b87632b1db0b731d0e87a756bd937d7bb423bd307abfcf71de3"
+  },
+  "demoCommit": "5677157c36e15a5245727d66d2f091ab26df6802"
 }

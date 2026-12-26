@@ -33,7 +33,12 @@ licences and credits under `robotron-1715m/components/kicad/`. Comparative
 photographs and historical documents retain their original rights, including
 when used in derived artwork.
 
-Juku and VJUGA use provisional geometry from `src/scene.js`. Their monitor ring
+The [Juku assembly](https://github.com/ddanila/3d-models/tree/c48564db8357ac4b54d8682bcea5aa0dee211405/models/juku)
+exports to `juku/juku.glb` using the pinned `emulator/juku-keyboards.json`.
+See [Juku evidence and operation](../../docs/juku-exhibit-plan.md). The web
+viewer adds legends and key movement. No reference photographs are embedded.
+
+VJUGA uses provisional geometry from `src/scene.js`. Its monitor ring
 comes from the [measured ring model](https://github.com/ddanila/3d-models/tree/main/models/robotron-1715m/display-base-ring);
 physical fit remains unverified. Current geometry and evidence belong in source
 artifacts; release history belongs in git.

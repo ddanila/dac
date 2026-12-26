@@ -37,6 +37,7 @@ export function installExhibitLayout(scene,apply){
   scene?.onCameraChange(save);
   window.addEventListener('pagehide',saveNow);
   $('reset-exhibit-view').onclick=()=>{
+    if ($('machine').value === '0') { apply({view:'overview'}); return; }
     clearTimeout(timer);busy=true;
     for(const id of checks)$(id).checked=id==='disconnect-cables';
     $('section-axis').value='off';$('section-position').value='0';

@@ -1,4 +1,4 @@
-import {JukuHostKeyboard,renderJukuKeyboard,setJukuKeyboardDefinitions} from './juku-keyboard.js';
+import {JukuHostKeyboard,jukuLayout,renderJukuKeyboard,setJukuKeyboardDefinitions} from './juku-keyboard.js';
 import {profileQualification} from './juku-profiles.js';
 import {jukuCharacter} from './input-sequence.js';
 import {installRepairBench} from './learning-repairs.js';
@@ -107,7 +107,11 @@ try {
   $("remember-disk").checked =
     localStorage.getItem("dac-remember-disk") !== "false";
 } catch {}
-const activityName = new URLSearchParams(location.search).get("activity");
+const query = new URLSearchParams(location.search);
+const directJuku = query.get("machine") === "juku";
+const museumTitle = document.title;
+if (directJuku) $("machine").value = "0";
+const activityName = !directJuku && query.get("activity");
 const practice = activities[activityName];
 let practiceGuide;
 if (practice) {
@@ -117,7 +121,25 @@ if (practice) {
 }
 const heldModelKeys = new Map();
 let managedHostCaps = false;
-const jukuHost=new JukuHostKeyboard(d=>{if(on&&Number($("machine").value)===0)send(d);});
+const jukuHost = new JukuHostKeyboard(d => {
+  if (!on || $("machine").value !== "0") return;
+  send(d);
+  const contacts = new Set();
+  for (const [code,event] of jukuHost.held) {
+    const id = event.type === "keyboard-contact" ? event.key :
+      jukuLayout(jukuHost.profile).keys.find(k => k.codes.includes(code))?.id;
+    if (id !== undefined) contacts.add(id);
+  }
+  if (jukuLayout(jukuHost.profile) === jukuLayout("mainboard-juku")) scene?.jukuKeys(contacts);
+});
+const jukuEnabled = () => on && !powerPending && !replayBusy &&
+  jukuLayout(jukuHost.profile) === jukuLayout("mainboard-juku");
+let classroom = false;
+function classroomGuide() {
+  $("fidelity").textContent = jukuHost.profile === "mainboard-juku"
+    ? "Modern DAC exercise. Power on and open Type. Enter JUKU on the model, your keyboard or the Juku keyboard panel. A mistake stays in place until corrected. Reset to repeat."
+    : "This exercise needs Mainboard FD1793 / Juku. Choose it under Boot media or load matching local firmware. Use the keyboard panel for JUSS and AT.";
+}
 function jukuPanel() {
   $("juku-keyboard-controls").hidden=Number($("machine").value)!==0;
   jukuHost.configure($("juku-profile").value,$("juku-keyboard-mode").value);
@@ -257,6 +279,13 @@ for (const u of [0,1]) {
 showInspection("overview");
 try {
   scene = createScene($("viewport"), screen, power, resetMachine, {
+    initialKind: directJuku ? 0 : 2,
+    jukuEnabled,
+    onJukuKey(contact,down) {
+      const token = "model:"+contact;
+      if (down) jukuHost.press(token,{type:"keyboard-contact",key:contact});
+      else jukuHost.up(token);
+    },
     onSoundPosition: value => robotronSound.position(value),
     onKey: modelKey,
     onDriveLever: toggleDriveLever,
@@ -307,7 +336,7 @@ const descriptions = {
   0: [
     "8080",
     "Juku E5104 · functional core",
-    "The Estonian classroom computer. Its extracted emulator runs the original firmware, keyboard matrix and disk controller.",
+    "An Estonian school computer with an 8080 processor and a bilingual keyboard. Try the classroom exercise or boot EKDOS from your own disk image.",
   ],
   1: [
     "Z80",
@@ -315,8 +344,16 @@ const descriptions = {
     "Juku’s Z80 relative, with adapted firmware. This first portable profile reproduces its bounded boot; keyboard and disks are not yet modeled.",
   ],
 };
-async function configure(demo, historical = false) {
+async function configure(demo, useExhibitDefault = false) {
   if (!ready || replayBusy) return;
+  const isJuku = $("machine").value === "0";
+  document.body.classList.toggle("juku", isJuku);
+  document.title = isJuku ? "Juku E5104 · DAC" : museumTitle;
+  document.querySelector(".edition i").textContent = isJuku ? "002" : "01 / 03";
+  for (const element of document.querySelectorAll("[data-juku]")) element.hidden = !isJuku;
+  $("juku-keyboard-controls").hidden = !isJuku;
+  $("juku-profile-label").hidden = !isJuku;
+  classroom = isJuku && demo && useExhibitDefault && $("juku-profile").value === "mainboard-juku";
   if(Number($("machine").value)===3){
     worker.postMessage({type:'power',on:false});on=false;configuration++;
     scene?.setMachine(3);scene?.power(false);
@@ -362,6 +399,11 @@ async function configure(demo, historical = false) {
   $("key-list-toggle").setAttribute("aria-expanded", "false");
   for (const element of document.querySelectorAll("[data-robotron]"))
     element.hidden = kind !== 2;
+  if (isJuku) {
+    if (document.querySelector('[data-control-group="inspect"][aria-pressed="true"]'))
+      document.querySelector('[data-control-group="all"]')?.click();
+    for (const element of document.querySelectorAll('[data-view="typing"],[data-view="keyboard"]')) element.hidden = false;
+  }
   $("key-feedback").textContent = "";
   showInspection("overview");
   scene?.view("overview");
@@ -379,7 +421,7 @@ async function configure(demo, historical = false) {
   $("disk-label").hidden = kind === 1;
   let firmware = [],
     image;
-  if (historical && kind === 2) {
+  if (useExhibitDefault && kind === 2) {
     ({ firmware, disk: image } = await loadHistoricalRobotron(
       new URL(import.meta.env.BASE_URL, location.origin),
     ));
@@ -395,7 +437,7 @@ async function configure(demo, historical = false) {
             [1, "cas.bin"],
             [2, "glyphs.bin"],
           ]
-        : [[0, kind === 0 ? "juku.bin" : "vjuga.bin"]];
+        : [[0, classroom ? "juku-classroom.bin" : kind === 0 ? "juku.bin" : "vjuga.bin"]];
     firmware = await Promise.all(
       names.map(async ([slot, name]) => {
         const r = await fetch(new URL("demo/" + name, base));
@@ -408,6 +450,12 @@ async function configure(demo, historical = false) {
       kind === 2
         ? "Original DAC diagnostic — not historical firmware. Try typing on the enlarged screen. The exterior is reconstructed from Danila’s photographs and documented dimensions; unseen details remain approximate."
         : "Original DAC pixel diagnostic. Load your firmware to see the historical boot. The shared display case is provisional geometry.";
+    if (classroom) {
+      $("media-label").textContent = "DAC classroom · JUKU";
+      classroomGuide();
+    } else if (isJuku) {
+      $("fidelity").textContent = "DAC pixel diagnostic. Open Screen to see the pattern. Load the classroom ROM under Boot media to practice typing.";
+    }
   } else {
     const rom = $("rom").files[0];
     if (!rom) throw Error("Select a boot ROM first.");
@@ -430,6 +478,7 @@ async function configure(demo, historical = false) {
   if (ticket !== configuration) return;
   send({
     type: "configure",
+    classroom,
     kind,
     jukuProfile:$("juku-profile").value,
     firmware,
@@ -498,7 +547,7 @@ worker.onmessage = async ({ data: d }) => {
       setJukuKeyboardDefinitions(await response.json());
     } catch(error) {fail(error.message);return;}
     if(d.jukuProfiles)$("juku-profile").replaceChildren(...d.jukuProfiles.map(p=>new Option(p.name+' — '+p.firmware,p.id)));
-    if(new URLSearchParams(location.search).get("machine")==="1715")$("machine").value="3";
+    if(query.get("machine")==="1715")$("machine").value="3";
     ready = true;
     lastPreviewSize=-1;
     configure(true, true).catch((e) => fail(e.message));
@@ -556,6 +605,7 @@ worker.onmessage = async ({ data: d }) => {
     for (const id of [
       "load",
       "demo",
+      "juku-lesson",
       "historical",
       "machine",
       "rom",
@@ -735,6 +785,7 @@ worker.onmessage = async ({ data: d }) => {
     for (const id of [
       "load",
       "demo",
+      "juku-lesson",
       "historical",
       "machine",
       "rom",
@@ -780,8 +831,16 @@ $("load").onclick = () =>
 $("historical").onclick = () =>
   configure(true, true).catch((e) => fail(e.message));
 $("demo").onclick = () => configure(true).catch((e) => fail(e.message));
+$("juku-lesson").onclick = () => {
+  $("juku-profile").value = "mainboard-juku";
+  configure(true,true).catch(e=>fail(e.message));
+};
 $("machine").onchange = () => {
   release();
+  if ($("machine").value === "0") {
+    $("writable").checked = false;
+    $("juku-profile").value = "mainboard-juku";
+  }
   diskBImage = undefined;
   for (const id of ["rom", "prom", "glyph", "keyboard-rom", "disk"])
     $(id).value = "";
@@ -877,6 +936,11 @@ $("import-state").onchange = async () => {
   $("import-state").value = "";
 };
 $("screen-view").onclick = () => {
+  if ($("machine").value === "0" && !document.querySelector(".stage").classList.contains("typing")) {
+    selectView("typing");
+    screen.focus();
+    return;
+  }
   if (document.querySelector(".stage").classList.contains("typing")) {
     selectView("keyboard");
     release();
@@ -1024,6 +1088,7 @@ for (const b of document.querySelectorAll("[data-view]"))
     if (b.dataset.view === "monitor-inside") $("open-monitor").checked = true;
     updateCase();
     selectView(b.dataset.view);
+    if (b.dataset.view === "typing" && $("machine").value === "0") screen.focus();
   };
 $("open-case").onchange = () => {
   release();
@@ -1299,5 +1364,6 @@ installControlGroups();
 
 $("juku-profile").onchange=()=>{
   release();jukuPanel();
+  if (classroom) classroomGuide();
   if(!on && ready)send({type:'juku-profile',profile:$("juku-profile").value});
 };

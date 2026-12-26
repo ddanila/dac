@@ -84,7 +84,7 @@ for (const value of ["0", "1"]) {
     await page.goto("/");
     await expect(page.locator("#power")).toBeEnabled();
     await page.locator("#machine").selectOption(value);
-    await expect(page.locator("#viewport")).toHaveAttribute("data-model", "provisional");
+    await expect(page.locator("#viewport")).toHaveAttribute("data-model", value === "0" ? "juku" : "provisional");
     await page.locator("#power").click();
     await expect(page.getByRole("status")).toHaveText("Running");
     await page.locator("#power").click();
@@ -209,7 +209,7 @@ test("a missing model preserves the accessible emulator and honest labels", asyn
   await page.locator("#power").click();
   await expect(page.getByRole("status")).toHaveText("Powered off");
   await page.locator("#machine").selectOption("0");
-  await expect(page.locator("#model-note")).toContainText("PROVISIONAL");
+  await expect(page.locator("#model-note")).toContainText("JUKU · RECONSTRUCTED EXTERIOR");
 });
 
 

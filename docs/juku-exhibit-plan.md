@@ -1,81 +1,62 @@
-# Juku E5104 exhibit plan
+# Juku E5104 · the Estonian classroom computer
 
-Give exhibit 002 a direct entrance and a short classroom activity. A visitor
-should be able to open Juku, turn it on, press a key and see what the computer
-read. The next step is to try the same key on a reconstructed Juku keyboard.
+[Open exhibit 002](https://ddanila.github.io/dac/?machine=juku). The sloped
+keyboard is part of the computer. Choose **Keyboard** to read its Latin,
+Estonian and Cyrillic legends, **Underneath** to see the case and feet, or
+**Rear** to find Reset beside the video connector. Drag the shell to turn it
+and scroll to zoom. **Overview** restores the starting view.
 
-## What works today
+## First lesson
 
-On the museum home page, select **Juku E5104**, press **Power on** and open
-**Screen**. The bundled [DAC diagnostic](../public/emulator/demo/juku.bin)
-draws a pixel pattern. It demonstrates guest video output. It has no typing
-exercise or historical operating system. The case is provisional.
+Press **Power on**, then **Type** to put the live display above the keys.
+Wait for the prompt and enter **JUKU**. Use the model, focus the display and
+type on your keyboard, or expand **Juku keyboard** for touch controls.
+Release each letter before pressing the next. A mistake appears in the same
+slot until you correct it. **WELL DONE** means the guest accepted all four
+letters. Press **Reset** to repeat. **Screen** works even if the model fails
+to download. Escape releases focus.
 
-The [worker](../src/emulator.worker.js) already runs Juku as machine kind 0.
-Keep the existing profile, media, checkpoint and recording paths. The
-[profile evidence](https://github.com/ddanila/dac-emulation/tree/main/verification/juku-profiles)
-describes which firmware and controller combinations have been exercised.
-See the [operating notes](../README.md#juku-machine-profiles) for local media.
+This is [modern DAC software](https://github.com/ddanila/dac-emulation/blob/5677157c36e15a5245727d66d2f091ab26df6802/tools/juku_classroom.py).
+The 8080 programs the video counters, scans keyboard columns through ports
+4 and 5, and writes the letters to video RAM. The browser sends key contacts.
+The lamp indicates emulator power. The lesson expects **Mainboard FD1793 /
+Juku**. JUSS and AT profiles use their own keyboard panels.
 
-## First release
+With power off, open **Boot media and session disk**. **Restore DAC diagnostic**
+loads the original pixel pattern for display tests and older checkpoints.
+**Load classroom ROM** restores the lesson and its default profile.
 
-1. **Make Juku easy to find in DAC.** Link to `./?machine=juku` from the
-   museum navigation and exhibit table. In [startup](../src/main.js), select
-   kind 0 before the first configuration, following the existing 1715 route.
-   Start powered off with `mainboard-juku`. Show Juku loading text, a short
-   introduction to its use in Estonian classrooms and instructions matching
-   the loaded ROM. Hide Robotron activities and inspection controls. Keep the
-   current selector and the default home page. Ship this step independently
-   with the pixel diagnostic if needed.
+## Boot EKDOS from local files
 
-2. **Give the class a first exercise.** In
-   [dac-emulation](https://github.com/ddanila/dac-emulation/blob/main/tools/build_demo.py),
-   build a small original Juku ROM that displays a prompt and scans the
-   default keyboard. Ask visitors to type **JUKU**. Show each decoded letter
-   on the guest display, acknowledge the word and let Reset repeat the exercise.
-   A held key should count once until released. Offer the existing on-screen
-   keyboard for touch users. Label the exercise as modern DAC software and
-   limit its instructions to the tested profile. Keep the pixel test available
-   for diagnostics and preserve its media identity for replay. Verify the
-   key sequence and resulting display in native and WASM runs before updating
-   the pinned assets, manifest and hashes in DAC.
+1. Power off. In **Boot media and session disk**, choose **Mainboard FD1793 /
+   Juku**, select a 16 KiB EKTA #0037 boot ROM and select the JUKU1.CPM disk.
+   Leave **Allow writes** off. Choose **Use selected files**.
+2. Power on and open **Screen**. Wait for the RomBios 3.43m star prompt.
+   Type `tdd` without Enter. The disk boots 52K EKDOS 2.30.
+3. At `A>`, enter `dir` and press Enter. Look for `PIP.COM` and `BASIC.COM`.
+   Use **Export session disk** to keep a copy if you later enable writes.
 
-3. **Reconstruct the exterior in parallel.** Use the
-   [Juku OpenSCAD sources](https://github.com/ddanila/3d-models/tree/main/models/juku)
-   for the upper and lower shells, feet and keycap. In `3d-models`, check the
-   assembly against photographs, especially key spacing, legends, wide keys,
-   badge and ports. Record measurements and assumptions. Export a compact
-   web model with named keys and include its source revision and build recipe.
-   In [the viewer](../src/scene.js), load it only for Juku. Provide overview,
-   keyboard and underside views. Keep a separate live screen and accessible
-   power control until the monitor and switch placement are documented.
-   Leave the interior closed.
+The native runtime and browser both reached this listing with the following
+read-only inputs. Distribution permission is unconfirmed for both, so the
+museum leaves them local. A recording includes the ROM and disk bytes.
 
-4. **Connect the keys.** Map each verified key to the same contact used by
-   [the keyboard panel](../src/juku-keyboard.js). Release on pointer cancel,
-   focus loss, power off and machine change. For JUSS and AT layouts use the
-   corresponding panel and disable mismatched 3D keys. Keep Screen and the
-   exercise usable while the model loads or if the download fails.
+| Input and provenance | SHA-256 |
+| --- | --- |
+| [EKTA #0037](https://github.com/ddanila/8080-cosim/blob/c5f8f766183b29f5dbaecdebeee638d71b624d95/roms/README.md) | `fc44df76b2601ab81745f2512edb7a56bb24dca6419e7173a5bf11cae4c1fc27` |
+| [JUKU1.CPM](https://github.com/ddanila/8080-cosim/blob/c5f8f766183b29f5dbaecdebeee638d71b624d95/media/disks/README.md) | `859b627d1439c4137f62b5f977ea7d99202e6874fc48c8b818341a38a0f8cd27` |
 
-## Release checks
+For raw .juk and ImageDisk .imd files, select the matching
+[hardware profile](../README.md#juku-machine-profiles) before loading.
+The [modern CP/M Plus port](https://github.com/ddanila/cpm-plus-juku) has
+separate boot requirements. This exhibit has no qualified CP/M Plus preset.
 
-- Extend [profile tests](../tests/juku-profiles.spec.js) to cover a fresh
-  direct visit under the Pages base path, reload, switching away and back,
-  the default Robotron route and `?machine=1715`. Verify that opening Juku
-  does not request Robotron reference media.
-- Extend [keyboard tests](../tests/juku-keyboard.spec.js) to complete the
-  exercise by host keyboard, touch panel and 3D keys. Check the guest display
-  after each press, including both U presses. Test Reset, interrupted presses,
-  checkpoint restore and replay. Run existing profile and keyboard regressions.
-- Compare the exterior with reference photos on desktop and phone. Confirm
-  that camera movement leaves execution alone and that a failed model request
-  still allows the exercise. Check the production build and documentation.
+## Model and evidence
 
-## Historical follow-up
-
-Offer a separate EKDOS session once a specific ROM and disk pair has been
-verified and cleared for distribution. Start with the mainboard FD1793 and
-Juku keyboard profile. Record image sources, hashes and permissions, then
-verify a cold boot and directory listing from a read-only disk in the browser.
-Until then, keep historical media user-supplied. Present any modern CP/M Plus
-port separately from the historical classroom software.
+The [assembly and export recipe](https://github.com/ddanila/3d-models/tree/c48564db8357ac4b54d8682bcea5aa0dee211405/models/juku)
+combine the OpenSCAD shells, feet and keycap with the emulator contact map.
+The [keyboard photograph](https://arvutikogu.weebly.com/juku.html) supplies the
+E5101 badge and key layout for the Juku shown here. DAC identifies its
+emulator as E5104. The [owner photos](https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/ref/photos/juku-pcb-2)
+show the processor board and rear connectors. Finish, key travel, wide caps
+and socket positions are approximate. The interior stays closed. The separate
+display shows guest pixels without assuming a specific physical monitor.

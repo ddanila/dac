@@ -7,6 +7,7 @@
     <title>DAC — Danila’s Archive of Computing</title>
   </head>
   <body>
+    <a href="./?machine=juku" style="display:block;padding:8px 24px">Juku E5104 · try the Estonian classroom computer</a>
     <a href="./ural-1.html" style="display:block;padding:8px 24px">Ural-1 · operate the 1959 computer</a>
     <a href="./iskra-1256.html" style="display:block;padding:8px 24px">Iskra-1256 · calculator and FORTRAN IV / ALGOL 60 trainer</a>
     <a href="./iskra-games.html" style="display:block;padding:8px 24px">Games for the Iskra-1256 · play them on a 4 KiB calculator</a>
@@ -23,7 +24,15 @@
       >
     </header>
     <main>
-      <section class="intro">
+      <section class="intro" data-juku hidden>
+        <p class="eyebrow">ESTONIA · THE SCHOOL COMPUTER</p>
+        <h1>Juku <em>E5104</em></h1>
+        <p>Press Power on, then Type to use the keyboard.<br />
+          <a href="./">Back to the museum</a> ·
+          <a href="https://github.com/ddanila/dac/blob/main/docs/juku-exhibit-plan.md">Exhibit guide ↗</a>
+        </p>
+      </section>
+      <section class="intro museum-intro">
         <p class="eyebrow">AN ARCHIVE YOU CAN SWITCH ON</p>
         <h1>Objects with<br /><em>something to say.</em></h1>
         <p>
@@ -612,6 +621,17 @@
               needs a 2 KB boot ROM and 256-byte CAS PROM; character data is
               optional. Juku and VJUGA use 16 KB ROMs.
             </p>
+            <div data-juku hidden>
+              <button type="button" id="juku-lesson">Load classroom ROM</button>
+              <section id="juku-ekdos">
+                <h3>Boot EKDOS from your files</h3>
+                <p>Choose Mainboard FD1793 / Juku, a 16 KiB EKTA #0037 ROM and a JUKU1.CPM disk.
+                Leave writes off and choose Use selected files. Power on and open Screen.
+                At the star prompt type TDD. Wait for A&gt;, then type DIR and press Enter to list files.</p>
+                <p>Raw .juk disks and supported .imd images also work with matching firmware.
+                CP/M Plus is a separate modern port with its own boot requirements.</p>
+              </section>
+            </div>
             <label id="juku-profile-label" hidden>Juku hardware profile
               <select id="juku-profile"><option value="mainboard-juku">Mainboard FD1793 / Juku</option></select>
               <span id="juku-profile-status" role="status"></span>

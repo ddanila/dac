@@ -809,3 +809,12 @@ body.classic-1715 #key-list { display: none !important; }
 .juku-keyboard-panel { display:flex; flex-wrap:wrap; gap:4px; margin-block:10px; }
 .juku-keyboard-panel button { min-width:38px; }
 .juku-keyboard-panel button[aria-pressed="true"] { outline:2px solid currentColor; }
+
+body.juku :is(#sound-mixer,#learning-open,#journey-open,#keyboard-dive-open,#controls-inspect,
+  [data-control-group="inspect"],#electrical-panel,#circuit-panel,#serial-panel) { display:none; }
+body.juku .stage.typing #screen { width:min(100%,320px); height:auto; image-rendering:pixelated; }
+body.juku .stage.typing #viewport { height:clamp(170px,33vw,340px); }
+body.juku .stage.typing #model-loading { top:auto; bottom:20%; }
+.intro[data-juku][hidden], body.juku .museum-intro, body.juku > a[href^="./"] { display:none !important; }
+body.juku .intro[data-juku] { padding-block:24px; }
+body.juku .intro[data-juku] a { color:var(--accent); }
