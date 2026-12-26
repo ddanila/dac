@@ -40,3 +40,10 @@ grant excludes book listings and media containing them. See the
 [scan catalogue](https://github.com/ddanila/ural-1/blob/main/library/catalogue.csv)
 and [corrections and credits](https://github.com/ddanila/ural-1/blob/main/NOTICE.md).
 Эра and the Chapter VII examples are algorithmic reconstructions.
+
+## Электроника-60 exchange programs
+
+А. П. Ростов wrote the Quasic programs and drew the schematic in
+`public/iskra-1256/rostov/`. The MIT grant excludes these files, and the
+rights stay with their author. See their
+[description](https://github.com/ddanila/iskra-1256/blob/main/captures/rostov/README.md).

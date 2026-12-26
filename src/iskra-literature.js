@@ -38,8 +38,34 @@ export function historyPanel() {
   recording(el);
   sieve(el);
   engineering(el);
+  exchange(el);
   el("open-history").onclick = () => { el("literature").open = true; };
   if (location.hash === "#literature") el("literature").open = true;
+}
+
+function exchange(el) {
+  const select = el("rostov-file"), source = el("rostov-source");
+  const show = async () => {
+    const name = select.value;
+    const url = import.meta.env.BASE_URL + "iskra-1256/rostov/" + name;
+    el("rostov-download").href = url;
+    let text;
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw Error(response.status);
+      // The file is padded with zeros to a whole number of disk blocks.
+      text = (await response.text()).replace(/[\0\r]/g, "").trimEnd();
+    } catch {
+      text = "Listing unavailable. Choose it again to retry.";
+    }
+    if (select.value === name) source.textContent = text;
+  };
+  select.onchange = show;
+  const panel = el("literature");
+  panel.addEventListener("toggle", () => {
+    if (panel.open && !source.textContent) show();
+  });
+  if (panel.open) show();
 }
 
 function compareKits(el) {

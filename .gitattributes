@@ -10,3 +10,6 @@ public/analyzer/*.csv -text whitespace=cr-at-eol
 public/media/juku/*.img binary
 public/media/juku/*.CPM binary
 public/media/juku/*.bin binary
+
+# Preserve original line endings and padding.
+public/iskra-1256/rostov/*.Q binary

@@ -157,3 +157,28 @@ test("engineering recordings replay with editable П7 input", async ({page}) => 
   await page.click("#play");
   await expect(page.locator("#screen")).toContainText("1.16666");
 });
+
+test("Rostov exchange programs are credited and shown as original listings", async ({page}) => {
+  await page.setViewportSize({width: 375, height: 750});
+  await page.goto("/iskra-1256.html#literature");
+  const panel = page.locator("#rostov"), source = page.locator("#rostov-source");
+  await expect(panel).toContainText("А. П. Ростов");
+  await expect(source).toContainText("90 FOR I=0 TO N");
+  await page.selectOption("#rostov-file", "IS.Q");
+  await expect(source).toContainText("90 FOR I=1 TO N");
+  await expect(page.locator("#rostov-download")).toHaveAttribute("href", /rostov\/IS\.Q$/);
+  const image = panel.locator("img");
+  await image.scrollIntoViewIfNeeded();
+  await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(741);
+  expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
+});
+
+test("magazine listings from 1985 and 1990 start from the catalogue", async ({page}) => {
+  await page.goto("/iskra-1256.html?program=vocabulary");
+  await expect(page.locator("#ram")).toHaveValue("8");
+  await page.click("#play");
+  await expect(page.locator("#screen")).toContainText("APPLICATION", {timeout: 20000});
+  await page.goto("/iskra-1256.html?program=crane");
+  await page.click("#play");
+  await expect(page.locator("#screen")).toContainText(/43/, {timeout: 20000});
+});

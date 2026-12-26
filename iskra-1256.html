@@ -711,7 +711,7 @@
             <a href="?program=history-nord-table-3">НОРД-4 · Quartz in an ore sample</a>
             <p>Test the net intensity calculation against table 4. Some published rows remain unexplained.</p>
             <a href="?program=history-link-read">Rostov · Read a sample</a>
-            <p>Device 32 supplies simulated measurements. The original interface protocol is unknown.</p>
+            <p>Device 32 supplies simulated measurements. The Искра side of the original link is unknown.</p>
             <a href="?mode=trainer&amp;program=history-drawing">Leningrad · Draw a triangle</a>
             <p>New FORTRAN IV exercises follow the topics described in the institute newspaper. For numerical methods, try the <a href="?mode=trainer&amp;program=f86-simp">Dushanbe integration example</a>.</p>
           </div>
@@ -768,6 +768,28 @@
             <p id="rating" aria-live="polite"></p>
             <a href="?program=history-statistics">Try statistics in П7</a>
             <p>The 015-40 cassette is missing. This example computes mean, variance, lag-one correlation and two bin counts.</p>
+          </div>
+        </div>
+        <div class="history-grid applied" id="rostov">
+          <div>
+            <h2>Электроника-60 exchange · А. П. Ростов, 1987</h2>
+            <p>А. П. Ростов wrote these programs to move Искра-1256 software and data to and from an Электроника-60, which kept them on floppy disks. They run on the Электроника-60, so this emulator shows them as listings.</p>
+            <p>The host waits for a nonzero status byte before each transfer. When receiving, a long pause marks the end.</p>
+            <label for="rostov-file">Original Quasic source</label>
+            <select id="rostov-file">
+              <option value="ISKRA.Q">ISKRA.Q · 14 July 1987</option>
+              <option value="IS.Q">IS.Q · 10 March 1987</option>
+            </select>
+            <a id="rostov-download" download>Download original file</a>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/captures/rostov/README.md">Byte exchange and disk format ↗</a>
+          </div>
+          <div>
+            <pre id="rostov-source" tabindex="0" aria-label="Quasic listing"></pre>
+          </div>
+          <div>
+            <h2>Unfinished adapter schematic</h2>
+            <a href="./iskra-1256/rostov/is-is-fragment.jpg"><img src="/iskra-1256/rostov/is-is-fragment.jpg" width="741" height="1044" loading="lazy" alt="Fragment of an adapter schematic with an address decoder, a data buffer and read, write and address lines"></a>
+            <p>Drawn by А. П. Ростов. The host computer and the far end of the cable are not named.</p>
           </div>
         </div>
         <div class="history-grid applied" id="engineering">

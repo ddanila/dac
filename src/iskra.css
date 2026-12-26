@@ -1355,7 +1355,9 @@ summary {
 .history-grid > div { min-width: 0; }
 .history-grid p { color: var(--light); }
 .history-grid h2 { font-size: 1.15rem; }
-#side2-preview {
+#rostov img { max-width: 100%; height: auto; }
+#rostov-source { max-height: 32rem; overflow: auto; }
+#side2-preview, #rostov-source {
   background: #0c1212;
   color: var(--green);
   padding: 1rem;
