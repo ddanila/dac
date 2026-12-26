@@ -18,7 +18,7 @@ function lamp(id, x, y, caption) {
       )
       .join("")}</g>`;
 }
-function bank(id, width, x, y) {
+function bank(id, width, x, y, early = false) {
   return repeat(width, (i) => {
     const bit = width - 1 - i;
     const pos =
@@ -28,7 +28,11 @@ function bank(id, width, x, y) {
         id + "-" + bit,
         pos,
         y,
-        (bit === 35 && id === "r") || bit === 36 ? "ЗНАК" : String(bit + 1),
+        (bit === 35 && id === "r") || bit === 36
+          ? "ЗНАК"
+          : id === "command" && bit === 17 && early
+            ? ""
+            : String(bit + 1),
       ) +
       (bit % 3 === 0
         ? `<text class="octal" id="digit-${id}-${bit / 3}" x="${pos - 16.5 * Math.min(2, width - bit - 1)}" y="${y + 41}" font-size="15" font-weight="bold"></text>`
@@ -36,15 +40,17 @@ function bank(id, width, x, y) {
     );
   });
 }
-function clock() {
-  return `<g transform="translate(740 403)">
+function clock(early) {
+  return `<g transform="translate(740 403) scale(${early ? 0.88 : 1})">
+    ${early ? '<path fill="#bcb7a1" stroke="#262c29" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>' : ""}
     ${dot(0, 1, 71, "#1b2425")}${dot(0, 0, 67, "#aeab97")}${dot(0, 0, 64, "#141b1d")}
     ${repeat(60, (i) => `<path d="M0 -61v${i % 5 ? 3 : 7}" transform="rotate(${6 * i})" stroke="#f0ebd4" stroke-width="${i % 5 ? 1 : 2}"/>`)}
     ${repeat(12, (i) => label(Math.sin((tau * i) / 12) * 47, 5 - Math.cos((tau * i) / 12) * 47, i || 12, 14))}
     <circle cy="29" r="17" stroke="#dad2b9" fill="none"/>
     ${repeat(12, (i) => `<path d="M0 13v3" transform="rotate(${i * 30} 0 29)" stroke="#d7d2b9"/>`)}
-    <path fill="none" stroke="#e9ddbd" stroke-width="4" d="M-28 -13L0 0 36 -23"/><path stroke="#ddd3bc" d="M0 29l8 -8"/>
-    ${dot(0, 0, 5, "#c7c3ad")}${dot(-66, 47, 7, "#71392e")}${dot(66, 47, 7, "#aaa799")}</g>`;
+    ${early ? label(0, 22, "60", 6) + label(-10, 31, "45", 6) + label(10, 31, "15", 6) + label(0, 42, "30", 6) : ""}
+    <path fill="none" stroke="#e9ddbd" stroke-width="4" d="${early ? "M-51 -10L0 0 26 -15" : "M-28 -13L0 0 36 -23"}"/><path stroke="#ddd3bc" d="M0 29l8 -8"/>
+    ${dot(0, 0, 5, "#c7c3ad")}${dot(-66, 47, 7, early ? "#aaa799" : "#71392e")}${dot(66, 47, 7, "#aaa799")}</g>`;
 }
 const modes = [
   ["record", "ЗАПИСЬ/НА НМЛ"],
@@ -65,22 +71,32 @@ const modes = [
   ["protect", "БЛОКИРОВКА/ЗАПИСИ НМЛ"],
   ["block", "БЛОКИРОВКА/φ"],
 ];
-export function panel() {
+// Smolnikov II.7 (M329). One magnetic indicator and a perforator.
+const earlyModes = [
+  ["tape", "ЗАПИСЬ/ВОСПРОИЗВЕДЕ-/НИЯ С НМЛ"],
+  ...modes.slice(2, 4),
+  ["perforation", "ПЕРФОРИ-/РОВАНИЕ"],
+  ...modes.slice(5, 12),
+  ["service", "ПРОФ-/КОНТРОЛЬ"],
+  ["hold", "БЛОКИРОВКА/СБРОСА РГ/КОМАНД"],
+  ...modes.slice(14),
+];
+export function panel(early = false) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 492" role="img" aria-label="Урал — панель сигнализации" font-family="Arial, sans-serif" fill="#eee7cd" text-anchor="middle">
-    <defs><g id="socket">${dot(0, 2, 16, "#222c2d")}${dot(0, 0, 15, "#bbbcae")}${dot(0, 0, 13, "#595d55")}${dot(0, 0, 11, "#aba796")}</g></defs>
+    <defs><g id="socket">${early ? '<path fill="#bbbcae" stroke="#1b2624" stroke-width="2" d="M-16 0l8 -14h16l8 14 -8 14h-16Z"/>' : dot(0, 2, 16, "#222c2d") + dot(0, 0, 15, "#bbbcae")}${dot(0, 0, 13, "#595d55")}${dot(0, 0, 11, "#aba796")}</g></defs>
     <rect width="1480" height="492" rx="14" fill="#666f68"/>
     <rect x="17" y="13" width="1446" height="466" rx="32" fill="#3c4846" stroke="#273532" stroke-width="4"/>
     ${[30, 1450].map((x) => [24, 468].map((y) => screw(x, y)).join("")).join("")}
-    ${repeat(11, (i) => screw(166 + i * 114, 23))}
+    ${early ? '<rect x="24" y="20" width="1432" height="452" rx="26" fill="none" stroke="#bfbca6"/>' : repeat(11, (i) => screw(166 + i * 114, 23))}
     ${label(746, 43, "СУММАТОР", 16, 49)}${bank("s", 37, 67, 68)}
     ${label(731, 132, "РЕГИСТР АРИФМЕТИЧЕСКОГО УСТРОЙСТВА", 16, 20)}${lamp("r-35", 67, 157, "ЗНАК")}${bank("r", 35, 145, 157)}
     ${label(746, 220, "КОНТРОЛЬНЫЙ РЕГИСТР", 16, 21)}${bank("control", 36, 100, 245)}
     ${label(137, 306, "НОМЕР ОПЕРАЦИИ", 14, 2)}${bank("op", 5, 65, 331)}
     ${label(458, 306, "СЧЁТЧИК КОМАНД", 16, 11)}${bank("pc", 11, 270, 331)}
     ${lamp("phi", 720, 293, "φ")}${lamp("omega", 760, 293, "ω")}
-    ${label(1122, 306, "РЕГИСТР КОМАНД", 16, 15)}${bank("command", 18, 820, 331)}
-    ${clock()}${label(356, 394, "РЕЖИМЫ РАБОТЫ", 15, 24)}
-    ${label(945, 394, "ПРИЧИНЫ ОСТАНОВКИ", 14, 3)}${label(1260, 394, "НЕ ВЫКЛЮЧЕНО", 14, 9)}
-    ${modes.map(([id, text], i) => lamp(id, i < 9 ? 76 + i * 70 : i < 12 ? 850 + (i - 9) * 94 : 1120 + (i - 12) * 73, 425, text)).join("")}
+    ${label(1122, 306, "РЕГИСТР КОМАНД", 16, 15)}${bank("command", 18, early ? 805 : 820, 331, early)}
+    ${clock(early)}${label(356, early ? 388 : 394, "РЕЖИМЫ РАБОТЫ", 15, 24)}
+    ${label(945, early ? 388 : 394, "ПРИЧИНЫ ОСТАНОВКИ", 14, 3)}${label(1260, early ? 388 : 394, "НЕ ВЫКЛЮЧЕНО", 14, 9)}
+    ${early ? earlyModes.map(([id, text], i) => lamp(id, [80, 159, 236, 313, 391, 469, 549, 629, 852, 940, 1028, 1105, 1180, 1255, 1330, 1405][i], 419, text)).join("") : modes.map(([id, text], i) => lamp(id, i < 9 ? 76 + i * 70 : i < 12 ? 850 + (i - 9) * 94 : 1120 + (i - 12) * 73, 425, text)).join("")}
   </svg>`;
 }

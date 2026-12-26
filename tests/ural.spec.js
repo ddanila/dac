@@ -203,3 +203,87 @@ test("historical software uses real media and matches native results", async ({
   );
   await expect(page.locator("#playJob")).toBeDisabled();
 });
+
+test("Smolnikov foldouts share the machine and keyboard with the museum desk", async ({
+  page,
+}) => {
+  const view = page.locator("#edition");
+  await page.click("#cmd-0-2");
+  await page.selectOption("#response", "Block");
+  await view.selectOption("1957");
+  await expect(page.locator("#response1")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator("#lamp-tape")).toBeVisible();
+  await expect(page.locator("#lamp-perforation")).toBeVisible();
+  await expect(page.locator("#lamp-heater")).toHaveCount(0);
+  await expect(page.locator("#cmd-0-2")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page
+    .locator(".cabinet")
+    .screenshot({ path: test.info().outputPath("smolnikov.png") });
+  await page.click("#listing2");
+  await expect(page.locator("#lamp-trace")).toHaveClass(/on/);
+  await page.click("#listing2");
+  await page.click("#response2");
+  await expect(page.locator("#lamp-block")).toHaveClass(/on/);
+  await view.selectOption("1959");
+  await expect(page.locator("#response")).toHaveValue("Block");
+  await view.selectOption("1957");
+  await page.click("#response1");
+  await expect(page.locator("#response")).toHaveValue("Stop");
+  await expect(page.locator("#lamp-block")).not.toHaveClass(/on/);
+  await page.click("#response2");
+  await page.click("#cmd-release");
+  await page.click("#sw9");
+  await expect(page.locator("#lamp-repeat")).toHaveClass(/on/);
+  await view.selectOption("1959");
+  await expect(page.locator("#response")).toHaveValue("Skip");
+  await expect(page.locator("#sw9")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#lamp-heater")).toBeVisible();
+  await page.click("#sw9");
+  await view.selectOption("1957");
+  await page.click("#act1");
+  await expect(page.locator("#status")).toContainText("Halt");
+  await expect(page.locator("#paper")).toHaveText("320000000000");
+  const final = await lamps(page);
+  expect(final.s).toBe(native.checkpoints[1400].s);
+  await view.selectOption("1959");
+  expect(await lamps(page)).toEqual(final);
+  await expect(page.locator("#paper")).toHaveText("320000000000");
+});
+
+test("Smolnikov p. 103 keyboard example and p. 100 output selection", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/ural-1.html?console=1957");
+  await expect(page.locator("#status")).toContainText("Paused");
+  await expect(page.locator("#edition")).toHaveValue("1957");
+  const enter = async (id, digits) => {
+    for (const [i, n] of [...digits].entries())
+      await page.click(`#${id}-${i}-${n}`);
+    await page.click("#" + id + "-enter");
+  };
+  await enter("cmd", "221345");
+  await page.click("#act5");
+  await expect.poll(async () => (await lamps(page)).pc).toBe(0o1345);
+  await enter("num", "022155126072");
+  await page.click("#sw12");
+  await page.click("#act9");
+  await expect(page.locator("#paper")).toContainText("022155126072");
+  await page.click("#sw13");
+  await page.click("#act9");
+  // M104 prints +0.123695875. M95 and M101 give an implicit even low bit.
+  await expect(page.locator("#paper")).toContainText("+123695874");
+  await page.click("#sw14");
+  await page.click("#act9");
+  await expect(page.locator("#lamp-perforation")).toHaveClass(/on/);
+  await expect(page.locator("#lamp-print")).not.toHaveClass(/on/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    390,
+  );
+});

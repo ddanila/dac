@@ -26,21 +26,66 @@ function ready(value) {
   for (const node of document.querySelectorAll("button,input,select"))
     node.disabled = !value;
 }
-$("panel").innerHTML = panel();
-$("desk").insertAdjacentHTML(
-  "afterend",
-  '<div id="help">Focus a key for its English function and manual page · Zhdanyuk, fig. 1</div>',
-);
-desk(send);
+
+$("desk").insertAdjacentHTML("afterend", '<div id="help"></div>');
+const arrange = desk(send);
 ready(false);
-const lamps = [...document.querySelectorAll(".bulb")].map((node) => [
-  node,
-  ...node.id.slice(5).split("-"),
-]);
-const digits = [...document.querySelectorAll(".octal")].map((node) => [
-  node,
-  ...node.id.slice(6).split("-"),
-]);
+let showLamps;
+function consoleView() {
+  const early = $("edition").value === "1957";
+  $("year").textContent = $("edition").value;
+  $("panel").innerHTML = panel(early);
+  arrange(early);
+  $("help").textContent = early
+    ? "Smolnikov · II.7–8 · Focus a control for its function"
+    : "Zhdanyuk · figs. 1 and 6 · Focus a control for its function";
+  const lamps = [...document.querySelectorAll(".bulb")].map((node) => [
+    node,
+    ...node.id.slice(5).split("-"),
+  ]);
+  const digits = [...document.querySelectorAll(".octal")].map((node) => [
+    node,
+    ...node.id.slice(6).split("-"),
+  ]);
+  showLamps = (s) => {
+    const display = {
+      ...s,
+      phi: s.phiLamp,
+      stop: s.stop !== 0,
+      read: s.device === 1,
+      play: s.device === 2,
+      record: s.device === 3,
+      tape: s.device === 2 || s.device === 3,
+      perforation: s.output === 1 && s.perforate,
+      print: s.output === 1 && (!early || !s.perforate),
+      mag: s.stop === 6 && s.device !== 1,
+      punch: s.stop === 6 && s.device === 1,
+      list: s.printMode === 1,
+      trace: s.printMode === 2,
+      block: s.response === 1,
+    };
+    for (const [node, id, bit] of lamps) {
+      const lit =
+        bit === undefined
+          ? !!display[id]
+          : !!(Math.floor(display[id] / 2 ** Number(bit)) % 2);
+      node.classList.toggle("on", lit);
+    }
+    for (const [node, id, group] of digits)
+      node.textContent = Math.floor(display[id] / 8 ** Number(group)) % 8;
+  };
+  if (current) showLamps(current.state);
+}
+const url = new URL(location.href);
+if (url.searchParams.get("console") === "1957") $("edition").value = "1957";
+$("edition").onchange = () => {
+  const view = new URL(location.href);
+  if ($("edition").value === "1957") view.searchParams.set("console", "1957");
+  else view.searchParams.delete("console");
+  history.replaceState(history.state, "", view);
+  consoleView();
+};
+consoleView();
 function renderDrum() {
   const { state: s, drum } = current;
   if ($("follow").checked) page = Math.floor(s.pc / 16) * 16;
@@ -77,29 +122,7 @@ function paint(d) {
   current = d;
   updateJob();
   const s = d.state;
-  const display = {
-    ...s,
-    phi: s.phiLamp,
-    stop: s.stop !== 0,
-    read: s.device === 1,
-    play: s.device === 2,
-    record: s.device === 3,
-    print: s.output === 1,
-    mag: s.stop === 6 && s.device !== 1,
-    punch: s.stop === 6 && s.device === 1,
-    list: s.printMode === 1,
-    trace: s.printMode === 2,
-    block: s.response === 1,
-  };
-  for (const [node, id, bit] of lamps) {
-    const lit =
-      bit === undefined
-        ? !!display[id]
-        : !!(Math.floor(display[id] / 2 ** Number(bit)) % 2);
-    node.classList.toggle("on", lit);
-  }
-  for (const [node, id, group] of digits)
-    node.textContent = Math.floor(display[id] / 8 ** Number(group)) % 8;
+  showLamps(s);
   $("panel").dataset.transfer =
     s.device === 1 || s.device === 2
       ? "input"
@@ -124,7 +147,9 @@ function paint(d) {
       " of " +
       s.length
     : s.output
-      ? "S → Printer"
+      ? s.perforate
+        ? "S → Punch"
+        : "S → Printer"
       : s.writes
         ? "S → Drum"
         : s.op === 7

@@ -124,4 +124,131 @@ export function desk(send) {
       const b = e.target.closest("[title]");
       if (b) el("help").textContent = b.title;
     });
+  return layouts(box);
+}
+
+// Move the same keys between desks. This preserves even untransferred digits
+// and keeps an in-progress erase tied to its original pair of buttons.
+function layouts(box) {
+  const slot = (id) => `<span data-slot="${id}"></span>`;
+  const group = (...ids) => `<div class="row">${ids.map(slot).join("")}</div>`;
+  const pair = (id, index, text, help) =>
+    key(
+      id + index,
+      text,
+      help,
+      id === "response" ? 7 : 8,
+      `class="toggle" aria-pressed="false" data-select="${id}" data-index="${index}"`,
+    );
+  const early = document.createElement("div");
+  early.className = "foldout";
+  early.innerHTML = `
+    <aside class="supply" title="Power and voltage checks · illustrative · M330">
+      <svg viewBox="0 0 160 88" aria-hidden="true">
+        <rect x="3" y="3" width="154" height="82" rx="8" fill="#efe9cf" stroke="#394540" stroke-width="6"/>
+        <path d="M22 39Q80 4 138 39" stroke="#292f2c" fill="none"/>
+        ${range(31, (i) => `<path d="M80 17v${i % 5 ? 3 : 6}" transform="rotate(${(i - 15) * 2.1} 80 132)" stroke="#242924"/>`)}
+        ${range(7, (i) => `<text x="${21 + i * 19.6}" y="${14 + 1.6 * (i - 3) ** 2}" text-anchor="middle" font-size="8">${50 * i}</text>`)}
+        <text x="74" y="49" font-size="16">V</text><path d="M80 73L23 38" stroke="#222" stroke-width="2"/>
+      </svg>
+      Контроль напряжений
+      <div class="dials"><i></i><i></i></div>
+      Включено
+      <div class="power"><div>Сеть</div><span>Накал-смещение</span><div>Анод</div></div>
+      Выключено
+    </aside>
+    <aside class="drives"><h3>Магнитный барабан</h3>${group("sw2", "erase1")}
+      <h3>Магнитная лента</h3>${group("sw5", "sw3")}</aside>
+    <div class="center">
+      <div class="plate"><span>СССР ☆ МП и СА</span>УНИВЕРСАЛЬНАЯ АВТОМАТИЧЕСКАЯ<br>ЦИФРОВАЯ ВЫЧИСЛИТЕЛЬНАЯ МАШИНА
+      <strong>Урал</strong><span>1957　　 САМ　　 № 009</span></div>
+      ${slot("keys")}
+      <div class="row transport57"><div>Перфолента${slot("sw4")}</div>
+      ${[1, 4, 3, 2, 5, 7].map((n) => slot("act" + n)).join("")}${slot("sw9")}${slot("sw10")}</div>
+    </div>
+    <aside class="right57">
+      <h3>Остановка по адресу</h3>${group("sw6", "stop")}
+      <div class="row">${pair("response", 1, "Блокировка φ", "Block overflow")}${slot("act10")}${pair("response", 2, "Остановка по φ", "Stop on overflow")}</div>
+      <div class="row">${slot("erase2")}<div>Печать программы
+      <div class="row">${pair("listing", 1, "I режим", "List instructions")}${pair("listing", 2, "II режим", "Trace instructions")}</div></div>
+      ${slot("sw12")}${slot("act9")}</div>
+      <h3>Передача управления</h3>${slot("transfer")}
+      <h3>Адрес контрольного регистра</h3>${slot("control")}
+    </aside>
+    <div class="aux">Additional controls · Zhdanyuk ${group("sw11", "sw13", "sw14", "sw17")}</div>`;
+  const links = Array.from(early.querySelectorAll("[data-slot]"), (target) => {
+    const id = target.dataset.slot;
+    const node =
+      id === "keys"
+        ? box.querySelector(".keys")
+        : ["stop", "control", "transfer"].includes(id)
+          ? el((id === "transfer" ? "keys" : id) + "1").parentNode
+          : el(id);
+    const anchor = document.createComment(id);
+    node.before(anchor);
+    return { node, anchor, target, original: node.textContent };
+  });
+  const labels = {
+    sw2: "Блокировка записи",
+    sw3: "Блокировка записи",
+    sw4: "Остановка при обращении",
+    sw5: "Остановка при обращении",
+    sw9: "Многократная выдача",
+    sw10: "Блокировка сброса регистра команд",
+    sw12: "Печать восьмеричная / десятичная",
+    act9: "Печать содержимого сумматора",
+  };
+  const signs = document.createElement("div");
+  signs.className = "signs";
+  signs.title =
+    "Illustrative ± keys · enter sign in the first number digit · M104, M330";
+  signs.innerHTML = "<span>+</span><span>−</span>";
+  box.append(early);
+  early.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-select]");
+    if (!b) return;
+    e.stopPropagation();
+    const select = el(b.dataset.select);
+    const index = Number(b.dataset.index);
+    if (select.id === "response") {
+      // M97–98: block masks the stop switch without releasing it.
+      b.ariaPressed = String(b.ariaPressed !== "true");
+      select.selectedIndex =
+        el("response1").ariaPressed === "true"
+          ? 1
+          : el("response2").ariaPressed === "true"
+            ? 2
+            : 0;
+    } else {
+      select.selectedIndex = select.selectedIndex === index ? 0 : index;
+    }
+    select.dispatchEvent(new Event("change"));
+  });
+  for (const id of ["response", "listing"]) {
+    const select = el(id);
+    select.addEventListener("change", () => {
+      if (id === "response" && box.classList.contains("early")) return;
+      for (const b of early.querySelectorAll(`[data-select="${id}"]`))
+        b.ariaPressed = String(
+          select.selectedIndex === Number(b.dataset.index),
+        );
+    });
+  }
+  return (enabled) => {
+    box.classList.toggle("early", enabled);
+    for (const { node, anchor, target, original } of links) {
+      if (enabled) target.append(node);
+      else anchor.after(node);
+      if (labels[node.id])
+        node.textContent = enabled ? labels[node.id] : original;
+    }
+    const release = el("cmd-release").parentNode;
+    if (enabled) {
+      box.querySelector(".cmd").prepend(release);
+      box.querySelector(".num").before(signs);
+    } else {
+      box.querySelector(".cmd").append(release);
+      signs.remove();
+    }
+  };
 }

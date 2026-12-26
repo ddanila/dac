@@ -502,3 +502,194 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
   color: #854219;
   font-weight: bold;
 }
+
+/* Smolnikov II.8. The plate fixes the layout, not the paint scheme. */
+.foldout,
+#desk.early > :not(.foldout) {
+  display: none;
+}
+#desk.early {
+  display: block;
+  padding: 0.9cqw;
+  background: #a3a99a;
+}
+#desk.early .foldout {
+  display: grid;
+  grid-template-columns: 14% 12% 43% 31%;
+  text-transform: uppercase;
+  font:
+    600 0.72cqw/1.2 Arial,
+    sans-serif;
+}
+#desk .foldout aside {
+  padding: 0 0.55cqw;
+}
+.foldout .row,
+.dials,
+.power,
+.foldout .aux {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 0.32cqw;
+}
+.foldout [data-slot] {
+  display: contents;
+}
+#desk .foldout button {
+  text-transform: inherit;
+  font: inherit;
+  max-width: 6.5cqw;
+  line-height: 1.15;
+}
+#desk .foldout button[data-action]:before,
+#desk .foldout [id^="erase"]:before {
+  content: "";
+  display: block;
+  width: 1.56cqw;
+  height: 1.56cqw;
+  margin: 0.24cqw auto;
+  background: radial-gradient(
+    circle,
+    #343832 45%,
+    #202722 52%,
+    #cbcab8 57%,
+    #575e55 70%
+  );
+  border-radius: 50%;
+}
+#desk .foldout [id^="erase"][aria-pressed="true"]:before {
+  box-shadow: 0 0 0 0.23cqw #4dcabc;
+}
+.foldout .plate {
+  width: 39%;
+  font-size: 0.55cqw;
+  line-height: 1.26;
+  letter-spacing: 0.04em;
+  padding: 0.2cqw;
+  position: relative;
+}
+.foldout .plate strong {
+  font-size: 1.68cqw;
+}
+.foldout .keys {
+  gap: 0.56cqw;
+  background: #6c7469;
+  padding: 0.48cqw 0.15cqw;
+}
+.foldout .keyboard {
+  gap: 0.35cqw;
+}
+#desk .foldout .keyboard button {
+  width: 1.49cqw;
+  height: 1.49cqw;
+  font: bold 0.94cqw monospace;
+}
+#desk .foldout .cmd > div:nth-child(3) button {
+  background: #ad3425;
+}
+#desk .foldout .entry button {
+  height: 2.4cqw;
+}
+#desk .foldout .entry button:first-child {
+  background: #1b2225;
+}
+.signs {
+  display: grid;
+  gap: 3.8cqw;
+}
+.signs span {
+  padding: 0.52cqw 0.36cqw;
+  border: 1px solid;
+  border-radius: 0.7cqw;
+  background: #ddd9be;
+  font-size: 1cqw;
+}
+.foldout .transport57 {
+  align-items: flex-start;
+  margin: 1.1cqw -2cqw 0 -3.2cqw;
+  font-size: 0.63cqw;
+  gap: 0.56cqw;
+}
+.foldout .transport57 > div {
+  max-width: 5.7cqw;
+}
+#desk .transport57 button {
+  min-width: min-content;
+}
+#desk .transport57 button[data-action] {
+  max-width: 5.3cqw;
+}
+.foldout .right57,
+.foldout .drives,
+.foldout .supply {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+}
+.foldout .drives {
+  margin-bottom: 5cqw;
+  justify-content: center;
+  gap: 1.3cqw;
+}
+.foldout .supply svg {
+  width: 85%;
+  margin: 0 auto;
+}
+.dials i {
+  width: 3.6cqw;
+  height: 3.6cqw;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #878b7d 25%,
+      #29332d 27% 44%,
+      #a3a99a 47% 60%,
+      transparent 61%
+    ),
+    repeating-conic-gradient(#2c342e 0deg 3deg, transparent 3deg 30deg);
+}
+.power {
+  font-size: 0.57cqw;
+}
+.power span {
+  max-width: 4cqw;
+}
+.power > div:before,
+.power > div:after,
+.power span:before,
+.power span:after {
+  content: "";
+  display: block;
+  width: 1.8cqw;
+  height: 1.8cqw;
+  margin: 0.4cqw auto;
+  border-radius: 50%;
+  background: #464941;
+  border: 0.2cqw double #d1cdb5;
+}
+.foldout .aux {
+  grid-column: 1/-1;
+  border-top: 1px solid #576557;
+  padding-top: 0.32cqw;
+  margin-top: 1cqw;
+  justify-content: center;
+  gap: 1.5cqw;
+}
+.foldout .aux .row {
+  gap: 1.5cqw;
+}
+.foldout .bits {
+  gap: 0.22cqw;
+}
+.foldout .bits button:nth-last-child(3n + 1):not(:last-child) {
+  margin-right: 0.53cqw;
+}
+.foldout .right57 .bits:has(#keys1) {
+  flex-direction: row-reverse;
+  justify-content: space-evenly;
+}
+.foldout .right57 .bits:has(#keys1) button {
+  margin: 0;
+}
