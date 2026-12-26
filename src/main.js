@@ -135,10 +135,43 @@ const jukuHost = new JukuHostKeyboard(d => {
 const jukuEnabled = () => on && !powerPending && !replayBusy &&
   jukuLayout(jukuHost.profile) === jukuLayout("mainboard-juku");
 let classroom = false;
-if (directJuku && query.get("software") === "cpm") $("juku-software").value = "cpm";
+if (directJuku && ["stock","plus","cpm","lesson"].includes(query.get("software")))
+  $("juku-software").value = query.get("software");
+
+// Keep the same controls and keyboard focus order on narrow screens.
+const narrowJuku = matchMedia("(max-width: 650px)");
+function placeJukuControls() {
+  const mobile = $("juku-mobile");
+  const above = narrowJuku.matches && $("machine").value === "0";
+  mobile.hidden = !above;
+  const controls = [$("juku-software").parentElement, $("power").parentElement, $("reset").parentElement];
+  if (above) mobile.append(...controls);
+  else if (mobile.childElementCount) $("fidelity").before(...controls);
+}
+narrowJuku.addEventListener("change",placeJukuControls);
+const bootKeys = document.querySelectorAll("[data-boot]");
+// Only offer shortcuts at the stock ROM’s initial star prompt. Read the
+// eight-pixel cell from the guest frame so slow machines and turbo agree.
+function stockPrompt(pixels, width) {
+  if (width !== 320) return false;
+  return [8,42,28,42,8].every((bits,row)=>{
+    let observed=0;
+    for (let x=0;x<8;x++)
+      observed=observed*2+Number(((pixels[(112+row)*width+x]>>8)&255)>180);
+    return observed===bits;
+  });
+}
+for (const button of bootKeys) button.onclick = () => {
+  if (!jukuEnabled() || $("juku-software").value !== "stock") return;
+  screen.focus();
+  // Follow the same paced guest keyboard path as manual typing.
+  for (const c of button.dataset.boot) {
+    for (const down of [true,false]) send({type:"key", key:c.charCodeAt(0), down});
+  }
+};
 function classroomGuide() {
   $("fidelity").textContent = jukuHost.profile === "mainboard-juku"
-    ? "Modern DAC exercise. Power on and open Type. Enter JUKU on the model, your keyboard or the Juku keyboard panel. A mistake stays in place until corrected. Reset to repeat."
+    ? "Modern DAC exercise. Power on and enter JUKU on the model, your keyboard or the Juku keyboard panel. A mistake stays in place until corrected. Reset to repeat."
     : "This exercise needs Mainboard FD1793 / Juku. Choose it under Boot media or load matching local firmware. Use the keyboard panel for JUSS and AT.";
 }
 function jukuPanel() {
@@ -190,6 +223,7 @@ function resetMachine() {
   if (on && !powerPending) {
     release();
     send({ type: "reset" });
+    if ($("machine").value==="0" && !$("screen-panel").hidden) screen.focus({preventScroll:true});
     scene?.resetFeedback();
   }
 }
@@ -337,7 +371,7 @@ const descriptions = {
   0: [
     "8080",
     "Juku E5104 · functional core",
-    "An Estonian school computer with an 8080 processor and a bilingual keyboard. Try the classroom exercise or start CP/Mish from the supplied floppy.",
+    "An Estonian school computer with an 8080 processor and a bilingual keyboard. Choose the stock ROM or the C12 network ROM with power off.",
   ],
   1: [
     "Z80",
@@ -354,10 +388,17 @@ async function configure(demo, useExhibitDefault = false) {
   for (const element of document.querySelectorAll("[data-juku]")) element.hidden = !isJuku;
   $("juku-keyboard-controls").hidden = !isJuku;
   $("juku-profile-label").hidden = !isJuku;
+  placeJukuControls();
   const software = $("juku-software");
   if (isJuku && !demo) software.value = "local";
   else if (isJuku && !useExhibitDefault) software.value = "diagnostic";
-  const cpm = isJuku && software.value === "cpm";
+  const preset = software.value;
+  const cpm = isJuku && ["stock","plus","cpm"].includes(preset);
+  $("juku-start").hidden = !cpm || preset === "cpm";
+  $("juku-paths").hidden = preset !== "stock";
+  $("juku-auto").hidden = preset !== "plus";
+  $("juku-monitor").classList.remove("lit");
+  for (const button of bootKeys) button.disabled=true;
   classroom = isJuku && software.value === "lesson" && $("juku-profile").value === "mainboard-juku";
   if(Number($("machine").value)===3){
     worker.postMessage({type:'power',on:false});on=false;configuration++;
@@ -411,9 +452,12 @@ async function configure(demo, useExhibitDefault = false) {
   }
   $("key-feedback").textContent = "";
   showInspection("overview");
-  scene?.view("overview");
-  for (const b of document.querySelectorAll("[data-view]"))
-    b.setAttribute("aria-pressed", String(b.dataset.view === "overview"));
+  if (isJuku) selectView("typing", false);
+  else {
+    scene?.view("overview");
+    for (const b of document.querySelectorAll("[data-view]"))
+      b.setAttribute("aria-pressed", String(b.dataset.view === "overview"));
+  }
   $("cpu").textContent = d[0];
   $("profile").textContent = d[1];
   $("description").textContent = d[2];
@@ -427,11 +471,16 @@ async function configure(demo, useExhibitDefault = false) {
   let firmware = [],
     image;
   if (cpm) {
-    ({firmware, disk: image} = await loadJukuCPM(new URL(import.meta.env.BASE_URL, location.origin)));
+    ({firmware, disk: image} = await loadJukuCPM(new URL(import.meta.env.BASE_URL, location.origin),preset));
     if (ticket !== configuration) return;
     $("remember-disk").checked = false;
-    $("media-label").textContent = "EKTA #0037 · CP/Mish 2.2";
-    $("fidelity").textContent = "Power on and open Screen. At * type tdd without Enter. Wait for A>, then type dir and press Enter. Try diag cpu next. The supplied floppy starts write-protected.";
+    const [label,guide] = {
+      stock:["EKTA #0037 · JUKU1.CPM + Janet", "At * type TDD for EKDOS or TN0201 for CP/Mish. No Enter. The floppy and network drive are write-protected."],
+      plus:["C12 · CP/M Plus 3.1", "Power on and wait for A>. Try dir or ver followed by Enter. The read-only NetDisk host runs in this browser."],
+      cpm:["EKTA #0037 · CP/Mish 2.2", "At * type TDD without Enter. At A> type dir and press Enter. Try diag cpu next. The floppy is write-protected."]
+    }[preset];
+    $("media-label").textContent = label;
+    $("fidelity").textContent = guide;
   } else if (useExhibitDefault && kind === 2) {
     ({ firmware, disk: image } = await loadHistoricalRobotron(
       new URL(import.meta.env.BASE_URL, location.origin),
@@ -596,6 +645,14 @@ worker.onmessage = async ({ data: d }) => {
   if (d.type === "power") {
     on = d.on;
     $("juku-profile").disabled=on;
+    if ($("machine").value==="0") {
+      $("juku-monitor").classList.toggle("lit",on);
+      for (const button of bootKeys) button.disabled=true;
+      if (on) {
+        if ($("screen-panel").hidden) selectView("typing");
+        screen.focus({preventScroll:true});
+      }
+    }
     powerPending = false;
     $("power").disabled = false;
     if (on) $("media-controls").open = false;
@@ -669,6 +726,10 @@ worker.onmessage = async ({ data: d }) => {
     // Firmware often leaves the framebuffer unchanged for many frames. Avoid
     // uploading the same image and redrawing the entire 3D exhibit each time.
     const pixels = new Uint32Array(d.pixels);
+    if ($("machine").value==="0" && $("juku-software").value==="stock") {
+      const disabled=!jukuEnabled() || !stockPrompt(pixels,d.width);
+      for (const button of bootKeys) if(button.disabled!==disabled) button.disabled=disabled;
+    }
     let changed = !previousPixels || previousPixels.length !== pixels.length;
     if (!changed)
       for (let i = 0; i < pixels.length; i++)
@@ -856,7 +917,7 @@ $("juku-software").onchange = () => {
 $("machine").onchange = () => {
   release();
   if ($("machine").value === "0") {
-    $("juku-software").value = "lesson";
+    $("juku-software").value = "stock";
     $("writable").checked = false;
     $("juku-profile").value = "mainboard-juku";
   }
@@ -955,7 +1016,7 @@ $("import-state").onchange = async () => {
   $("import-state").value = "";
 };
 $("screen-view").onclick = () => {
-  if ($("machine").value === "0" && !document.querySelector(".stage").classList.contains("typing")) {
+  if ($("machine").value === "0") {
     selectView("typing");
     screen.focus();
     return;
@@ -1067,7 +1128,7 @@ function classicInspection(){
   $('inspection-title').textContent='Classic 1715 + Pico1715';
   $('inspection-text').textContent='Interactive software workstation in a provisional enclosure. This view does not represent the 1715M motherboard or certify a physical Pico1715 board.';
 }
-function selectView(name) {
+function selectView(name, scroll = true) {
   document
     .querySelector(".stage")
     .classList.toggle("typing", name === "typing");
@@ -1076,6 +1137,7 @@ function selectView(name) {
   if(Number($("machine").value)===3)classicInspection();else showInspection(name);
   for (const button of document.querySelectorAll("[data-view]"))
     button.setAttribute("aria-pressed", String(button.dataset.view === name));
+  if (!scroll) return;
   // Media controls can leave the exhibit above the viewport. A selected camera
   // view should bring its subject back into view before pointer interaction.
   document

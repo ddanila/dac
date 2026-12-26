@@ -5,3 +5,8 @@ public/docs/robotron-psu/photos/** filter=lfs diff=lfs merge=lfs -text
 
 # Python csv.writer fixtures preserve CRLF for byte-exact parity and hashes.
 public/analyzer/*.csv -text whitespace=cr-at-eol
+
+# Preserve raw Juku media even when the first tracks are filled with E5.
+public/media/juku/*.img binary
+public/media/juku/*.CPM binary
+public/media/juku/*.bin binary

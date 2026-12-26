@@ -825,3 +825,67 @@ body.juku .intro[data-juku] a { color:var(--accent); }
 #juku-board-notes a { color:var(--accent); }
 #juku-board-notes select, #juku-software { font-size:16px; letter-spacing:normal; padding-block:6px; margin:4px 0 10px; }
 #juku-board-notes p { line-height:1.55; }
+
+/* The guest canvas stays live in the CRT. Other exhibits own their framing. */
+#juku-monitor, .juku-glass { display:contents; }
+.juku-trim { display:none; }
+body.juku .stage.typing #screen-panel {
+  background:transparent; border:0; flex-direction:row; flex-wrap:wrap;
+  align-items:center; gap:16px 30px; margin:0; padding:12px 18px 0;
+}
+body.juku .stage.typing #screen-panel > p { display:none; }
+body.juku #juku-monitor {
+  display:block; width:min(100%,430px); position:relative; padding:14px 19px 0;
+  border:1px solid #55565a; border-radius:7% 7% 3% 3% / 5% 5% 3% 3%;
+  background:linear-gradient(140deg,#b3b0b1,#909094 72%,#797a7f);
+  box-shadow:inset 2px 3px 2px #fff8, inset -3px -4px 3px #463c2d66,
+    0 8px 0 -3px #c0bfae,0 13px 0 -6px #27241e,0 19px 22px -8px #000b;
+}
+body.juku .juku-glass {
+  display:flex; background:#141a16; padding:4%; aspect-ratio:1.35;
+  border:7px solid #515258; border-radius:12% / 14%;
+  box-shadow:0 2px 2px #fff9,0 -2px 3px #302c25,inset 0 0 14px #000;
+  position:relative; align-items:center; justify-content:center;
+}
+body.juku .juku-glass::after {
+  content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:linear-gradient(154deg,#c1d9cb12 2%,transparent 40%);
+}
+body.juku .stage.typing #screen {
+  width:100%; height:100%; max-height:none; object-fit:fill;
+  background:#121810; outline-offset:3px;
+}
+body.juku #juku-monitor:not(.lit) #screen { opacity:.08; }
+body.juku .juku-trim {
+  display:flex; color:#37352e; font:600 10px monospace; letter-spacing:1px;
+  height:36px; align-items:center; gap:10px;
+}
+.juku-trim b {
+  margin-left:6px; background:linear-gradient(110deg,#ccc,#f4f4ef,#ccc);
+  color:#18263c; font:10px Arial; padding:2px 6px 2px 0;
+  box-shadow:0 1px 2px #17191c;
+}
+.juku-trim b::before {
+  content:"◇"; color:white; background:#18263c; padding:2px 5px; margin-right:5px;
+}
+body.juku #juku-monitor:not(.lit) .juku-glass {
+  background:radial-gradient(ellipse at 63% 40%,#929884,#616959 85%);
+}
+#juku-mobile { padding:12px 16px; }
+#juku-mobile .secondary-controls { margin-top:3px; }
+body.juku header { height:74px; }
+body.juku .intro[data-juku] { padding-block:14px; }
+body.juku .intro h1 { font-size:clamp(34px,4vw,48px); }
+#juku-start { flex:1 1 190px; max-width:295px; color:#e7eddf; font-size:13px; }
+#juku-start h2 { font:24px Georgia,serif; margin:0; }
+body.juku #screen-panel #juku-start p { font-size:13px; text-align:left; line-height:1.5; margin:7px 0 12px; color:#c8d3c9; }
+#juku-start kbd { color:#e6fac2; font-weight:bold; }
+#juku-start button { color:#15221c; background:var(--accent); margin-right:5px; font:bold 13px monospace; padding:6px 9px; }
+#juku-start button:disabled { opacity:1; background:#acb8a0; }
+body.juku .stage.typing #viewport { margin-top:15px; }
+@media (max-width:760px) {
+  body.juku .stage.typing #screen-panel { padding:8px 12px 0; gap:24px; }
+  body.juku #juku-monitor { padding:10px 12px 0; }
+  #juku-start { max-width:430px; flex-basis:100%; }
+  #juku-start h2 { font-size:19px; }
+}

@@ -22,9 +22,26 @@ async function verifiedFiles(base, folder, manifest) {
   );
 }
 
-export async function loadJukuCPM(base) {
-  const [rom, disk] = await verifiedFiles(base, "juku", juku);
-  return {firmware: [[0, rom]], disk};
+const presets = {
+  stock: ["ekta37.bin", "JUKU1.CPM", "juku-net-system.bin", "juku.img"],
+  plus: ["juku-network-rom-abi1.5-c12.bin", "cpm-plus-juku-network-rom-c12-fastboot-v16.bin", "cpm-plus-juku-c12-full.img"],
+  cpm: ["ekta37.bin", "juku.img"],
+};
+
+export async function loadJukuCPM(base, preset) {
+  const files = presets[preset].map(file => ({file, ...juku[file]}));
+  const bytes = await verifiedFiles(base, "juku", {files});
+  if (preset === "plus") return {firmware: bytes.map((data, slot) => [slot, data])};
+  const [rom, disk, system, floppy] = bytes;
+  const firmware = [[0, rom]];
+  if (system) {
+    // The FDC image interleaves heads. NetDisk expects side zero in track order.
+    const volume = new Uint8Array(80 * 5120);
+    for (let t = 0; t < 80; t++)
+      volume.set(new Uint8Array(floppy, t * 10240, 5120), t * 5120);
+    firmware.push([1, system], [2, volume.buffer]);
+  }
+  return {firmware, disk};
 }
 
 export async function loadHistoricalRobotron(base) {

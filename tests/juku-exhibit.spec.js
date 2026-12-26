@@ -25,7 +25,7 @@ async function display(page) {
   },font);
 }
 async function boot(page) {
-  await page.goto('/?machine=juku');
+  await page.goto('/?machine=juku&software=lesson');
   await expect(page.locator('#power')).toBeEnabled({timeout:15000});
   await page.click('#power');
   await expect(page.locator('#status')).toHaveText('Running');
@@ -39,7 +39,7 @@ test('direct entrance isolates reference media and supports machine changes',asy
   const requests = [];
   page.on('request',r=>{if(/\/(media\/robotron|models\/robotron-1715m)\//.test(r.url()))requests.push(r.url());});
   await page.goto('/?machine=juku');
-  await expect(page.locator('#media-label')).toContainText('classroom');
+  await expect(page.locator('#media-label')).toContainText('JUKU1.CPM');
   await page.reload();
   await expect(page.locator('#power')).toBeEnabled();
   await expect(page.locator('#status')).toHaveText('Powered off');
@@ -50,7 +50,7 @@ test('direct entrance isolates reference media and supports machine changes',asy
   await page.selectOption('#machine','1');
   await expect(page.locator('#media-label')).toHaveText('DAC diagnostic ROM');
   await page.selectOption('#machine','0');
-  await expect(page.locator('#media-label')).toContainText('classroom');
+  await expect(page.locator('#media-label')).toContainText('JUKU1.CPM');
   await page.locator('#media-controls').evaluate(e=>e.open=true);
   await page.click('#demo');
   await expect(page.locator('#fidelity')).toContainText('pixel diagnostic');
@@ -162,6 +162,7 @@ test('EKTA boots the supplied CP/Mish disk and executes guest commands',async({p
 test('Inside locates installed and empty chips on both board photographs',async({page})=>{
   await page.setViewportSize({width:1440,height:1000});
   await page.goto('/?machine=juku');
+  await expect(page.locator('#power')).toBeEnabled();
   await page.click('[data-view=juku-board]');
   await expect(page.locator('#juku-chip option')).toHaveCount(107);
   await expect(page.locator('#juku-photo-status')).toBeEmpty();
@@ -182,14 +183,14 @@ test('Inside locates installed and empty chips on both board photographs',async(
   await expect(page.locator('#juku-board-notes')).toBeHidden();
 });
 
-test('Juku media is opt-in and rejects a modified disk before power-on',async({page})=>{
+test('Classroom skips historical media and CP/Mish rejects a modified disk before power-on',async({page})=>{
   const requests=[];
   await page.route('**/media/juku/**',async route=>{
     requests.push(route.request().url());
     if(route.request().url().includes('juku.img'))await route.fulfill({body:Buffer.alloc(819200)});
     else await route.continue();
   });
-  await page.goto('/?machine=juku');
+  await page.goto('/?machine=juku&software=lesson');
   await expect(page.locator('#power')).toBeEnabled();
   expect(requests).toEqual([]);
   await page.selectOption('#juku-software','cpm');
@@ -197,4 +198,37 @@ test('Juku media is opt-in and rejects a modified disk before power-on',async({p
   await expect(page.locator('#power')).toBeDisabled();
   await page.selectOption('#juku-software','lesson');
   await expect(page.locator('#power')).toBeEnabled();
+});
+
+for (const path of ['floppy','janet','plus']) test('Juku boots with the monitor visible · '+path,async({page})=>{
+  if(path==='floppy') await page.setViewportSize({width:390,height:844});
+  await page.goto('/?machine=juku'+(path==='plus'?'&software=plus':''));
+  await expect(page.locator('#power')).toBeEnabled({timeout:15000});
+  await expect(page.locator('#screen')).toBeVisible();
+  await expect(page.locator('#juku-monitor')).toBeInViewport();
+  await page.check('#turbo');
+  await page.click('#power');
+  await expect(page.locator('#screen')).toBeFocused();
+  if(path==='plus'){
+    await expect(page.locator('#juku-auto')).toBeVisible();
+    await line(page,10,144,3802037494); // CP/M Plus 3.1 Juku
+    await line(page,40,16,3666105567); // A>
+  }else{
+    await line(page,80,104,277111991); // RomBios 3.43m
+    if(path==='floppy'){
+      await page.locator('[data-boot=tdd]').tap();
+      await expect(page.locator('[data-boot=tn0201]')).toBeDisabled();
+      await line(page,0,112,1494647787); // 52K EKDOS 2.30
+      await line(page,70,16,1042093145); // A>
+    }else{
+      await page.keyboard.type('tn0201');
+      await line(page,0,176,1945389473); // CP/Mish 2.2 Juku NETROM
+      await line(page,60,16,1042093145);
+    }
+  }
+  await page.keyboard.type('dir');
+  await page.keyboard.press('Enter');
+  if(path==='plus')await line(page,60,64,2170424991); // HIST
+  if(path==='janet')await line(page,90,56,509793029); // DIAG
+  if(path==='floppy')await line(page,120,64,605820839); // BASIC
 });

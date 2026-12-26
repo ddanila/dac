@@ -1,14 +1,30 @@
 {
-  "files": [
-    {
-      "file": "ekta37.bin",
-      "size": 16384,
-      "sha256": "fc44df76b2601ab81745f2512edb7a56bb24dca6419e7173a5bf11cae4c1fc27"
-    },
-    {
-      "file": "juku.img",
-      "size": 819200,
-      "sha256": "e3e061042781707477357d8b8dc290956341701ee772df7f4f05063274d6abff"
-    }
-  ]
+  "JUKU1.CPM": {
+    "size": 819200,
+    "sha256": "859b627d1439c4137f62b5f977ea7d99202e6874fc48c8b818341a38a0f8cd27"
+  },
+  "cpm-plus-juku-c12-full.img": {
+    "size": 409600,
+    "sha256": "56e0db2f203bd813e609298b5ef1ff01177c97dbb386d894b38251580a1c1fc9"
+  },
+  "cpm-plus-juku-network-rom-c12-fastboot-v16.bin": {
+    "size": 7914,
+    "sha256": "51788bc93dac1e03a541239eb7f2837e3e03ef2519c3703aa052fe15b248f202"
+  },
+  "ekta37.bin": {
+    "size": 16384,
+    "sha256": "fc44df76b2601ab81745f2512edb7a56bb24dca6419e7173a5bf11cae4c1fc27"
+  },
+  "juku-net-system.bin": {
+    "size": 10240,
+    "sha256": "6c94eda2514ef2a00997f9e752cee42bd9ea4352d5072a8d0cdf9813e1b8a526"
+  },
+  "juku-network-rom-abi1.5-c12.bin": {
+    "size": 16384,
+    "sha256": "724f672657390882f10c19588778527bd0b46848616ccf4ec348502dbb36e18b"
+  },
+  "juku.img": {
+    "size": 819200,
+    "sha256": "e3e061042781707477357d8b8dc290956341701ee772df7f4f05063274d6abff"
+  }
 }

@@ -27,7 +27,7 @@
       <section class="intro" data-juku hidden>
         <p class="eyebrow">ESTONIA · THE SCHOOL COMPUTER</p>
         <h1>Juku <em>E5104</em></h1>
-        <p>Choose a lesson or boot CP/Mish. Open Inside to explore the board.<br />
+        <p>Power on to start. Choose Inside to explore the processor board.<br />
           <a href="./">Back to the museum</a> ·
           <a href="https://github.com/ddanila/dac/blob/main/docs/juku-exhibit-plan.md">Exhibit guide ↗</a>
         </p>
@@ -42,6 +42,7 @@
       </section>
       <section class="exhibit" aria-label="Interactive computer exhibit">
         <div class="artifact-column">
+          <div id="juku-mobile" hidden></div>
           <div class="stage">
             <div
               id="viewport"
@@ -91,6 +92,8 @@
               </div>
             </div>
             <div id="screen-panel" hidden>
+              <div id="juku-monitor">
+                <div class="juku-glass">
               <canvas
                 id="screen"
                 width="640"
@@ -98,6 +101,21 @@
                 tabindex="0"
                 aria-label="Emulated computer display; focus here to type"
               ></canvas>
+                </div>
+                <div class="juku-trim" title="Электроника МС 6105 · illustrative monitor" aria-hidden="true"><b>ЭЛЕКТРОНИКА</b></div>
+              </div>
+              <div id="juku-start" hidden>
+                <h2>Start Juku</h2>
+                <div id="juku-paths" hidden>
+                  <p>At <kbd>*</kbd> type a command or press its button. No Enter.</p>
+                  <button type="button" data-boot="tdd" disabled>TDD</button> <strong>Floppy · EKDOS 2.30</strong>
+                  <p>Type TD, then D for double-sided.</p>
+                  <button type="button" data-boot="tn0201" disabled>TN0201</button> <strong>Janet · CP/Mish 2.2</strong>
+                  <p>Type TN, then 02 at N= and 01 at S=. Allow about 30 seconds. Use 4× speed to shorten the wait.</p>
+                </div>
+                <p id="juku-auto" hidden>CP/M Plus 3.1 boots automatically from the local network host. No TN or station number needed.</p>
+                <p>At <kbd>A&gt;</kbd> type <kbd>dir</kbd> and press Enter. Reset to boot again.</p>
+              </div>
               <p>Click the display to type. Escape releases keyboard focus.</p>
             </div>
           </div>
@@ -425,10 +443,16 @@
           </dl>
           <label data-juku hidden>Boot software
             <select id="juku-software">
+              <optgroup label="Boot configurations">
+                <option value="stock">Stock EKTA · floppy / Janet</option>
+                <option value="plus">C12 · CP/M Plus 3.1 network</option>
+              </optgroup>
+              <optgroup label="More software">
               <option value="lesson">Classroom · type JUKU</option>
-              <option value="cpm">EKTA #0037 + CP/Mish 2.2</option>
+              <option value="cpm">CP/Mish 2.2 · floppy</option>
               <option value="diagnostic">Pixel diagnostic</option>
               <option value="local" disabled>Local files</option>
+              </optgroup>
             </select>
           </label>
           <div class="power-row">
@@ -648,14 +672,14 @@
             </p>
             <div data-juku hidden>
               <button type="button" id="juku-lesson">Load classroom ROM</button>
-              <p><a href="./media/juku/NOTICE.txt" target="_blank" rel="noreferrer">EKTA and CP/Mish sources and notices ↗</a></p>
+              <p><a href="./media/juku/NOTICE.txt" target="_blank" rel="noreferrer">Juku media sources and notices ↗</a></p>
               <section id="juku-ekdos">
-                <h3>Boot EKDOS from your files</h3>
+                <h3>Use another EKDOS disk</h3>
                 <p>Choose Mainboard FD1793 / Juku, the <a href="./media/juku/ekta37.bin" download>EKTA #0037 ROM</a> and a JUKU1.CPM disk.
                 Leave writes off and choose Use selected files. Power on and open Screen.
                 At the star prompt type TDD. Wait for A&gt;, then type DIR and press Enter to list files.</p>
                 <p>Raw .juk disks and supported .imd images also work with matching firmware.
-                CP/M Plus is a separate modern port with its own boot requirements.</p>
+                For automatic CP/M Plus boot choose C12 in Boot software.</p>
               </section>
             </div>
             <label id="juku-profile-label" hidden>Juku hardware profile

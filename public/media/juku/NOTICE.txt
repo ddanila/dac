@@ -106,3 +106,115 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+JUKU1.CPM — archived EKDOS 2.30 system floppy
+https://arti.ee/juku/tarkvara/JUKU1.7Z
+https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/media/disks
+Preservation copy. Original rights retained. No separate distribution grant verified.
+
+juku-net-system.bin — CP/Mish stock-ROM Janet build from the same commit
+and submodules as juku.img above. Build using make juku-net-system.bin.
+A: is the first side of juku.img in logical track order.
+
+C12 Juku network ROM, CP/M Plus 3.1 Fastboot V16 stream and A: volume
+https://github.com/ddanila/cpm-plus-juku/tree/61b2d5397589e794c0381aa836b7a0da2217e6c8
+make c12-simulator-candidate
+https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/spinoffs/jukuravi/network-rom
+The Digital Research grant and Danila Sukharev notices above apply.
+
+# Provenance and licensing
+
+Project-owned Juku sources and build scripts are Copyright (c) 2026 Danila
+Sukharev and are licensed under the repository's BSD 2-Clause `LICENSE`.
+OpenAI GPT-5.6 Sol was used as a development assistant; it is not named as a
+copyright holder.
+
+The following components retain their own provenance and terms:
+
+- `third_party/cpm3`: Digital Research CP/M Plus material distributed under
+  the grant reproduced in `third_party/cpm3/LICENSE.md`;
+- `third_party/juku-common`: the pinned shared Juku source repository and its
+  per-component MIT/BSD notices, including the console font adapted from
+  Romeo Van Snick's MIT-licensed Creep 0.31;
+- `third_party/zmac`: the zmac assembler sources and notices from CP/Mish;
+- `third_party/ld80`: the public-domain ld80 linker sources from CP/Mish;
+- `third_party/zx0`: Einar Saukas's BSD-licensed ZX0 compressor;
+- the ZX0 Intel 8080 decoder embedded in the shared fastboot extension is by
+  Ivan Gorodetsky and based on Einar Saukas's decoder.
+
+Audit-only patches under `experiments/external-software/` do not place their
+targets in a generated CP/M image. `cpm-ls-z88dk.patch` modifies Kevin Boone's
+GPLv3 `cpm-ls` and is GPLv3; its added console shim is Copyright (c) 2026 Danila
+Sukharev under the same terms. `fig-forth-zmac.patch` records mechanical build
+changes against the credited John Cassady/Kim Harris FIG-Forth 1.1 listing;
+the source notice and the reason it is not packaged are preserved in
+`docs/external-software-audit.md`.
+
+The simulator is not copied here. Tests use a sibling `8080-cosim` checkout or
+the path selected by `JUKU_COSIM_ROOT`.
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Romeo Van Snick
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The Cyrillic glyphs in locale-console-fonts.asm are derived from u8g2's
+tools/font/bdf/4x6.bdf at commit
+ab9e48b2228351e9476682a70b7f3ee4909cd585.
+
+The source BDF identifies itself as:
+
+    COPYRIGHT "Public domain font.  Share and enjoy."
+
+Source:
+https://github.com/olikraus/u8g2/blob/ab9e48b2228351e9476682a70b7f3ee4909cd585/tools/font/bdf/4x6.bdf
+
+Pinned SHA-256:
+cc8318b75a92f6209245ac771e891fa1b51a5c64e6eea0e0c85349eb89e8ef8b
+
+BSD 3-Clause License
+
+Copyright (c) 2021, Einar Saukas
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

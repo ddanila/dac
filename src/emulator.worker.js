@@ -190,7 +190,10 @@ function drainInput() {
     try {if(!applyInput(pendingInputs[0]))break;}
     catch(error) {pendingInputs.shift();throw error;}
     const event = pendingInputs.shift();
-    if (scanInterval && (event.type === "keyboard-contact" || (event.type === "key" && event.key)))
+    // A blur releases all contacts. Allow an idle sweep before the next
+    // press even when focus returns within this same worker tick.
+    if (scanInterval && (event.type === "keyboard-release" ||
+        event.type === "keyboard-contact" || (event.type === "key" && event.key)))
       scanClocks = scanInterval;
   }
 }

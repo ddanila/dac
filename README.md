@@ -10,7 +10,7 @@ WebAssembly cores in a worker ([build manifest](public/emulator/manifest.json)).
 | Exhibit | What to try |
 |---|---|
 | [Robotron 1715](https://ddanila.github.io/dac/) | Boot TOS/M on a 3D computer and look inside. VJUGA is here too |
-| [Juku E5104](https://ddanila.github.io/dac/?machine=juku) | Type JUKU, [boot CP/Mish](https://ddanila.github.io/dac/?machine=juku&software=cpm) or [inspect the processor board](docs/juku-exhibit-plan.md#look-inside) |
+| [Juku E5104](https://ddanila.github.io/dac/?machine=juku) | Type TDD for EKDOS, TN0201 for Janet, [boot CP/M Plus 3.1](https://ddanila.github.io/dac/?machine=juku&software=plus) or [inspect the processor board](docs/juku-exhibit-plan.md#look-inside) |
 | [Ural-1](https://ddanila.github.io/dac/ural-1.html) | Choose [Smolnikov’s 1957 desk](https://ddanila.github.io/dac/ural-1.html?console=1957), the [book schematic](https://ddanila.github.io/dac/ural-1.html?console=book) or the 1959 console. Press Initial start to divide two fractions. Open [Historical software](https://ddanila.github.io/dac/ural-1.html#software) to run a library routine or translate a program. [Guide and evidence](https://github.com/ddanila/ural-1/blob/main/evidence/devices.md) |
 | [Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) | A Soviet desktop computer with 4 KiB of RAM and a FORTRAN IV and ALGOL 60 trainer. [Guide](docs/iskra-1256.md) |
 | [Iskra games](https://ddanila.github.io/dac/iskra-games.html) | New games and films for the same machine |
@@ -176,7 +176,7 @@ Select a machine to see its supported firmware and disk inputs. The bundled
 Robotron reference uses S550/287 and TOS/M; custom media must match the selected
 machine profile. See the [media loader](src/historical-media.js) for validation.
 
-Juku offers the [EKTA #0037 and CP/Mish preset](docs/juku-exhibit-plan.md#boot-cpmish-from-the-supplied-floppy).
+Juku offers [stock EKTA floppy and Janet boot, plus automatic C12 network boot](docs/juku-exhibit-plan.md#start-cpm).
 The [Juku notices](public/media/juku/NOTICE.txt) cover its media separately.
 
 The bundled Robotron disk is decoded from the original TeleDisk image, avoiding the damaged
@@ -354,7 +354,7 @@ verification, saved work, and evidence limits.
 ### Juku machine profiles
 
 See the [Juku guide](docs/juku-exhibit-plan.md) for the classroom activity,
-CP/Mish and EKDOS boot instructions and model evidence.
+CP/M Plus, CP/Mish and EKDOS boot instructions and model evidence.
 
 With power off, choose a Juku hardware profile in the media controls before loading
 its firmware and disk. The selector describes the controller, keyboard, firmware
