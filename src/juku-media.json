@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "file": "ekta37.bin",
+      "size": 16384,
+      "sha256": "fc44df76b2601ab81745f2512edb7a56bb24dca6419e7173a5bf11cae4c1fc27"
+    },
+    {
+      "file": "juku.img",
+      "size": 819200,
+      "sha256": "e3e061042781707477357d8b8dc290956341701ee772df7f4f05063274d6abff"
+    }
+  ]
+}

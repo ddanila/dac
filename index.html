@@ -27,7 +27,7 @@
       <section class="intro" data-juku hidden>
         <p class="eyebrow">ESTONIA · THE SCHOOL COMPUTER</p>
         <h1>Juku <em>E5104</em></h1>
-        <p>Press Power on, then Type to use the keyboard.<br />
+        <p>Choose a lesson or boot CP/Mish. Open Inside to explore the board.<br />
           <a href="./">Back to the museum</a> ·
           <a href="https://github.com/ddanila/dac/blob/main/docs/juku-exhibit-plan.md">Exhibit guide ↗</a>
         </p>
@@ -83,6 +83,7 @@
               <button data-view="inside" data-robotron>Inside</button
                 ><button data-view="monitor-inside" data-robotron>
                   Inside monitor</button
+                ><button data-view="juku-board" data-juku hidden>Inside</button
                 ><button data-view="back">Rear</button
                 ><button data-view="rear-panel" data-robotron>Rear sockets</button
                 ><button data-view="under">Underneath</button
@@ -100,6 +101,22 @@
               <p>Click the display to type. Escape releases keyboard focus.</p>
             </div>
           </div>
+          <section id="juku-board-notes" hidden>
+            <h2>Processor board · 7.102.158</h2>
+            <label>View
+              <select id="juku-layer">
+                <option value="model">3D assembly</option>
+                <option value="component">Component photo</option>
+                <option value="solder">Solder photo · aligned from above</option>
+              </select>
+            </label>
+            <label>Locate chip <select id="juku-chip"><option value="">No highlight</option></select></label>
+            <p>Click a chip or choose its number. Compare the eight RAM chips at D84–D91 with the three empty rows above them. Positions follow KiCad. Package shapes and photo alignment are approximate.</p>
+            <span id="juku-photo-status" role="status">Loading board…</span>
+            <a id="juku-photo" target="_blank" rel="noreferrer">Full mosaic ↗</a> ·
+            <a id="juku-tile" target="_blank" rel="noreferrer" hidden></a>
+            <a href="https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/ref/photos/juku-pcb-2">Owner’s photo survey ↗</a>
+          </section>
           <div id="inspection-notes" data-robotron>
             <h2 id="inspection-title">Danila’s Robotron</h2>
             <p id="inspection-text"></p>
@@ -406,6 +423,14 @@
               <dd id="media-label">S550 · TOS/M 1.0</dd>
             </div>
           </dl>
+          <label data-juku hidden>Boot software
+            <select id="juku-software">
+              <option value="lesson">Classroom · type JUKU</option>
+              <option value="cpm">EKTA #0037 + CP/Mish 2.2</option>
+              <option value="diagnostic">Pixel diagnostic</option>
+              <option value="local" disabled>Local files</option>
+            </select>
+          </label>
           <div class="power-row">
             <button id="power" class="power" disabled>
               <span class="power-icon">⏻</span
@@ -623,9 +648,10 @@
             </p>
             <div data-juku hidden>
               <button type="button" id="juku-lesson">Load classroom ROM</button>
+              <p><a href="./media/juku/NOTICE.txt" target="_blank" rel="noreferrer">EKTA and CP/Mish sources and notices ↗</a></p>
               <section id="juku-ekdos">
                 <h3>Boot EKDOS from your files</h3>
-                <p>Choose Mainboard FD1793 / Juku, a 16 KiB EKTA #0037 ROM and a JUKU1.CPM disk.
+                <p>Choose Mainboard FD1793 / Juku, the <a href="./media/juku/ekta37.bin" download>EKTA #0037 ROM</a> and a JUKU1.CPM disk.
                 Leave writes off and choose Use selected files. Power on and open Screen.
                 At the star prompt type TDD. Wait for A&gt;, then type DIR and press Enter to list files.</p>
                 <p>Raw .juk disks and supported .imd images also work with matching firmware.

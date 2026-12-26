@@ -153,10 +153,10 @@ async function saveMounts() {
 }
 const pendingInputs=[];
 const manualHeld=new Set();
-// A tap can arrive entirely between worker ticks. Give the classroom ROM
+// A tap can arrive entirely between worker ticks. Give the selected ROM
 // time to scan each transition, including the idle sweep between letters.
 // Record the actual slices so replay uses the same guest timing.
-let classroom = false, scanClocks = 0;
+let scanInterval = 0, scanClocks = 0;
 function clearKeyboardTransport() {
   pendingInputs.length = 0;
   manualHeld.clear();
@@ -190,8 +190,8 @@ function drainInput() {
     try {if(!applyInput(pendingInputs[0]))break;}
     catch(error) {pendingInputs.shift();throw error;}
     const event = pendingInputs.shift();
-    if (classroom && (event.type === "keyboard-contact" || (event.type === "key" && event.key)))
-      scanClocks = 12000;
+    if (scanInterval && (event.type === "keyboard-contact" || (event.type === "key" && event.key)))
+      scanClocks = scanInterval;
   }
 }
 function queueInput(d) {
@@ -708,7 +708,8 @@ async function receive(d) {
       }
 
       kind = d.kind;
-      classroom = kind === 0 && d.classroom;
+      // EKTA and the floppy BIOS debounce more slowly than the DAC lesson.
+      scanInterval = kind !== 0 ? 0 : d.cpm ? 160000 : d.classroom ? 12000 : 0;
       clearKeyboardTransport();
       handle = module._dac_create(kind);
       if (!handle) throw Error("Cannot create machine");

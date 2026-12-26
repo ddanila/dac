@@ -33,10 +33,14 @@ licences and credits under `robotron-1715m/components/kicad/`. Comparative
 photographs and historical documents retain their original rights, including
 when used in derived artwork.
 
-The [Juku assembly](https://github.com/ddanila/3d-models/tree/c48564db8357ac4b54d8682bcea5aa0dee211405/models/juku)
+The [Juku assembly](https://github.com/ddanila/3d-models/tree/8462122ea3cd3c61ff34c50d61e3853012f98bf8/models/juku)
 exports to `juku/juku.glb` using the pinned `emulator/juku-keyboards.json`.
 See [Juku evidence and operation](../../docs/juku-exhibit-plan.md). The web
-viewer adds legends and key movement. No reference photographs are embedded.
+viewer adds legends and key movement. Inside loads the separate
+[KiCad export](../../src/juku-board.json) and Danila Sukharev’s
+[registered board photographs](https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/docs/photo-registration).
+Copy both `*-rectified.jpg` files unchanged to `public/models/juku/`.
+The original close-ups remain in the source Git LFS archive.
 
 VJUGA uses provisional geometry from `src/scene.js`. Its monitor ring
 comes from the [measured ring model](https://github.com/ddanila/3d-models/tree/main/models/robotron-1715m/display-base-ring);

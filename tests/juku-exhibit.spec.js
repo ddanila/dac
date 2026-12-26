@@ -129,3 +129,72 @@ test('lesson progress survives camera changes, checkpoint restore and replay',as
   await page.keyboard.type('ku');
   await expect.poll(()=>display(page)).toBe('JUKU!');
 });
+
+// Fingerprint a fixed strip of 8 × 10 guest glyphs, excluding the blinking cursor.
+async function line(page,y,width,expected) {
+  await expect.poll(()=>page.locator('#screen').evaluate((screen,[y,width])=>{
+    const pixels=screen.getContext('2d').getImageData(0,y,width,10).data;
+    let hash=0;
+    for(let i=1;i<pixels.length;i+=4)hash=(31*hash+Number(pixels[i]>180))>>>0;
+    return hash;
+  },[y,width]),{timeout:15000}).toBe(expected);
+}
+
+test('EKTA boots the supplied CP/Mish disk and executes guest commands',async({page})=>{
+  await page.goto('/?machine=juku&software=cpm');
+  await expect(page.locator('#media-label')).toContainText('CP/Mish');
+  await expect(page.locator('#writable')).not.toBeChecked();
+  await page.click('#power');
+  await page.click('#screen-view');
+  await expect(page.locator('#juku-software')).toBeDisabled();
+  await line(page,80,104,277111991); // RomBios 3.43m
+  await page.locator('#screen').focus();
+  await page.keyboard.type('tdd');
+  await line(page,60,16,1042093145); // A>
+  await page.keyboard.type('dir');
+  await page.keyboard.press('Enter');
+  await line(page,90,56,509793029); // A: DIAG
+  await page.keyboard.type('diag cpu');
+  await page.keyboard.press('Enter');
+  await line(page,160,72,1999465104); // CPU: PASS
+});
+
+test('Inside locates installed and empty chips on both board photographs',async({page})=>{
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/?machine=juku');
+  await page.click('[data-view=juku-board]');
+  await expect(page.locator('#juku-chip option')).toHaveCount(107);
+  await expect(page.locator('#juku-photo-status')).toBeEmpty();
+  await expect(page.locator('#juku-chip')).toHaveValue('D1');
+  await page.locator('#viewport').click({position:{x:588,y:145}});
+  await expect(page.locator('#juku-chip')).toHaveValue('D93');
+  await page.selectOption('#juku-layer','component');
+  await expect(page.locator('#juku-photo')).toHaveAttribute('href',/component_grid/);
+  await expect(page.locator('#juku-tile')).toHaveAttribute('href',/200358952.jpg$/);
+  await page.selectOption('#juku-layer','solder');
+  await expect(page.locator('#juku-tile')).toHaveAttribute('href',/200506061.jpg$/);
+  await expect(page.locator('#juku-photo-status')).toBeEmpty();
+  await expect(page.locator('#juku-photo')).toHaveAttribute('href',/solder_grid/);
+  await expect(page.locator('#juku-chip')).toHaveValue('D93');
+  await page.selectOption('#juku-chip','D60');
+  await expect(page.locator('#juku-chip option:checked')).toContainText('empty');
+  await page.click('[data-view=overview]');
+  await expect(page.locator('#juku-board-notes')).toBeHidden();
+});
+
+test('Juku media is opt-in and rejects a modified disk before power-on',async({page})=>{
+  const requests=[];
+  await page.route('**/media/juku/**',async route=>{
+    requests.push(route.request().url());
+    if(route.request().url().includes('juku.img'))await route.fulfill({body:Buffer.alloc(819200)});
+    else await route.continue();
+  });
+  await page.goto('/?machine=juku');
+  await expect(page.locator('#power')).toBeEnabled();
+  expect(requests).toEqual([]);
+  await page.selectOption('#juku-software','cpm');
+  await expect(page.locator('#error')).toContainText('integrity check failed');
+  await expect(page.locator('#power')).toBeDisabled();
+  await page.selectOption('#juku-software','lesson');
+  await expect(page.locator('#power')).toBeEnabled();
+});

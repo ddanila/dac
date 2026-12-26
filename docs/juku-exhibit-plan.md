@@ -26,10 +26,32 @@ With power off, open **Boot media and session disk**. **Restore DAC diagnostic**
 loads the original pixel pattern for display tests and older checkpoints.
 **Load classroom ROM** restores the lesson and its default profile.
 
+## Boot CP/Mish from the supplied floppy
+
+[Open the CP/Mish preset](https://ddanila.github.io/dac/?machine=juku&software=cpm)
+or choose **EKTA #0037 + CP/Mish 2.2** under **Boot software** with power off.
+Choose **Power on**, then **Screen**. At the RomBios 3.43m star prompt, type
+`tdd` without Enter. Wait for `A>`. Run `dir` to see the disk directory,
+then `diag cpu` to run the guest's 8080 diagnostic. Press Enter after each
+of these two commands. The expected result is `CPU: PASS`.
+
+The preset loads a fresh, write-protected [floppy](../public/media/juku/juku.img)
+and the [preserved EKTA ROM](../public/media/juku/ekta37.bin). The browser
+[checks both files](../src/juku-media.json) before mounting them. See the
+[media notices](../public/media/juku/NOTICE.txt) for credits and terms.
+The ROM is preserved with its source attribution. Its public-domain status
+has not been verified.
+
+The [Juku build](https://github.com/ddanila/cpmish/tree/94325a298eab882e9e7310d82afcb2dc93b05cd1/arch/juku)
+combines the CP/M command processor and BDOS with Danila's 8080 BIOS.
+Build it with `make juku.img` at that revision with submodules initialized.
+The 800 KiB image contains a bootable 386K volume on side 0. Side 1 is blank. The separate CP/M Plus
+port expects a network boot host.
+
 ## Boot EKDOS from local files
 
 1. Power off. In **Boot media and session disk**, choose **Mainboard FD1793 /
-   Juku**, select a 16 KiB EKTA #0037 boot ROM and select the JUKU1.CPM disk.
+   Juku**, select the supplied 16 KiB EKTA #0037 boot ROM and select the JUKU1.CPM disk.
    Leave **Allow writes** off. Choose **Use selected files**.
 2. Power on and open **Screen**. Wait for the RomBios 3.43m star prompt.
    Type `tdd` without Enter. The disk boots 52K EKDOS 2.30.
@@ -37,8 +59,7 @@ loads the original pixel pattern for display tests and older checkpoints.
    Use **Export session disk** to keep a copy if you later enable writes.
 
 The native runtime and browser both reached this listing with the following
-read-only inputs. Distribution permission is unconfirmed for both, so the
-museum leaves them local. A recording includes the ROM and disk bytes.
+read-only inputs. Bring your own JUKU1.CPM disk. A recording includes the ROM and disk bytes.
 
 | Input and provenance | SHA-256 |
 | --- | --- |
@@ -47,16 +68,34 @@ museum leaves them local. A recording includes the ROM and disk bytes.
 
 For raw .juk and ImageDisk .imd files, select the matching
 [hardware profile](../README.md#juku-machine-profiles) before loading.
-The [modern CP/M Plus port](https://github.com/ddanila/cpm-plus-juku) has
-separate boot requirements. This exhibit has no qualified CP/M Plus preset.
+
 
 ## Model and evidence
 
-The [assembly and export recipe](https://github.com/ddanila/3d-models/tree/c48564db8357ac4b54d8682bcea5aa0dee211405/models/juku)
+The [assembly and export recipe](https://github.com/ddanila/3d-models/tree/8462122ea3cd3c61ff34c50d61e3853012f98bf8/models/juku)
 combine the OpenSCAD shells, feet and keycap with the emulator contact map.
 The [keyboard photograph](https://arvutikogu.weebly.com/juku.html) supplies the
 E5101 badge and key layout for the Juku shown here. DAC identifies its
 emulator as E5104. The [owner photos](https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/ref/photos/juku-pcb-2)
 show the processor board and rear connectors. Finish, key travel, wide caps
-and socket positions are approximate. The interior stays closed. The separate
+and socket positions are approximate. The separate
 display shows guest pixels without assuming a specific physical monitor.
+
+## Look inside
+
+Choose **Inside** to remove the keyboard and lid. Click a chip or use
+**Locate chip** below the model. Follow D1 (CPU), D15 and D16 (ROM), or
+D93 (floppy controller) between **3D assembly**, **Component photo** and
+**Solder photo**. The underside is mirrored into the same top-down frame.
+Choose **Original close-up** for the selected chip to open the corresponding
+full-resolution photograph from the owner's Git LFS archive. **Overview**
+replaces the cover. Changing views leaves the guest running.
+
+The [KiCad placements](https://github.com/ddanila/8080-cosim/blob/c5f8f766183b29f5dbaecdebeee638d71b624d95/kicad/juku.kicad_pcb)
+locate packages and holes on processor module 7.102.158. The 310 × 266 mm
+board uses the [registered owner photographs](https://github.com/ddanila/8080-cosim/tree/c5f8f766183b29f5dbaecdebeee638d71b624d95/docs/photo-registration)
+at five pixels per millimetre. D84–D91 form the populated RAM row.
+D60–D83 and D17–D22 remain unpopulated. Package profiles, sockets and
+mounting height are estimates. Wires and surface markings come from the
+photos. Stitching and perspective can shift details by several millimetres.
+Use the photos to study the specimen and the model to locate parts.

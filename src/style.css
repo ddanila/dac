@@ -818,3 +818,10 @@ body.juku .stage.typing #model-loading { top:auto; bottom:20%; }
 .intro[data-juku][hidden], body.juku .museum-intro, body.juku > a[href^="./"] { display:none !important; }
 body.juku .intro[data-juku] { padding-block:24px; }
 body.juku .intro[data-juku] a { color:var(--accent); }
+#juku-board-notes { padding:16px 25px; }
+#juku-board-notes h2 { font-size:1.2rem; margin:0 0 12px; }
+#juku-board-notes label { display:inline-block; max-width:100%; margin:0 12px 8px 0; }
+#juku-board-notes select { max-width:100%; }
+#juku-board-notes a { color:var(--accent); }
+#juku-board-notes select, #juku-software { font-size:16px; letter-spacing:normal; padding-block:6px; margin:4px 0 10px; }
+#juku-board-notes p { line-height:1.55; }

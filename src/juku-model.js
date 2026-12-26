@@ -63,8 +63,32 @@ export async function loadJuku(invalidate) {
     legend(mesh,label,units);
     keys.push({mesh,contact,y:mesh.position.y});
   });
+  const cover = [group.getObjectByName('lid'),group.getObjectByName('keyboard_well'),
+    group.getObjectByName('badge'),lamp,...keys.map(k=>k.mesh)];
+  const exterior = [...group.children];
+  let board, loading, open=false;
+  function showBoard(value) {
+    open=value;
+    if(open && !board && !loading) {
+      loading=true;
+      import('./juku-board.js').then(({makeBoard})=>{
+        board=makeBoard(invalidate);
+        group.add(board.root);
+        showBoard(open);
+      }).catch(error=>{
+        loading=false;
+        document.getElementById('juku-photo-status').textContent='Board unavailable.';
+        console.warn(error);
+      });
+    }
+    for(const mesh of cover)mesh.visible=!(open && board);
+    if(board)board.root.visible=open;
+    invalidate();
+  }
   return {
-    group,
+    group, showBoard,
+    pick:ray=>open ? board?.pick(ray) : ray.intersectObjects(exterior,true)[0]?.object,
+    mark:ref=>board?.mark(ref),
     power(on) { lamp.material.emissive.setHex(on ? 0xf34012 : 0); invalidate(); },
     keys(held) {
       for (const key of keys) {

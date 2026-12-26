@@ -1,10 +1,11 @@
 // Static imports pin expected identities in the application build as well as
 // documenting them beside the downloadable media.
-import manifest from "./robotron-media.json";
-export async function loadHistoricalRobotron(base) {
-  const bytes = await Promise.all(
+import juku from "./juku-media.json";
+import robotron from "./robotron-media.json";
+async function verifiedFiles(base, folder, manifest) {
+  return Promise.all(
     manifest.files.map(async (entry) => {
-      const url = new URL(`media/robotron/${entry.file}`, base);
+      const url = new URL(`media/${folder}/${entry.file}`, base);
       url.searchParams.set("v", entry.sha256);
       const response = await fetch(url);
       if (!response.ok)
@@ -19,6 +20,15 @@ export async function loadHistoricalRobotron(base) {
       return data;
     }),
   );
+}
+
+export async function loadJukuCPM(base) {
+  const [rom, disk] = await verifiedFiles(base, "juku", juku);
+  return {firmware: [[0, rom]], disk};
+}
+
+export async function loadHistoricalRobotron(base) {
+  const bytes = await verifiedFiles(base, "robotron", robotron);
   return {
     firmware: [
       [0, bytes[0]],

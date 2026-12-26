@@ -248,7 +248,7 @@ export function createScene(
     () => {},
   );
   let kind = interaction.initialKind ?? 2,
-    juku, jukuLoading = false, jukuError = false, robotronLoading = false,
+    boardOpen = false, juku, jukuLoading = false, jukuError = false, robotronLoading = false,
     robotron,
     powered = false,
     modelError = false;
@@ -293,6 +293,7 @@ export function createScene(
           .then(model => {
             juku = model;
             scene.add(model.group);
+            model.showBoard(boardOpen);
             model.power(powered);
             visibility();
           }).catch(error => {
@@ -389,7 +390,7 @@ export function createScene(
     robotron?.group.updateWorldMatrix(true, true);
     if (kind === 0) {
       juku?.group.updateWorldMatrix(true,true);
-      return juku && ray.intersectObject(juku.group,true)[0]?.object;
+      return juku?.pick(ray);
     }
     const hit = kind === 2 && robotron
       ? ray.intersectObjects(visiblePickTargets(robotron.group), false).find(hit=>sectionVisible(hit.point))
@@ -475,7 +476,7 @@ export function createScene(
     const hit = hitAt(e),
       key = hit?.userData.key;
     if (kind === 0) {
-      const label = hit?.name === "reset_button" ? "Reset" : interaction.jukuEnabled() && hit?.userData.legend;
+      const label = hit?.userData.chip || (hit?.name === "reset_button" ? "Reset" : interaction.jukuEnabled() && hit?.userData.legend);
       renderer.domElement.style.cursor = label ? 'pointer' : 'grab';
       interaction.onHover?.(label || '');
       return;
@@ -521,6 +522,7 @@ export function createScene(
     container.focus({ preventScroll: true });
     if (!hit) return;
     if (kind === 0) {
+      if (hit === gesture.object && hit.userData.chip) juku.mark(hit.userData.chip);
       if (hit === gesture.object && hit.name === "reset_button") onReset?.();
       return;
     }
@@ -780,6 +782,9 @@ export function createScene(
       robotron?.openMonitor(false);
       caseOpen = false;
       assembliesLifted = false;
+      boardOpen=false;
+      document.getElementById('juku-board-notes').hidden=true;
+      juku?.showBoard(false);
       kind = value;
       updateZoom();
       visibility();
@@ -795,6 +800,12 @@ export function createScene(
     },
     view: (name) => {
       cancelGesture();
+      boardOpen=kind===0 && name==='juku-board';
+      document.getElementById('juku-board-notes').hidden=!boardOpen;
+      if(kind===0) {
+        juku?.showBoard(boardOpen);
+        document.getElementById('model-note').textContent=boardOpen?'JUKU · PROCESSOR BOARD':'JUKU · RECONSTRUCTED EXTERIOR';
+      }
       const views = {
         overview: [
           [2.3, 2.2, 3.3],
@@ -905,6 +916,7 @@ export function createScene(
         views.overview = views.assembly;
       }
       if (kind === 0) Object.assign(views,{
+        "juku-board":[[0,2.85,.29],[0,.05,.035]],
         overview:[[.94,2.18,2.35],[0,.16,0]],
         keyboard:[[0,1.58,.74],[0,.27,.33]],
         front:[[0,1.7,2.95],[0,.12,0]],

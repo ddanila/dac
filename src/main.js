@@ -31,7 +31,7 @@ const driveSound = createDriveSound();
 import { createRobotronSound } from "./robotron-sound.js";
 const robotronSound = createRobotronSound();
 import { createFirmwareKeyboard, matrixKey } from "./robotron-matrix.js";
-import { loadHistoricalRobotron } from "./historical-media.js";
+import { loadHistoricalRobotron, loadJukuCPM } from "./historical-media.js";
 import { createScene } from "./scene.js";
 import { createRobotronKeyboard } from "./robotron-keyboard.js";
 import { showInspection, showSpecimenDetail } from "./inspection.js";
@@ -135,6 +135,7 @@ const jukuHost = new JukuHostKeyboard(d => {
 const jukuEnabled = () => on && !powerPending && !replayBusy &&
   jukuLayout(jukuHost.profile) === jukuLayout("mainboard-juku");
 let classroom = false;
+if (directJuku && query.get("software") === "cpm") $("juku-software").value = "cpm";
 function classroomGuide() {
   $("fidelity").textContent = jukuHost.profile === "mainboard-juku"
     ? "Modern DAC exercise. Power on and open Type. Enter JUKU on the model, your keyboard or the Juku keyboard panel. A mistake stays in place until corrected. Reset to repeat."
@@ -336,7 +337,7 @@ const descriptions = {
   0: [
     "8080",
     "Juku E5104 · functional core",
-    "An Estonian school computer with an 8080 processor and a bilingual keyboard. Try the classroom exercise or boot EKDOS from your own disk image.",
+    "An Estonian school computer with an 8080 processor and a bilingual keyboard. Try the classroom exercise or start CP/Mish from the supplied floppy.",
   ],
   1: [
     "Z80",
@@ -353,7 +354,11 @@ async function configure(demo, useExhibitDefault = false) {
   for (const element of document.querySelectorAll("[data-juku]")) element.hidden = !isJuku;
   $("juku-keyboard-controls").hidden = !isJuku;
   $("juku-profile-label").hidden = !isJuku;
-  classroom = isJuku && demo && useExhibitDefault && $("juku-profile").value === "mainboard-juku";
+  const software = $("juku-software");
+  if (isJuku && !demo) software.value = "local";
+  else if (isJuku && !useExhibitDefault) software.value = "diagnostic";
+  const cpm = isJuku && software.value === "cpm";
+  classroom = isJuku && software.value === "lesson" && $("juku-profile").value === "mainboard-juku";
   if(Number($("machine").value)===3){
     worker.postMessage({type:'power',on:false});on=false;configuration++;
     scene?.setMachine(3);scene?.power(false);
@@ -421,7 +426,13 @@ async function configure(demo, useExhibitDefault = false) {
   $("disk-label").hidden = kind === 1;
   let firmware = [],
     image;
-  if (useExhibitDefault && kind === 2) {
+  if (cpm) {
+    ({firmware, disk: image} = await loadJukuCPM(new URL(import.meta.env.BASE_URL, location.origin)));
+    if (ticket !== configuration) return;
+    $("remember-disk").checked = false;
+    $("media-label").textContent = "EKTA #0037 · CP/Mish 2.2";
+    $("fidelity").textContent = "Power on and open Screen. At * type tdd without Enter. Wait for A>, then type dir and press Enter. Try diag cpu next. The supplied floppy starts write-protected.";
+  } else if (useExhibitDefault && kind === 2) {
     ({ firmware, disk: image } = await loadHistoricalRobotron(
       new URL(import.meta.env.BASE_URL, location.origin),
     ));
@@ -478,15 +489,15 @@ async function configure(demo, useExhibitDefault = false) {
   if (ticket !== configuration) return;
   send({
     type: "configure",
-    classroom,
+    classroom, cpm,
     kind,
     jukuProfile:$("juku-profile").value,
     firmware,
     disk: image,
     diskB: undefined,
     writableB: $("writable-b").checked,
-    writable: $("writable").checked,
-    remember: $("remember-disk").checked,
+    writable: !cpm && $("writable").checked,
+    remember: !cpm && $("remember-disk").checked,
     build: import.meta.env.VITE_EMULATOR_REVISION,
   });
 }
@@ -606,6 +617,7 @@ worker.onmessage = async ({ data: d }) => {
       "load",
       "demo",
       "juku-lesson",
+      "juku-software",
       "historical",
       "machine",
       "rom",
@@ -786,6 +798,7 @@ worker.onmessage = async ({ data: d }) => {
       "load",
       "demo",
       "juku-lesson",
+      "juku-software",
       "historical",
       "machine",
       "rom",
@@ -832,12 +845,18 @@ $("historical").onclick = () =>
   configure(true, true).catch((e) => fail(e.message));
 $("demo").onclick = () => configure(true).catch((e) => fail(e.message));
 $("juku-lesson").onclick = () => {
+  $("juku-software").value = "lesson";
+  $("juku-software").onchange();
+};
+$("juku-software").onchange = () => {
+  release();
   $("juku-profile").value = "mainboard-juku";
   configure(true,true).catch(e=>fail(e.message));
 };
 $("machine").onchange = () => {
   release();
   if ($("machine").value === "0") {
+    $("juku-software").value = "lesson";
     $("writable").checked = false;
     $("juku-profile").value = "mainboard-juku";
   }
