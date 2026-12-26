@@ -47,3 +47,10 @@ and [corrections and credits](https://github.com/ddanila/ural-1/blob/main/NOTICE
 `public/iskra-1256/rostov/`. The MIT grant excludes these files, and the
 rights stay with their author. See their
 [description](https://github.com/ddanila/iskra-1256/blob/main/captures/rostov/README.md).
+
+## Излучатель program
+
+The Искра-1256 program «Излучатель» comes from a photographed printout. Its
+author is unknown. The MIT grant excludes it, and the rights stay with the
+author. See its
+[description](https://github.com/ddanila/iskra-1256/blob/main/captures/izluchatel/README.md).

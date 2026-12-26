@@ -146,6 +146,7 @@ test('Iskra identifies restored sessions and runs their reviewed examples', asyn
     ['workbook-error', /djvu.online/, 'А20', /12\.570[\s\S]*0\.056[\s\S]*0\.45/],
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
     ['crane', /mpss-1985-04/, 'three-speed motor drive', /OШИБKA 43/],
+    ['izluchatel', /captures\/izluchatel/, 'All 197 lines', /6\.632328330E-13/],
     ['vocabulary', /VTP\/1990/, 'All 171 statements', /APPLICATION/],
     ['bottles-adapted', /bolknote.ru/, 'error 32', /NO MORE BOTTLES[\s\S]*99 ON THE WALL!/],
   ]) {
