@@ -130,6 +130,15 @@
             <button data-code="0">0 Jump</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="seabattle-pad" class="live-tools game-pad" role="group" aria-label="Sea battle controls" hidden>
+            <button data-code="4" aria-label="Left">←</button>
+            <button data-code="8" aria-label="Up">↑</button>
+            <button data-code="2" aria-label="Down">↓</button>
+            <button data-code="6" aria-label="Right">→</button>
+            <button data-code="5">5 Fire · place across</button>
+            <button data-code="0">0 Place down</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -145,7 +154,7 @@
             <button id="restart">↻ Cold restart</button>
           </div>
           <details data-standard id="live-panel">
-            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser, Xonix, Junkyard and continuous input</summary>
+            <summary>Real-time П7 · Cascade, Sokoban, Maze, 2048, Laser, Xonix, Junkyard, Sea Battle and continuous input</summary>
             <p><a href="./iskra-games.html">See all games with pictures</a></p>
             <div id="cascade" class="live-game">
               <button class="action" id="live-cascade" disabled>Play Cascade</button>
@@ -205,6 +214,14 @@
                 <a id="junkyard-source">П7 listing</a> · <a id="junkyard-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК, then move with 1–9 as on a number pad. 5 waits and scores double, 0 jumps to a random cell.</p>
+            <div id="seabattle" class="live-game">
+              <button class="action" id="live-seabattle" disabled>Play Sea Battle</button>
+              <a href="./iskra-1256/distribution/seabattle/seabattle.html">Type on a real Iskra</a>
+              <p><strong lang="ru">МОРСКОЙ БОЙ</strong> · The 10 × 10 paper game against the standard 4 KiB machine.
+                It searches for your ships without looking at your field.
+                <a id="seabattle-source">П7 listing</a> · <a id="seabattle-guide">Rules and timing</a></p>
+            </div>
+            <p>Press ПУСК, then ПУСК again to have your ships placed. Aim with the arrow keys and fire with 5.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed

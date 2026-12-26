@@ -1,0 +1,34 @@
+{
+  "program": "seabattle",
+  "version": "3c8507f47b40",
+  "ramKiB": 4,
+  "keyboard": "007-30 · 1",
+  "contacts": 4897,
+  "shifted": 397,
+  "minutesAtTwoPerSecond": 40.8,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 24,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": [
+      "4649586226132901",
+      "4e2d9203ecf081ec",
+      "ff456a1212e00754",
+      "81c48da0e8f8477f"
+    ]
+  },
+  "edition": "1.0",
+  "revision": "cebe6d74bba891d39fa85cad46e6916768ba6237",
+  "sha256": {
+    "seabattle.flux": "cf59f3a7c2f4ee07004f9dd8af6ffb4a7d854d6d0c5005a9d2f035a83530e78b",
+    "seabattle.pdf": "59f0e0d63465c734b75a1e01d17ce55c184ed3c6e56b29e740e11dba5d21d131",
+    "seabattle.tap": "8cc244a2545297a680f025b4938e46dc5dced9e4cab4c2bf31ce773c67531f9a",
+    "seabattle.html": "f0e9f7dac8b182f78f65fb72b8d6044077d75ad3b28b01b8d3906a8054d7dfdd",
+    "seabattle.txt": "3c8507f47b40294403a58785f3a99d7a1f87f0810fcd57679edff066fff67074",
+    "seabattle.json": "5fd7e7879037e393a1a543a12a7d926af159d4dde11a7b81c3f4f5899f1fd946"
+  }
+}
