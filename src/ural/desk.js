@@ -127,8 +127,18 @@ export function desk(send) {
   return layouts(box);
 }
 
-// Move the same keys between desks. This preserves even untransferred digits
-// and keeps an in-progress erase tied to its original pair of buttons.
+function voltageDial() {
+  const scale = range(12, (i) => {
+    const angle = (i * Math.PI) / 6;
+    return `<path d="M0 -21v-6" transform="rotate(${i * 30})"/>
+      <text x="${34 * Math.sin(angle)}" y="${3 - 34 * Math.cos(angle)}">${i || 12}</text>`;
+  });
+  return `<svg class="dial" viewBox="-42 -42 84 84" aria-hidden="true">
+    ${scale}<circle r="18"/><circle r="9"/>
+    ${range(8, (i) => `<path d="M-5 -14Q0 -21 5 -14" transform="rotate(${45 * i})"/>`)}
+  </svg>`;
+}
+// Reuse the keys so pending digits and the erase latch survive view changes.
 function layouts(box) {
   const slot = (id) => `<span data-slot="${id}"></span>`;
   const group = (...ids) => `<div class="row">${ids.map(slot).join("")}</div>`;
@@ -152,10 +162,10 @@ function layouts(box) {
         <text x="74" y="49" font-size="16">V</text><path d="M80 73L23 38" stroke="#222" stroke-width="2"/>
       </svg>
       Контроль напряжений
-      <div class="dials"><i></i><i></i></div>
-      Включено
+      <div class="dials"><i></i><i></i>${voltageDial()}${voltageDial()}</div>
+      <div class="power-label">Включено</div>
       <div class="power"><div>Сеть</div><span>Накал-смещение</span><div>Анод</div></div>
-      Выключено
+      <div class="power-label">Выключено</div>
     </aside>
     <aside class="drives"><h3>Магнитный барабан</h3>${group("sw2", "erase1")}
       <h3>Магнитная лента</h3>${group("sw5", "sw3")}</aside>
@@ -175,6 +185,7 @@ function layouts(box) {
       <h3>Передача управления</h3>${slot("transfer")}
       <h3>Адрес контрольного регистра</h3>${slot("control")}
     </aside>
+    <div class="book-caption">Рис. II.8. Пульт управления</div>
     <div class="aux">Additional controls · Zhdanyuk ${group("sw11", "sw13", "sw14", "sw17")}</div>`;
   const links = Array.from(early.querySelectorAll("[data-slot]"), (target) => {
     const id = target.dataset.slot;

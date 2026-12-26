@@ -287,3 +287,34 @@ test("Smolnikov p. 103 keyboard example and p. 100 output selection", async ({
     390,
   );
 });
+
+test("book drawing keeps the live desk and printed legends", async ({
+  page,
+}) => {
+  await page.goto("/ural-1.html?console=book");
+  await expect(page.locator("#status")).toContainText("Paused");
+  await expect(page.locator("#edition")).toHaveValue("book");
+  await expect(page.locator("#aids")).not.toBeChecked();
+  await expect(page.locator(".book-caption")).toBeVisible();
+  await expect(page.locator(".dial")).toHaveCount(2);
+  await page
+    .locator(".cabinet")
+    .screenshot({ path: test.info().outputPath("book.png") });
+  await page.click("#cmd-0-2");
+  await page.selectOption("#edition", "1957");
+  await expect(page.locator("#cmd-0-2")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.selectOption("#edition", "book");
+  await page.click("#cmd-1-2");
+  await page.click("#cmd-5-7");
+  await page.click("#cmd-enter");
+  await page.click("#act5");
+  await expect.poll(async () => (await lamps(page)).pc).toBe(7);
+  await page.click("#aids");
+  await expect(page.locator("#sw14")).toBeVisible();
+  await page.selectOption("#edition", "1959");
+  await expect(page.locator(".book-caption")).toBeHidden();
+  expect((await lamps(page)).pc).toBe(7);
+});

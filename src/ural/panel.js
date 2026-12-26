@@ -41,7 +41,7 @@ function bank(id, width, x, y, early = false) {
   });
 }
 function clock(early) {
-  return `<g transform="translate(740 403) scale(${early ? 0.88 : 1})">
+  return `<g class="clock" transform="translate(740 403) scale(${early ? 0.88 : 1})">
     ${early ? '<path fill="#bcb7a1" stroke="#262c29" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>' : ""}
     ${dot(0, 1, 71, "#1b2425")}${dot(0, 0, 67, "#aeab97")}${dot(0, 0, 64, "#141b1d")}
     ${repeat(60, (i) => `<path d="M0 -61v${i % 5 ? 3 : 7}" transform="rotate(${6 * i})" stroke="#f0ebd4" stroke-width="${i % 5 ? 1 : 2}"/>`)}
@@ -79,14 +79,22 @@ const earlyModes = [
   ...modes.slice(5, 12),
   ["service", "ПРОФ-/КОНТРОЛЬ"],
   ["hold", "БЛОКИРОВКА/СБРОСА РГ/КОМАНД"],
-  ...modes.slice(14),
+  ["lock", "БЛОКИРОВКА/ЗАПИСИ НМБ"],
+  ...modes.slice(15),
 ];
-export function panel(early = false) {
+export function panel(early = false, book = false) {
+  const socket = book
+    ? '<path fill="none" stroke="#30291f" stroke-width="1.6" d="M-16 0l8 -14h16l8 14 -8 14h-16Z"/><circle r="13" fill="none" stroke="#30291f"/>'
+    : (early
+        ? '<path fill="#bbbcae" stroke="#1b2624" stroke-width="2" d="M-16 0l8 -14h16l8 14 -8 14h-16Z"/>'
+        : dot(0, 2, 16, "#222c2d") + dot(0, 0, 15, "#bbbcae")) +
+      dot(0, 0, 13, "#595d55") +
+      dot(0, 0, 11, "#aba796");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 492" role="img" aria-label="Урал — панель сигнализации" font-family="Arial, sans-serif" fill="#eee7cd" text-anchor="middle">
-    <defs><g id="socket">${early ? '<path fill="#bbbcae" stroke="#1b2624" stroke-width="2" d="M-16 0l8 -14h16l8 14 -8 14h-16Z"/>' : dot(0, 2, 16, "#222c2d") + dot(0, 0, 15, "#bbbcae")}${dot(0, 0, 13, "#595d55")}${dot(0, 0, 11, "#aba796")}</g></defs>
-    <rect width="1480" height="492" rx="14" fill="#666f68"/>
+    <defs><g id="socket">${socket}</g></defs>
+    <rect width="1480" height="492" rx="${book ? 0 : 14}" fill="#666f68"/>
     <rect x="17" y="13" width="1446" height="466" rx="32" fill="#3c4846" stroke="#273532" stroke-width="4"/>
-    ${[30, 1450].map((x) => [24, 468].map((y) => screw(x, y)).join("")).join("")}
+    ${book ? dot(11, 60, 8, "none") + dot(1469, 60, 8, "none") : [30, 1450].map((x) => [24, 468].map((y) => screw(x, y)).join("")).join("")}
     ${early ? '<rect x="24" y="20" width="1432" height="452" rx="26" fill="none" stroke="#bfbca6"/>' : repeat(11, (i) => screw(166 + i * 114, 23))}
     ${label(746, 43, "СУММАТОР", 16, 49)}${bank("s", 37, 67, 68)}
     ${label(731, 132, "РЕГИСТР АРИФМЕТИЧЕСКОГО УСТРОЙСТВА", 16, 20)}${lamp("r-35", 67, 157, "ЗНАК")}${bank("r", 35, 145, 157)}

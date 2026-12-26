@@ -32,9 +32,11 @@ const arrange = desk(send);
 ready(false);
 let showLamps;
 function consoleView() {
-  const early = $("edition").value === "1957";
-  $("year").textContent = $("edition").value;
-  $("panel").innerHTML = panel(early);
+  const book = $("edition").value === "book";
+  const early = book || $("edition").value === "1957";
+  $("year").textContent = early ? "1957" : "1959";
+  $("panel").closest(".machine").classList.toggle("book", book);
+  $("panel").innerHTML = panel(early, book);
   arrange(early);
   $("help").textContent = early
     ? "Smolnikov · II.7–8 · Focus a control for its function"
@@ -77,10 +79,16 @@ function consoleView() {
   if (current) showLamps(current.state);
 }
 const url = new URL(location.href);
-if (url.searchParams.get("console") === "1957") $("edition").value = "1957";
+const requested = url.searchParams.get("console");
+if (requested === "book") {
+  $("aids").checked = false;
+  document.body.classList.add("plain");
+}
+if (["1957", "book"].includes(requested)) $("edition").value = requested;
 $("edition").onchange = () => {
   const view = new URL(location.href);
-  if ($("edition").value === "1957") view.searchParams.set("console", "1957");
+  if ($("edition").value !== "1959")
+    view.searchParams.set("console", $("edition").value);
   else view.searchParams.delete("console");
   history.replaceState(history.state, "", view);
   consoleView();

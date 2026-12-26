@@ -693,3 +693,247 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .foldout .right57 .bits:has(#keys1) button {
   margin: 0;
 }
+
+/* Smolnikov II.7–8, ink on paper. Keep the same live controls and lamp IDs. */
+.dial,
+.book-caption {
+  display: none;
+}
+.machine.book {
+  --ink: #30291f;
+  --paper: #f7efdc;
+  --active: #a43819;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid #d5c7ab;
+  border-radius: 0;
+}
+.book .cabinet {
+  padding: 1.2%;
+}
+.book #panel:after,
+.book .book-caption {
+  display: block;
+  grid-column: 1/-1;
+  text-align: center;
+  text-transform: none;
+  font:
+    1.24cqw Georgia,
+    serif;
+  letter-spacing: 0.03em;
+  padding: 0.65cqw 0 1.2cqw;
+}
+.book #panel:after {
+  content: "Рис. II.7. Панель сигнализации";
+}
+.book #panel svg {
+  overflow: visible;
+  fill: var(--ink);
+  font-family: "Arial Narrow", Arial, sans-serif;
+}
+.book #panel :is(rect, circle, path) {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.25;
+}
+.book #panel .bulb > path {
+  display: none;
+}
+.book #panel .clock path[stroke-width="4"] {
+  fill: none;
+  stroke-width: 3.5;
+}
+.book #panel .clock circle[cy="29"] {
+  fill: none;
+}
+.book #panel .on {
+  filter: none;
+}
+.book #panel .on .glass {
+  fill: var(--active);
+  stroke: var(--active);
+}
+.book #panel .octal {
+  fill: #476b72;
+}
+.book #desk.early {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--ink);
+}
+.book #desk .foldout {
+  position: relative;
+  font-weight: 400;
+  font-size: 0.75cqw;
+  padding: 1.1cqw 0.65cqw 0;
+  border-top: 3px double;
+}
+.book .foldout:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  border-inline: 1px solid;
+  pointer-events: none;
+}
+.book .book-caption {
+  border-top: 3px double;
+  margin: 1cqw -0.65cqw 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.book #desk .foldout h3 {
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+.book
+  #desk
+  .foldout
+  :is(.plate, .keys, .keyboard > div:nth-child(n) button, .signs span) {
+  color: var(--ink);
+  background: none;
+  border: 1px solid;
+  box-shadow: none;
+}
+.book #desk .foldout .keyboard button {
+  font-weight: 400;
+}
+.book #desk .foldout .keyboard > div:nth-child(n) button[aria-pressed="true"],
+.book #desk .foldout button:active {
+  color: var(--paper);
+  background: var(--active);
+}
+.book #desk .foldout .plate {
+  letter-spacing: 0.09em;
+  border-radius: 0.42cqw;
+}
+.book .plate strong {
+  text-transform: none;
+}
+.book .plate:before,
+.book .plate:after {
+  content: "";
+  position: absolute;
+  top: 61%;
+  width: 17%;
+  height: 0.3cqw;
+  border-block: 1px solid;
+}
+.book .plate:before {
+  left: 8%;
+}
+.book .plate:after {
+  right: 8%;
+}
+.book #desk .foldout :is(button[data-action], [id^="erase"]):before,
+.book .power > *:before,
+.book .power > *:after {
+  background: none;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 0.18cqw;
+  box-shadow: none;
+}
+.book #desk .toggle:before {
+  outline: 0;
+  border: 0;
+  border-radius: 0;
+  background: center/contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke='%2330291f' stroke-width='1.6'%3E%3Cpath d='M1 16 8.5 3h15L31 16 23.5 29h-15Z'/%3E%3Ccircle cx='16' cy='16' r='12'/%3E%3C/g%3E%3C/svg%3E");
+}
+.book #desk .toggle:after {
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  width: 0.39cqw;
+  height: 1.25cqw;
+}
+.book #desk .toggle[aria-pressed="true"]:after,
+.book #desk .foldout [id^="erase"][aria-pressed="true"]:before {
+  background: var(--active);
+}
+.book #desk button:hover {
+  box-shadow: 0 0 0 2px var(--active);
+}
+.book .foldout .supply svg rect {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.book .dials i {
+  display: none;
+}
+.book .foldout .supply .dial {
+  display: block;
+  width: 49%;
+  stroke: currentColor;
+  fill: none;
+}
+.book .dial text {
+  fill: currentColor;
+  stroke: none;
+  text-anchor: middle;
+  font-size: 10px;
+}
+.book .power-label {
+  font-size: 0.53cqw;
+  display: flex;
+  justify-content: space-around;
+}
+.book .power-label:before,
+.book .power-label:after {
+  content: "Включено";
+}
+.book .power-label:last-child:before,
+.book .power-label:last-child:after {
+  content: "Выключено";
+}
+.book .power {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: stretch;
+}
+.book .power > * {
+  display: grid;
+  grid-template-rows: 3.6cqw 1.5cqw 3.6cqw;
+  align-items: center;
+}
+.book .power > *:before,
+.book .power > *:after {
+  margin: auto;
+}
+.book .foldout .transport57 {
+  margin-top: 1.75cqw;
+}
+.book .foldout .right57 {
+  justify-content: space-between;
+}
+.book #desk .foldout .entry button {
+  text-transform: none;
+}
+.book .foldout .plate strong {
+  font-family: Georgia, serif;
+}
+.book .foldout .plate {
+  padding-block: 0.3cqw;
+}
+.book .foldout .aux {
+  text-transform: none;
+}
+.book #desk .aux button {
+  text-transform: uppercase;
+}
+.book .foldout .aux {
+  background: var(--paper);
+  z-index: 1;
+  margin: 0 -0.65cqw;
+  padding: 0.5cqw;
+}
+.book #help {
+  color: var(--ink);
+  text-align: center;
+  font-size: 0.95cqw;
+}
+.plain .book .aux {
+  display: none;
+}
