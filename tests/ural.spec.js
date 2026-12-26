@@ -173,3 +173,33 @@ test("desk switches, keyboard and small screens", async ({ page }) => {
     390,
   );
 });
+
+test("historical software uses real media and matches native results", async ({
+  page,
+}) => {
+  await page.locator("#software > summary").click();
+  const jobs = page.locator("#jobs");
+  await expect(jobs.locator("option")).toHaveCount(105);
+  const live = await jobs
+    .locator("option")
+    .evaluateAll((nodes) =>
+      nodes.filter((n) => n.text.startsWith("▶")).map((n) => n.value),
+    );
+  expect(live.length).toBe(16);
+  for (const id of live) {
+    await jobs.selectOption(id);
+    await page.locator("#playJob").click();
+    await expect(page.locator("#outcome"), id).toContainText(
+      "Matched native C",
+    );
+    if (id.startsWith("era-"))
+      await expect(page.locator("#outcome")).toContainText(
+        "Native recording verified",
+      );
+  }
+  await page.locator("#searchJobs").fill("linear");
+  await expect(page.locator("#jobInfo")).toContainText(
+    "make workload ID=linear",
+  );
+  await expect(page.locator("#playJob")).toBeDisabled();
+});

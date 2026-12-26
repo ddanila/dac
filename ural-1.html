@@ -27,6 +27,40 @@
           </p>
         </div>
       </section>
+      <details id="software">
+        <summary>Historical software · Browse and run programs</summary>
+        <p>
+          Search by name, scan or exercise number. Guided runs start a fresh
+          machine and replace mounted media. The other entries include a command
+          for local replay in
+          <a
+            href="https://github.com/ddanila/ural-1/blob/main/evidence/workloads.md"
+            >Ural-1</a
+          >.
+        </p>
+        <div class="bar">
+          <input
+            type="search"
+            id="searchJobs"
+            aria-label="Search programs"
+            placeholder="Search · sqrt, ПФК, E30…"
+          />
+          <select id="jobs" aria-label="Historical program"></select>
+          <button id="playJob" class="primary">Run program</button>
+        </div>
+        <p id="jobInfo"></p>
+        <output id="outcome" aria-live="polite"></output>
+        <details id="jobListing">
+          <summary>Inputs, reference result and octal listing</summary>
+          <pre id="jobText"></pre>
+        </details>
+        <small
+          >Reconstructed programs and substitute data ·
+          <a href="https://github.com/ddanila/ural-1/blob/main/NOTICE.md"
+            >Sources and listing rights</a
+          ></small
+        >
+      </details>
       <div class="bar" id="transport">
         <button id="start" data-action="1" class="primary">
           ▶ Initial start

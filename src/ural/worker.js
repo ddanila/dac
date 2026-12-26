@@ -83,16 +83,24 @@ onmessage = async ({ data: d }) => {
   try {
     if (d.cmd === "init") {
       const bytes = await (await fetch(d.url)).arrayBuffer();
-      const { instance } = await WebAssembly.instantiate(bytes);
-      u = instance.exports;
-      u._initialize();
-      u.ural_boot();
-      act();
+      machine = await WebAssembly.compile(bytes);
+      fresh();
       mount(0, d.bytes);
       send({ loaded: d.name });
       return;
     }
-    if (!u) return;
+    if (!u || working) return;
+    if (d.cmd === "job") {
+      working = true;
+      try {
+        await play(d);
+      } catch (e) {
+        send({ job: d.name, failure: e.message });
+      } finally {
+        working = false;
+      }
+      return;
+    }
     if (d.cmd === "mount") {
       mount(d.kind, d.bytes);
       send({ loaded: d.name, kind: d.kind, local: d.local });
@@ -128,3 +136,64 @@ onmessage = async ({ data: d }) => {
     postMessage({ error: e.message });
   }
 };
+
+function fresh() {
+  u = new WebAssembly.Instance(machine).exports;
+  u._initialize();
+  u.ural_boot();
+  saved = 0;
+  mounted = false;
+  spool = [];
+  act();
+}
+const encode = (s) => new TextEncoder().encode(s);
+async function hash(text) {
+  const bytes = await crypto.subtle.digest("SHA-256", encode(text));
+  return Array.from(new Uint8Array(bytes), (x) =>
+    x.toString(16).padStart(2, "0"),
+  ).join("");
+}
+function execute(deck, tape, budget) {
+  fresh();
+  mount(0, encode(deck));
+  mount(tape ? 1 : 2, tape ? encode(tape) : []);
+  act(1);
+  const limit = Math.min(budget + 10, 2000000);
+  for (let i = 0; i < limit && !state.stop; ++i) act(6);
+  if (state.stop !== 1 || state.phi)
+    throw Error("Unexpected stop at " + oct(state.pc, 4) + " · " + state.stop);
+}
+let machine,
+  working = false;
+async function play(d) {
+  clearTimeout(timer);
+  const b = d.bundle;
+  let tape = b.tape;
+  if (b.translate) {
+    execute(b.translate, null, b.translateTacts);
+    tape = exportTape();
+    if (state.pc !== 0o1403 || (await hash(tape)) !== b.recording)
+      throw Error("Native translation differs from the host recording.");
+  }
+  execute(b.deck, tape, b.check.tacts);
+  const drum = new Uint32Array(u.memory.buffer, u.ural_drum(), 2048);
+  const pc = oct(state.pc, 4);
+  const image =
+    "entry " +
+    pc +
+    "\n" +
+    Array.from(drum, (v, i) => oct(i, 4) + " " + oct(v, 6) + "\n").join("");
+  const ok =
+    pc === b.check.pc &&
+    oct(state.s, 13) === b.check.S &&
+    oct(state.r, 12) === b.check.R &&
+    JSON.stringify(spool) === JSON.stringify(b.check.printer) &&
+    (await hash(image)) === b.check.drum;
+  send({
+    job: d.name,
+    loaded: d.name,
+    local: true,
+    verified: ok,
+    translated: !!b.translate,
+  });
+}

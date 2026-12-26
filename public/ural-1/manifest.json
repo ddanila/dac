@@ -1,6 +1,6 @@
 {
   "abi": 1,
-  "core": "48746e7f1d7cc53c2e71bd80b8aa3c8d54b227d2",
+  "core": "2fb9546ffd66dec1b665021e0a77b4374f0b1d8f",
   "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
   "sha256": {
     "ural1.wasm": "e2a19af531ce0111b23fba0e29a3c5e91de14bcd4c5f776eeaede10f321c7667",

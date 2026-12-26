@@ -473,3 +473,32 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 #desk .toggle:before {
   margin-bottom: 0.8cqw;
 }
+#software,
+#jobListing {
+  margin: 0 0 12px;
+  padding: 12px 0;
+}
+#software .bar {
+  position: static;
+  background: transparent;
+  padding: 0;
+}
+#jobs {
+  flex: 1 1 310px;
+  min-width: 0;
+  max-width: 100%;
+}
+#jobText {
+  overflow: auto;
+  max-height: 18rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#jobInfo,
+#outcome {
+  overflow-wrap: anywhere;
+}
+#outcome {
+  color: #854219;
+  font-weight: bold;
+}

@@ -10,7 +10,7 @@ WebAssembly cores in a worker ([build manifest](public/emulator/manifest.json)).
 | Exhibit | What to try |
 |---|---|
 | [Robotron 1715](https://ddanila.github.io/dac/) | Boot TOS/M on a 3D computer and look inside. Juku and VJUGA are here too |
-| [Ural-1](https://ddanila.github.io/dac/ural-1.html) | Press Initial start to divide two fractions. Record and replay a magnetic zone on the 1959 console. [Guide and evidence](https://github.com/ddanila/ural-1/blob/main/evidence/devices.md) |
+| [Ural-1](https://ddanila.github.io/dac/ural-1.html) | Press Initial start to divide two fractions. Open [Historical software](https://ddanila.github.io/dac/ural-1.html#software) to run a library routine or translate a program on the 1959 console. [Guide and evidence](https://github.com/ddanila/ural-1/blob/main/evidence/devices.md) |
 | [Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) | A Soviet desktop computer with 4 KiB of RAM and a FORTRAN IV and ALGOL 60 trainer. [Guide](docs/iskra-1256.md) |
 | [Iskra games](https://ddanila.github.io/dac/iskra-games.html) | New games and films for the same machine |
 | [Model 80](https://ddanila.github.io/dac/ps2-model-80.html) | The diskette prompt from an IBM PS/2 BIOS |

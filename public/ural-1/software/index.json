@@ -1,0 +1,1067 @@
+[
+  {
+    "id": "lib-sqrt",
+    "title": "sqrt(X)",
+    "source": "M270-272",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-sqrt",
+    "live": true,
+    "result": "{'C': 0.35355339059606194, 'EMURAL': 0.35355339059606194}"
+  },
+  {
+    "id": "lib-cbrt",
+    "title": "cbrt(X)",
+    "source": "M272-275",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-cbrt",
+    "live": true,
+    "result": "{'C': 0.49999999997089617, 'EMURAL': 0.49999999997089617}"
+  },
+  {
+    "id": "lib-sincos",
+    "title": "sin(X) or cos(X)",
+    "source": "M275-278",
+    "variant": "printed",
+    "first_divergence": [
+      1,
+      "direct.mem",
+      "printer",
+      0
+    ],
+    "replay": "make workload ID=lib-sincos",
+    "live": true,
+    "result": "{'C': 0.7071067810757086, 'EMURAL': 0.7071067811048124}"
+  },
+  {
+    "id": "lib-log32",
+    "title": "ln(X)/32",
+    "source": "M280-282",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-log32",
+    "live": true,
+    "result": "{'C': -0.06498254829784855, 'EMURAL': -0.06498254829784855}"
+  },
+  {
+    "id": "pfk-log32",
+    "title": "ПФК · ln(X)/32",
+    "source": "M259–263 + M280-282",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-log32",
+    "live": true,
+    "result": "50 halves checked at 0100, 3576, 1200"
+  },
+  {
+    "id": "era-demo",
+    "title": "Эра · demo",
+    "source": "Y166–196",
+    "variant": "reconstruction",
+    "first_divergence": null,
+    "replay": "make workload ID=era-demo",
+    "live": true,
+    "result": "000012000000"
+  },
+  {
+    "id": "era-polynomial",
+    "title": "Эра · polynomial",
+    "source": "Y166–196",
+    "variant": "reconstruction",
+    "first_divergence": null,
+    "replay": "make workload ID=era-polynomial",
+    "live": true,
+    "result": "200000000101"
+  },
+  {
+    "id": "era-sqrt",
+    "title": "Эра · sqrt",
+    "source": "Y166–196",
+    "variant": "reconstruction",
+    "first_divergence": null,
+    "replay": "make workload ID=era-sqrt",
+    "live": true,
+    "result": "200000000000"
+  },
+  {
+    "id": "production",
+    "title": "VII.1 · Production requirements",
+    "source": "Y238–242",
+    "variant": "chain",
+    "first_divergence": null,
+    "replay": "make workload ID=production",
+    "live": true,
+    "result": "{'pending': [0, 0, 0], 'plan': [64, 32, 8], 'passes': [2]}"
+  },
+  {
+    "id": "square",
+    "title": "VII.6 · Square assembly",
+    "source": "Y267–281",
+    "variant": "triangles",
+    "first_divergence": null,
+    "replay": "make workload ID=square",
+    "live": true,
+    "result": "{'solved': True, 'placements': {'0': [[0, 0], [0, 4], [4, 0]], '1': [[4, 0], [0, 4], [4, 4]]}}"
+  },
+  {
+    "id": "lookup",
+    "title": "VII.7 · Grid and associative lookup",
+    "source": "Y281–283",
+    "variant": "grid",
+    "first_divergence": null,
+    "replay": "make workload ID=lookup",
+    "live": true,
+    "result": "{'valid': [1], 'index': [2], 'simple': [35], 'binaryindex': [2], 'binary': [35], 'hit': [1], 'first': [11], 'count': [3], 'matches': [11, 35, 54, 0, 0]}"
+  },
+  {
+    "id": "E01-standard",
+    "title": "Piecewise evaluation",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E01-standard",
+    "live": true,
+    "result": "{'out': [6.125]}"
+  },
+  {
+    "id": "E14-standard",
+    "title": "Joint sine and cosine",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E14-standard",
+    "live": true,
+    "result": "{'sinval': 0.6183697916567326, 'cosval': 0.7858872525393963}"
+  },
+  {
+    "id": "E15-minus-prime",
+    "title": "Count word occurrences",
+    "source": "Y284–284",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E15-minus-prime",
+    "live": true,
+    "result": "{'count': 3}"
+  },
+  {
+    "id": "E30-standard",
+    "title": "Symmetric determinant",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E30-standard",
+    "live": true,
+    "result": "{'det': -22.99999976158142}"
+  },
+  {
+    "id": "E31-standard",
+    "title": "Maximum absolute column sum",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E31-standard",
+    "live": true,
+    "result": "{'column': 2, 'best': 6.0, 'traceval': 7.0, 'positive': 3.0}"
+  },
+  {
+    "id": "lib-from-decimal",
+    "title": "packed decimal to binary",
+    "source": "M264-267",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-from-decimal",
+    "live": false,
+    "result": "{'C': 0.125, 'EMURAL': 0.125}"
+  },
+  {
+    "id": "lib-tan",
+    "title": "tan(X)",
+    "source": "M278-279",
+    "variant": "printed",
+    "first_divergence": [
+      1,
+      "direct.mem",
+      "printer",
+      0
+    ],
+    "replay": "make workload ID=lib-tan",
+    "live": false,
+    "result": "{'C': 0.12565513656591065, 'EMURAL': 0.12565513659501448}"
+  },
+  {
+    "id": "lib-exp4",
+    "title": "exp(X)/4",
+    "source": "M282-284",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-exp4",
+    "live": false,
+    "result": "{'C': 0.2832871132704895, 'EMURAL': 0.2832871132704895}"
+  },
+  {
+    "id": "lib-atan",
+    "title": "atan(X)",
+    "source": "M284-286",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-atan",
+    "live": false,
+    "result": "{'C': 0.12435499447747134, 'EMURAL': 0.12435499447747134}"
+  },
+  {
+    "id": "lib-asin2",
+    "title": "asin(X)/2",
+    "source": "M286-289",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-asin2",
+    "live": false,
+    "result": "{'C': 0.06266391556710005, 'EMURAL': 0.06266391556710005}"
+  },
+  {
+    "id": "lib-from-decimal-fp",
+    "title": "decimal to binary",
+    "source": "M289-295",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-from-decimal-fp",
+    "live": false,
+    "result": "{'C': 0.125, 'EMURAL': 0.125}"
+  },
+  {
+    "id": "lib-to-decimal-fp",
+    "title": "binary to decimal",
+    "source": "M296-302",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-to-decimal-fp",
+    "live": false,
+    "result": "{'C': 0.125, 'EMURAL': 0.125}"
+  },
+  {
+    "id": "lib-sqrt-fp",
+    "title": "sqrt(X)",
+    "source": "M302-304",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-sqrt-fp",
+    "live": false,
+    "result": "{'C': 0.35355339059606194, 'EMURAL': 0.35355339059606194}"
+  },
+  {
+    "id": "lib-cbrt-fp",
+    "title": "cbrt(X)",
+    "source": "M304-307",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-cbrt-fp",
+    "live": false,
+    "result": "{'C': 0.5, 'EMURAL': 0.5}"
+  },
+  {
+    "id": "lib-sincos-fp",
+    "title": "sin(X) or cos(X)",
+    "source": "M307-310",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-sincos-fp",
+    "live": false,
+    "result": "{'C': 0.12467473326250911, 'EMURAL': 0.12467473326250911}"
+  },
+  {
+    "id": "lib-tan-fp",
+    "title": "tan(X)",
+    "source": "M310-313",
+    "variant": "corrected",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-tan-fp",
+    "live": false,
+    "result": "{'C': 0.12565513653680682, 'EMURAL': 0.12565513653680682}"
+  },
+  {
+    "id": "lib-ln",
+    "title": "ln(X)",
+    "source": "M313-315",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-ln",
+    "live": false,
+    "result": "{'C': -2.079441542737186, 'EMURAL': -2.079441542737186}"
+  },
+  {
+    "id": "lib-exp-fp",
+    "title": "exp(X)",
+    "source": "M315-318",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-exp-fp",
+    "live": false,
+    "result": "{'C': 1.133148453081958, 'EMURAL': 1.133148453081958}"
+  },
+  {
+    "id": "lib-atan-fp",
+    "title": "atan(X)",
+    "source": "M318-321",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-atan-fp",
+    "live": false,
+    "result": "{'C': 0.12435499450657517, 'EMURAL': 0.12435499450657517}"
+  },
+  {
+    "id": "lib-asin-fp",
+    "title": "asin(X)",
+    "source": "M321-324",
+    "variant": "corrected",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-asin-fp",
+    "live": false,
+    "result": "{'C': 0.1253278311342001, 'EMURAL': 0.1253278311342001}"
+  },
+  {
+    "id": "lib-to-decimal",
+    "title": "binary to packed decimal and print",
+    "source": "M267-270",
+    "variant": "corrected",
+    "first_divergence": null,
+    "replay": "make workload ID=lib-to-decimal",
+    "live": false,
+    "result": "{'C': 0.125, 'EMURAL': 0.125}"
+  },
+  {
+    "id": "pfk-from-decimal",
+    "title": "ПФК · packed decimal to binary",
+    "source": "M259–263 + M264-267",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-from-decimal",
+    "live": false,
+    "result": "42 halves checked at 0100, 3606, 1200"
+  },
+  {
+    "id": "pfk-sqrt",
+    "title": "ПФК · sqrt(X)",
+    "source": "M259–263 + M270-272",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-sqrt",
+    "live": false,
+    "result": "38 halves checked at 0100, 3612, 1200"
+  },
+  {
+    "id": "pfk-cbrt",
+    "title": "ПФК · cbrt(X)",
+    "source": "M259–263 + M272-275",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-cbrt",
+    "live": false,
+    "result": "54 halves checked at 0100, 3572, 1200"
+  },
+  {
+    "id": "pfk-sincos",
+    "title": "ПФК · sin(X) or cos(X)",
+    "source": "M259–263 + M275-278",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-sincos",
+    "live": false,
+    "result": "42 halves checked at 0100, 3606, 1200"
+  },
+  {
+    "id": "pfk-tan",
+    "title": "ПФК · tan(X)",
+    "source": "M259–263 + M278-279",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-tan",
+    "live": false,
+    "result": "38 halves checked at 0100, 3612, 1200"
+  },
+  {
+    "id": "pfk-exp4",
+    "title": "ПФК · exp(X)/4",
+    "source": "M259–263 + M282-284",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-exp4",
+    "live": false,
+    "result": "36 halves checked at 0100, 3614, 1200"
+  },
+  {
+    "id": "pfk-atan",
+    "title": "ПФК · atan(X)",
+    "source": "M259–263 + M284-286",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-atan",
+    "live": false,
+    "result": "40 halves checked at 0100, 3610, 1200"
+  },
+  {
+    "id": "pfk-asin2",
+    "title": "ПФК · asin(X)/2",
+    "source": "M259–263 + M286-289",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-asin2",
+    "live": false,
+    "result": "90 halves checked at 0100, 3526, 1200"
+  },
+  {
+    "id": "pfk-from-decimal-fp",
+    "title": "ПФК · decimal to binary",
+    "source": "M259–263 + M289-295",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-from-decimal-fp",
+    "live": false,
+    "result": "102 halves checked at 0100, 3512, 1200"
+  },
+  {
+    "id": "pfk-to-decimal-fp",
+    "title": "ПФК · binary to decimal",
+    "source": "M259–263 + M296-302",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-to-decimal-fp",
+    "live": false,
+    "result": "102 halves checked at 0100, 3512, 1200"
+  },
+  {
+    "id": "pfk-sqrt-fp",
+    "title": "ПФК · sqrt(X)",
+    "source": "M259–263 + M302-304",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-sqrt-fp",
+    "live": false,
+    "result": "42 halves checked at 0100, 3606, 1200"
+  },
+  {
+    "id": "pfk-cbrt-fp",
+    "title": "ПФК · cbrt(X)",
+    "source": "M259–263 + M304-307",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-cbrt-fp",
+    "live": false,
+    "result": "62 halves checked at 0100, 3562, 1200"
+  },
+  {
+    "id": "pfk-sincos-fp",
+    "title": "ПФК · sin(X) or cos(X)",
+    "source": "M259–263 + M307-310",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-sincos-fp",
+    "live": false,
+    "result": "66 halves checked at 0100, 3556, 1200"
+  },
+  {
+    "id": "pfk-tan-fp",
+    "title": "ПФК · tan(X)",
+    "source": "M259–263 + M310-313",
+    "variant": "corrected",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-tan-fp",
+    "live": false,
+    "result": "82 halves checked at 0100, 3536, 1200"
+  },
+  {
+    "id": "pfk-ln",
+    "title": "ПФК · ln(X)",
+    "source": "M259–263 + M313-315",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-ln",
+    "live": false,
+    "result": "54 halves checked at 0100, 3572, 1200"
+  },
+  {
+    "id": "pfk-exp-fp",
+    "title": "ПФК · exp(X)",
+    "source": "M259–263 + M315-318",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-exp-fp",
+    "live": false,
+    "result": "72 halves checked at 0100, 3550, 1200"
+  },
+  {
+    "id": "pfk-atan-fp",
+    "title": "ПФК · atan(X)",
+    "source": "M259–263 + M318-321",
+    "variant": "printed",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-atan-fp",
+    "live": false,
+    "result": "72 halves checked at 0100, 3550, 1200"
+  },
+  {
+    "id": "pfk-asin-fp",
+    "title": "ПФК · asin(X)",
+    "source": "M259–263 + M321-324",
+    "variant": "corrected",
+    "first_divergence": null,
+    "replay": "make workload ID=pfk-asin-fp",
+    "live": false,
+    "result": "102 halves checked at 0100, 3512, 1200"
+  },
+  {
+    "id": "sigma",
+    "title": "VII.2 · Piecewise function table",
+    "source": "Y242–244",
+    "variant": "table",
+    "first_divergence": null,
+    "replay": "make workload ID=sigma",
+    "live": false,
+    "result": "['65', '72', '136124229/2097152', '37434163/524288', '117117873/2097152', '24670663/524288', '123/4', '243669089/8388608', '218986819/16777216', '123/8', '190650181/16777216', '231"
+  },
+  {
+    "id": "weights",
+    "title": "VII.3 · Weighted moving windows",
+    "source": "Y244–246",
+    "variant": "general",
+    "first_divergence": null,
+    "replay": "make workload ID=weights",
+    "live": false,
+    "result": "[[254, -69, -188], [-409, 237, 254], [-154, 373, -443]]"
+  },
+  {
+    "id": "weights-symmetric",
+    "title": "VII.3 · Weighted moving windows",
+    "source": "Y244–246",
+    "variant": "symmetric",
+    "first_divergence": null,
+    "replay": "make workload ID=weights-symmetric",
+    "live": false,
+    "result": "[[-214, 21, -67], [24, 12, 170], [-10, -218, 118]]"
+  },
+  {
+    "id": "linear",
+    "title": "VII.4 · Linear programming",
+    "source": "Y246–253",
+    "variant": "bounded",
+    "first_divergence": [
+      4,
+      "program.mem",
+      "printer",
+      1
+    ],
+    "replay": "make workload ID=linear",
+    "live": false,
+    "result": "{'C': {'termination': 'step below epsilon', 'best': ['95488481/67108864', '81072683/134217728'], 'iterations': [{'point': [3.0, 2.0], 'gradient': [-0.03206450282596052, -0.03206257"
+  },
+  {
+    "id": "schedule",
+    "title": "VII.5 · Machine scheduling",
+    "source": "Y253–267",
+    "variant": "shop",
+    "first_divergence": null,
+    "replay": "make workload ID=schedule",
+    "live": false,
+    "result": "{'operations': [[0, 0, 0, 0, 9], [1, 2, 1, 0, 3], [2, 4, 1, 3, 6], [0, 1, 1, 6, 11], [1, 3, 0, 9, 12], [2, 6, 1, 12, 16]], 'machines': [[[0, 0, 0, 9], [1, 3, 9, 12]], [[1, 2, 0, 3]"
+  },
+  {
+    "id": "E01-switch",
+    "title": "Piecewise evaluation",
+    "source": "Y283–283",
+    "variant": "switch",
+    "first_divergence": null,
+    "replay": "make workload ID=E01-switch",
+    "live": false,
+    "result": "{'out': [6.125]}"
+  },
+  {
+    "id": "E02-standard",
+    "title": "Tabulate and print",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E02-standard",
+    "live": false,
+    "result": "[4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]"
+  },
+  {
+    "id": "E02-increment",
+    "title": "Tabulate and print",
+    "source": "Y283–283",
+    "variant": "increment",
+    "first_divergence": null,
+    "replay": "make workload ID=E02-increment",
+    "live": false,
+    "result": "[4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]"
+  },
+  {
+    "id": "E03-standard",
+    "title": "Tabulate and store",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E03-standard",
+    "live": false,
+    "result": "{'out': [4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]}"
+  },
+  {
+    "id": "E03-decrement",
+    "title": "Tabulate and store",
+    "source": "Y283–283",
+    "variant": "decrement",
+    "first_divergence": null,
+    "replay": "make workload ID=E03-decrement",
+    "live": false,
+    "result": "{'out': [4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]}"
+  },
+  {
+    "id": "E04-standard",
+    "title": "Map over sequence",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E04-standard",
+    "live": false,
+    "result": "{'out': [4.5, 2.0, 1.0, 0.0, 0.5, 8.0]}"
+  },
+  {
+    "id": "E04-fixator",
+    "title": "Map over sequence",
+    "source": "Y283–283",
+    "variant": "fixator",
+    "first_divergence": null,
+    "replay": "make workload ID=E04-fixator",
+    "live": false,
+    "result": "{'out': [4.5, 2.0, 1.0, 0.0, 0.5, 8.0]}"
+  },
+  {
+    "id": "E05-standard",
+    "title": "Positive sum of squares",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E05-standard",
+    "live": false,
+    "result": "{'pos': 20.25}"
+  },
+  {
+    "id": "E05-offset",
+    "title": "Positive sum of squares",
+    "source": "Y283–283",
+    "variant": "offset",
+    "first_divergence": null,
+    "replay": "make workload ID=E05-offset",
+    "live": false,
+    "result": "{'pos': 20.25}"
+  },
+  {
+    "id": "E06-standard",
+    "title": "Positive and negative square sums",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E06-standard",
+    "live": false,
+    "result": "{'pos': 20.25, 'neg': 10.0, 'difference': 10.25, 'product': 202.5}"
+  },
+  {
+    "id": "E06-loop",
+    "title": "Positive and negative square sums",
+    "source": "Y283–283",
+    "variant": "loop",
+    "first_divergence": null,
+    "replay": "make workload ID=E06-loop",
+    "live": false,
+    "result": "{'pos': 20.25, 'neg': 10.0, 'difference': 10.25, 'product': 202.5}"
+  },
+  {
+    "id": "E07-standard",
+    "title": "First within magnitude bound",
+    "source": "Y283–283",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E07-standard",
+    "live": false,
+    "result": "{'address': 2214}"
+  },
+  {
+    "id": "E07-fixator",
+    "title": "First within magnitude bound",
+    "source": "Y283–283",
+    "variant": "fixator",
+    "first_divergence": null,
+    "replay": "make workload ID=E07-fixator",
+    "live": false,
+    "result": "{'address': 2214}"
+  },
+  {
+    "id": "E08-E01",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E01",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E01",
+    "live": false,
+    "result": "{'out': [6.125]}"
+  },
+  {
+    "id": "E08-E02",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E02",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E02",
+    "live": false,
+    "result": "[4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]"
+  },
+  {
+    "id": "E08-E03",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E03",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E03",
+    "live": false,
+    "result": "{'out': [4.5, 3.125, 2.0, 1.5, 1.0, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 3.125, 4.5]}"
+  },
+  {
+    "id": "E08-E04",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E04",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E04",
+    "live": false,
+    "result": "{'out': [4.5, 2.0, 1.0, 0.0, 0.5, 8.0]}"
+  },
+  {
+    "id": "E08-E05",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E05",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E05",
+    "live": false,
+    "result": "{'pos': 20.25}"
+  },
+  {
+    "id": "E08-E06",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E06",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E06",
+    "live": false,
+    "result": "{'pos': 20.25, 'neg': 10.0, 'difference': 10.25, 'product': 202.5}"
+  },
+  {
+    "id": "E08-E07",
+    "title": "Alternative programming techniques",
+    "source": "Y283–283",
+    "variant": "E07",
+    "first_divergence": null,
+    "replay": "make workload ID=E08-E07",
+    "live": false,
+    "result": "{'address': 2214}"
+  },
+  {
+    "id": "E09-standard",
+    "title": "Sequence reductions",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E09-standard",
+    "live": false,
+    "result": "{'span': 10.0, 'larger': 7.0, 'positive': 4, 'changes': 2, 'lagged': 18.0}"
+  },
+  {
+    "id": "E10-standard",
+    "title": "Parity and bounded product",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E10-standard",
+    "live": false,
+    "result": "{'even': 8, 'address': 145, 'prefix': 0}"
+  },
+  {
+    "id": "E11-standard",
+    "title": "Factorial",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E11-standard",
+    "live": false,
+    "result": "{'answer': 479001600}"
+  },
+  {
+    "id": "E12-standard",
+    "title": "Binomial coefficient",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E12-standard",
+    "live": false,
+    "result": "{'answer': 792}"
+  },
+  {
+    "id": "E13-standard",
+    "title": "Trigonometric series",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E13-standard",
+    "live": false,
+    "result": "{'sinval': 0.6183697953820229, 'cosval': 0.7858872525393963, 'atanval': 0.5880025811493397}"
+  },
+  {
+    "id": "E15-standard",
+    "title": "Count word occurrences",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E15-standard",
+    "live": false,
+    "result": "{'count': 3}"
+  },
+  {
+    "id": "E16-standard",
+    "title": "Replace matching words",
+    "source": "Y284–284",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E16-standard",
+    "live": false,
+    "result": "{'seq': [4, 0, 34359738368, 4, 68719476735, 4]}"
+  },
+  {
+    "id": "E16-minus-prime",
+    "title": "Replace matching words",
+    "source": "Y284–284",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E16-minus-prime",
+    "live": false,
+    "result": "{'seq': [4, 0, 34359738368, 4, 68719476735, 4]}"
+  },
+  {
+    "id": "E17-standard",
+    "title": "Vector statistics",
+    "source": "Y284–285",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E17-standard",
+    "live": false,
+    "result": "{'difference': -0.4369325637817383, 'defined': 1, 'cosine': 0.38269189931452274, 'best': 4.0, 'same': 2, 'changes': 2, 'total': -1.0}"
+  },
+  {
+    "id": "E17-literal",
+    "title": "Vector statistics",
+    "source": "Y284–285",
+    "variant": "literal",
+    "first_divergence": null,
+    "replay": "make workload ID=E17-literal",
+    "live": false,
+    "result": "{'difference': -0.4369325637817383, 'defined': 1, 'cosine': 0.38269189931452274, 'best': 4.0, 'same': 2, 'changes': 2, 'total': 7.0}"
+  },
+  {
+    "id": "E18-standard",
+    "title": "Interleave and exchange",
+    "source": "Y285–285",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E18-standard",
+    "live": false,
+    "result": "{'mixed': [1, 7, 3, 9, 5], 'x': [1, 6, 3, 8, 5], 'y': [2, 7, 4, 9, 10]}"
+  },
+  {
+    "id": "E19-standard",
+    "title": "Select by matching component",
+    "source": "Y285–285",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E19-standard",
+    "live": false,
+    "result": "{'sumval': 16.0, 'y': [0.0, -2.0, 0.0, 0.0, 0.0]}"
+  },
+  {
+    "id": "E19-minus-prime",
+    "title": "Select by matching component",
+    "source": "Y285–285",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E19-minus-prime",
+    "live": false,
+    "result": "{'sumval': 16.0, 'y': [0.0, -2.0, 0.0, 0.0, 0.0]}"
+  },
+  {
+    "id": "E20-standard",
+    "title": "Overlapping group transfer",
+    "source": "Y285–285",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E20-standard",
+    "live": false,
+    "result": "{'data': [1, 2, 1, 2, 3, 4]}"
+  },
+  {
+    "id": "E21-standard",
+    "title": "Pair products and rational functions",
+    "source": "Y285–286",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E21-standard",
+    "live": false,
+    "result": "{'total': -5.0, 'positive': 14.0, 'same': 6, 'triangle': 3.0, 'lower': 0.0, 'ordinarymask': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'ordinary': [0.23529411759227514, 0.0, 0."
+  },
+  {
+    "id": "E21-print",
+    "title": "Pair products and rational functions",
+    "source": "Y285–286",
+    "variant": "print",
+    "first_divergence": null,
+    "replay": "make workload ID=E21-print",
+    "live": false,
+    "result": "{'total': -5.0, 'positive': 14.0, 'same': 6, 'triangle': 3.0, 'lower': 0.0, 'ordinarymask': [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 'shiftedmask': [1, 1, 1, 1, 1, 1]}"
+  },
+  {
+    "id": "E22-standard",
+    "title": "Cross-sequence word matching",
+    "source": "Y286–286",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E22-standard",
+    "live": false,
+    "result": "{'first': 2196, 'second': 2194, 'present': 4, 'best': 3, 'winner': 2198, 'matches': [2212, 2216]}"
+  },
+  {
+    "id": "E22-minus-prime",
+    "title": "Cross-sequence word matching",
+    "source": "Y286–286",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E22-minus-prime",
+    "live": false,
+    "result": "{'first': 2196, 'second': 2194, 'present': 4, 'best': 3, 'winner': 2198, 'matches': [2212, 2216]}"
+  },
+  {
+    "id": "E22-literal",
+    "title": "Cross-sequence word matching",
+    "source": "Y286–286",
+    "variant": "literal",
+    "first_divergence": null,
+    "replay": "make workload ID=E22-literal",
+    "live": false,
+    "result": "{'first': 2196, 'second': 2196, 'present': 4, 'best': 3, 'winner': 2198, 'matches': [2212, 2216]}"
+  },
+  {
+    "id": "E23-standard",
+    "title": "Matrix operations",
+    "source": "Y286–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E23-standard",
+    "live": false,
+    "result": "{'column': 1, 'best': 10.0, 'traceval': 0.0, 'positive': 5.0, 'transpose': [1.0, 4.0, 5.0, -2.0, 0.0, 1.0, 3.0, 2.0, -1.0]}"
+  },
+  {
+    "id": "E23-exchange",
+    "title": "Matrix operations",
+    "source": "Y286–287",
+    "variant": "exchange",
+    "first_divergence": null,
+    "replay": "make workload ID=E23-exchange",
+    "live": false,
+    "result": "{'column': 1, 'best': 10.0, 'traceval': 0.0, 'positive': 5.0, 'transpose': [1.0, 4.0, 5.0, -2.0, 0.0, 1.0, 3.0, 2.0, -1.0]}"
+  },
+  {
+    "id": "E24-standard",
+    "title": "First column search",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E24-standard",
+    "live": false,
+    "result": "{'address': 2198}"
+  },
+  {
+    "id": "E24-minus-prime",
+    "title": "First column search",
+    "source": "Y287–287",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E24-minus-prime",
+    "live": false,
+    "result": "{'address': 2198}"
+  },
+  {
+    "id": "E25-standard",
+    "title": "Matrix substitution",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E25-standard",
+    "live": false,
+    "result": "{'count': 3, 'rowids': [1, 2, 3], 'colids': [3, 3, 3], 'mat': [8, 1, 9, 2, 2, 9, 7, 4, 9]}"
+  },
+  {
+    "id": "E25-minus-prime",
+    "title": "Matrix substitution",
+    "source": "Y287–287",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E25-minus-prime",
+    "live": false,
+    "result": "{'count': 3, 'rowids': [1, 2, 3], 'colids': [3, 3, 3], 'mat': [8, 1, 9, 2, 2, 9, 7, 4, 9]}"
+  },
+  {
+    "id": "E26-standard",
+    "title": "Column with most repetitions",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E26-standard",
+    "live": false,
+    "result": "{'column': 3, 'best': 3, 'modeval': 3}"
+  },
+  {
+    "id": "E26-minus-prime",
+    "title": "Column with most repetitions",
+    "source": "Y287–287",
+    "variant": "minus-prime",
+    "first_divergence": null,
+    "replay": "make workload ID=E26-minus-prime",
+    "live": false,
+    "result": "{'column': 3, 'best': 3, 'modeval': 3}"
+  },
+  {
+    "id": "E27-standard",
+    "title": "Packed symmetric reductions",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E27-standard",
+    "live": false,
+    "result": "{'column': 2, 'best': 6.0, 'traceval': 7.0, 'positive': 3.0}"
+  },
+  {
+    "id": "E28-standard",
+    "title": "Matrix square",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E28-standard",
+    "live": false,
+    "result": "{'out': [8.0, 1.0, -4.0, 14.0, -6.0, 10.0, 4.0, -11.0, 18.0]}"
+  },
+  {
+    "id": "E29-standard",
+    "title": "Symmetric matrix square",
+    "source": "Y287–287",
+    "variant": "standard",
+    "first_divergence": null,
+    "replay": "make workload ID=E29-standard",
+    "live": false,
+    "result": "{'out': [5.0, 5.0, 2.0, 14.0, -5.0, 18.0]}"
+  }
+]

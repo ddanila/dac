@@ -33,3 +33,10 @@ a visual reference. The punched decks are editorial reconstructions from
 visitor deck are from Zhdanyuk pp. 17–19 and are outside the MIT grant.
 The remaining input is substitute data and the division example follows the
 technical description, vol. 2, p. 47. No original tape or photo is distributed.
+
+The guided software bundles in `public/ural-1/software/` contain
+Smolnikov listings, including ПФК and the standard routines. The MIT
+grant excludes book listings and media containing them. See the
+[scan catalogue](https://github.com/ddanila/ural-1/blob/main/library/catalogue.csv)
+and [corrections and credits](https://github.com/ddanila/ural-1/blob/main/NOTICE.md).
+Эра and the Chapter VII examples are algorithmic reconstructions.

@@ -61,7 +61,21 @@ function renderDrum() {
 }
 function paint(d) {
   if (!current) ready(true);
+  if (d.job) {
+    playing = false;
+    ready(true);
+    magName = d.job + (d.translated ? " · native recording" : "");
+    $("outcome").textContent =
+      d.failure ||
+      (d.verified
+        ? (d.translated ? "Native recording verified · " : "") +
+          "Matched native C · PC " +
+          oct(d.state.pc, 4) +
+          " · drum, registers and printer"
+        : "Mismatch with native C");
+  }
   current = d;
+  updateJob();
   const s = d.state;
   const display = {
     ...s,
@@ -151,6 +165,10 @@ function paint(d) {
     if (d.kind) magName = d.loaded;
     else
       $("deckInfo").textContent = d.loaded + " · mounted. Press Initial start.";
+  }
+  if (d.job) {
+    $("guide").textContent = $("outcome").textContent;
+    $("deckInfo").textContent = d.job + " · " + stops[s.stop];
   }
   $("desk").classList.toggle("no-mag", !d.mounted);
   dirty = d.dirty;
@@ -261,3 +279,90 @@ async function load(initial = false) {
 }
 $("deck").onchange = () => load();
 load(true);
+
+let catalog = [],
+  selected,
+  bundle,
+  playing = false;
+async function software(file) {
+  const response = await fetch(new URL("software/" + file + ".json", root));
+  if (!response.ok) throw Error("Program data unavailable.");
+  return response.json();
+}
+function updateJob() {
+  $("playJob").disabled =
+    playing || !bundle || !current?.state.stop || !!current.state.device;
+}
+async function selectJob() {
+  const job = (selected = catalog.find((r) => r.id === $("jobs").value));
+  bundle = null;
+  updateJob();
+  $("jobListing").hidden = !job?.live;
+  $("jobText").textContent = $("outcome").textContent = "";
+  $("jobInfo").textContent = job
+    ? [
+        job.source,
+        job.variant,
+        job.replay,
+        job.first_divergence
+          ? "C and EMURAL differ at " +
+            job.first_divergence.slice(1).join(" / ")
+          : "Compared checkpoints agree",
+        "Result " + job.result,
+      ].join(" · ")
+    : "No matching program";
+  if (!job?.live) return;
+  try {
+    const data = await software(job.id);
+    if (job !== selected) return;
+    bundle = data;
+    $("jobText").textContent =
+      JSON.stringify({ input: data.inputs, expected: data.expected }, null, 2) +
+      "\n\n" +
+      data.listing;
+    updateJob();
+  } catch (e) {
+    error(e.message);
+  }
+}
+function filterJobs() {
+  const query = $("searchJobs").value.toLowerCase().trim();
+  $("jobs").replaceChildren(
+    ...catalog
+      .filter((r) =>
+        [r.id, r.title, r.source, r.variant]
+          .join(" ")
+          .toLowerCase()
+          .includes(query),
+      )
+      .map(
+        (r) => new Option((r.live ? "▶ " : "") + r.id + " · " + r.title, r.id),
+      ),
+  );
+  selectJob();
+}
+$("software").ontoggle = async () => {
+  if (!$("software").open || catalog.length) return;
+  try {
+    catalog = await software("index");
+    filterJobs();
+  } catch (e) {
+    error(e.message);
+  }
+};
+$("searchJobs").oninput = filterJobs;
+$("jobs").onchange = selectJob;
+$("playJob").onclick = () => {
+  if (!bundle || playing || !discard()) return;
+  playing = true;
+  for (const key of document.querySelectorAll("#desk [aria-pressed]"))
+    key.ariaPressed = "false";
+  $("response").selectedIndex = $("listing").selectedIndex = 0;
+  ready(false);
+  $("paper").textContent = "";
+  $("outcome").textContent = bundle.translate
+    ? "Translating and reloading…"
+    : "Executing…";
+  send({ cmd: "job", name: selected.id, bundle });
+};
+if (location.hash === "#software") $("software").open = true;
