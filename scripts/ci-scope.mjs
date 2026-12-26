@@ -15,9 +15,8 @@ export const crossBrowserFiles = [
 // Deliberately bounded deployment gate. Full rendering, banked/native replay and
 // long workflows stay in explicit full runs, even when their tests change.
 export const smokeFiles = [
-  // Include the Ural native lamp and recording checks in the visitor gate.
   // A short real-DOS boot/input gate protects the downloadable playable exhibit.
-  'kolobok.spec.js', 'ps2-model-80.spec.js', 'ural.spec.js',
+  'kolobok.spec.js', 'ps2-model-80.spec.js',
   'deployment-smoke.spec.js', 'ci-shards.spec.js', 'runtime-builds.spec.js',
   'analyzer.spec.js', 'monitor-lab.spec.js', 'collection.spec.js', 'psu-docs.spec.js',
   // Real-time programs and typing kits are what visitors use most.

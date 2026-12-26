@@ -1625,3 +1625,11 @@ test('Iskra separates the bounded RETURN exit from completed flag counts', async
   await expect(inputs.getByRole('link',{name:'Recording checks'})).toHaveAttribute(
     'href',/\/tools\/trainer_returns\.py$/);
 });
+
+test('Ural visitor tape boots and prints 13/16', async ({page}) => {
+  await page.goto('/ural-1.html');
+  await page.locator('#start').click();
+  await expect(page.locator('#status')).toContainText('Halt', {timeout: 15000});
+  await expect(page.locator('#paper')).toHaveText('320000000000');
+  await expect(page.locator('#error')).toBeEmpty();
+});
