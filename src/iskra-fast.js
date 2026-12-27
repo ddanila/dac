@@ -4,7 +4,7 @@ export { lessons };
 export const controls = `
   <div id="lab-fast" hidden>
     <div class="lab-bar">
-      <label>Optimize <select id="lab-opt"><option>0</option><option>1</option><option selected>2</option></select></label>
+      <label>Optimize <select id="lab-opt"><option>0</option><option>1</option><option selected>2</option><option value="s">s · size</option></select></label>
       <label>RAM KiB <select id="lab-kib">${[4, 8, 16, 32, 48, 64].map((k) => "<option>" + k + "</option>").join("")}</select></label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
     </div>
@@ -20,6 +20,10 @@ export const generated = `
       <button id="lab-debug-save">Debug map</button>
       <button id="lab-link-save">Link map</button>
     </div>
+    <details id="lab-optimizations" hidden>
+      <summary>Compiler decisions</summary>
+      <ul id="lab-passes"></ul>
+    </details>
     <textarea readonly wrap="off" id="lab-assembly" aria-label="Generated assembly"></textarea>
   </div>`;
 
@@ -88,6 +92,14 @@ export function inspectFrame(el, build, d) {
   const lines = Object.entries(frame?.variables || {})
     .filter(([key]) => !["true", "false"].includes(key))
     .map(([name, [type, v]]) => {
+      const range =
+        loc.proc === "main" &&
+        debug.locations?.find(
+          (r) => pc >= r.start && pc < r.end && r.names.includes(name),
+        );
+      if (range && !range.cells)
+        return name + " · " + type + " = optimized away";
+      if (range) v = range.cells;
       const text =
         type === "array"
           ? "[" +

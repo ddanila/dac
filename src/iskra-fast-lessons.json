@@ -11,8 +11,8 @@
     "args": [
       20
     ],
-    "exampleROM": "e0748a48ca51e66f10b5fbdf942344d0b4d0dc646d46814af8058209e98f3d9c",
-    "exampleMaps": "5c2ac49353541283bb4ac69971f645466d3500221835696662afabdf76f208d6"
+    "exampleROM": "818148934aaa6f661d8da6c64cffb9e5269e76ca2467de755e6aa584c13ff052",
+    "exampleMaps": "727a26c3e11a3121c4f8658372551849b0dbf48e0e431997b1cc5e045554e2a8"
   },
   {
     "title": "Checksum comparison",
@@ -25,8 +25,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "4bfaad5072af5e46755064e5454321a60409f674d45064113324e12c559761d8",
-    "exampleMaps": "e96dcfed98df5fc4a12cadf60eecc310e480d5774cbfe229521e7250f09be1e9"
+    "exampleROM": "7a4111a2f7c6695a1a1d73753f5278fb9f00d7f0e18702210f1e29b82b17cc93",
+    "exampleMaps": "d53e9edb23312269b6f653c84bf2b9fc123540596f9f286682ab37619d92ec11"
   },
   {
     "title": "Mixed arithmetic",
@@ -39,8 +39,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "81c2a3485c7aabcebc21e82ccd7fdf87d2d4386e2628729f93075864e6e1cb71",
-    "exampleMaps": "daae0469965cb06ca43ce19131c211c5e95f45da40fe884f5f0e4d10c816c7c7"
+    "exampleROM": "4361776d9e6adef1c76c5f9a853f5b175ce28c607c2d50eefcc61bc906eb413a",
+    "exampleMaps": "0010ab17bc9d0f0c9f8b101e8456c1f8cb90329220135707523d15d4627aef31"
   },
   {
     "title": "Move with the keyboard",
@@ -54,8 +54,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "586745e8e85b38e1b64761c2ede8161b441380cbebbf7d331e2cc4a3ec83c887",
-    "exampleMaps": "1830d09263d88f777a9858bedd9cfa9b53465aaea03fe88425818a24ad0e3586"
+    "exampleROM": "8af9e9c2f1a673edb007995743dc96cd668b885669d1fc1d3cf4c207258689c9",
+    "exampleMaps": "bbe55581775e549fddfb9d830c79b7deff022f35ca7b5f3f40ef70d84d2a9acd"
   },
   {
     "title": "Optimization laboratory",
@@ -69,8 +69,8 @@
     "args": [
       12
     ],
-    "exampleROM": "e260a2ea462b49c87775a254d58ca2c608d682648ecd5ff3d17f9c448bab10dc",
-    "exampleMaps": "d1bf885d70e8c0a34b4dc3037aef331195563f20a25cf5278f17703672dfa3dd"
+    "exampleROM": "e19a6e56a7f4ae942127c2d37bb8c457b9f514b87fd68da0514d9591fee94fe0",
+    "exampleMaps": "9288675d418ecba92fd44ef4e39d35c71dc927d97682d471cf9142123eda06fd"
   },
   {
     "title": "Linked assembly",
@@ -84,6 +84,6 @@
     "kib": 4,
     "args": [],
     "exampleROM": "15e4c6fe7f91ccecbbbbce95e7c4cd6644266583ad640eed927253f143e31695",
-    "exampleMaps": "4c18b8a8a5eecec668f462109b4e16a668ea67f88b1247e58002b306b68dd79f"
+    "exampleMaps": "d647c05386fca8b7be587a78a983062e03cad5f46c97f9e845f146a5dc6a5915"
   }
 ]

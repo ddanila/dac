@@ -110,7 +110,7 @@ test("FAST steps through a call, tracks live variables and keeps the last image"
   await el("over").click();
   await expect(el("watches")).toContainText("x · byte = 63");
   await el("run").click();
-  await expect(el("status")).toContainText("271.6 µs");
+  await expect(el("status")).toContainText("255.6 µs");
   await el("reset").click();
   await el("source").evaluate((s) =>
     s.setSelectionRange(s.value.indexOf("byte x"), s.value.indexOf("byte x")),
@@ -181,4 +181,29 @@ test("FAST runtime failure leaves the assembly lab available", async ({
   await expect(page.locator("#lab-dirty")).toBeEmpty();
   await page.click("#lab-run");
   await expect(page.locator("#lab-watches")).toContainText("Result = 55");
+});
+
+test("FAST size mode round trips and rotated variables have location ranges", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, 4);
+  const el = (id) => page.locator("#lab-" + id);
+  const debug = JSON.parse(await download(page, "debug-save"));
+  expect(debug.locations.some((r) => r.names.includes("a") && r.cells)).toBe(
+    true,
+  );
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = 144");
+  await expect(el("watches")).toContainText("optimized away");
+  await el("opt").selectOption("s");
+  await el("load").click();
+  await expect(el("dirty")).toBeEmpty();
+  const project = JSON.parse(await download(page, "bundle"));
+  expect(project.opt).toBe("s");
+  await el("optimizations").locator("summary").click();
+  await expect(el("passes")).toContainText("size selected O2");
+  await expect(el("passes")).toContainText("paired register rotation");
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = 144");
 });

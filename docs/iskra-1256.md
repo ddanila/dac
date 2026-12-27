@@ -197,7 +197,12 @@ running ROM. **Compile & load** starts a fresh machine with the selected
 RAM and decimal arguments. When editing, the debugger continues to use the
 last loaded version. A line breakpoint targets the first instruction of each
 range mapped to that statement. An optimized line may have no instructions.
-The watch panel follows the active procedure. Unavailable scalars have no
+Select **s · size** to compile all three optimization levels and keep the
+smallest linked image. Expand **Compiler decisions** above the assembly
+to see which transformations ran. Use **0** for the most direct correspondence
+between source statements and instructions. The watch panel follows
+register moves and marks values it cannot reconstruct as **optimized away**.
+It follows the active procedure. Unavailable scalars have no
 observed initialization in that frame. The raw RAM view remains available.
 
 The first compilation downloads the Python runtime and compiler from the

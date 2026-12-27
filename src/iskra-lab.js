@@ -169,7 +169,7 @@ export function mount(root, module, machine, asset) {
   const options = () => ({
     entry,
     version: 1,
-    opt: +el("opt").value,
+    opt: el("opt").value === "s" ? "s" : +el("opt").value,
     kib: +el("kib").value,
     args: el("args").value.trim()
       ? el("args")
@@ -542,6 +542,15 @@ export function mount(root, module, machine, asset) {
     el("results").hidden = !b;
     el("assembly").value = b?.source || "";
     el("assembly-at").textContent = "";
+    const passes = new Set(b?.debug.decisions);
+    el("optimizations").hidden = !passes.size;
+    el("passes").replaceChildren(
+      ...Array.from(passes, (decision) => {
+        const item = document.createElement("li");
+        item.textContent = decision;
+        return item;
+      }),
+    );
     if (b)
       el("build").textContent =
         16384 -
@@ -1092,7 +1101,7 @@ export function mount(root, module, machine, asset) {
   function openLinked(spec) {
     if (
       !Array.isArray(spec.args ?? []) ||
-      ![0, 1, 2].includes(spec.opt ?? 2) ||
+      ![0, 1, 2, "s"].includes(spec.opt ?? 2) ||
       ![4, 8, 16, 32, 48, 64].includes(spec.kib ?? 4) ||
       (spec.version ?? 1) !== 1 ||
       !/\.(?:fast|asm)$/.test(spec.entry)
