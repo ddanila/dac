@@ -54,3 +54,12 @@ The Искра-1256 program «Излучатель» comes from a photographed p
 author is unknown. The MIT grant excludes it, and the rights stay with the
 author. See its
 [description](https://github.com/ddanila/iskra-1256/blob/main/captures/izluchatel/README.md).
+
+## FAST development tools
+
+The Iskra lab serves the unmodified browser runtime from
+[Pyodide 0.27.7](https://github.com/pyodide/pyodide/tree/0.27.7)
+under the [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
+The runtime includes [CPython and its standard library](https://docs.python.org/3/license.html).
+The compiler sources and example projects come from
+[Iskra-1256](https://github.com/ddanila/iskra-1256).

@@ -1,17 +1,35 @@
+import {
+  compiler,
+  lessons,
+  controls,
+  generated,
+  inspectFrame,
+} from "./iskra-fast.js";
 import { inspector } from "./iskra-decimal.js";
 import { draw } from "./iskra-display.js";
 import "./iskra-lab.css";
 
 const firmware = import.meta.env.VITE_ISKRA_FIRMWARE;
 function stockSymbols(machine) {
-  return Object.fromEntries(Object.entries(firmware).map(([image, { names, contracts }]) => {
-    const notes = new Map(machine.firmwareSymbols[image]
-      .filter(s => s.evidence).map(s => [s.value, s]));
-    return [image, Object.entries(names).map(([pc, name]) => ({
-      ...notes.get(+pc), type: "label", value: +pc, name,
-      ...(contracts[pc] ? {evidence: contracts[pc]} : {}),
-    }))];
-  }));
+  return Object.fromEntries(
+    Object.entries(firmware).map(([image, { names, contracts }]) => {
+      const notes = new Map(
+        machine.firmwareSymbols[image]
+          .filter((s) => s.evidence)
+          .map((s) => [s.value, s]),
+      );
+      return [
+        image,
+        Object.entries(names).map(([pc, name]) => ({
+          ...notes.get(+pc),
+          type: "label",
+          value: +pc,
+          name,
+          ...(contracts[pc] ? { evidence: contracts[pc] } : {}),
+        })),
+      ];
+    }),
+  );
 }
 
 const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
@@ -25,22 +43,29 @@ function save(name, value) {
 
 export function mount(root, module, machine, asset) {
   root.innerHTML = `
-    <p>Run a separate 4 KiB machine. Save your work before reloading.
+    <p>Run a separate machine, initially 4 KiB. Save your work before reloading.
+      <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md" target="_blank" rel="noopener">FAST guide ↗</a>
       <a href="./iskra-1256/assembly.html" target="_blank" rel="noopener">Programmer’s guide ↗</a>
     </p>
     <details id="lab-explorer"><summary>Firmware explorer · П7 and П10 + П9</summary>
       <div id="lab-research"></div>
     </details>
+    <div class="lab-bar" id="lab-tabs" hidden>
+      <button data-view="source">Source</button><button data-view="assembly">Assembly</button><button data-view="machine">Machine</button>
+    </div>
     <div class="lab-grid">
       <section>
         <label>Example<select id="lab-example"></select></label>
         <label>ROM<select id="lab-mode">
           <option value="standalone">Standalone · empty ROM</option>
+          <option value="fast">FAST · standalone ROM</option>
+          <option value="linked">Linked assembly</option>
           <option value="stock">П7 · read only</option>
           <option value="trainer">П10 + П9 · read only</option>
           <option value="overlay">П7 · temporary overlay</option>
           <option value="trainer-overlay">П10 + П9 · temporary overlay</option>
         </select></label>
+        ${controls}
         <div id="lab-edit">
           <div class="lab-bar">
             <select id="lab-files" aria-label="Project file"></select>
@@ -83,9 +108,13 @@ export function mount(root, module, machine, asset) {
           <button id="lab-step">Step</button><button id="lab-run">Run</button>
           <button id="lab-pause">Pause</button><button id="lab-reset">Reset</button>
         </div>
+        <div id="lab-stepping" class="lab-bar" hidden>
+          <button id="lab-into">Step into</button><button id="lab-over">Step over</button><button id="lab-out">Step out</button>
+        </div>
         <p id="lab-status" role="status">Starting…</p>
         <label>Break before · hex or symbol<input id="lab-break" placeholder="0003, DONE"></label>
         <pre id="lab-registers"></pre>
+        ${generated}<div id="lab-assembly-at"></div>
         <div id="lab-code"></div>
         <p id="lab-location"></p>
         <pre id="lab-stack"></pre>
@@ -132,10 +161,28 @@ export function mount(root, module, machine, asset) {
     rom,
     kind,
     current;
+  const linked = () => ["fast", "linked"].includes(mode.value);
+  let entry = "main.asm",
+    activeBuild,
+    nextBuild,
+    preview;
+  const options = () => ({
+    entry,
+    version: 1,
+    opt: +el("opt").value,
+    kib: +el("kib").value,
+    args: el("args").value.trim()
+      ? el("args")
+          .value.trim()
+          .split(/[,\s]+/)
+          .map(Number)
+      : [],
+  });
   const stock = () => ["stock", "trainer"].includes(mode.value);
   const snapshot = () => ({
     files: stock() ? {} : projectFiles(),
     name: mode.value,
+    ...(linked() ? options() : {}),
     wrap: el("wrap").checked,
     experimental: el("experimental").checked,
   });
@@ -145,9 +192,31 @@ export function mount(root, module, machine, asset) {
 
   function update() {
     el("edit").hidden = stock();
+    el("fast").hidden = !linked();
+    el("example").disabled = mode.disabled = !!pending;
+    el("import").disabled = !!pending;
+    el("results").hidden = !linked() || !preview;
+    el("tabs").hidden = !linked();
+    root.classList.toggle("fast-project", linked());
+    el("stepping").hidden = !activeBuild;
+    for (const id of ["into", "over", "out"])
+      el(id).disabled = !activeBuild || !!pending || !!current?.running;
+    el("compile").disabled = !!pending || !!current?.running;
+    el("toggle").disabled = !activeBuild || dirty() || !!current?.running;
+    el("lint").hidden = el("tidy").hidden = linked();
+    for (const id of ["wrap", "experimental"])
+      el(id).parentNode.hidden = linked();
+    source.setAttribute(
+      "aria-label",
+      file.endsWith(".fast") ? "FAST source" : "Assembly source",
+    );
     el("disassemble").disabled = !loaded || !!pending;
     if (dirty()) el("highlight").style.removeProperty("--current-line");
-    el("load").textContent = stock() ? "Load firmware" : "Assemble & load";
+    el("load").textContent = stock()
+      ? "Load firmware"
+      : linked()
+        ? "Compile & load"
+        : "Assemble & load";
     el("dirty").textContent = dirty()
       ? "Changes pending. Debug controls use the last loaded ROM."
       : "";
@@ -181,7 +250,8 @@ export function mount(root, module, machine, asset) {
     const lines = source.value.split("\n");
     el("numbers").textContent = lines.map((_, i) => i + 1).join("\n");
     const layer = el("highlight");
-    if (source.value.length > 65536) layer.textContent = source.value + "\n";
+    if (file.endsWith(".fast") || source.value.length > 65536)
+      layer.textContent = source.value + "\n";
     else {
       const fragment = document.createDocumentFragment();
       for (const token of source.value.split(
@@ -219,6 +289,10 @@ export function mount(root, module, machine, asset) {
     el("highlight").scrollLeft = source.scrollLeft;
   }
   function help() {
+    if (file.endsWith(".fast")) {
+      el("hint").textContent = "";
+      return;
+    }
     const start = source.value.lastIndexOf("\n", source.selectionStart - 1) + 1;
     const token = source.value
       .slice(start)
@@ -257,13 +331,17 @@ export function mount(root, module, machine, asset) {
     files[file] = source.value;
     file = name;
     source.value = files[name];
+    source.setAttribute(
+      "aria-label",
+      file.endsWith(".fast") ? "FAST source" : "Assembly source",
+    );
     chooser.value = name;
     el("highlight").style.removeProperty("--current-line");
     paint();
   }
   function showProject(next) {
     files = Object.assign(Object.create(null), next);
-    file = "main.asm";
+    file = entry = linked() ? entry : "main.asm";
     source.value = files[file];
     refreshFiles();
     paint();
@@ -421,7 +499,7 @@ export function mount(root, module, machine, asset) {
     ticket++;
     clearTimeout(debounce);
     update();
-    if (!stock() && source.value.length < 65536)
+    if (!linked() && !stock() && source.value.length < 65536)
       debounce = setTimeout(() => analyze("lint"), 450);
   }
   source.onscroll = scroll;
@@ -441,10 +519,17 @@ export function mount(root, module, machine, asset) {
     changed();
   };
   function validFile(name) {
-    return /^(?:[\w-]+\/)*[\w.-]+\.(?:asm|inc)$/i.test(name);
+    return /^(?:[\w-]+\/)*[\w.-]+\.(?:asm|inc|fast)$/i.test(name);
   }
   el("bundle").onclick = () =>
-    save("iskra-project.json", JSON.stringify(projectFiles(), null, 2));
+    save(
+      "iskra-project.json",
+      JSON.stringify(
+        linked() ? { ...options(), files: projectFiles() } : projectFiles(),
+        null,
+        2,
+      ),
+    );
   el("tidy").onclick = () => analyze("format");
   el("lint").onclick = () => analyze("lint");
   el("search").oninput = browse;
@@ -452,10 +537,121 @@ export function mount(root, module, machine, asset) {
     worker.postMessage({ action: "disassemble" });
 
   el("download").onclick = () => save("disassembly.asm", el("listing").value);
-  function load(first = false) {
+  function showBuild(b) {
+    preview = b;
+    el("results").hidden = !b;
+    el("assembly").value = b?.source || "";
+    el("assembly-at").textContent = "";
+    if (b)
+      el("build").textContent =
+        16384 -
+        b.link.free +
+        " ROM bytes · " +
+        b.link.cells.length +
+        " scalar cells · " +
+        b.link.pages.length +
+        " array pages · depth " +
+        b.link.depth;
+  }
+  const compile = compiler(
+    module,
+    el,
+    (build, load) => {
+      showBuild(build);
+      showIssues([]);
+      if (!load) {
+        pending = null;
+        update();
+        return;
+      }
+      nextBuild = build;
+      worker.postMessage({ action: "load", build, mode: 0, trainer: false });
+    },
+    (message) => {
+      pending = null;
+      nextBuild = null;
+      error(message);
+      update();
+      el("build").textContent = "No new image loaded";
+      const issue = message.match(/^([^:]+):(\d+): (.*)$/);
+      if (issue)
+        showIssues([
+          {
+            file: issue[1],
+            line: +issue[2],
+            column: 1,
+            severity: "error",
+            code: "FAST",
+            message: issue[3],
+          },
+        ]);
+    },
+  );
+  el("compile").onclick = () => load(false, false);
+  el("asm-save").onclick = () => save("generated.asm", preview.source);
+  for (const key of ["link", "debug"])
+    el(key + "-save").onclick = () =>
+      save("program." + key + ".json", JSON.stringify(preview[key], null, 2));
+  el("assembly").onclick = () => {
+    if (!activeBuild || dirty() || preview !== activeBuild) return;
+    const row = el("assembly")
+      .value.slice(0, el("assembly").selectionStart)
+      .split("\n").length;
+    const pc = Object.keys(activeBuild.debug.lines).find(
+      (a) => activeBuild.debug.lines[a] === row,
+    );
+    const loc = activeBuild.debug.pcs[pc];
+    if (loc?.line) go(loc, false);
+  };
+  el("tabs").onclick = (e) => {
+    if (e.target.dataset.view) root.dataset.view = e.target.dataset.view;
+  };
+  root.dataset.view = "source";
+  for (const id of ["into", "over", "out"]) el(id).onclick = () => send(id);
+  for (const id of ["opt", "kib", "args"]) el(id).oninput = changed;
+  el("toggle").onclick = () => {
+    const line = source.value
+      .slice(0, source.selectionStart)
+      .split("\n").length;
+    const targets = [];
+    let previous;
+    for (const [pc, loc] of Object.entries(activeBuild.debug.pcs)) {
+      if (loc.file === file && loc.line === line && previous !== loc.statement)
+        targets.push(hex(+pc));
+      previous = loc.statement;
+    }
+    if (!targets.length) return error("No executable code on this line");
+    const words = new Set(breakpointWords());
+    const remove = targets.every((x) => words.has(x));
+    targets.forEach((x) => (remove ? words.delete(x) : words.add(x)));
+    bp.value = [...words].join(", ");
+    markBreakpoints();
+    error("");
+  };
+  function load(first = false, install = true) {
     clearTimeout(debounce);
     ++ticket;
     pending = snapshot();
+    if (linked()) {
+      if (pending.args.some((n) => !Number.isInteger(n))) {
+        pending = null;
+        error("Use whole numbers for main arguments.");
+        update();
+        return;
+      }
+      if (first)
+        worker.postMessage({
+          module,
+          isa: machine.instructions,
+          catalog: stockSymbols(machine),
+          action: "init",
+        });
+      error("");
+      update();
+      compile(pending, install);
+      return;
+    }
+    nextBuild = null;
     error("");
     update();
     worker.postMessage({
@@ -604,7 +800,15 @@ export function mount(root, module, machine, asset) {
       }),
     );
     markBreakpoints();
-    const loc = metadata.rows[(d.code[0]?.line || 0) - 1];
+    const point = activeBuild?.debug.pcs[s[0]];
+    const loc = activeBuild
+      ? point?.line
+        ? {
+            ...point,
+            text: loaded.files[point.file].split("\n")[point.line - 1],
+          }
+        : null
+      : metadata.rows[(d.code[0]?.line || 0) - 1];
     el("location").replaceChildren();
     if (loc) {
       el("location").append(where(loc) + " · " + loc.text);
@@ -622,7 +826,8 @@ export function mount(root, module, machine, asset) {
         ? (loc.line - 1) * 20 + "px"
         : "-40px",
     );
-    watches();
+    if (activeBuild) inspectFrame(el, activeBuild, d);
+    else watches();
     draw(el("screen"), d.raster, d.width);
     if (el("dialog").open) draw(el("large"), d.raster, d.width);
     el("paper").textContent = (
@@ -648,6 +853,7 @@ export function mount(root, module, machine, asset) {
     if (d.analysis) {
       if (d.action !== "load" && d.id !== ticket) return;
       if (d.action === "load") {
+        nextBuild = null;
         pending = null;
         nextAction = null;
       }
@@ -669,6 +875,7 @@ export function mount(root, module, machine, asset) {
     }
     if (d.error) {
       if (d.action === "load") {
+        nextBuild = null;
         pending = null;
         nextAction = null;
       }
@@ -679,10 +886,13 @@ export function mount(root, module, machine, asset) {
     current = d;
     if (d.loaded) {
       watch = null;
+      activeBuild = nextBuild;
+      nextBuild = null;
+      showBuild(activeBuild);
       loaded = pending;
       pending = null;
       ({ symbols, rom, kind } = d);
-      bp.value = Object.hasOwn(symbols, "DONE") ? "DONE" : "";
+      bp.value = !activeBuild && Object.hasOwn(symbols, "DONE") ? "DONE" : "";
       metadata = shown = d.metadata;
       el("refs").replaceChildren();
       el("listing").value = "";
@@ -709,7 +919,44 @@ export function mount(root, module, machine, asset) {
   for (const id of ["run", "pause", "step", "reset", "send"])
     el(id).onclick = () => send(id === "send" ? "key" : id);
   for (const id of ["space", "address", "format"]) el(id).oninput = memory;
-  for (const id of ["mode", "wrap", "experimental"]) el(id).oninput = changed;
+  for (const id of ["wrap", "experimental"]) el(id).oninput = changed;
+  mode.oninput = () => {
+    if (
+      linked() &&
+      ((mode.value === "fast") !== entry.endsWith(".fast") ||
+        (entry === "main.asm" &&
+          !Object.values(projectFiles()).some((s) => s.includes(".proc "))))
+    ) {
+      if (
+        JSON.stringify(loaded?.files) !== JSON.stringify(projectFiles()) &&
+        !confirm("Open an example and replace the current edits?")
+      ) {
+        mode.value = entry.endsWith(".fast") ? "fast" : "standalone";
+        update();
+        return;
+      }
+      select.value = mode.value === "fast" ? "fast-0" : "fast-5";
+      select.onchange();
+      return;
+    }
+    if (!stock()) {
+      const ext = mode.value === "fast" ? ".fast" : ".asm";
+      entry =
+        Object.keys(projectFiles()).find((k) => k.endsWith(ext)) ||
+        "main" + ext;
+      if (!Object.hasOwn(files, entry))
+        files[entry] =
+          ext === ".fast"
+            ? "proc main(): byte\n    return 42\nend\n"
+            : "done:\n    JMP done\n";
+      if (!linked() && !Object.hasOwn(files, "main.asm"))
+        files["main.asm"] = files[entry];
+      if (!linked()) entry = "main.asm";
+      refreshFiles();
+      openFile(entry);
+    }
+    changed();
+  };
   source.oninput = () => {
     paint();
     changed();
@@ -727,7 +974,19 @@ export function mount(root, module, machine, asset) {
       const data = await f.text();
       const next = f.name.endsWith(".json")
         ? JSON.parse(data)
-        : { "main.asm": data };
+        : f.name.endsWith(".fast")
+          ? { entry: f.name, files: { [f.name]: data } }
+          : { "main.asm": data };
+      if (next?.files && Object.hasOwn(next.files, next.entry)) {
+        if (
+          !Object.entries(next.files).every(
+            ([k, v]) => validFile(k) && typeof v === "string",
+          )
+        )
+          throw Error("Invalid project file");
+        openLinked(next);
+        return;
+      }
       if (
         !next ||
         !Object.hasOwn(next, "main.asm") ||
@@ -736,7 +995,7 @@ export function mount(root, module, machine, asset) {
         )
       )
         throw Error("A project needs main.asm and relative .asm or .inc files");
-      if (stock()) mode.value = "standalone";
+      mode.value = "standalone";
       showProject(next);
       changed();
     } catch (e) {
@@ -803,7 +1062,10 @@ export function mount(root, module, machine, asset) {
             import.meta.env.VITE_ISKRA_SOURCES[image],
           );
           const data = JSON.parse(new TextDecoder().decode(bytes));
-          if (data.research !== firmware[image].research || data.image !== image)
+          if (
+            data.research !== firmware[image].research ||
+            data.image !== image
+          )
             throw Error("Firmware revision mismatch");
           if (image === "trainer") {
             const profile = await asset(
@@ -827,10 +1089,33 @@ export function mount(root, module, machine, asset) {
     )
   )
     el("explorer").open = true;
+  function openLinked(spec) {
+    if (
+      !Array.isArray(spec.args ?? []) ||
+      ![0, 1, 2].includes(spec.opt ?? 2) ||
+      ![4, 8, 16, 32, 48, 64].includes(spec.kib ?? 4) ||
+      (spec.version ?? 1) !== 1 ||
+      !/\.(?:fast|asm)$/.test(spec.entry)
+    )
+      throw Error("Invalid project settings");
+    entry = spec.entry;
+    mode.value = entry.endsWith(".fast") ? "fast" : "linked";
+    el("opt").value = String(spec.opt ?? 2);
+    el("kib").value = String(spec.kib ?? 4);
+    el("args").value = (spec.args || []).join(", ");
+    el("wrap").checked = el("experimental").checked = false;
+    showProject(spec.files);
+    el("build").textContent = "";
+    changed();
+  }
   const select = el("example");
   for (const item of machine.assembly)
     select.add(new Option(item.source.split("\n")[0].slice(2), item.id));
+  for (const [i, l] of lessons.entries())
+    select.add(new Option("FAST · " + l.title, "fast-" + i));
   select.onchange = () => {
+    if (select.value.startsWith("fast-"))
+      return openLinked(lessons[+select.value.slice(5)]);
     const item = machine.assembly[select.selectedIndex];
     mode.value = item.mode;
     el("experimental").checked = !!item.experimental;
@@ -840,6 +1125,8 @@ export function mount(root, module, machine, asset) {
   const lesson = new URLSearchParams(location.search).get("lesson");
   const index = machine.assembly.findIndex((item) => item.id === lesson);
   select.selectedIndex = index < 0 ? 2 : index;
+  if (lesson && lessons.some((_, i) => lesson === "fast-" + i))
+    select.value = lesson;
   select.onchange();
   load(true);
   root.parentElement.addEventListener("toggle", () => {

@@ -1,0 +1,89 @@
+[
+  {
+    "title": "First FAST program",
+    "entry": "sum.fast",
+    "files": {
+      "sum.fast": "proc main(n: byte): byte\n    byte total = 0\n    for i = n downto 0\n        total += i\n    end\n    return total\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [
+      20
+    ],
+    "exampleROM": "e0748a48ca51e66f10b5fbdf942344d0b4d0dc646d46814af8058209e98f3d9c",
+    "exampleMaps": "5c2ac49353541283bb4ac69971f645466d3500221835696662afabdf76f208d6"
+  },
+  {
+    "title": "Checksum comparison",
+    "entry": "compare.fast",
+    "files": {
+      "compare.fast": "byte data[256]\nextern proc checksum(p: page): byte\n\nproc main(): bool\n    data[2] = 17\n    byte total = 0\n    for i = 255 downto 0\n        total += data[i]\n    end\n    return total = checksum(data)\nend\n",
+      "memory.asm": "; All three routines cover offsets 255 through 0 inclusive.\n.proc checksum\n.param p, page, B0\n.result byte, B1\n.clobber A0\n    ST B1\n    ADD B0\n    PAGE\n    SUBK 1\n    ST A0\n.loop:\n    ADD B1\n    ADD [A0]\n    ST B1\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n\n.proc fill_page\n.param p, page, B0\n.param value, byte, B1\n.clobber A0\n    ADD B0\n    PAGE\n    SUBK 1\n    ST A0\n.loop:\n    ADD B1\n    ST [A0]\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n\n.proc copy_page\n.param src, page, B0\n.param dest, page, B1\n.clobber A0, B2\n    SUBK 1\n    ST A0\n.loop:\n    ADD B0\n    PAGE\n    ADD [A0]\n    ST B2\n    ADD B1\n    PAGE\n    ADD B2\n    ST [A0]\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "4bfaad5072af5e46755064e5454321a60409f674d45064113324e12c559761d8",
+    "exampleMaps": "e96dcfed98df5fc4a12cadf60eecc310e480d5774cbfe229521e7250f09be1e9"
+  },
+  {
+    "title": "Mixed arithmetic",
+    "entry": "mixed.fast",
+    "files": {
+      "mixed.fast": "extern proc multiply(a: byte, b: byte): byte\n\nproc main(): byte\n    byte x = multiply(7, 9)\n    return x\nend\n",
+      "math.asm": "; Unsigned byte arithmetic. Both inputs may be destroyed.\n.proc multiply\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B2\n.clobber B3\n    ST B2\n    ADDI 8\n    ST B3\n.loop:\n    ADD B2\n    ADD B2\n    ST B2\n    ADD B1\n    ADD B1\n    ST B1\n    BW2 .add\n.next:\n    ADD B3\n    SUBK.ST 1\n    ADD B3\n    XORI 0\n    BNW1 .loop\n    RET\n.add:\n    ADD B0\n    ADD B2\n    ST B2\n    JMP .next\n.endproc\n\n; Nonzero divisor required. B0 holds the remainder on return.\n.proc divide\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B2\n.clobber B3\n    ST B2\n.loop:\n    ADD B0\n    SUB B1\n    ST B3\n    BW2 .subtract\n    RET\n.subtract:\n    ADD B3\n    ST B0\n    ADD B2\n    ADDK.ST 1\n    JMP .loop\n.endproc\n\n.proc remainder\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B0\n    CALL divide\n    RET\n.endproc\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "81c2a3485c7aabcebc21e82ccd7fdf87d2d4386e2628729f93075864e6e1cb71",
+    "exampleMaps": "daae0469965cb06ca43ce19131c211c5e95f45da40fe884f5f0e4d10c816c7c7"
+  },
+  {
+    "title": "Move with the keyboard",
+    "entry": "move.fast",
+    "files": {
+      "move.fast": "// Select a keyboard contact and Send key to move right.\nextern proc clear()\nextern proc cursor(x: byte, y: byte)\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main()\n    byte x = 0\n    repeat\n        clear()\n        cursor(x, 2)\n        put(88)\n        byte key = read_key()\n        x = (x + 1) and 31\n    until key = 0\nend\n",
+      "display.asm": ".proc put\n.param code, byte, B0\n    ADDI 5\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADD B0\n    XCHG\n    ANDI 0\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc clear\n.clobber B0\n    ADDK 3\n    ST B0\n    CALL put\n    RET\n.endproc\n\n; Home, advance by rows and then by columns.\n.proc cursor\n.param x, byte, B1\n.param y, byte, B2\n.clobber B0\n    ADDK 1\n    ST B0\n    CALL put\n.rows:\n    ADD B2\n    SUBK.ST 1\n    BW2 .down\n.cols:\n    ADD B1\n    SUBK.ST 1\n    BW2 .right\n    RET\n.down:\n    ADDI 10\n    ST B0\n    CALL put\n    JMP .rows\n.right:\n    ADDI 9\n    ST B0\n    CALL put\n    JMP .cols\n.endproc\n",
+      "keyboard.asm": ".proc arm\n    ADDK 1\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADDK 2\n    IO\n    ANDI 0\n    ADDI 13\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc requested\n.result bool, B0\n    POLL\n    BW2 .yes\n    ST B0\n    RET\n.yes:\n    ADDK 1\n    ST B0\n    RET\n.endproc\n\n.proc read_key\n.result byte, B0\n    CALL arm\n.wait:\n    ADDK 4\n    IO\n    XORI 2\n    BNW1 .wait\n    XCHG\n    ST B0\n    RET\n.endproc\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "586745e8e85b38e1b64761c2ede8161b441380cbebbf7d331e2cc4a3ec83c887",
+    "exampleMaps": "1830d09263d88f777a9858bedd9cfa9b53465aaea03fe88425818a24ad0e3586"
+  },
+  {
+    "title": "Optimization laboratory",
+    "entry": "fibonacci.fast",
+    "files": {
+      "fibonacci.fast": "proc main(n: byte): byte\n    byte a = 0\n    byte b = 1\n    while n <> 0\n        byte next = a + b\n        a = b\n        b = next\n        n -= 1\n    end\n    return a\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [
+      12
+    ],
+    "exampleROM": "e260a2ea462b49c87775a254d58ca2c608d682648ecd5ff3d17f9c448bab10dc",
+    "exampleMaps": "d1bf885d70e8c0a34b4dc3037aef331195563f20a25cf5278f17703672dfa3dd"
+  },
+  {
+    "title": "Linked assembly",
+    "entry": "standalone.asm",
+    "files": {
+      "standalone.asm": ".org 0\n    ST A7\n    ADDI 7\n    ST B0\n    ADDI 9\n    ST B1\n    CALL multiply\ndone:\n    JMP done\n",
+      "math.asm": "; Unsigned byte arithmetic. Both inputs may be destroyed.\n.proc multiply\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B2\n.clobber B3\n    ST B2\n    ADDI 8\n    ST B3\n.loop:\n    ADD B2\n    ADD B2\n    ST B2\n    ADD B1\n    ADD B1\n    ST B1\n    BW2 .add\n.next:\n    ADD B3\n    SUBK.ST 1\n    ADD B3\n    XORI 0\n    BNW1 .loop\n    RET\n.add:\n    ADD B0\n    ADD B2\n    ST B2\n    JMP .next\n.endproc\n\n; Nonzero divisor required. B0 holds the remainder on return.\n.proc divide\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B2\n.clobber B3\n    ST B2\n.loop:\n    ADD B0\n    SUB B1\n    ST B3\n    BW2 .subtract\n    RET\n.subtract:\n    ADD B3\n    ST B0\n    ADD B2\n    ADDK.ST 1\n    JMP .loop\n.endproc\n\n.proc remainder\n.param a, byte, B0\n.param b, byte, B1\n.result byte, B0\n    CALL divide\n    RET\n.endproc\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "15e4c6fe7f91ccecbbbbce95e7c4cd6644266583ad640eed927253f143e31695",
+    "exampleMaps": "4c18b8a8a5eecec668f462109b4e16a668ea67f88b1247e58002b306b68dd79f"
+  }
+]

@@ -1,3 +1,4 @@
+import './scripts/iskra-python.mjs';
 import {execFileSync} from 'node:child_process';
 import { readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";

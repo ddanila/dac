@@ -183,3 +183,24 @@ only in bounded recordings as `bounded` and other reviewed instructions
 as `source`. Compare the trainer operands at $0808 and $0950 with the
 [alternate entries](https://github.com/ddanila/iskra-1256/blob/main/firmware/alternate-paths.md)
 that execute those same bytes.
+
+### FAST and linked assembly
+
+Open [Mixed arithmetic](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-2#machine-code)
+and use **Step into** twice. The first step reaches the FAST assignment.
+The second opens the assembly routine with 7 and 9 in B0 and B1.
+**Step out** returns to the caller. **Run** finishes with 63 in the result
+cell. The time shown uses the emulator's nominal instruction clock.
+
+Choose **Compile** to inspect generated assembly without replacing the
+running ROM. **Compile & load** starts a fresh machine with the selected
+RAM and decimal arguments. When editing, the debugger continues to use the
+last loaded version. A line breakpoint targets the first instruction of each
+range mapped to that statement. An optimized line may have no instructions.
+The watch panel follows the active procedure. Unavailable scalars have no
+observed initialization in that frame. The raw RAM view remains available.
+
+The first compilation downloads the Python runtime and compiler from the
+same site. Programs stay in the browser. Save the project JSON before
+leaving. The [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md)
+explains the CLI, register bindings and linker files.

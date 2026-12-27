@@ -85,6 +85,7 @@ if (!isMainThread) {
   process.stdout.write("Verified keyboard replays in worker " + generated + "\n");
 } else {
   rmSync(root, { force: true, recursive: true });
+  await import("./iskra-python.mjs");
   cpSync("public", root, { recursive: true });
   const images = ["p7", "trainer"].map(image => {
     const file = folder + image + ".json";

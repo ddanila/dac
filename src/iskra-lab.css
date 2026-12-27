@@ -285,3 +285,45 @@
 #lab-layout a {
   margin-inline-start: 0.5rem;
 }
+
+#lab [hidden] {
+  display: none !important;
+}
+#lab-assembly {
+  width: 100%;
+  min-height: 245px;
+  resize: vertical;
+  font:
+    13px/20px ui-monospace,
+    Menlo,
+    monospace;
+  color: #d5e5cf;
+  background: #0c1413;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  padding: 10px;
+}
+#lab-assembly-at,
+#lab-build {
+  font:
+    13px/20px ui-monospace,
+    monospace;
+  color: var(--green);
+}
+#lab #lab-tabs {
+  display: none;
+}
+@media (max-width: 760px) {
+  #lab.fast-project #lab-tabs {
+    display: flex;
+  }
+  #lab.fast-project .lab-grid {
+    display: block;
+  }
+  #lab.fast-project[data-view="source"] .lab-grid section:not(:first-child),
+  #lab.fast-project[data-view="assembly"] .lab-grid section:not(:nth-child(2)),
+  #lab.fast-project[data-view="machine"] .lab-grid section:first-child,
+  #lab.fast-project[data-view="machine"] #lab-results {
+    display: none;
+  }
+}

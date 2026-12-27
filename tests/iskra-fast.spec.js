@@ -1,0 +1,184 @@
+import { test, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import lessons from "../src/iskra-fast-lessons.json" with { type: "json" };
+
+function canonical(v) {
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  if (v && typeof v === "object")
+    return (
+      "{" +
+      Object.keys(v)
+        .sort()
+        .map((k) => JSON.stringify(k) + ":" + canonical(v[k]))
+        .join(",") +
+      "}"
+    );
+  return JSON.stringify(v);
+}
+async function visit(page) {
+  page.on("pageerror", (error) => console.error(error));
+  await page.goto("/iskra-1256.html#machine-code");
+  await expect(page.locator("#lab-status")).toContainText("Loaded");
+}
+async function load(page, i) {
+  await page.selectOption("#lab-example", "fast-" + i);
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText("ROM bytes", {
+    timeout: 20000,
+  });
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+}
+async function download(page, id) {
+  const wait = page.waitForEvent("download");
+  await page.click("#lab-" + id);
+  return readFileSync(await (await wait).path());
+}
+
+for (const batch of [0, 2, 4])
+  test(
+    "FAST and linked assembly match native ROMs " + batch,
+    async ({ page }) => {
+      const python = [];
+      page.on("request", (r) => {
+        if (r.url().includes("/python/")) python.push(r.url());
+      });
+      await visit(page);
+      expect(python).toEqual([]);
+      for (const [i, spec] of lessons.entries()) {
+        if (i < batch || i >= batch + 2) continue;
+        await load(page, i);
+        expect(
+          createHash("sha256")
+            .update(await download(page, "bin"))
+            .digest("hex"),
+        ).toBe(spec.exampleROM);
+        const debug = JSON.parse(await download(page, "debug-save"));
+        const link = JSON.parse(await download(page, "link-save"));
+        const kind = Array.from(await download(page, "mask"), (n) =>
+          Number(!!n),
+        );
+        expect(
+          createHash("sha256")
+            .update(canonical([kind, debug, link]))
+            .digest("hex"),
+        ).toBe(spec.exampleMaps);
+        await page.click("#lab-run");
+        await expect(page.locator("#lab-status")).toContainText(
+          i === 3 ? "Waiting for a key" : "Completed",
+        );
+        if (i === 2)
+          await expect(page.locator("#lab-watches")).toContainText(
+            "Result = 63",
+          );
+        if (i === 3) {
+          const before = await page
+            .locator("#lab-screen")
+            .evaluate((c) => c.toDataURL());
+          await page.selectOption("#lab-key", { index: 1 });
+          await page.click("#lab-send");
+          await expect
+            .poll(() =>
+              page
+                .locator("#lab-screen")
+                .evaluate((c, old) => c.toDataURL() !== old, before),
+            )
+            .toBe(true);
+          await expect(page.locator("#lab-status")).toContainText(
+            "Waiting for a key",
+          );
+        }
+      }
+    },
+  );
+
+test("FAST steps through a call, tracks live variables and keeps the last image", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, 2);
+  const el = (id) => page.locator("#lab-" + id);
+  await el("into").click();
+  await expect(el("location")).toContainText("mixed.fast:4");
+  await expect(el("watches")).toContainText("x · byte = unavailable");
+  await el("into").click();
+  await expect(el("files")).toHaveValue("math.asm");
+  await expect(el("stack")).toContainText("multiply");
+  await expect(el("watches")).toContainText("a · byte = 7");
+  await el("out").click();
+  await expect(el("files")).toHaveValue("mixed.fast");
+  await el("over").click();
+  await expect(el("watches")).toContainText("x · byte = 63");
+  await el("run").click();
+  await expect(el("status")).toContainText("271.6 µs");
+  await el("reset").click();
+  await el("source").evaluate((s) =>
+    s.setSelectionRange(s.value.indexOf("byte x"), s.value.indexOf("byte x")),
+  );
+  await el("toggle").click();
+  await el("run").click();
+  await expect(el("status")).toContainText("Breakpoint");
+  await el("over").click();
+  await expect(el("location")).toContainText("mixed.fast:5");
+  const project = await download(page, "bundle");
+  await el("source").fill("proc main(): byte\nreturn missing\nend");
+  await el("load").click();
+  await expect(el("issues")).toContainText("unknown name missing");
+  await el("issues").locator("button").click();
+  await expect(el("dirty")).toContainText("Changes pending");
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = 63");
+  await el("file").setInputFiles({
+    name: "copy.iskra.json",
+    mimeType: "application/json",
+    buffer: project,
+  });
+  await expect(el("source")).toHaveValue(/multiply/);
+  await el("source").fill(
+    (await el("source").inputValue()).replace("7, 9", "6, 8"),
+  );
+  await el("load").click();
+  await expect(el("dirty")).toBeEmpty({ timeout: 15000 });
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = 48");
+});
+
+test("FAST mobile panes, cancellation and retry", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await visit(page);
+  await page.selectOption("#lab-example", "fast-0");
+  await page.click("#lab-compile");
+  await page.click("#lab-cancel");
+  await expect(page.locator("#lab-error")).toContainText("cancelled");
+  await load(page, 0);
+  await page.click('#lab-tabs [data-view="assembly"]');
+  await expect(page.locator("#lab-assembly")).toBeVisible();
+  await page.click('#lab-tabs [data-view="machine"]');
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 210");
+  expect(
+    await page
+      .locator("#lab")
+      .evaluate((n) => n.scrollWidth <= n.clientWidth + 1),
+  ).toBe(true);
+});
+
+test("FAST runtime failure leaves the assembly lab available", async ({
+  page,
+}) => {
+  await visit(page);
+  await page.route("**/fast/compiler.json", (route) => route.abort());
+  await page.selectOption("#lab-mode", "fast");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-error")).not.toBeEmpty({ timeout: 10000 });
+  await page.click("#lab-step");
+  await expect(page.locator("#lab-status")).toContainText("1 retired");
+  await page.unroute("**/fast/compiler.json");
+  await load(page, 0);
+  await page.fill("#lab-args", "10");
+  await page.selectOption("#lab-opt", "0");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 55");
+});

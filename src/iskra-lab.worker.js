@@ -13,6 +13,42 @@ let running = false,
   count = 0,
   lastFrame = 0,
   reason = "Ready";
+let linked, ticks, depth, stepping, stack, live, kernel;
+function initializeDebug() {
+  ticks = depth = 0;
+  stack = [];
+  live = new Set();
+  stepping = null;
+  kernel = false;
+  if (!linked) return;
+  const ram = view(c.lab_ram(), linked.debug.kib * 1024);
+  for (const [a, v] of Object.entries(linked.debug.initial)) {
+    ram[+a] = v;
+    live.add(+a);
+  }
+}
+function retire(pc, acc) {
+  const { debug } = linked;
+  const op = rom[pc];
+  const state = new Uint32Array(c.memory.buffer, c.lab_state(), 32);
+  if (!kernel && pc === symbols.FN_MAIN) {
+    ticks = 0;
+    kernel = true;
+  }
+  ticks += linked.ticks[op * 16 + (acc & 7) * 2 + state[2]];
+  if (op < 32) {
+    stack.push({ pc, live });
+    depth++;
+    const frame = debug.frames[debug.pcs[c.pc()]?.proc];
+    live = new Set(frame?.args.flatMap(([, v]) => v.map((x) => debug.ram[x])));
+  } else if (op === 59 && depth) {
+    depth--;
+    live = stack.pop().live;
+    for (const x of debug.frames[debug.pcs[pc]?.proc]?.result || [])
+      live.add(debug.ram[x]);
+  } else if (op === 37 || op >= 192 || (op >= 88 && op < 96))
+    live.add(state[6]);
+}
 const history = new Uint16Array(256);
 const decoder = new TextDecoder();
 const hex = (n, width = 4) => n.toString(16).padStart(width, "0").toUpperCase();
@@ -56,6 +92,7 @@ function frame(loaded = false) {
     trace.push(instruction(history[i & 255]));
   postMessage({
     loaded,
+    fast: linked && { ticks, stack: stack.map((x) => x.pc), live: [...live] },
     running,
     reason,
     count,
@@ -84,11 +121,39 @@ function execute(single = false) {
   let printed = false;
   for (let i = 0; i < 4000; i++) {
     const pc = c.pc();
-    if (!single && breaks.has(pc) && lastBreak !== pc) {
+    if (linked) {
+      const debug = linked.debug;
+      if (pc === debug.done) return pause("Completed");
+      if (pc === debug.trap) return pause("Division by zero");
+      const loc = debug.pcs[pc];
+      if (
+        stepping &&
+        count > stepping.count &&
+        loc &&
+        !loc.generated &&
+        loc.line
+      ) {
+        const moved =
+          loc.statement !== stepping.statement ||
+          pc <= stepping.pc ||
+          depth !== stepping.depth;
+        const stop =
+          stepping.mode === "out"
+            ? depth < stepping.depth
+            : moved && (stepping.mode === "into" || depth <= stepping.depth);
+        if (stop) {
+          stepping = null;
+          return pause("Source step");
+        }
+      }
+    }
+    if (!single && !stepping && breaks.has(pc) && lastBreak !== pc) {
       lastBreak = pc;
       return pause("Breakpoint at " + hex(pc));
     }
     lastBreak = null;
+    const acc =
+      linked && new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
     const result = c.lab_step();
     if (result === 1) return pause("Waiting for a key");
     if (result >= 3 && result <= 6)
@@ -104,6 +169,7 @@ function execute(single = false) {
     if (result === 9)
       return pause("Invalid packed decimal digit at " + hex(pc));
     if (result === 7) printed = true;
+    if (linked) retire(pc, acc);
     history[count++ & 255] = pc;
     if (single) return pause("Stepped");
   }
@@ -122,6 +188,7 @@ self.onmessage = ({ data: d }) => {
       lines = new Uint32Array(memory.buffer, c.lab_lines(), 16384);
       rom = view(c.lab_rom(), 16384);
       kind = view(c.lab_kind(), 16384);
+      if (d.action === "init") return;
     }
     if (d.action === "disassemble") {
       postMessage({ listing: listing.source });
@@ -147,8 +214,9 @@ self.onmessage = ({ data: d }) => {
       const read = (name) =>
         Object.hasOwn(d.files, name) ? d.files[name] : undefined;
       const run = d.action === "format" ? formatted : project;
-      const result =
-        d.mode === 1
+      const result = d.build
+        ? wasm(c, d.build.source)
+        : d.mode === 1
           ? { source: "", rows: [], defs: [], issues: [], xref: {} }
           : run(
               "main.asm",
@@ -157,6 +225,22 @@ self.onmessage = ({ data: d }) => {
               options,
               d.file,
             );
+      if (d.build) {
+        if (result.error) throw Error(result.error);
+        if (
+          result.bytes.some(
+            (b, i) =>
+              b !== d.build.bytes[i] || result.kind[i] !== d.build.kind[i],
+          )
+        )
+          throw Error("Linked image differs from the lab assembler");
+        result.source = d.build.source;
+        result.issues = [];
+        result.xref = {};
+        result.rows = result.source
+          .split("\n")
+          .map((text, i) => ({ text, file: "generated.asm", line: i + 1 }));
+      }
       const failure = result.issues.find((i) => i.severity === "error");
       if (d.action !== "load" || failure) {
         postMessage({
@@ -172,6 +256,7 @@ self.onmessage = ({ data: d }) => {
         return;
       }
       stage(c, result.source);
+      c.configure(d.build?.debug.kib || 4);
       const loaded = c.lab_load_mode(d.mode, d.trainer, d.wrap, d.experimental);
       if (loaded < 0)
         throw Error(
@@ -179,6 +264,8 @@ self.onmessage = ({ data: d }) => {
         );
       if (loaded > 0)
         throw Error("Expected byte mismatch at " + hex(loaded - 1));
+      linked = d.build;
+      initializeDebug();
       const image = d.trainer ? "trainer" : "p7";
       const names = new Set(result.defs.map((x) => x.name.toUpperCase()));
       const defs = d.mode
@@ -219,6 +306,7 @@ self.onmessage = ({ data: d }) => {
     }
     if (d.action === "reset") {
       c.lab_reset();
+      initializeDebug();
       count = 0;
       lastBreak = null;
       return pause("Reset");
@@ -227,7 +315,18 @@ self.onmessage = ({ data: d }) => {
     if (running) return;
     if (d.action === "key" && !c.lab_key(d.key))
       throw Error("Keyboard is not armed");
+    stepping = null;
     if (d.action === "step") return execute(true);
+    if (linked && ["into", "over", "out"].includes(d.action)) {
+      if (d.action === "out" && depth === 0) return pause("At top level");
+      stepping = {
+        mode: d.action,
+        pc: c.pc(),
+        count,
+        depth,
+        statement: linked.debug.pcs[c.pc()]?.statement,
+      };
+    }
     breaks = new Set(d.breaks);
     running = true;
     reason = "Running";

@@ -86,7 +86,7 @@ function encodeText(key, operand, stop) {
   return ".byte " + bytes.join(",");
 }
 
-function expand(entry, read, backend) {
+export function expand(entry, read, backend) {
   const files = new Map(),
     macros = new Map(),
     uses = [],
@@ -772,6 +772,7 @@ export function disassemble(
     roles = [],
     edges = {},
     bounded = {},
+    audited = {},
     experimental = false,
   } = {},
 ) {
@@ -883,11 +884,16 @@ export function disassemble(
   // at trainer $0B01. Require both a retirement and a matching source
   // boundary. A table read alone still cannot turn data into code.
   const boundedStart = (pc) => reviewed && bounded[pc] && bounded[pc] === starts[pc];
+  // The keyboard catalog may read an opcode only as data. The separate
+  // audit manifest requires retirement in a completed circuit replay.
+  const auditStart = (pc) => reviewed && audited[pc] && audited[pc] === starts[pc];
   const sharedOpcode = (pc) =>
-    reviewed && (roles[pc] === 5 || (roles[pc] === 4 && boundedStart(pc))) &&
+    reviewed && (roles[pc] === 5 ||
+      (roles[pc] === 4 && (boundedStart(pc) || auditStart(pc)))) &&
     starts[pc] === isa[bytes[pc]]?.size;
   const status = (pc) => roles[pc] & 1 ? "executed" :
-    boundedStart(pc) ? "bounded" : starts?.[pc] ? "source" : "inferred";
+    auditStart(pc) ? "audit" : boundedStart(pc) ? "bounded" :
+    starts?.[pc] ? "source" : "inferred";
   function walk() {
     while (queue.length) {
       const [pc, bits] = queue.pop();

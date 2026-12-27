@@ -11,3 +11,4 @@ build/
 /test-results/
 /playwright-report/
 *.iskra-video
+/public/iskra-1256/python/

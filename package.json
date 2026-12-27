@@ -19,6 +19,7 @@
     "test:learning": "node --test tools/analyzer/learning.test.mjs"
   },
   "dependencies": {
+    "pyodide": "0.27.7",
     "three": "0.186.1",
     "v86": "0.5.494",
     "v86-opl3": "https://codeload.github.com/ddanila/v86/tar.gz/07efbdf001192867da33d0461bdefe13c894ceca"
