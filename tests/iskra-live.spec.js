@@ -144,6 +144,38 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
   await expect(pad).toBeHidden();
 });
 
+// A click sends the two digits of its square. Find squares by the labels.
+for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null]])
+  test(`${game} takes clicks on the board`, async ({page}) => {
+    await page.goto("/iskra-1256.html#" + game);
+    await page.locator("#live-" + game).click();
+    const pad = page.locator(`#${game}-pad`), dots = page.locator("#dots");
+    await expect(pad).toBeVisible({timeout: 20000});
+    const rows = async () => (await page.locator("#screen").textContent()).split("\n");
+    const shows = pattern => expect.poll(async () => (await rows()).join("\n"), {timeout: 25000}).toMatch(pattern);
+    await shows(/ШAXMATЫ/);
+    await pad.getByRole("button", {name: "1", exact: true}).click();
+    if (level) {
+      await shows(/УPOBEHЬ/);
+      await pad.getByRole("button", {name: "1", exact: true}).click();
+    }
+    await shows(level ? /BAШ XOД/ : /A   B   C[^]*\?/);
+    const click = async (file, rank) => {
+      const text = await rows(), box = await dots.boundingBox();
+      const y = text.findIndex(row => row.startsWith(` ${rank} `));
+      const x = text.find(row => /^ +A +B/.test(row)).indexOf(file);
+      await page.mouse.click(box.x + (x + 0.5) * box.width / text[0].length, box.y + (y + 0.5) * box.height / text.length);
+    };
+    await click("E", 2);
+    await shows(level ? /BAШ XOД +E2-/ : /52/);
+    await page.waitForTimeout(400);
+    await click("E", 4);
+    if (level) await shows(/BЫ +E2 E4/);
+    else await expect.poll(async () => (await rows()).filter(row => / 4 .* П /.test(row)).length, {timeout: 25000}).toBeGreaterThan(0);
+    await page.locator("#live-stop").click();
+    await expect(page.locator("#state")).toHaveText("Ready");
+  });
+
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {
   for (const width of [390, 1500]) {
     await page.setViewportSize({width, height: 900});
