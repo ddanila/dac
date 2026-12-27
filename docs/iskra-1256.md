@@ -211,6 +211,25 @@ signed two-byte value in units of 1/4096. **Signed distance** uses
 32-bit subtraction so the difference between −32768 and 32767 fits.
 Saved projects preserve fractional arguments as decimal strings.
 
+[Packed decimal](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-8#machine-code)
+accepts up to 16 digits per argument. Try 9999999999999999 plus 1
+and inspect the carry. The [calculator](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-10#machine-code)
+uses keyboard input and prints the result on the simulated display.
+
+Run [Mandelbrot](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-9#machine-code)
+to draw the two RAM pages produced by FAST. Zoom and pan recompile the
+coordinates. **Run П7** executes the original firmware for the default
+grid. Eight pixels have different escape counts because FAST rounds
+each fixed-point product toward zero. Save both sets of pixels to
+inspect the differences.
+
+Use **Previous line** or **Back one instruction** to revisit recent
+execution. Open **Execution profile** to jump to costly lines or pin a
+run before recompiling. For a simulated hardware experiment, select
+the executable RAM target with at least 16 KiB, enable cassette boot
+and compile. The loader reads a matching tape into the upper 8 KiB.
+This modification has only been tested in simulation.
+
 The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before
 leaving. The [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md)

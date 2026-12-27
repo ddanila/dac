@@ -99,8 +99,8 @@
       -32768,
       32767
     ],
-    "exampleROM": "3a098af37794c10847ba5ccfd22813a27ab554ba76d08b5b30f0316cefa7953c",
-    "exampleMaps": "ffc6a74a83f17f72f777a120849c42ed8b37aca5132180b1055ef5ee38f46782"
+    "exampleROM": "391af682fa9754015690b626f358079fc0fa55fc2997e8655900bcf45edcc2ac",
+    "exampleMaps": "1eb91f342ffcd539a2f99c40ad0de2ab6a61df93d4068bd6e4b39b8abb877c5b"
   },
   {
     "title": "Fixed-point distance",
@@ -115,7 +115,52 @@
       "-1.25",
       "0.5"
     ],
-    "exampleROM": "beaae787e55752ca7b73189cce01b4e5b5b78829b34ed3e260a012333600ac7a",
-    "exampleMaps": "ad9fdc0b1bd03dd9163fc34161b966743b7a6dfaaf240898034043192be7398b"
+    "exampleROM": "bda36e0a964d974a177a438ef69f595f9f882dc903578def0f1e234f445283ce",
+    "exampleMaps": "92411b902ccc9833f981bffc1bbc650a8dd9fe9ef06831b8dc5bf10da7367889"
+  },
+  {
+    "title": "Packed decimal",
+    "entry": "decimal.fast",
+    "files": {
+      "decimal.fast": "// Whole cents, including values larger than JavaScript's safe integer range.\nproc main(balance: decimal, deposit: decimal): decimal\n    bool overflow = add_carry(balance, deposit)\n    decimal total = balance + deposit\n    return total\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [
+      "9007199254740993",
+      "7"
+    ],
+    "exampleROM": "b1130184d90ec7ec6d262ebd1647fecf3197932761bb35a4ae08c0ad89aae16c",
+    "exampleMaps": "4d84719157841d2f6411b34ffc686455588726530f9ac9ea3d4c7e8c2ffef857"
+  },
+  {
+    "title": "Mandelbrot",
+    "entry": "mandelbrot.fast",
+    "files": {
+      "mandelbrot.fast": "// Q4.12 pixel centres. Each half of the grid occupies one RAM page.\nbyte top[256]\nbyte bottom[256]\n\nproc escape(cr: fixed, ci: fixed): byte\n    fixed x = 0\n    fixed y = 0\n    long xx = 0\n    long yy = 0\n    for step = 1 to 32\n        fixed xy = x * y\n        x = q12(xx) - q12(yy) + cr\n        y = xy + xy + ci\n        if x > 2 or x < -2 or y > 2 or y < -2\n            return step\n        end\n        xx = mulwide(x,x)\n        yy = mulwide(y,y)\n        if xx + yy > 67108864\n            return step\n        end\n    end\n    return 0\nend\n\nproc main()\n    fixed ci = -0.9375\n    byte index = 0\n    for row = 0 to 15\n        fixed cr = -1.953125\n        for col = 0 to 31\n            byte count = escape(cr, ci)\n            if row < 8\n                top[index] = count\n            else\n                bottom[index] = count\n            end\n            index += 1\n            cr += 0.09375\n        end\n        ci += 0.125\n    end\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "2a89dabd0003a8333c6b1ad375dae88410514e738b198e77d1f599ca93bb0d99",
+    "exampleMaps": "08a0951d844906d8c8e556071086b19bb88ee5ae6037d450cefc4386678dd7a4"
+  },
+  {
+    "title": "Decimal calculator",
+    "entry": "calculator.fast",
+    "files": {
+      "calculator.fast": "// Enter digits, an operator, more digits and RUN. SQR computes a word root.\nimport \"lib/format.fast\"\nextern proc clear()\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main(): decimal\n    decimal a = 0\n    decimal b = 0\n    byte op = 12\n    repeat\n        clear()\n        print_decimal(b)\n        byte key = read_key()\n        if key < 10\n            b = b * 10 + decimal(key)\n        end\n        if key >= 11 and key <= 14\n            a = b\n            b = 0\n            op = key\n        end\n        if key = 171\n            b = decimal(isqrt(word(b)))\n        end\n        if key = 77\n            a = 0\n            b = 0\n            op = 12\n        end\n    until key = 76\n    decimal result = a + b\n    if op = 11\n        result = a - b\n    end\n    if op = 13\n        result = a / b\n    end\n    if op = 14\n        result = a * b\n    end\n    clear()\n    print_decimal(result)\n    return result\nend\n",
+      "lib/format.fast": "// Print all 16 decimal digits, most significant first.\nexport proc print_decimal(value: decimal)\n    put(48 + digit(value, 15))\n    put(48 + digit(value, 14))\n    put(48 + digit(value, 13))\n    put(48 + digit(value, 12))\n    put(48 + digit(value, 11))\n    put(48 + digit(value, 10))\n    put(48 + digit(value, 9))\n    put(48 + digit(value, 8))\n    put(48 + digit(value, 7))\n    put(48 + digit(value, 6))\n    put(48 + digit(value, 5))\n    put(48 + digit(value, 4))\n    put(48 + digit(value, 3))\n    put(48 + digit(value, 2))\n    put(48 + digit(value, 1))\n    put(48 + digit(value, 0))\nend\n",
+      "keyboard.asm": ".proc arm\n    ADDK 1\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADDK 2\n    IO\n    ANDI 0\n    ADDI 13\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc requested\n.result bool, B0\n    POLL\n    BW2 .yes\n    ST B0\n    RET\n.yes:\n    ADDK 1\n    ST B0\n    RET\n.endproc\n\n.proc read_key\n.result byte, B0\n    CALL arm\n.wait:\n    ADDK 4\n    IO\n    XORI 2\n    BNW1 .wait\n    XCHG\n    ST B0\n    RET\n.endproc\n",
+      "display.asm": ".proc put\n.param code, byte, B0\n    ADDI 5\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADD B0\n    XCHG\n    ANDI 0\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc clear\n.clobber B0\n    ADDK 3\n    ST B0\n    CALL put\n    RET\n.endproc\n\n; Home, advance by rows and then by columns.\n.proc cursor\n.param x, byte, B1\n.param y, byte, B2\n.clobber B0\n    ADDK 1\n    ST B0\n    CALL put\n.rows:\n    ADD B2\n    SUBK.ST 1\n    BW2 .down\n.cols:\n    ADD B1\n    SUBK.ST 1\n    BW2 .right\n    RET\n.down:\n    ADDI 10\n    ST B0\n    CALL put\n    JMP .rows\n.right:\n    ADDI 9\n    ST B0\n    CALL put\n    JMP .cols\n.endproc\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "f1a2525de3fd0b0999f86666d4318c3e4763f91c6fe8a788648afb3f262295db",
+    "exampleMaps": "47c313ffae3e8a58093d15e46bbd82a1ba2a19b2e03a319ba569903e7a136444"
   }
 ]

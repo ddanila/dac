@@ -5,6 +5,8 @@ export const controls = `
   <div id="lab-fast" hidden>
     <div class="lab-bar">
       <label>Optimize <select id="lab-opt"><option>0</option><option>1</option><option selected>2</option><option value="s">s · size</option></select></label>
+      <label>Target <select id="lab-target"><option value="rom">Stock ROM</option><option value="ram-exec">Executable RAM · simulation</option></select></label>
+      <label id="lab-boot-label" hidden><input type="checkbox" id="lab-boot">Boot from cassette</label>
       <label>RAM KiB <select id="lab-kib">${[4, 8, 16, 32, 48, 64].map((k) => "<option>" + k + "</option>").join("")}</select></label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
     </div>
@@ -16,6 +18,8 @@ export const controls = `
 export const generated = `
   <div id="lab-results" hidden>
     <div class="lab-bar">
+      <button id="lab-tape-save" hidden>Save cassette</button>
+      <label id="lab-insert-label" hidden>Insert matching tape <input id="lab-insert" type="file" accept=".tap"></label>
       <button id="lab-asm-save">Save assembly</button>
       <button id="lab-debug-save">Debug map</button>
       <button id="lab-link-save">Link map</button>
@@ -80,8 +84,42 @@ export function inspectFrame(el, build, d) {
     places.map((l) => l.proc + " · " + l.file + ":" + l.line).join("\n");
   const live = new Set(d.fast.live);
   function scalar(type, v) {
+    if (type === "record") return v.length + " packed bytes";
+    if (type === "matrix") return v.slice(1).join(" × ");
+    if (type === "table") return v.length + " ROM bytes";
+    if (type === "string") {
+      const base = v[0] * 256,
+        length = d.ram[base];
+      if (length > v[1]) return "invalid length";
+      return JSON.stringify(
+        String.fromCharCode(...d.ram.slice(base + 1, base + 1 + length)),
+      );
+    }
+    if (type === "decimal_array") {
+      const base = v[0] * 256;
+      const preview = Array.from({ length: Math.min(4, v[1]) }, (_, i) =>
+        scalar(
+          "decimal",
+          Array.from(d.ram.slice(base + i * 8, base + i * 8 + 8)),
+        ),
+      );
+      return "[" + preview.join(", ") + (v[1] > 4 ? ", …" : "") + "]";
+    }
     if (v.some((x) => typeof x === "string" && !live.has(debug.ram[x])))
       return "unavailable";
+    if (type === "decimal") {
+      const digits = [...v]
+        .reverse()
+        .map((x) =>
+          (typeof x === "number" ? x : d.ram[debug.ram[x]])
+            .toString(16)
+            .padStart(2, "0"),
+        )
+        .join("");
+      return /^\d+$/.test(digits)
+        ? digits.replace(/^0+(?=\d)/, "")
+        : "invalid BCD";
+    }
     let value = v.reduce(
       (n, x, i) =>
         n + (typeof x === "number" ? x : d.ram[debug.ram[x]]) * 256 ** i,

@@ -35,7 +35,7 @@ async function download(page, id) {
   return readFileSync(await (await wait).path());
 }
 
-for (const batch of [0, 2, 4, 6])
+for (const batch of [0, 2, 4, 6, 8, 10])
   test(
     "FAST and linked assembly match native ROMs " + batch,
     async ({ page }) => {
@@ -65,8 +65,15 @@ for (const batch of [0, 2, 4, 6])
         ).toBe(spec.exampleMaps);
         await page.click("#lab-run");
         await expect(page.locator("#lab-status")).toContainText(
-          i === 3 ? "Waiting for a key" : "Completed",
+          [3, 10].includes(i) ? "Waiting for a key" : "Completed",
+          { timeout: i === 9 ? 35000 : 8000 },
         );
+        if (i === 9) {
+          const pixels = await download(page, "pixels");
+          expect(pixels.length).toBe(512);
+          expect(pixels[0]).toBe(1);
+          expect(pixels[8 * 32 + 20]).toBe(0);
+        }
         if (i === 6 || i === 7)
           await expect(page.locator("#lab-watches")).toContainText(
             "Result = " + (i === 6 ? "65535" : "1.8125"),
@@ -234,4 +241,47 @@ test("FAST fractional projects preserve exact arguments and reject overflow", as
   await el("args").fill("8.0");
   await el("load").click();
   await expect(el("error")).toContainText("out of range");
+});
+
+test("RAM cassette executes decimal arithmetic and reverses", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, 8);
+  await page.selectOption("#lab-target", "ram-exec");
+  await page.check("#lab-boot");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText(
+    "executable RAM bytes",
+  );
+  const tape = await download(page, "tape-save");
+  expect(tape.subarray(0, 4).toString()).toBe("FAST");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText(
+    "Result = 9007199254741000",
+  );
+  const before = await page.locator("#lab-status").textContent();
+  await page.click("#lab-back");
+  await expect(page.locator("#lab-status")).toContainText("Reversed");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-status")).toHaveText(before);
+  await page.locator("#lab-profile summary").click();
+  const costs = JSON.parse(await download(page, "profile-json"));
+  expect(costs.some((r) => r.pc < 8192 && r.instructions > 0)).toBe(true);
+  expect(costs.some((r) => r.pc >= 8192 && r.instructions > 0)).toBe(true);
+});
+
+test("Mandelbrot firmware replay compares the 512 native pixels", async ({
+  page,
+}) => {
+  test.setTimeout(120000);
+  await visit(page);
+  await load(page, 9);
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-compare")).toBeVisible({ timeout: 45000 });
+  await page.click("#lab-compare");
+  await expect(page.locator("#lab-live")).toContainText("8 pixels differ", {
+    timeout: 60000,
+  });
+  await expect(page.locator("#lab-live")).toContainText("225.593 s");
 });

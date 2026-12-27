@@ -14,28 +14,169 @@ let running = false,
   lastFrame = 0,
   reason = "Ready";
 let linked, ticks, depth, stepping, stack, live, kernel;
+// Retain private snapshots and the retired PCs between them. A key press
+// creates an extra boundary so replay never needs to synthesize a contact.
+let checkpoints, retained, profile, printedBytes, slots;
+function remember() {
+  const size = c.lab_snapshot_size();
+  const state = view(c.lab_snapshot(), size).slice();
+  const tape = view(c.tape_data(), c.tape_size()).slice();
+  const entry = {
+    state,
+    tape,
+    count,
+    ticks,
+    depth,
+    kernel,
+    live: new Set(live),
+    stack: stack.map(({ pc, live }) => ({ pc, live: new Set(live) })),
+    trace: history.slice(),
+    paper: Uint8Array.from(printedBytes),
+    pcs: new Uint16Array(1024),
+    profile: profile.slice(0, slots.size * 3),
+  };
+  entry.bytes =
+    size +
+    tape.length +
+    entry.paper.length +
+    entry.profile.byteLength +
+    4096 +
+    8192 * (1 + depth);
+  checkpoints.push(entry);
+  retained += entry.bytes;
+  while (retained > 32 * 1024 * 1024 && checkpoints.length > 1)
+    retained -= checkpoints.shift().bytes;
+}
+
+function reverse(mode, target) {
+  const here = linked.debug.pcs[c.pc()]?.statement;
+  let found = false;
+  for (let k = checkpoints.length - 1; k >= 0 && !found; k--) {
+    const s = checkpoints[k];
+    const end = Math.min(count, checkpoints[k + 1]?.count ?? count);
+    for (let i = end - 1; i >= s.count; i--) {
+      const pc = s.pcs[i - s.count],
+        loc = linked.debug.pcs[pc];
+      if (
+        mode === "back" ||
+        (mode === "seek" && i === target) ||
+        (mode === "previous" &&
+          loc?.line &&
+          !loc.generated &&
+          loc.statement !== here) ||
+        (mode === "rewind" && breaks.has(pc))
+      ) {
+        target = i;
+        found = true;
+        break;
+      }
+    }
+  }
+  if (!found) return pause("No earlier match in history");
+  while (checkpoints.at(-1).count > target) retained -= checkpoints.pop().bytes;
+  const s = checkpoints.at(-1);
+  view(c.lab_snapshot(), s.state.length).set(s.state);
+  view(c.tape_data(), s.tape.length).set(s.tape);
+  c.lab_restore();
+  count = s.count;
+  ticks = s.ticks;
+  depth = s.depth;
+  kernel = s.kernel;
+  live = new Set(s.live);
+  stack = s.stack.map(({ pc, live }) => ({ pc, live: new Set(live) }));
+  history.set(s.trace);
+  profile.fill(0);
+  profile.set(s.profile);
+  printedBytes = Array.from(s.paper);
+  lastBreak = stepping = null;
+  while (count < target) {
+    const pc = c.pc(),
+      acc = new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
+    if (pc !== s.pcs[count - s.count])
+      throw Error("Replay diverged at " + hex(pc));
+    const op = opcode(pc),
+      result = c.lab_step();
+    if (![0, 2, 7].includes(result))
+      throw Error("Replay stopped at " + hex(pc));
+    retire(pc, acc, op);
+    history[count++ & 255] = pc;
+  }
+  pause("Reversed");
+}
+
+function opcode(pc) {
+  return linked.debug.target === "ram-exec" && pc >= 8192
+    ? memory[c.lab_ram() + pc]
+    : rom[pc];
+}
+
+function costs() {
+  const rows = [];
+  for (const [pc, i] of slots) {
+    if (!profile[i]) continue;
+    const loc = linked.debug.pcs[pc];
+    rows.push({
+      pc,
+      procedure: loc?.proc || "boot",
+      file: loc?.file || "loader",
+      line: loc?.line || 0,
+      instructions: profile[i],
+      ticks: profile[i + 1],
+      inclusive: profile[i + 2],
+    });
+  }
+  return rows.sort((a, b) => b.ticks - a.ticks);
+}
+
 function initializeDebug() {
+  retained = 0;
+  checkpoints = [];
+  printedBytes = [];
+  profile = new Float64Array(3 * 16384);
+  slots = new Map();
   ticks = depth = 0;
   stack = [];
   live = new Set();
   stepping = null;
   kernel = false;
   if (!linked) return;
+  if (linked.debug.target === "ram-exec") {
+    const tape = linked.boot ? linked.debug.tape : [];
+    if (tape.length) {
+      view(c.tape_data(), tape.length).set(tape);
+      rom.set(linked.debug.loader);
+      kind.fill(1, 0, 256);
+    }
+    if (!c.lab_ram_exec(tape.length)) throw Error("Invalid RAM executable");
+  }
   const ram = view(c.lab_ram(), linked.debug.kib * 1024);
   for (const [a, v] of Object.entries(linked.debug.initial)) {
     ram[+a] = v;
     live.add(+a);
   }
 }
-function retire(pc, acc) {
+function retire(pc, acc, op) {
   const { debug } = linked;
-  const op = rom[pc];
+  const n = c.take_print();
+  if (n) {
+    printedBytes.push(...view(c.print_data(), n));
+    if (printedBytes.length > 65536)
+      printedBytes.splice(0, printedBytes.length - 65536);
+  }
+
   const state = new Uint32Array(c.memory.buffer, c.lab_state(), 32);
   if (!kernel && pc === symbols.FN_MAIN) {
     ticks = 0;
     kernel = true;
   }
-  ticks += linked.ticks[op * 16 + (acc & 7) * 2 + state[2]];
+  const elapsed = linked.ticks[op * 16 + (acc & 7) * 2 + state[2]];
+  ticks += elapsed;
+  if (!slots.has(pc)) slots.set(pc, slots.size * 3);
+  const i = slots.get(pc);
+  profile[i]++;
+  profile[i + 1] += elapsed;
+  profile[i + 2] += elapsed;
+  for (const caller of stack) profile[slots.get(caller.pc) + 2] += elapsed;
   if (op < 32) {
     stack.push({ pc, live });
     depth++;
@@ -60,9 +201,14 @@ function instruction(pc) {
   const size = c.lab_size(pc);
   const bytes = Array.from({ length: size }, (_, i) => {
     const a = next(pc, i);
+    if (linked?.debug.target === "ram-exec" && a >= 8192)
+      return hex(opcode(a), 2);
     return kind[a] ? hex(rom[a], 2) : "??";
   }).join(" ");
-  const text = listing.decoded[pc] || string(c.lab_decode(pc)),
+  const text =
+      (linked?.debug.target === "ram-exec" && pc >= 8192
+        ? null
+        : listing.decoded[pc]) || string(c.lab_decode(pc)),
     label = string(c.lab_manual(pc));
   return (
     hex(pc) +
@@ -92,6 +238,8 @@ function frame(loaded = false) {
     trace.push(instruction(history[i & 255]));
   postMessage({
     loaded,
+    earliest: checkpoints?.[0]?.count ?? 0,
+    profile: linked && !running ? costs() : null,
     fast: linked && { ticks, stack: stack.map((x) => x.pc), live: [...live] },
     running,
     reason,
@@ -106,7 +254,9 @@ function frame(loaded = false) {
     symbols: loaded ? symbols : null,
     width,
     raster: view(c.raster(!running), width * c.height() * 12),
-    paper: view(c.print_data(), c.take_print()),
+    paper: linked
+      ? Uint8Array.from(printedBytes)
+      : view(c.print_data(), c.take_print()),
   });
 }
 
@@ -119,11 +269,13 @@ function pause(status) {
 
 function execute(single = false) {
   let printed = false;
-  for (let i = 0; i < 4000; i++) {
+  for (let i = 0; i < (linked ? 32000 : 4000); i++) {
     const pc = c.pc();
     if (linked) {
       const debug = linked.debug;
+      if (pc === debug.rejected) return pause("Cassette rejected");
       if (pc === debug.done) return pause("Completed");
+      if (pc === debug.rangeTrap) return pause("Range error");
       if (pc === debug.sqrtTrap) return pause("Negative square root");
       if (pc === debug.trap) return pause("Division by zero");
       const loc = debug.pcs[pc];
@@ -155,6 +307,12 @@ function execute(single = false) {
     lastBreak = null;
     const acc =
       linked && new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
+    if (
+      linked &&
+      (!checkpoints.length || count - checkpoints.at(-1).count >= 1024)
+    )
+      remember();
+    const op = linked && opcode(pc);
     const result = c.lab_step();
     if (result === 1) return pause("Waiting for a key");
     if (result >= 3 && result <= 6)
@@ -170,7 +328,10 @@ function execute(single = false) {
     if (result === 9)
       return pause("Invalid packed decimal digit at " + hex(pc));
     if (result === 7) printed = true;
-    if (linked) retire(pc, acc);
+    if (linked) {
+      checkpoints.at(-1).pcs[count - checkpoints.at(-1).count] = pc;
+      retire(pc, acc, op);
+    }
     history[count++ & 255] = pc;
     if (single) return pause("Stepped");
   }
@@ -316,6 +477,11 @@ self.onmessage = ({ data: d }) => {
     if (running) return;
     if (d.action === "key" && !c.lab_key(d.key))
       throw Error("Keyboard is not armed");
+    if (linked && d.action === "key") remember();
+    if (linked && ["back", "previous", "rewind", "seek"].includes(d.action)) {
+      breaks = new Set(d.breaks);
+      return reverse(d.action, d.target);
+    }
     stepping = null;
     if (d.action === "step") return execute(true);
     if (linked && ["into", "over", "out"].includes(d.action)) {

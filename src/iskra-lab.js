@@ -33,6 +33,8 @@ function stockSymbols(machine) {
 }
 
 const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
+import { profiler } from "./iskra-profile.js";
+import { explorer, plotControls } from "./iskra-fractal.js";
 function save(name, value) {
   const link = document.createElement("a");
   link.download = name;
@@ -70,6 +72,7 @@ export function mount(root, module, machine, asset) {
           <div class="lab-bar">
             <select id="lab-files" aria-label="Project file"></select>
             <button id="lab-new">New file</button>
+            <button id="lab-recover">Recover edits</button>
             <button id="lab-bundle">Save project</button>
           </div>
           <div id="lab-editor">
@@ -109,6 +112,9 @@ export function mount(root, module, machine, asset) {
           <button id="lab-pause">Pause</button><button id="lab-reset">Reset</button>
         </div>
         <div id="lab-stepping" class="lab-bar" hidden>
+          <button id="lab-back">Back one instruction</button><button id="lab-previous">Previous line</button>
+          <button id="lab-rewind">Previous breakpoint</button>
+          <label>History <input type="range" id="lab-seek" min="0" max="0"></label>
           <button id="lab-into">Step into</button><button id="lab-over">Step over</button><button id="lab-out">Step out</button>
         </div>
         <p id="lab-status" role="status">Starting…</p>
@@ -128,6 +134,7 @@ export function mount(root, module, machine, asset) {
           <form method="dialog" class="lab-bar"><button>Close CRT</button></form>
         </dialog>
         <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button></div>
+        ${plotControls}
         <h3>Memory</h3>
         <div class="lab-bar">
           <select id="lab-space" aria-label="Memory space"><option>RAM</option><option>ROM</option></select>
@@ -139,6 +146,11 @@ export function mount(root, module, machine, asset) {
         <pre id="lab-memory"></pre>
         <p>R retained · E experimental · U user · ? unknown</p>
         <div class="lab-bar"><button id="lab-bin">Save ROM</button><button id="lab-mask">Save byte map</button></div>
+        <details id="lab-profile" hidden><summary>Execution profile</summary>
+          <label>Open circuit trace <input id="lab-circuit" type="file" accept=".json"></label>
+          <output id="lab-comparison"></output>
+          <div class="lab-bar"><button id="lab-profile-json">JSON</button><button id="lab-profile-csv">CSV</button></div>
+          <button id="lab-pin">Pin run for comparison</button><div id="lab-costs"></div></details>
         <h3>Printer</h3><pre id="lab-paper"></pre>
       </section>
     </div>
@@ -171,11 +183,16 @@ export function mount(root, module, machine, asset) {
     version: 1,
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
     kib: +el("kib").value,
+    ...(el("target").value === "ram-exec"
+      ? { target: "ram-exec", boot: el("boot").checked }
+      : {}),
     args: el("args").value.trim()
       ? el("args")
           .value.trim()
           .split(/[,\s]+/)
-          .map((s) => (s.includes(".") ? s : Number(s)))
+          .map((s) =>
+            s.includes(".") || !Number.isSafeInteger(Number(s)) ? s : Number(s),
+          )
       : [],
   });
   const stock = () => ["stock", "trainer"].includes(mode.value);
@@ -190,9 +207,34 @@ export function mount(root, module, machine, asset) {
     !loaded || JSON.stringify(snapshot()) !== JSON.stringify(loaded);
   const error = (text) => (el("error").textContent = text);
 
+  const showProfile = profiler(el, go);
+  const fractal = explorer(
+    el,
+    lessons.find((l) => l.entry === "mandelbrot.fast").files["mandelbrot.fast"],
+    (text) => {
+      if (file !== entry) openFile(entry);
+      source.value = text;
+      paint();
+      changed();
+      nextAction = () => send("run");
+      load();
+    },
+    save,
+    module,
+  );
   function update() {
     el("edit").hidden = stock();
     el("fast").hidden = !linked();
+    el("recover").hidden = !linked();
+    el("boot-label").hidden = el("target").value !== "ram-exec";
+    el("tape-save").hidden = el("insert-label").hidden = !preview?.debug.tape;
+    el("insert").disabled = !!pending || !!current?.running;
+    for (const id of ["back", "previous", "rewind", "seek"])
+      el(id).disabled =
+        !activeBuild || !!current?.running || !!pending || !current?.count;
+    el("profile").hidden = !activeBuild || !current?.profile;
+    el("seek").min = current?.earliest || 0;
+    el("seek").max = el("seek").value = current?.count || 0;
     el("example").disabled = mode.disabled = !!pending;
     el("import").disabled = !!pending;
     el("results").hidden = !linked() || !preview;
@@ -246,29 +288,42 @@ export function mount(root, module, machine, asset) {
     chooser.value = file;
   };
   const names = new Set(["CALL", ...machine.instructions.map((i) => i.name)]);
+  const keywords = new Set(
+    "byte word bool integer sbyte long fixed decimal record string table page proc return while for to downto repeat until end if else extern import export const and or xor not mod shl shr asm".split(
+      " ",
+    ),
+  );
   function paint() {
     const lines = source.value.split("\n");
     el("numbers").textContent = lines.map((_, i) => i + 1).join("\n");
     const layer = el("highlight");
-    if (file.endsWith(".fast") || source.value.length > 65536)
-      layer.textContent = source.value + "\n";
+    if (source.value.length > 65536) layer.textContent = source.value + "\n";
     else {
       const fragment = document.createDocumentFragment();
       for (const token of source.value.split(
-        /(;[^\n]*|'[^']'|"[^"]*"|\$[\da-f]+|\b\d+\b|\.?[a-z_]\w*(?:\.\w+)*:?)/gi,
+        file.endsWith(".fast")
+          ? /(\/\/[^\n]*|"[^"]*"|\b(?:0x[0-9a-f]+|\d+(?:\.\d+)?)\b|[a-z_]\w*)/gi
+          : /(;[^\n]*|'[^']'|"[^"]*"|\$[\da-f]+|\b\d+\b|\.?[a-z_]\w*(?:\.\w+)*:?)/gi,
       )) {
         if (!token) continue;
-        const group = token.startsWith(";")
-          ? "note"
-          : token.endsWith(":")
-            ? "label"
-            : names.has(token.toUpperCase())
-              ? "instruction"
-              : token.startsWith(".")
-                ? "directive"
-                : /^['"$\d]/.test(token)
-                  ? "number"
-                  : "";
+        const group =
+          token.startsWith(";") || token.startsWith("//")
+            ? "note"
+            : token.endsWith(":")
+              ? "label"
+              : file.endsWith(".fast")
+                ? keywords.has(token)
+                  ? "instruction"
+                  : /^["\d]/.test(token)
+                    ? "number"
+                    : ""
+                : names.has(token.toUpperCase())
+                  ? "instruction"
+                  : token.startsWith(".")
+                    ? "directive"
+                    : /^['"$\d]/.test(token)
+                      ? "number"
+                      : "";
         const node = group
           ? document.createElement("span")
           : document.createTextNode(token);
@@ -290,7 +345,8 @@ export function mount(root, module, machine, asset) {
   }
   function help() {
     if (file.endsWith(".fast")) {
-      el("hint").textContent = "";
+      el("hint").textContent =
+        "Ctrl+Space completes names · F12 opens a declaration";
       return;
     }
     const start = source.value.lastIndexOf("\n", source.selectionStart - 1) + 1;
@@ -502,6 +558,43 @@ export function mount(root, module, machine, asset) {
     if (!linked() && !stock() && source.value.length < 65536)
       debounce = setTimeout(() => analyze("lint"), 450);
   }
+  source.addEventListener("keydown", (event) => {
+    if (
+      !file.endsWith(".fast") ||
+      !(event.key === "F12" || (event.ctrlKey && event.code === "Space"))
+    )
+      return;
+    event.preventDefault();
+    const prefix =
+      source.value.slice(0, source.selectionStart).match(/\w+$/)?.[0] || "";
+    const word =
+      prefix +
+      (source.value.slice(source.selectionStart).match(/^\w+/)?.[0] || "");
+    const names = new Set(keywords);
+    for (const [name, text] of Object.entries(projectFiles())) {
+      if (!name.endsWith(".fast")) continue;
+      for (const [i, line] of text.split("\n").entries()) {
+        const match = line.match(
+          /^\s*(?:export\s+)?(?:proc|byte|word|bool|integer|sbyte|long|fixed|decimal|record|string|table|page|const)\s+(\w+)/,
+        );
+        if (!match) continue;
+        names.add(match[1]);
+        if (event.key === "F12" && word === match[1])
+          return go({ file: name, line: i + 1 });
+      }
+    }
+    if (event.key === "F12") return;
+    const options = [...names].filter((n) => n.startsWith(prefix));
+    if (options.length === 1) {
+      source.setRangeText(
+        options[0],
+        source.selectionStart - prefix.length,
+        source.selectionStart - prefix.length + word.length,
+        "end",
+      );
+      source.oninput();
+    } else el("hint").textContent = options.join(" · ");
+  });
   source.onscroll = scroll;
   source.onselect = source.onkeyup = source.onclick = help;
   chooser.onchange = () => {
@@ -525,7 +618,9 @@ export function mount(root, module, machine, asset) {
     save(
       "iskra-project.json",
       JSON.stringify(
-        linked() ? { ...options(), files: projectFiles() } : projectFiles(),
+        linked()
+          ? { ...options(), files: projectFiles(), breakpoints: bp.value }
+          : projectFiles(),
         null,
         2,
       ),
@@ -553,9 +648,9 @@ export function mount(root, module, machine, asset) {
     );
     if (b)
       el("build").textContent =
-        16384 -
+        (b.link.capacity || 16384) -
         b.link.free +
-        " ROM bytes · " +
+        (b.link.capacity ? " executable RAM bytes · " : " ROM bytes · ") +
         b.link.cells.length +
         " scalar cells · " +
         b.link.pages.length +
@@ -573,12 +668,29 @@ export function mount(root, module, machine, asset) {
         update();
         return;
       }
+      if (inserted) {
+        const tape = inserted;
+        inserted = null;
+        if (
+          !build.debug.tape ||
+          tape.length !== build.debug.tape.length ||
+          tape.some((x, i) => x !== build.debug.tape[i])
+        ) {
+          pending = null;
+          update();
+          return error("Tape does not match the edited project");
+        }
+        build.debug.tape = Array.from(tape);
+      }
+      build.boot = !!pending?.boot;
       nextBuild = build;
       worker.postMessage({ action: "load", build, mode: 0, trainer: false });
     },
     (message) => {
       pending = null;
+      nextAction = null;
       nextBuild = null;
+      inserted = null;
       error(message);
       update();
       el("build").textContent = "No new image loaded";
@@ -597,6 +709,73 @@ export function mount(root, module, machine, asset) {
     },
   );
   el("compile").onclick = () => load(false, false);
+  let inserted, importedFiles;
+  el("insert").onchange = async () => {
+    const f = el("insert").files[0];
+    el("insert").value = "";
+    if (!f) return;
+    const expected = preview?.debug.tape;
+    if (f.size !== expected?.length)
+      return error("Tape length differs from the compiled image");
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (bytes.some((b, i) => b !== expected[i]))
+      return error(
+        "Tape differs from the compiled image. Open its matching project first.",
+      );
+    inserted = bytes;
+    el("boot").checked = true;
+    load();
+  };
+  el("tape-save").onclick = () =>
+    save("program.tap", Uint8Array.from(preview.debug.tape));
+  el("circuit").onchange = async () => {
+    const input = el("circuit").files[0];
+    el("circuit").value = "";
+    if (!input) return;
+    try {
+      const build = activeBuild;
+      const trace = JSON.parse(await input.text());
+      const digest = await crypto.subtle.digest(
+        "SHA-256",
+        Uint8Array.from(build.bytes),
+      );
+      if (
+        build !== activeBuild ||
+        trace.version !== 1 ||
+        !Array.isArray(trace.pcs) ||
+        trace.image !==
+          Array.from(new Uint8Array(digest), (n) =>
+            n.toString(16).padStart(2, "0"),
+          ).join("") ||
+        JSON.stringify(trace.initial) !== JSON.stringify(build.debug.initial)
+      )
+        throw Error("Trace does not match the loaded image and arguments");
+      const first = trace.firstDifference;
+      const pc = trace.pcs.at(-1),
+        loc = build.debug.pcs[pc];
+      el("comparison").textContent = first
+        ? "First difference at step " +
+          first.step +
+          " · " +
+          first.reference +
+          " / " +
+          first.edge
+        : trace.pcs.length + " matching retirements · " + trace.stop;
+      if (loc?.line && !dirty()) go(loc);
+    } catch (e) {
+      error(e.message);
+    }
+  };
+  el("profile-json").onclick = () =>
+    save("profile.json", JSON.stringify(current.profile, null, 2));
+  el("profile-csv").onclick = () =>
+    save(
+      "profile.csv",
+      [
+        "pc,procedure,file,line,instructions,ticks,inclusive",
+        ...current.profile.map((r) => Object.values(r).join(",")),
+      ].join("\n"),
+    );
   el("asm-save").onclick = () => save("generated.asm", preview.source);
   for (const key of ["link", "debug"])
     el(key + "-save").onclick = () =>
@@ -617,7 +796,12 @@ export function mount(root, module, machine, asset) {
   };
   root.dataset.view = "source";
   for (const id of ["into", "over", "out"]) el(id).onclick = () => send(id);
-  for (const id of ["opt", "kib", "args"]) el(id).oninput = changed;
+  el("target").oninput = () => {
+    if (el("target").value === "ram-exec" && +el("kib").value < 16)
+      el("kib").value = "16";
+    changed();
+  };
+  for (const id of ["opt", "kib", "args", "boot"]) el(id).oninput = changed;
   el("toggle").onclick = () => {
     const line = source.value
       .slice(0, source.selectionStart)
@@ -644,7 +828,10 @@ export function mount(root, module, machine, asset) {
     if (linked()) {
       if (
         pending.args.some(
-          (n) => !Number.isSafeInteger(n) && !/^[+-]?\d+\.\d+$/.test(n),
+          (n) =>
+            !Number.isSafeInteger(n) &&
+            !/^[0-9]{1,16}$/.test(n) &&
+            !/^[+-]?\d+\.\d+$/.test(n),
         )
       ) {
         pending = null;
@@ -700,7 +887,7 @@ export function mount(root, module, machine, asset) {
   function send(action) {
     error("");
     const breaks = [];
-    if (action === "run" || action === "key") {
+    if (action === "run" || action === "key" || action === "rewind") {
       for (const word of breakpointWords()) {
         const addr = resolve(word);
         if (!(addr >= 0 && addr < 16384))
@@ -708,7 +895,12 @@ export function mount(root, module, machine, asset) {
         breaks.push(addr);
       }
     }
-    worker.postMessage({ action, breaks, key: Number(el("key").value) });
+    worker.postMessage({
+      action,
+      breaks,
+      target: +el("seek").value,
+      key: Number(el("key").value),
+    });
   }
 
   function memory() {
@@ -739,7 +931,9 @@ export function mount(root, module, machine, asset) {
           values.join(" ") +
           (isRom
             ? "  " + Array.from(chunk, (_, j) => "?REU"[kind[i + j]]).join("")
-            : ""),
+            : activeBuild?.debug.target === "ram-exec" && i >= 8192 && i < 16384
+              ? "  EXEC"
+              : ""),
       );
     }
     out.textContent = rows.join("\n");
@@ -839,16 +1033,18 @@ export function mount(root, module, machine, asset) {
         ? (loc.line - 1) * 20 + "px"
         : "-40px",
     );
+    fractal(loaded?.files?.["mandelbrot.fast"], d, !pending && !dirty());
     if (activeBuild) inspectFrame(el, activeBuild, d);
     else watches();
     draw(el("screen"), d.raster, d.width);
     if (el("dialog").open) draw(el("large"), d.raster, d.width);
     el("paper").textContent = (
-      el("paper").textContent +
+      (d.fast ? "" : el("paper").textContent) +
       Array.from(d.paper, (b) =>
         b === 13 ? "" : b === 12 ? "\n\n" : machine.glyphs[b],
       ).join("")
     ).slice(-65536);
+    if (d.profile) showProfile(d.profile);
     const trace = el("trace");
     trace.textContent = d.trace.join("\n");
     trace.scrollTop = trace.scrollHeight;
@@ -899,13 +1095,16 @@ export function mount(root, module, machine, asset) {
     current = d;
     if (d.loaded) {
       watch = null;
+      el("comparison").textContent = "";
       activeBuild = nextBuild;
       nextBuild = null;
       showBuild(activeBuild);
       loaded = pending;
       pending = null;
       ({ symbols, rom, kind } = d);
-      bp.value = !activeBuild && Object.hasOwn(symbols, "DONE") ? "DONE" : "";
+      if (!activeBuild || importedFiles !== JSON.stringify(loaded.files))
+        bp.value = !activeBuild && Object.hasOwn(symbols, "DONE") ? "DONE" : "";
+      importedFiles = null;
       metadata = shown = d.metadata;
       el("refs").replaceChildren();
       el("listing").value = "";
@@ -929,7 +1128,17 @@ export function mount(root, module, machine, asset) {
       action();
     }
   };
-  for (const id of ["run", "pause", "step", "reset", "send"])
+  el("seek").onchange = () => send("seek");
+  for (const id of [
+    "run",
+    "pause",
+    "step",
+    "reset",
+    "send",
+    "back",
+    "previous",
+    "rewind",
+  ])
     el(id).onclick = () => send(id === "send" ? "key" : id);
   for (const id of ["space", "address", "format"]) el(id).oninput = memory;
   for (const id of ["wrap", "experimental"]) el(id).oninput = changed;
@@ -970,7 +1179,36 @@ export function mount(root, module, machine, asset) {
     }
     changed();
   };
+  const recovery = "iskra.fast.draft.v1";
+  el("recover").onclick = () => {
+    try {
+      const draft = JSON.parse(localStorage.getItem(recovery));
+      if (!draft) return error("No saved edits in this browser");
+      if (
+        !dirty() ||
+        confirm("Replace current edits with the last saved draft?")
+      ) {
+        openLinked(draft);
+        bp.value = draft.breakpoints || "";
+      }
+    } catch {
+      error("Cannot read the saved draft");
+    }
+  };
   source.oninput = () => {
+    if (linked())
+      try {
+        localStorage.setItem(
+          recovery,
+          JSON.stringify({
+            ...options(),
+            files: projectFiles(),
+            breakpoints: bp.value,
+          }),
+        );
+      } catch {
+        error("Browser storage unavailable. Save the project to keep edits.");
+      }
     paint();
     changed();
   };
@@ -1104,6 +1342,7 @@ export function mount(root, module, machine, asset) {
     el("explorer").open = true;
   function openLinked(spec) {
     if (
+      !["rom", "ram-exec"].includes(spec.target ?? "rom") ||
       !Array.isArray(spec.args ?? []) ||
       ![0, 1, 2, "s"].includes(spec.opt ?? 2) ||
       ![4, 8, 16, 32, 48, 64].includes(spec.kib ?? 4) ||
@@ -1114,10 +1353,14 @@ export function mount(root, module, machine, asset) {
     entry = spec.entry;
     mode.value = entry.endsWith(".fast") ? "fast" : "linked";
     el("opt").value = String(spec.opt ?? 2);
-    el("kib").value = String(spec.kib ?? 4);
+    el("target").value = spec.target || "rom";
+    el("boot").checked = !!spec.boot;
+    el("kib").value = String(spec.kib ?? (spec.target === "ram-exec" ? 16 : 4));
     el("args").value = (spec.args || []).join(", ");
     el("wrap").checked = el("experimental").checked = false;
     showProject(spec.files);
+    bp.value = spec.breakpoints || "";
+    importedFiles = JSON.stringify(spec.files);
     el("build").textContent = "";
     changed();
   }
