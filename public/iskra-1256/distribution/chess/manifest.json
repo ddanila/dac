@@ -1,15 +1,15 @@
 {
   "program": "chess",
-  "version": "f81683a71f3f",
+  "version": "a466db00d789",
   "ramKiB": 64,
   "empty": 64352,
   "keyboard": "007-30 · 1",
-  "contacts": 86993,
-  "shifted": 8004,
-  "minutesAtTwoPerSecond": 724.9,
+  "contacts": 87358,
+  "shifted": 8026,
+  "minutesAtTwoPerSecond": 728.0,
   "verification": {
     "hardware": "unverified",
-    "zones": 394,
+    "zones": 396,
     "crb": [
       "base",
       "01",
@@ -17,17 +17,17 @@
     ],
     "gameScreens": [
       "d0acd365727d833c",
-      "bcc7bd02f65d3892",
+      "d330cc3088787573",
       "11fc9fd8af03b461",
       "c0abcb42cb21b461"
     ]
   },
-  "edition": "1.1",
-  "revision": "85ae50fed7db16d5e56a08ef641f6ab7dd58e9ec",
+  "edition": "1.2",
+  "revision": "9041ad68541cd1ce9cf9e705824bc9ff143925a4",
   "sha256": {
-    "chess.txt": "f81683a71f3fedb2604f325cc1a2ec226a78d7ce3f29d83f903124d77c5d147b",
-    "chess.json": "47bc975cba727641cd8679e26a455cb31a45fdacdb7f2dc8e700752da66add0a",
-    "chess.tap": "db11eff8062853a660db30b785e5ba0937e844cdbb3383c0756476568cb7e1ae",
-    "chess.html": "89891d8668cb01f4ad991109d3536f6a34a75c72c7267c45d30ce6d747cd4444"
+    "chess.txt": "a466db00d789a5fe32bff5d92bd6784f9cb1b0354b39392ac005342bc8cc717b",
+    "chess.json": "6c6599dbc2fc9834e4578c4e3ec45007006593ab710d23570602a81460224c69",
+    "chess.tap": "59bfceb3a0348538afc5967834110b7df169b40a166ea891becd59b67218bd81",
+    "chess.html": "c1e0adbc4b22810177043c0be2eff6daaa226b3e75642c3d43883c8df12215c7"
   }
 }

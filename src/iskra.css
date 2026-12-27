@@ -1458,6 +1458,10 @@ summary {
   border-left: 3px solid var(--green);
 }
 .live-game p { flex: 1 1 18rem; margin: 0; }
+.levels { flex: 1 1 100%; max-width: 34rem; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.levels caption { padding-bottom: .3rem; text-align: left; }
+.levels th, .levels td { padding: .25rem .8rem .25rem 0; border-bottom: 1px solid #394f48; text-align: left; font-weight: normal; }
+.levels thead th { color: var(--green); }
 .live-game strong { letter-spacing: .12em; color: var(--green); }
 .game-pad { justify-content: center; padding: .5rem 0; }
 /* Laid out like the number pad, because the digits are directions. */

@@ -144,6 +144,7 @@
           <div id="chess-pad" class="live-tools game-pad" role="group" aria-label="Chess controls" hidden>
             <button data-code="1">1</button>
             <button data-code="2">2</button>
+            <button data-code="3">3</button>
             <button data-code="87" aria-label="Left">←</button>
             <button data-code="85" aria-label="Up">↑</button>
             <button data-code="88" aria-label="Down">↓</button>
@@ -254,8 +255,17 @@
               <button class="action" id="live-chess" disabled>Play Chess</button>
               <a href="./iskra-1256/distribution/chess/chess.html">Load on a real Iskra</a>
               <p><strong lang="ru">ШАХМАТЫ</strong> · Complete chess for a machine expanded to 64 KiB, with an opening book.
-                The quick level thinks for about half a minute and the strong level for a minute or two. Set the speed to Maximum to wait less.
+                Set the speed to Maximum to wait less.
                 <a id="chess-source">П7 listing</a> · <a id="chess-guide">Rules and rating</a></p>
+              <table class="levels">
+                <caption>Rating against chess engines and thinking time at the speed of the real machine</caption>
+                <thead><tr><th scope="col">Level</th><th scope="col">Rating</th><th scope="col">Typical move</th><th scope="col">Longest</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1 Quick</th><td>1250</td><td>30 seconds</td><td>3 minutes</td></tr>
+                  <tr><th scope="row">2 Strong</th><td>1350</td><td>2 minutes</td><td>5 minutes</td></tr>
+                  <tr><th scope="row">3 Deep</th><td>1425</td><td>2 minutes, but over 6 for one in ten</td><td>9 minutes</td></tr>
+                </tbody>
+              </table>
             </div>
             <div id="chess4" class="live-game">
               <button class="action" id="live-chess4" disabled>Play Small Chess</button>
