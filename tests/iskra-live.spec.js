@@ -109,7 +109,7 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
   {game: "junkyard", title: /^\s*C B A Л K A/, begin: "ПУСК", started: /\[\][^]*УP +1  POБOTЫ +4/, key: "0", after: /ПPЫЖKИ +1(?!\d)/},
   {game: "seabattle", title: /^MOPCKOЙ БOЙ  ПУCK/, begin: "ПУСК", started: /KOPAБЛЬ 4/, key: "5", after: /KOPAБЛЬ 3/},
   {game: "chess4", title: /ШAXMATЫ/, begin: "1", started: /1  Л   K   C   Ф/, key: "5", after: /^5 *$/m},
-  {game: "chess", memory: "64", title: /ШAXMATЫ/, begin: "1", started: /УPOBEHЬ/, key: "2", after: /BAШ XOД/},
+  {game: "chess", memory: "64", title: /ШAXMATЫ/, begin: "1", started: /3 ГЛУБOKO.*9 MИH/, key: "2", after: /BAШ XOД/},
 ]) test(`${game} starts, answers a key and stops`, async ({page}) => {
   await page.goto("/iskra-1256.html#" + game);
   await page.locator("#live-" + game).click();
@@ -156,7 +156,7 @@ for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null]]
     await shows(/ШAXMATЫ/);
     await pad.getByRole("button", {name: "1", exact: true}).click();
     if (level) {
-      await shows(/УPOBEHЬ/);
+      await shows(/3 ГЛУБOKO.*9 MИH/); // the last line of the menu
       await pad.getByRole("button", {name: "1", exact: true}).click();
     }
     await shows(level ? /BAШ XOД/ : /A   B   C[^]*\?/);
