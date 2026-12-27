@@ -62,6 +62,7 @@ function guide() {
     "Press " +
     key.title;
 }
+let chessGame = null;
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
@@ -76,7 +77,31 @@ for (const [name, { research }] of Object.entries(liveGames)) {
 }
 for (const button of document.querySelectorAll(".game-pad button"))
   button.onclick = () => liveControl({ key: Number(button.dataset.code) });
+// The large chess program reads the arrow keys, ПУСК and letters of the Iskra.
+const chessKeys = { ArrowUp: 85, ArrowDown: 88, ArrowLeft: 87, ArrowRight: 90, Enter: 81, " ": 81,
+  a: 58, b: 57, c: 67, d: 63, e: 48, f: 55, g: 50, h: 49 };
+// Both chess programs take a square as two digits, its file and its rank.
+// The labels beside and below the board tell which square was clicked.
+function chessSquare(event) {
+  const canvas = el("dots"), rows = el("screen").textContent.split("\n");
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width * rows[0].length - 0.5;
+  const y = Math.floor((event.clientY - box.top) / box.height * rows.length);
+  const rank = rows[y]?.match(/^ ([1-8]) /)?.[1];
+  const labels = rows.slice(y).find(row => /^ +(A +B +C|H +G +F) /.test(row));
+  if (!rank || !labels) return [];
+  const [file] = [...labels.slice(0, 36).matchAll(/[A-H]/g)]
+    .sort((a, b) => Math.abs(a.index - x) - Math.abs(b.index - x));
+  return Math.abs(file.index - x) > 2.5 ? [] : ["ABCDEFGH".indexOf(file[0]) + 1, Number(rank)];
+}
+function playSquare(keys) {
+  // Leave the program time to read the first digit.
+  const speed = Number(el("live-speed").value);
+  liveControl({ key: keys[0] });
+  setTimeout(() => liveControl({ key: keys[1] }), speed ? 250 / speed : 60);
+}
 function showPad(demo) {
+  chessGame = demo === chess || demo === chess4 ? demo : null;
   for (const [name, game] of Object.entries(liveGames))
     el(name + "-pad").hidden = demo !== game;
 }
@@ -95,7 +120,8 @@ document.addEventListener("visibilitychange", () => liveControl({ hidden: docume
 document.addEventListener("keydown", event => {
   if (!live || paused || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest("input,textarea,select,#machine-code,#accuracy")) return;
-  const key = { ArrowUp: el("cascade-pad").hidden ? 8 : 5, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
+  const key = (chessGame === chess ? chessKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key] : undefined) ??
+    { ArrowUp: el("cascade-pad").hidden ? 8 : 5, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
     ?? (/^[0-9]$/.test(event.key) ? Number(event.key) : undefined);
   if (key === undefined) return;
   event.preventDefault();
@@ -150,7 +176,15 @@ function keysBusy(busy, error = false) {
   }
 }
 keysBusy(true);
-el("dots").onclick = el("focus-crt").onclick = () => setCloseup();
+el("focus-crt").onclick = () => setCloseup();
+el("dots").onclick = event => {
+  const keys = live && chessGame ? chessSquare(event) : [];
+  if (keys.length) playSquare(keys);
+  else setCloseup();
+};
+el("dots").onpointermove = event => {
+  el("dots").style.cursor = live && chessGame && chessSquare(event).length ? "pointer" : "";
+};
 function setCloseup(value) {
   const cabinet = document.querySelector(".cabinet");
   const close = cabinet.classList.toggle("closeup", value ?? !cabinet.classList.contains("closeup"));
