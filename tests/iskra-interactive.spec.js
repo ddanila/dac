@@ -47,7 +47,7 @@ test("local file round trip, numeric input and STOP", async ({ page }) => {
     await el("line").press("Enter");
   }
   await expect(el("screen")).toContainText("52");
-  await el("source").fill("1 WHILE 1\n2 X=X+1\n3 END");
+  await el("source").fill("word x\n1 WHILE 1\n2 X=X+1\n3 END");
   await el("run").click();
   await el("stop").click();
   await expect(el("status")).toContainText("Paused");
@@ -56,7 +56,7 @@ test("configuration switch and recoverable diagnostics", async ({ page }) => {
   await page.goto("/iskra-1256.html");
   await page.selectOption("#configuration", "interactive");
   await expect(page.locator("#fi-status")).toContainText("Ready");
-  await page.fill("#fi-source", "10 A=7/0");
+  await page.fill("#fi-source", "10 word a=7/0");
   await page.click("#fi-run");
   await expect(page.locator("#fi-status")).toContainText(
     "Division by zero · line 10",
@@ -72,7 +72,7 @@ test("strict checks keep the loaded draft intact and map host lines", async ({
   const el = (k) => page.locator("#fi-" + k);
   const text =
     "// sum\nword Total = 1 // start\nfor index = 1 to 3\n    total += index\nend\nprint total";
-  await el("strict").check();
+  await expect(el("strict")).toBeChecked();
   await el("source").fill(text);
   await expect(el("color").locator(".comment")).toHaveCount(2);
   await el("run").click();
@@ -88,6 +88,17 @@ test("strict checks keep the loaded draft intact and map host lines", async ({
   await el("run").click();
   await expect(el("status")).toContainText("line 2: undeclared toatl");
   await expect(el("program")).toHaveText(original);
+  await el("strict").uncheck();
+  await el("source").fill("total += 5\nprint total");
+  await el("run").click();
+  await expect(el("screen")).toContainText("5");
+  await el("native").click();
+  await expect(page.locator("#lab-strict")).not.toBeChecked();
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText("ROM bytes", {
+    timeout: 30000,
+  });
+  await el("strict").check();
   await el("source").fill(text);
   await el("native").click();
   await expect(page.locator("#lab-source")).toHaveValue(text);

@@ -32,7 +32,7 @@ export function mountInteractive(root, module, machine, selected, open) {
           <button id="fi-insert">Open example</button>
         </div>
         <label for="fi-source">FAST source</label>
-        <label><input id="fi-strict" type="checkbox"> Strict declarations</label>
+        <label><input id="fi-strict" type="checkbox" checked> Require declarations</label>
         <div class="fi-editor"><pre id="fi-color" aria-hidden="true"></pre>
         <textarea spellcheck="false" id="fi-source" rows="14" wrap="off"></textarea></div>
         <div class="fi-tools">
@@ -96,7 +96,7 @@ export function mountInteractive(root, module, machine, selected, open) {
   let info = {},
     worker,
     preparing = false,
-    loadedStrict = false,
+    loadedStrict = true,
     steps = 0;
   const strict = el("strict");
   function adapt(text, legacy = false) {

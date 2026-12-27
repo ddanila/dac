@@ -11,7 +11,7 @@ export const controls = `
         .join("")}</select></label>
       <label id="lab-boot-label" hidden><input type="checkbox" id="lab-boot">Boot from cassette</label>
       <label>RAM KiB <select id="lab-kib">${targets.rom.ram.map((k) => "<option>" + k + "</option>").join("")}</select></label>
-      <label><input id="lab-strict" type="checkbox"> Strict Minimal</label>
+      <label><input id="lab-strict" type="checkbox" checked> Require declarations</label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
     </div>
     <div class="lab-bar"><button id="lab-compile">Compile</button><button id="lab-cancel" disabled>Cancel</button>

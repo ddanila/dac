@@ -180,7 +180,7 @@ export function mount(root, module, machine, asset) {
     nextBuild,
     preview;
   const options = () => ({
-    ...(el("strict").checked ? { strict: true } : {}),
+    ...(el("strict").checked ? {} : { strict: false }),
     entry,
     version: 1,
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
@@ -1373,7 +1373,7 @@ export function mount(root, module, machine, asset) {
       !/\.(?:fast|asm)$/.test(spec.entry)
     )
       throw Error("Invalid project settings");
-    el("strict").checked = !!spec.strict;
+    el("strict").checked = spec.strict !== false;
     entry = spec.entry;
     mode.value = entry.endsWith(".fast") ? "fast" : "linked";
     el("opt").value = String(spec.opt ?? 2);

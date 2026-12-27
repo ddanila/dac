@@ -18,7 +18,7 @@
     "title": "Checksum comparison",
     "entry": "compare.fast",
     "files": {
-      "compare.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\nbyte data[256]\nextern proc checksum(p: page): byte\n\nproc main(): bool\n    data[2] = 17\n    byte total = 0\n    for i = 255 downto 0\n        total += data[i]\n    end\n    return total = checksum(data)\nend\n",
+      "compare.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\nbyte data[256]\nextern proc checksum(p: page): byte\n\nproc main(): bool\n    data[2] = 17\n    byte total = 0\n    for i = 255 downto 0\n        total += data[i]\n    end\n    return total == checksum(data)\nend\n",
       "memory.asm": "; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; All three routines cover offsets 255 through 0 inclusive.\n.proc checksum\n.param p, page, B0\n.result byte, B1\n.clobber A0\n    ST B1\n    ADD B0\n    PAGE\n    SUBK 1\n    ST A0\n.loop:\n    ADD B1\n    ADD [A0]\n    ST B1\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n\n.proc fill_page\n.param p, page, B0\n.param value, byte, B1\n.clobber A0\n    ADD B0\n    PAGE\n    SUBK 1\n    ST A0\n.loop:\n    ADD B1\n    ST [A0]\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n\n.proc copy_page\n.param src, page, B0\n.param dest, page, B1\n.clobber A0, B2\n    SUBK 1\n    ST A0\n.loop:\n    ADD B0\n    PAGE\n    ADD [A0]\n    ST B2\n    ADD B1\n    PAGE\n    ADD B2\n    ST [A0]\n    ADD A0\n    SUBK.ST 1\n    BW2 .loop\n    RET\n.endproc\n"
     },
     "version": 1,
@@ -26,7 +26,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "7a4111a2f7c6695a1a1d73753f5278fb9f00d7f0e18702210f1e29b82b17cc93",
-    "exampleMaps": "056b10362c60be0a5e4dabfd3a74e7c9d56786d38214599b1a05b5ae4fc000e4"
+    "exampleMaps": "628d118a4761a4b2c32c3876417f81bd129b0b78886c13852ad343ed02b53466"
   },
   {
     "title": "Mixed arithmetic",
@@ -46,7 +46,7 @@
     "title": "Move with the keyboard",
     "entry": "move.fast",
     "files": {
-      "move.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Select a keyboard contact and Send key to move right.\nextern proc clear()\nextern proc cursor(x: byte, y: byte)\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main()\n    byte x = 0\n    repeat\n        clear()\n        cursor(x, 2)\n        put(88)\n        byte key = read_key()\n        x = (x + 1) and 31\n    until key = 0\nend\n",
+      "move.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Select a keyboard contact and Send key to move right.\nextern proc clear()\nextern proc cursor(x: byte, y: byte)\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main()\n    byte x = 0\n    repeat\n        clear()\n        cursor(x, 2)\n        put(88)\n        byte key = read_key()\n        x = (x + 1) and 31\n    until key == 0\nend\n",
       "display.asm": "; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.proc put\n.param code, byte, B0\n    ADDI 5\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADD B0\n    XCHG\n    ANDI 0\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc clear\n.clobber B0\n    ADDK 3\n    ST B0\n    CALL put\n    RET\n.endproc\n\n; Home, advance by rows and then by columns.\n.proc cursor\n.param x, byte, B1\n.param y, byte, B2\n.clobber B0\n    ADDK 1\n    ST B0\n    CALL put\n.rows:\n    ADD B2\n    SUBK.ST 1\n    BW2 .down\n.cols:\n    ADD B1\n    SUBK.ST 1\n    BW2 .right\n    RET\n.down:\n    ADDI 10\n    ST B0\n    CALL put\n    JMP .rows\n.right:\n    ADDI 9\n    ST B0\n    CALL put\n    JMP .cols\n.endproc\n",
       "keyboard.asm": "; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.proc arm\n    ADDK 1\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADDK 2\n    IO\n    ANDI 0\n    ADDI 13\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc requested\n.result bool, B0\n    POLL\n    BW2 .yes\n    ST B0\n    RET\n.yes:\n    ADDK 1\n    ST B0\n    RET\n.endproc\n\n.proc read_key\n.result byte, B0\n    CALL arm\n.wait:\n    ADDK 4\n    IO\n    XORI 2\n    BNW1 .wait\n    XCHG\n    ST B0\n    RET\n.endproc\n"
     },
@@ -61,7 +61,7 @@
     "title": "Optimization laboratory",
     "entry": "fibonacci.fast",
     "files": {
-      "fibonacci.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\nproc main(n: byte): byte\n    byte a = 0\n    byte b = 1\n    while n <> 0\n        byte next = a + b\n        a = b\n        b = next\n        n -= 1\n    end\n    return a\nend\n"
+      "fibonacci.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\nproc main(n: byte): byte\n    byte a = 0\n    byte b = 1\n    while n != 0\n        byte next = a + b\n        a = b\n        b = next\n        n -= 1\n    end\n    return a\nend\n"
     },
     "version": 1,
     "opt": 2,
@@ -151,7 +151,7 @@
     "title": "Decimal calculator",
     "entry": "calculator.fast",
     "files": {
-      "calculator.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Enter digits, an operator, more digits and RUN. SQR computes a word root.\nimport \"lib/format.fast\"\nextern proc clear()\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main(): decimal\n    decimal a = 0\n    decimal b = 0\n    byte op = 12\n    repeat\n        clear()\n        print_decimal(b)\n        byte key = read_key()\n        if key < 10\n            b = b * 10 + decimal(key)\n        end\n        if key >= 11 and key <= 14\n            a = b\n            b = 0\n            op = key\n        end\n        if key = 171\n            b = decimal(isqrt(word(b)))\n        end\n        if key = 77\n            a = 0\n            b = 0\n            op = 12\n        end\n    until key = 76\n    decimal result = a + b\n    if op = 11\n        result = a - b\n    end\n    if op = 13\n        result = a / b\n    end\n    if op = 14\n        result = a * b\n    end\n    clear()\n    print_decimal(result)\n    return result\nend\n",
+      "calculator.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Enter digits, an operator, more digits and RUN. SQR computes a word root.\nimport \"lib/format.fast\"\nextern proc clear()\nextern proc put(code: byte)\nextern proc read_key(): byte\n\nproc main(): decimal\n    decimal a = 0\n    decimal b = 0\n    byte op = 12\n    repeat\n        clear()\n        print_decimal(b)\n        byte key = read_key()\n        if key < 10\n            b = b * 10 + decimal(key)\n        end\n        if key >= 11 and key <= 14\n            a = b\n            b = 0\n            op = key\n        end\n        if key == 171\n            b = decimal(isqrt(word(b)))\n        end\n        if key == 77\n            a = 0\n            b = 0\n            op = 12\n        end\n    until key == 76\n    decimal result = a + b\n    if op == 11\n        result = a - b\n    end\n    if op == 13\n        result = a / b\n    end\n    if op == 14\n        result = a * b\n    end\n    clear()\n    print_decimal(result)\n    return result\nend\n",
       "lib/format.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Print all 16 decimal digits, most significant first.\nexport proc print_decimal(value: decimal)\n    put(48 + digit(value, 15))\n    put(48 + digit(value, 14))\n    put(48 + digit(value, 13))\n    put(48 + digit(value, 12))\n    put(48 + digit(value, 11))\n    put(48 + digit(value, 10))\n    put(48 + digit(value, 9))\n    put(48 + digit(value, 8))\n    put(48 + digit(value, 7))\n    put(48 + digit(value, 6))\n    put(48 + digit(value, 5))\n    put(48 + digit(value, 4))\n    put(48 + digit(value, 3))\n    put(48 + digit(value, 2))\n    put(48 + digit(value, 1))\n    put(48 + digit(value, 0))\nend\n",
       "keyboard.asm": "; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.proc arm\n    ADDK 1\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADDK 2\n    IO\n    ANDI 0\n    ADDI 13\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc requested\n.result bool, B0\n    POLL\n    BW2 .yes\n    ST B0\n    RET\n.yes:\n    ADDK 1\n    ST B0\n    RET\n.endproc\n\n.proc read_key\n.result byte, B0\n    CALL arm\n.wait:\n    ADDK 4\n    IO\n    XORI 2\n    BNW1 .wait\n    XCHG\n    ST B0\n    RET\n.endproc\n",
       "display.asm": "; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.proc put\n.param code, byte, B0\n    ADDI 5\n    XCHG\n    ANDI 0\n    IO\n    ANDI 0\n    ADD B0\n    XCHG\n    ANDI 0\n    ADDI 9\n    IO\n    ANDI 0\n    RET\n.endproc\n\n.proc clear\n.clobber B0\n    ADDK 3\n    ST B0\n    CALL put\n    RET\n.endproc\n\n; Home, advance by rows and then by columns.\n.proc cursor\n.param x, byte, B1\n.param y, byte, B2\n.clobber B0\n    ADDK 1\n    ST B0\n    CALL put\n.rows:\n    ADD B2\n    SUBK.ST 1\n    BW2 .down\n.cols:\n    ADD B1\n    SUBK.ST 1\n    BW2 .right\n    RET\n.down:\n    ADDI 10\n    ST B0\n    CALL put\n    JMP .rows\n.right:\n    ADDI 9\n    ST B0\n    CALL put\n    JMP .cols\n.endproc\n"
@@ -161,7 +161,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "f1a2525de3fd0b0999f86666d4318c3e4763f91c6fe8a788648afb3f262295db",
-    "exampleMaps": "48522637635f696c744f300754ef2d03b50aeae3dc972eddc067ba3886cbb4c8"
+    "exampleMaps": "0781d6b70f1a0ab0c4d7252f0eeb4d65aea4ab365ca2cdfa695ef0050efcfa25"
   },
   {
     "title": "UnHarvard · patch an instruction",
