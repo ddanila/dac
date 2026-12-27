@@ -81,6 +81,7 @@
           </select></label
         >
         <label><input id="aids" type="checkbox" checked /> Modern aids</label>
+        <label><input id="real" type="checkbox" /> Real speed</label>
         <output id="status">Preparing machine…</output>
       </div>
       <div id="error" role="alert"></div>
@@ -164,6 +165,15 @@
           historical single-step key excludes groups. Reset clears the counter
           and aborts unfinished recording. To erase the drum, latch both erase
           keys for one second.
+        </p>
+        <p>
+          The status line shows the time the real machine would have taken. A
+          tact is one drum turn, 10 ms. Tape transfers include the search and
+          printing 0.6 s a line. Real speed keeps pace with that time. The
+          words of a transfer then appear first, and the wait for the tape
+          follows.
+          Tape speed is the nominal 13 ms a word, and both tapes begin at their
+          start.
         </p>
         <p>
           Select digits by column, then press И to transfer or Вз to release.

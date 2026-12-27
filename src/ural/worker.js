@@ -5,9 +5,11 @@ let u,
   spool = [],
   mounted = false,
   saved = 0,
-  batch = 24;
+  batch = 24,
+  real = false,
+  pace;
 const fields =
-  "pc command s r extra omega phi phiLamp f op device zone progress length stop control writable ticks changes output value listing address instruction result accumulator decimal perforate writes first origin original seeking hold repeat lock protect service printMode response idle".split(
+  "pc command s r extra omega phi phiLamp f op device zone progress length stop control writable ticks changes output value listing address instruction result accumulator decimal perforate writes first origin original seeking hold repeat lock protect service printMode response idle idleNext elapsed".split(
     " ",
   );
 const oct = (x, n) => x.toString(8).padStart(n, "0");
@@ -46,7 +48,19 @@ function send(extra = {}) {
   });
   spool = [];
 }
+// Real speed: machine time may not run ahead of the clock on the wall.
+function follow() {
+  const now = performance.now();
+  pace ||= { wall: now, machine: state.elapsed };
+  const due = pace.machine + (now - pace.wall) * 1e6;
+  for (let i = 0; i < 2000 && !state.stop && state.elapsed < due; i++) act(6);
+  // After a pause of the page continue from here instead of catching up.
+  if (state.elapsed < due) pace = null;
+  send({ clock: Math.min(due, state.elapsed) });
+  if (!state.stop) timer = setTimeout(advance, 20);
+}
 function advance() {
+  if (real) return follow();
   // Slow down at the calculation so a visitor can see individual transfers.
   const n = state.device ? batch : 1;
   for (let i = 0; i < n && !state.stop; i++) {
@@ -120,8 +134,14 @@ onmessage = async ({ data: d }) => {
       return;
     }
 
+    if (d.cmd === "speed") {
+      real = d.real;
+      pace = null;
+      return;
+    }
     if (d.cmd === "action") {
       const a = d.action;
+      pace = null;
       if (a === 1 || a === 2 || a === 3 || a === 4 || a === 6)
         clearTimeout(timer);
       if (a === 6) {

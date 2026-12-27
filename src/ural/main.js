@@ -112,6 +112,14 @@ function renderDrum() {
       );
     }).join("\n");
 }
+function duration(ns) {
+  const s = ns / 1e9;
+  if (s < 60) return s.toFixed(2) + " s";
+  const pad = (x) => String(Math.floor(x)).padStart(2, "0");
+  return s < 3600
+    ? Math.floor(s / 60) + ":" + pad(s % 60) + " min"
+    : Math.floor(s / 3600) + ":" + pad((s / 60) % 60) + " h";
+}
 function paint(d) {
   if (!current) ready(true);
   if (d.job) {
@@ -139,36 +147,44 @@ function paint(d) {
         : s.op === 7 || s.op === 2 || s.op === 31
           ? "arithmetic"
           : "";
-  $("status").textContent = stops[s.stop] + "  ·  " + s.ticks + " tacts";
+  $("status").textContent =
+    stops[s.stop] +
+    "  ·  " +
+    s.ticks +
+    " tacts  ·  " +
+    duration(d.clock ?? s.elapsed);
   $("status").dataset.tick = s.ticks;
-  $("path").textContent = s.device
-    ? [
-        "",
-        "Punched tape → Drum",
-        "Magnetic tape → Drum",
-        "Drum → Magnetic tape",
-      ][s.device] +
-      "   /   " +
-      oct(s.zone, 4) +
-      "   " +
-      s.progress +
-      " of " +
-      s.length
-    : s.idle
-      ? s.idle === 1
-        ? "Idle tact · command skipped"
-        : "Idle tact · command fetched again after a store"
-      : s.output
-      ? s.perforate
-        ? "S → Punch"
-        : "S → Printer"
-      : s.writes
-        ? "S → Drum"
-        : s.op === 7
-          ? "S ÷ R → S"
-          : s.op === 2 || s.op === 31
-            ? "Drum → R → S"
-            : "Command register";
+  $("path").textContent =
+    d.clock < s.elapsed - 5e7
+      ? "Waiting for the tape or the printer"
+      : s.device
+        ? [
+            "",
+            "Punched tape → Drum",
+            "Magnetic tape → Drum",
+            "Drum → Magnetic tape",
+          ][s.device] +
+          "   /   " +
+          oct(s.zone, 4) +
+          "   " +
+          s.progress +
+          " of " +
+          s.length
+        : s.idle
+          ? s.idle === 1
+            ? "Idle tact · command skipped"
+            : "Idle tact · command fetched again after a store"
+          : s.output
+            ? s.perforate
+              ? "S → Punch"
+              : "S → Printer"
+            : s.writes
+              ? "S → Drum"
+              : s.op === 7
+                ? "S ÷ R → S"
+                : s.op === 2 || s.op === 31
+                  ? "Drum → R → S"
+                  : "Command register";
   $("registers").textContent =
     "PC " +
     oct(s.pc, 4) +
@@ -243,6 +259,7 @@ document.addEventListener("click", (e) => {
 });
 $("aids").onchange = (e) =>
   document.body.classList.toggle("plain", !e.target.checked);
+$("real").onchange = (e) => send({ cmd: "speed", real: e.target.checked });
 $("clear").onclick = () => ($("paper").textContent = "");
 $("follow").onchange = renderDrum;
 function jump(n) {

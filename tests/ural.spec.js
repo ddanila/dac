@@ -171,6 +171,34 @@ test("a store just before the next command shows an idle tact", async ({
   );
   expect(idle.filter(Boolean)).toEqual([2]);
 });
+test("machine time counts drum turns and can run at real speed", async ({
+  page,
+}) => {
+  const status = page.locator("#status");
+  await expect(status).toContainText("0 tacts  ·  0.00 s");
+  await page.click("#start");
+  await page.click("#pause");
+  await expect(status).toContainText("Paused");
+  await page.click("#reset");
+  await page.check("#real");
+  const began = Date.now();
+  await page.click("#start");
+  // The tape has just passed zone 2 and must go round before it is read again.
+  await expect(page.locator("#path")).toContainText("Waiting for the tape");
+  await page.waitForTimeout(2000);
+  const shown = await status.textContent();
+  const wall = Date.now() - began;
+  await page.click("#pause");
+  await expect(status).toContainText("Paused");
+  const seconds = Number(shown.match(/([\d.]+) s$/)[1]);
+  expect(seconds).toBeGreaterThan(1.5);
+  expect(seconds * 1000).toBeLessThan(wall + 1000);
+  const samples = await page.evaluate(() =>
+    Object.values(window.samples).map((x) => x.state),
+  );
+  const last = samples.reduce((a, b) => (b.ticks > a.ticks ? b : a));
+  expect(last.elapsed).toBeGreaterThan(last.ticks * 1e7 + 1e10);
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();
