@@ -264,7 +264,7 @@ svg {
   background: #f6f1dc;
   color: #1b2225;
 }
-#desk .keyboard button[aria-pressed="true"],
+#desk :is(.keyboard, .signs) button[aria-pressed="true"],
 #desk .erase button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 0.24cqw #4dcabc;
   transform: translateY(2px);
@@ -598,9 +598,10 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
   display: grid;
   gap: 3.8cqw;
 }
-.signs span {
+#desk .signs button {
   padding: 0.52cqw 0.36cqw;
   border: 1px solid;
+  color: #1b2225;
   border-radius: 0.7cqw;
   background: #ddd9be;
   font-size: 1cqw;
@@ -790,7 +791,7 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .book
   #desk
   .foldout
-  :is(.plate, .keys, .keyboard > div:nth-child(n) button, .signs span) {
+  :is(.plate, .keys, .keyboard > div:nth-child(n) button, .signs button) {
   color: var(--ink);
   background: none;
   border: 1px solid;
@@ -800,6 +801,7 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
   font-weight: 400;
 }
 .book #desk .foldout .keyboard > div:nth-child(n) button[aria-pressed="true"],
+.book #desk .foldout .signs button[aria-pressed="true"],
 .book #desk .foldout button:active {
   color: var(--paper);
   background: var(--active);

@@ -65,6 +65,8 @@ function consoleView() {
       list: s.printMode === 1,
       trace: s.printMode === 2,
       block: s.response === 1,
+      // B19, Z15: bias checking lights this lamp. Its panel is not modelled.
+      service: false,
     };
     for (const [node, id, bit] of lamps) {
       const lit =

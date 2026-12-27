@@ -76,6 +76,11 @@ export function desk(send) {
   box.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.closest(".signs")) {
+      for (const k of b.parentNode.children)
+        k.ariaPressed = String(k === b);
+      return;
+    }
     const kb = b.closest(".keyboard");
     if (kb) {
       const id = kb.classList[1];
@@ -87,12 +92,18 @@ export function desk(send) {
             Number(
               column.querySelector("[aria-pressed=true]")?.textContent || 0,
             );
+        // Z12, B449: − feeds the sign input beside the 4 of the first digit.
+        if (id === "num" && el("num-minus").ariaPressed === "true")
+          v = (v % 2 ** 35) + 2 ** 35;
         send({ cmd: "action", action: id === "cmd" ? 7 : 8, value: v });
       } else {
         const scope = b.id.endsWith("release") ? kb : b.parentNode;
         for (const k of scope.querySelectorAll("[aria-pressed]"))
           k.ariaPressed = "false";
         if (scope !== kb) b.ariaPressed = "true";
+        else if (id === "num")
+          for (const name of ["num-plus", "num-minus"])
+            el(name).ariaPressed = "false";
       }
       return;
     }
@@ -211,9 +222,10 @@ function layouts(box) {
   };
   const signs = document.createElement("div");
   signs.className = "signs";
-  signs.title =
-    "Illustrative ± keys · enter sign in the first number digit · M104, M330";
-  signs.innerHTML = "<span>+</span><span>−</span>";
+  signs.innerHTML =
+    key("num-plus", "+", "Number sign plus", 12, 'aria-pressed="false"') +
+    key("num-minus", "−", "Number sign minus", 12, 'aria-pressed="false"');
+  box.querySelector(".num").before(signs);
   box.append(early);
   early.addEventListener("click", (e) => {
     const b = e.target.closest("[data-select]");
@@ -256,10 +268,8 @@ function layouts(box) {
     const release = el("cmd-release").parentNode;
     if (enabled) {
       box.querySelector(".cmd").prepend(release);
-      box.querySelector(".num").before(signs);
     } else {
       box.querySelector(".cmd").append(release);
-      signs.remove();
     }
   };
 }

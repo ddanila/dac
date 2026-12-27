@@ -207,6 +207,17 @@ test("desk switches, keyboard and small screens", async ({ page }) => {
   await click("num-enter");
   await expect.poll(async () => (await lamps(page)).r).toBe(0o400000000003);
   await click("num-release");
+  await click("num-minus");
+  await click("num-11-3");
+  await click("num-enter");
+  await expect.poll(async () => (await lamps(page)).r).toBe(0o400000000003);
+  await click("num-release");
+  await expect(page.locator("#num-minus")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await click("num-enter");
+  await expect.poll(async () => (await lamps(page)).r).toBe(0);
   await click("cmd-0-2");
   await click("cmd-1-2");
   await click("cmd-5-7");

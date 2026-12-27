@@ -1,9 +1,9 @@
 {
   "abi": 1,
-  "core": "34c967731afec6576d341f4d3108b1c6011c5544",
+  "core": "0802cf17bcdd1543a7525db796e8d0f67830780e",
   "compiler": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 4.0.23 (7a5d93b50f6a3a35e85a0d2fc9e667b8498e6aed)",
   "sha256": {
-    "ural1.wasm": "b4224e692213725bcc0fa254c241488f198d48626018c294a5391eb4e9d19e7e",
+    "ural1.wasm": "62fbb58d02254614851177a13dbaf76acc94b3459548bb221c03f108054abf00",
     "visitor.upt": "2c99283d3b7bd44bc854857faf245c3dab961f83dc4cb7358c16b216859375d9",
     "roundtrip.upt": "1caabc34500504c05aea76917de58fdd669ec34fa187068de47d69d306813f77",
     "playback.upt": "22b78586cb8607d84b6908acc9390de6432696f4fb4d127e1a1030320d9d5b0c"
