@@ -169,6 +169,11 @@ aside section + section,
 details {
   font-size: 14px;
 }
+.credit {
+  font-size: 13px;
+  color: var(--light);
+  overflow-wrap: anywhere;
+}
 summary {
   color: var(--green);
 }

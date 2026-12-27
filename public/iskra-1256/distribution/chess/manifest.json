@@ -1,12 +1,13 @@
 {
   "program": "chess",
-  "version": "a466db00d789",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "f8121b89202e",
   "ramKiB": 64,
   "empty": 64352,
   "keyboard": "007-30 · 1",
-  "contacts": 87358,
-  "shifted": 8026,
-  "minutesAtTwoPerSecond": 728.0,
+  "contacts": 87310,
+  "shifted": 8036,
+  "minutesAtTwoPerSecond": 727.6,
   "verification": {
     "hardware": "unverified",
     "zones": 396,
@@ -16,18 +17,18 @@
       "02"
     ],
     "gameScreens": [
-      "d0acd365727d833c",
-      "d330cc3088787573",
+      "77a78946ed8675a9",
+      "7813e94f1095ab73",
       "11fc9fd8af03b461",
       "c0abcb42cb21b461"
     ]
   },
-  "edition": "1.2",
-  "revision": "9041ad68541cd1ce9cf9e705824bc9ff143925a4",
+  "edition": "1.3",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "chess.txt": "a466db00d789a5fe32bff5d92bd6784f9cb1b0354b39392ac005342bc8cc717b",
-    "chess.json": "6c6599dbc2fc9834e4578c4e3ec45007006593ab710d23570602a81460224c69",
-    "chess.tap": "59bfceb3a0348538afc5967834110b7df169b40a166ea891becd59b67218bd81",
-    "chess.html": "c1e0adbc4b22810177043c0be2eff6daaa226b3e75642c3d43883c8df12215c7"
+    "chess.txt": "f8121b89202ee04ab34889a68dcd5689e94ddc87eea3c1053dff54b17bd30461",
+    "chess.json": "37e4163c8bae8c0a7879289bc009c9a2ef690af62bd846f5712fb332f98234f7",
+    "chess.tap": "f87bfc32ba644baa1528c8c0ff3049540ede6abc144612b5083b1169fdd7d557",
+    "chess.html": "87ce903e34cf7ac749248be1acaeae847a06d4a930c224e6e1b81ba067c0bc05"
   }
 }

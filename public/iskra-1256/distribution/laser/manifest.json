@@ -1,11 +1,13 @@
 {
   "program": "laser",
-  "version": "e2352b4498e5",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "688c33e15d3c",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 4518,
-  "shifted": 367,
-  "minutesAtTwoPerSecond": 37.6,
+  "contacts": 4561,
+  "shifted": 381,
+  "minutesAtTwoPerSecond": 38.0,
   "verification": {
     "hardware": "unverified",
     "zones": 23,
@@ -15,20 +17,20 @@
       "02"
     ],
     "gameScreens": [
-      "52f08ba480cf6641",
+      "db41969cb8f018ae",
       "8c4d28bfe1b80c69",
       "75e7d4ce983d9857",
       "64cb23535a1da664"
     ]
   },
-  "edition": "1.0",
-  "revision": "d22760a31820307b06bc1dac653fa7389854b58e",
+  "edition": "1.1",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "laser.txt": "e2352b4498e5f64e225b5806c03ad8063d94ca508b183c6461a6748c815ac3b9",
-    "laser.pdf": "01e2b5f4df713607685584a7f7199f0f13811eb99d949257dfcfe454b3e9914e",
-    "laser.tap": "153cc4b8cf8c103617cc5b1d318591652987a6fc250b30346e44cba4dc86f1ff",
-    "laser.json": "10c08aaeadd582d492612243e805d12eebb87c740e4af01d69de3065e0ce387a",
-    "laser.html": "92eaf0a073f5725164e3a49595c5c3f8eacfc4527d5d8fc8f769fa8b42077efb",
-    "laser.flux": "ceac1c485d44bb9ca821f5f884fb667464c7970bdff48a70be41d1ef7846029a"
+    "laser.txt": "688c33e15d3cf6a6d801b2879f9ddaf38b1c9b6b58891858952dcf3e399549f9",
+    "laser.pdf": "89596800cbfc6831ffab2c72ab3a6c53190087d04ba8076cd312bd8b1781301d",
+    "laser.tap": "3c0f7f7903e5d082b08fdf28c0eb6c0ac413798175b893218d3e612ac52c1227",
+    "laser.json": "d8fd9c459b697e30ba626ac44de333d4e509328ce5c65c81faa72f5a0d8874df",
+    "laser.html": "eaf0b49ba8becfc637d924575c6969cf809a4016b8daf1b16a5cb85e3e91ded2",
+    "laser.flux": "b14262a49b9494d0b80467f27f1b6a4d86763c41960514bcdd36cf6a840768a9"
   }
 }

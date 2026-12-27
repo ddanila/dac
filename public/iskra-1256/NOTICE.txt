@@ -1,3 +1,7 @@
+Modern software and research: © LLM, Danila Sukharev, 2026. https://github.com/ddanila/iskra-1256
+Period programs and ROM bytes belong to their authors. Each program in machine.json
+has its own credit. See https://github.com/ddanila/iskra-1256/blob/main/docs/attribution.md
+
 DAC Emulation
 MIT License
 

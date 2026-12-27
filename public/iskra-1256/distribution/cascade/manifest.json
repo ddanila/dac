@@ -1,11 +1,13 @@
 {
   "program": "cascade",
-  "version": "518b280f12e9",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "dfca24b2f316",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 4575,
-  "shifted": 391,
-  "minutesAtTwoPerSecond": 38.1,
+  "contacts": 4620,
+  "shifted": 405,
+  "minutesAtTwoPerSecond": 38.5,
   "verification": {
     "hardware": "unverified",
     "zones": 23,
@@ -15,20 +17,20 @@
       "02"
     ],
     "gameScreens": [
-      "21c856e86d468c75",
-      "ade56563dc824c75",
-      "c777a64e9452fc75",
-      "91f0f94eed1bca55"
+      "016cc6ca5c281ee2",
+      "8d89d545cb63dee2",
+      "a71c163083348ee2",
+      "71956930dbfd5cc2"
     ]
   },
-  "edition": "2.1",
-  "revision": "de2e5e5410fe3261b291e326b6e4c427d418fc14",
+  "edition": "2.2",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "cascade.json": "518a4fee14d20b7bce7c51edc52fc717f6639f5959201a24adfac48f4e8f2efe",
-    "cascade.txt": "518b280f12e95cc1ee7211e7f44e3972321eafc924b7516e50693b98f3c1fe64",
-    "cascade.pdf": "00f06324d74712879fab0678c07daf794eef30df5badd5107d62e8080b472836",
-    "cascade.tap": "30fb8f96b196eda91686ac30642b2423573251320d46a59787093cef80232253",
-    "cascade.flux": "eb8be9e03deb692aa9817eb0e7c7cf627fb5c814697fa6556eafd5c86d9f9867",
-    "cascade.html": "0d195475d6c58f521ac677da3285da486370de609442d261624dd3fa939c0740"
+    "cascade.json": "80e7fe24d5ac6e9ebe40577813d288572d34abe7fd37bb508a9da0b82295d6d1",
+    "cascade.txt": "dfca24b2f316f5a6d47c6569392e62287c99f363123b58384d29980854ed9328",
+    "cascade.pdf": "3977a03e231fc9dcae948b6baf96194fcb30ded33352a3489070f2f5a3ef0e66",
+    "cascade.tap": "a41a6778d65f45da8359b8bfbc0f498530160272ec20d65fed528d25b06335c1",
+    "cascade.flux": "f896041685b528957bedcabed69078ae7503837bf9849ab37c0074f74e8479dd",
+    "cascade.html": "3c347733aab9af95f030b1f6a0af95a15b1e60a8a10d45bb8bf3c676ab555913"
   }
 }

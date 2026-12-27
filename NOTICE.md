@@ -1,4 +1,13 @@
-# Iskra video project credits
+# Credits
+
+## Iskra-1256 programs
+
+New games, films and tools for the Iskra-1256 are © LLM, Danila Sukharev, 2026.
+Period programs belong to their authors. The exhibit shows the author, year and
+source under each program. The research repository keeps
+[the full list](https://github.com/ddanila/iskra-1256/blob/main/docs/attribution.md).
+
+## Iskra video project
 
 The Bad Apple!! exhibit studies video playback on an experimental Iskra.
 It plays an unofficial, non-commercial fan conversion of the shadow animation

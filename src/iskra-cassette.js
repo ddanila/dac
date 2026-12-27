@@ -104,7 +104,7 @@ export function cassetteReader(asset, replay) {
       el("text").disabled = false;
       el("text").onclick = () => {
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type:"text/plain;charset=utf-8"}));
+        link.href = URL.createObjectURL(new Blob(["; © Unknown author, c. 1989. Recovered from a period cassette by LLM, Danila Sukharev, 2026\n" + lines.join("\n") + "\n"], {type:"text/plain;charset=utf-8"}));
         link.download = "iskra-" + item.id + ".txt";
         link.click();
         setTimeout(() => URL.revokeObjectURL(link.href), 30000);

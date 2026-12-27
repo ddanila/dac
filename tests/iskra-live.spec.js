@@ -224,7 +224,7 @@ test("Night Journey reads its eight zones and draws on stock П7", async ({ page
 test("Eclipse plays from one artwork tape and can be paused and restarted", async ({ page }) => {
   const film = JSON.parse(readFileSync(new URL("../src/iskra-eclipse.json", import.meta.url)));
   await page.goto("/iskra-1256.html#eclipse");
-  for (const [link, expected] of [["program", Buffer.from(film.lines.join("\n") + "\n")],
+  for (const [link, expected] of [["program", Buffer.from("; " + film.credit + "\n" + film.lines.join("\n") + "\n")],
     ["tape", Buffer.from(film.tape, "base64")]]) {
     const download = page.waitForEvent("download");
     await page.locator("#eclipse-" + link).click();

@@ -1,34 +1,36 @@
 {
   "program": "sokoban",
-  "version": "d246cd8b2faf",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "cf8cdf93b821",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 3500,
-  "shifted": 255,
-  "minutesAtTwoPerSecond": 29.2,
+  "contacts": 3551,
+  "shifted": 269,
+  "minutesAtTwoPerSecond": 29.6,
   "verification": {
     "hardware": "unverified",
-    "zones": 16,
+    "zones": 17,
     "crb": [
       "base",
       "01",
       "02"
     ],
     "gameScreens": [
-      "e92140457672e3c5",
-      "543dd28706e8cec6",
-      "09a306b4aa2eadc7",
-      "d4c57b70fe5c8cc8"
+      "6a291b6ab6b99632",
+      "d545adac472f8133",
+      "8aaae1d9ea756034",
+      "55cd56963ea33f35"
     ]
   },
-  "edition": "1.1",
-  "revision": "283118625961323306b2025b04c56ee06bfc915d",
+  "edition": "1.2",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "sokoban.json": "f215d43e1a50dfbdbe15e96e821ef493b713f63521a918bd01f4d4fc3855c634",
-    "sokoban.flux": "55fe55177b34da09771368d7eeb0e384d8f4db944be57d8f53b20e649add80f6",
-    "sokoban.pdf": "baaa780aa03788e2efc310896276e171ffbd3b824e0f24eb9ecf6283d225d9bc",
-    "sokoban.tap": "a61081d0d6e68cc9ee9324f129bf6304a8bcda4a6433fa3d020a547b85e26322",
-    "sokoban.html": "774f2ba3df6354f6ad6214551d1b2c22920cc2a293805665565f90836d0c6dc4",
-    "sokoban.txt": "d246cd8b2fafbfc3145eca0c85b861e2946cc09a4b02d61ed020ea1a86468b07"
+    "sokoban.json": "7f4d8e42d10ff8f0a8a2458c12a63ff5a87dab76a119c1b2ee23be4fec3cb0ce",
+    "sokoban.flux": "8a3e09a9fcd3563df24aab47c4432a7d50bc55ce2928cf1adf3e3d1a06c33033",
+    "sokoban.pdf": "7eae4d981c528f8a7731342eada53a6e81ed85a4a155286824a66ac23b8a9611",
+    "sokoban.tap": "31564f2b7b921c76fd7b06196aeb239511d7142c66864c1aed9ac9d31ebb2da1",
+    "sokoban.html": "cba8aaae4fdb33119583a02505e3d8250adc16e876f83f9ba1f9bb72b26a2a32",
+    "sokoban.txt": "cf8cdf93b8215502be166e42b28beb792c58413d4418ffe22b3177f6da47bf51"
   }
 }

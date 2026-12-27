@@ -1,3 +1,4 @@
+; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256
 #2+3=>А00
 #ПЕЧАТЬ(А00,)
 СЧЕТ

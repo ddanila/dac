@@ -132,8 +132,11 @@ test('Iskra replays a pasted listing and validates it before clearing RAM', asyn
   await run.click();
   await expect(page.locator('#message')).toContainText('Line 2');
   await expect(screen).toContainText('2097152.0');
+  await page.locator('#program').selectOption('life');
+  await expect(page.locator('#credit')).toContainText('© Е. Шушарина, 1989');
   await page.locator('#program').selectOption('manual-convert');
   await page.locator('#copy-listing').click();
+  await expect(draft).toHaveValue(/^; © /);
   await expect(page.locator('#numbered')).not.toBeChecked();
   await run.click();
   await expect(screen).toContainText('12.340000-56.780000');

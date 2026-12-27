@@ -1,3 +1,4 @@
+; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256. Levels from Sokoban, Hiroyuki Imabayashi, Thinking Rabbit, 1982
 #СЕЛЕКТ(0,0,0)
 #СЕЛЕКТ(3,5,255)
 #СЕЛЕКТ(1,24,42)
@@ -150,6 +151,7 @@
 #ПЕЧАТЬ(STR(СА00,1,6),СА16,STR(СА16,2,20),"ПУСК  СНАЧАЛА",,)
 #ПЕЧАТЬ(STR(СА00,1,7),СА16,STR(СА16,2,20),"7 9  УРОВЕНЬ",,)
 #ПЕЧАТЬ(STR(СА00,1,8),СА16,STR(СА16,2,20),"ОСТАН  ВЫХОД",,)
+#ПЕЧАТЬ(STR(СА00,1,16),"(C) LLM, DANILA SUKHAREV, 2026",,)
 #1=>И08
 #М00
 #1=>И07

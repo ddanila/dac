@@ -1,12 +1,13 @@
 {
   "program": "chess4",
-  "version": "c427b55234de",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "bc2f6a0a1777",
   "ramKiB": 4,
   "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 5320,
-  "shifted": 431,
-  "minutesAtTwoPerSecond": 44.3,
+  "contacts": 5363,
+  "shifted": 445,
+  "minutesAtTwoPerSecond": 44.7,
   "verification": {
     "hardware": "unverified",
     "zones": 26,
@@ -16,20 +17,20 @@
       "02"
     ],
     "gameScreens": [
-      "d0acd365727d833c",
+      "77a78946ed8675a9",
       "17110d4ab9a8bff1",
       "faf575fed294c9e7",
       "dbadbc2f5ddca5f9"
     ]
   },
-  "edition": "1.0",
-  "revision": "f4deb6e2b9af2e77f6e1f43e3a9a367e7d2bde57",
+  "edition": "1.1",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "chess4.pdf": "7dce4371a26fefe513e6dc1bcbaf5d0c82274cb51297525c69211f093535460d",
-    "chess4.json": "aaf282223ee70f4dc6f1ba2d9f4e1f3d65a87796e9f3d176a330cb0483d4f766",
-    "chess4.tap": "808009b639e253b5de1cb9be532034e918a3f35a7b3339994c2ab21b98796e99",
-    "chess4.txt": "c427b55234defc6ea4756e68bdaad0e606b4710e288209bf8a1ecbf5b6e4ef80",
-    "chess4.flux": "57d3c1a30b8edc5aebc0911b611533da7ccfd53a13601998072c59307b8865fe",
-    "chess4.html": "9e5b937c84f037a543b06c8e16b80d4e7f98efa604f1963be11e610933c61c9b"
+    "chess4.pdf": "53fbd8d8db02aa889c02ba24dc633d5a3069933779b466fbfe3e4f46d7d74148",
+    "chess4.json": "bba11a768501a76fb10d9c0e6210e29ff0f86658b23b2aa68cc105dd97ffa841",
+    "chess4.tap": "8369e5f567c8d11a22027047a007a2e141be5e5ae4c940f400cb8920d818923e",
+    "chess4.txt": "bc2f6a0a17776f8ae77182f2634d96d7e4d46ff1cdc30a42721a62aaa6c7a706",
+    "chess4.flux": "0cdbd4d0991d34ca48c613b2ef11118bcff33bee166d794ac2075dc3417eada2",
+    "chess4.html": "286f4cb8da2c9453ccdf06cf22e77cdbf1d1ef9c1c124b0f3dc88820dc9b6601"
   }
 }

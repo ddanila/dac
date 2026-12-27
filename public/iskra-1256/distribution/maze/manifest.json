@@ -1,34 +1,36 @@
 {
   "program": "maze",
-  "version": "f1b1505233e8",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "6e17b1d58558",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 4702,
-  "shifted": 403,
-  "minutesAtTwoPerSecond": 39.2,
+  "contacts": 4745,
+  "shifted": 417,
+  "minutesAtTwoPerSecond": 39.5,
   "verification": {
     "hardware": "unverified",
-    "zones": 24,
+    "zones": 25,
     "crb": [
       "base",
       "01",
       "02"
     ],
     "gameScreens": [
-      "54acdb23cacbf870",
+      "8dc6d81e64f62add",
       "3da3aa6a5d52695b",
       "d99b7b8ccaf9725c",
       "b18ecc3c262edf91"
     ]
   },
-  "edition": "1.0",
-  "revision": "588581151ce6191a5dcda98b35bb5093c6b50617",
+  "edition": "1.1",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "maze.html": "011c6fa3bd4e9b07580095db67765848e2c897e18af6e8187a538ee60d159137",
-    "maze.flux": "432047ae2c9dc864b666e85cff9147a7dfb30915502b6c70ea386e19f55ad856",
-    "maze.pdf": "200305ac1946e2a39a3083ac6754e8ce68e4aea7d27f0ca96d1657d8d496d9a0",
-    "maze.tap": "8e97485fe71b9860a0430c8b8442b741ba17410e25b0b804cf229046f7c978c6",
-    "maze.json": "c783d75495dd886babdc86898021278c6719681dd2769d809503de7a1a0b5b0b",
-    "maze.txt": "f1b1505233e8691037fec55988ae8b8c0bb9d7b33d8743a115b5292b19b845b3"
+    "maze.html": "4789080cde5942da5bb3f475b2e781baf536b6684f88cb63439f0c4235acb2d2",
+    "maze.flux": "2f27131d48292cd579eb63e29878d4492bfe8c255b1ab724befc8cf196ee3f2f",
+    "maze.pdf": "353624c327eb96525c69592dd7ee36c426e113a246c609cc3b8c7dbb3748c390",
+    "maze.tap": "df02b66582206b6e270775f7c6a47629824b7fd97084b5673ee6a35c122ed39c",
+    "maze.json": "c622f9056ad897540c499889be0ce43eb55039334d346ee110418a5df8b07ceb",
+    "maze.txt": "6e17b1d585588907ddad8eeb56f0f48feb05352f3f2154cf62de75028363dda5"
   }
 }

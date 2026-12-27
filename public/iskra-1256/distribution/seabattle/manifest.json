@@ -1,11 +1,13 @@
 {
   "program": "seabattle",
-  "version": "3c8507f47b40",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "c78d82b070aa",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 4897,
-  "shifted": 397,
-  "minutesAtTwoPerSecond": 40.8,
+  "contacts": 4923,
+  "shifted": 409,
+  "minutesAtTwoPerSecond": 41.0,
   "verification": {
     "hardware": "unverified",
     "zones": 24,
@@ -15,20 +17,20 @@
       "02"
     ],
     "gameScreens": [
-      "4649586226132901",
+      "ed440e43a11c1b6e",
       "4e2d9203ecf081ec",
       "ff456a1212e00754",
       "81c48da0e8f8477f"
     ]
   },
-  "edition": "1.0",
-  "revision": "cebe6d74bba891d39fa85cad46e6916768ba6237",
+  "edition": "1.1",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "seabattle.flux": "cf59f3a7c2f4ee07004f9dd8af6ffb4a7d854d6d0c5005a9d2f035a83530e78b",
-    "seabattle.pdf": "59f0e0d63465c734b75a1e01d17ce55c184ed3c6e56b29e740e11dba5d21d131",
-    "seabattle.tap": "8cc244a2545297a680f025b4938e46dc5dced9e4cab4c2bf31ce773c67531f9a",
-    "seabattle.html": "f0e9f7dac8b182f78f65fb72b8d6044077d75ad3b28b01b8d3906a8054d7dfdd",
-    "seabattle.txt": "3c8507f47b40294403a58785f3a99d7a1f87f0810fcd57679edff066fff67074",
-    "seabattle.json": "5fd7e7879037e393a1a543a12a7d926af159d4dde11a7b81c3f4f5899f1fd946"
+    "seabattle.flux": "cd45c176e07d4956fd94d4bef2292ddedb74d4187a7e79d2dfff8ea65bf63f66",
+    "seabattle.pdf": "d05504d38215732ade6ed89100f382e4a0dce65725e8929219e4096d1fb14154",
+    "seabattle.tap": "187859ac819d002fcfd2d8a111f55aeeedf2c6c41680d21c4ad391595a3238cf",
+    "seabattle.html": "9028bcd9ca450fce871c17fa4095db83377e1435d74cd6f860eca6b19c05549f",
+    "seabattle.txt": "c78d82b070aa0cbd3dde8994dfca58be0d480b83796c7c6760749c43212e5b09",
+    "seabattle.json": "fdb727236874c419216b972251cf9b2db535b85f358e7420213d3b1e038530b3"
   }
 }

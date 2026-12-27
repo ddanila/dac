@@ -13,7 +13,7 @@ test("Recovered П7 programs print through the live machine", async ({ page }) =
   const download = page.waitForEvent("download");
   await page.click("#reel-text");
   const text = await readFile(await (await download).path(), "utf8");
-  expect(text).toMatch(/^CEЛEKT\(1,80,80\)\n/);
+  expect(text).toMatch(/^; © Unknown author, c\. 1989\..*\nCEЛEKT\(1,80,80\)\n/);
   expect(text).toContain("ИTOГO: 5375");
   for (const [id, total, row] of [
     ["189", "5375", "1989 ! 31 ! 23 ! 27"],

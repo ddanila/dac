@@ -1,4 +1,5 @@
 {
+  "credit": "© LLM, Danila Sukharev, 2026. Period programs carry their own credit.",
   "instructions": [
     {
       "name": "CALL13",
@@ -21847,135 +21848,135 @@
     {
       "id": "01-registers",
       "experimental": false,
-      "source": "; Registers and carry\n.reg saved, B0\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI     $FF\n    ST       saved\n    ADD      saved\n    ADDK     1\ndone:\n    JMP      done\n",
+      "source": "; Registers and carry\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.reg saved, B0\n; Adding 1 to FF sets both carries. B0 holds FF, ACC holds 00.\n.org 0\n    ADDI     $FF\n    ST       saved\n    ADD      saved\n    ADDK     1\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "02-count",
       "experimental": false,
-      "source": "; Count to ten\n.reg counter, B0\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\n.equ LIMIT, 10\nstart:\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     LIMIT\n    BNW1     .loop\ndone:\n    JMP      done\n",
+      "source": "; Count to ten\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.reg counter, B0\n; Watch B0 at RAM 0020. XOR sets W1 for equality. BNW1 clears ACC.\n.equ LIMIT, 10\nstart:\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     LIMIT\n    BNW1     .loop\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "03-hello",
       "experimental": false,
-      "source": "; Hello on device 5\n; Select the CRT, then send HELLO using command 9.\n.equ CRT, 5\n.equ WRITE, 9\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n    ADDI     'H'\n    CALL     put\n    ADDI     'E'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'O'\n    CALL     put\ndone:\n    JMP      done\n\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n",
+      "source": "; Hello on device 5\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; Select the CRT, then send HELLO using command 9.\n.equ CRT, 5\n.equ WRITE, 9\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n    ADDI     'H'\n    CALL     put\n    ADDI     'E'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'L'\n    CALL     put\n    ADDI     'O'\n    CALL     put\ndone:\n    JMP      done\n\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "04-glyphs",
       "experimental": false,
-      "source": "; БОСГИ character chart\n.reg character, B0\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI     5\n    XCHG\n    IO\n    ANDI     0\n    ADDI     $20\n    ST       character\nloop:\n    ADD      character\n    XCHG\n    ADDI     9\n    IO\n    ANDI     0\n    ADD      character\n    ADDK.ST  1\n    ADD      character\n    XORI     $80\n    BNW1     loop\ndone:\n    JMP      done\n",
+      "source": "; БОСГИ character chart\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.reg character, B0\n; Write all 96 screen codes from 20 to 7F, including the blank.\n    ADDI     5\n    XCHG\n    IO\n    ANDI     0\n    ADDI     $20\n    ST       character\nloop:\n    ADD      character\n    XCHG\n    ADDI     9\n    IO\n    ANDI     0\n    ADD      character\n    ADDK.ST  1\n    ADD      character\n    XORI     $80\n    BNW1     loop\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "05-bcd",
       "experimental": false,
-      "source": "; Packed decimal\n.var left[8] = 0\n.var right[8] = $10\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD\ndone:\n    JMP      done\n",
+      "source": "; Packed decimal\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.var left[8] = 0\n.var right[8] = $10\n; 59 + 73 = 132. Read little-endian RAM 0000..0001 as 32 01.\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "06-table",
       "experimental": false,
-      "source": "; Lookup and dispatch\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI     lo(index)\n    TABLE\n    DISPATCH page(first)\n.byte lo(first), lo(second)\nfirst:\n    ADDI     12\n    JMP      done\nsecond:\n    ADDI     42\ndone:\n    JMP      done\nindex:\n.byte 1\n",
+      "source": "; Lookup and dispatch\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; A table byte selects the second destination. ACC ends at 2A.\n    ADDI     lo(index)\n    TABLE\n    DISPATCH page(first)\n.byte lo(first), lo(second)\nfirst:\n    ADDI     12\n    JMP      done\nsecond:\n    ADDI     42\ndone:\n    JMP      done\nindex:\n.byte 1\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "07-bank",
       "experimental": false,
-      "source": "; Cross-bank call\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
+      "source": "; Cross-bank call\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; Step through RET. The stack restores the caller bank and ACC holds 42.\n    BANK\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "08-p7",
       "experimental": false,
-      "source": "; Inspect the reconstructed П7 reset path\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n.expect 2, $3F\n    ST       A0\n    SUBK.ST  1\ndone:\n    PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.expect $216A, $86\n.expect $216B, $F0\n.expect $216C, $8C\n.expect $216D, $F4\n.org $216A\ncopy_tail:\n    ADD      B6\n    ST       A0\n    ADD      BC\n    ST       A4\n",
+      "source": "; Inspect the reconstructed П7 reset path\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; Re-encode the first two surviving instructions, then stop in stock code.\n.expect 0, $F0\n.expect 1, $58\n.expect 2, $3F\n    ST       A0\n    SUBK.ST  1\ndone:\n    PAGE\n\n; Enter a line in the interpreter to exercise this reconstructed fragment.\n.expect $216A, $86\n.expect $216B, $F0\n.expect $216C, $8C\n.expect $216D, $F4\n.org $216A\ncopy_tail:\n    ADD      B6\n    ST       A0\n    ADD      BC\n    ST       A4\n",
       "files": {},
       "mode": "overlay"
     },
     {
       "id": "09-alias-33",
       "experimental": true,
-      "source": "; Experimental RET.33\n    CALL     sub\ndone:\n    JMP      done\nsub:\n    ADDI     42\n    RET.33\n",
+      "source": "; Experimental RET.33\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n    CALL     sub\ndone:\n    JMP      done\nsub:\n    ADDI     42\n    RET.33\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "10-alias-37",
       "experimental": true,
-      "source": "; Experimental PAGE.37\n    ADDI     7\n    PAGE.37\ndone:\n    JMP      done\n",
+      "source": "; Experimental PAGE.37\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n    ADDI     7\n    PAGE.37\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "11-alias-38",
       "experimental": true,
-      "source": "; Experimental DISPATCH.38\n    DISPATCH.38 page(target)\n.byte lo(target)\ntarget:\n    ADDI     42\ndone:\n    JMP      done\n",
+      "source": "; Experimental DISPATCH.38\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n    DISPATCH.38 page(target)\n.byte lo(target)\ntarget:\n    ADDI     42\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "12-alias-39",
       "experimental": true,
-      "source": "; Experimental BANK.39\n    BANK.39\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
+      "source": "; Experimental BANK.39\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n    BANK.39\n    CALL     remote\ndone:\n    JMP      done\n.org $2100\nremote:\n    ADDI     42\n    RET\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "13-alias-3d",
       "experimental": true,
-      "source": "; Experimental BCDADD.3D\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD.3D\ndone:\n    JMP      done\n",
+      "source": "; Experimental BCDADD.3D\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $73\n    ST       [right]\n    BCDADD.3D\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "14-alias-3e",
       "experimental": true,
-      "source": "; Experimental BCDSUB.3E\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $18\n    ST       [right]\n    BCDSUB.3E\ndone:\n    JMP      done\n",
+      "source": "; Experimental BCDSUB.3E\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.var left[8] = 0\n.var right[8] = $10\n    ADDI     $59\n    ST       [left]\n    ADDI     $18\n    ST       [right]\n    BCDSUB.3E\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "15-variables",
       "experimental": false,
-      "source": "; Variable allocation and arrays\n; The fixed cell splits the range. The array starts at $43.\n.ram $40, $7F\n.var samples, 4\n.var result = $42\nstart:\n    ADDI     42\n    ST       [samples + 3]\n    ADD      [samples + sizeof(samples) - 1]\n    ST       [result]\ndone:\n    JMP      done\n",
+      "source": "; Variable allocation and arrays\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; The fixed cell splits the range. The array starts at $43.\n.ram $40, $7F\n.var samples, 4\n.var result = $42\nstart:\n    ADDI     42\n    ST       [samples + 3]\n    ADD      [samples + sizeof(samples) - 1]\n    ST       [result]\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "16-macros",
       "experimental": false,
-      "source": "; Repeated macro with private labels\n.reg counter, B0\n.macro count_to limit\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     limit\n    BNW1     .loop\n.endmacro\n\nstart:\n    COUNT_TO 3\n    COUNT_TO 6\ndone:\n    JMP      done\n",
+      "source": "; Repeated macro with private labels\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.reg counter, B0\n.macro count_to limit\n.loop:\n    ADD      counter\n    ADDK.ST  1\n    ADD      counter\n    XORI     limit\n    BNW1     .loop\n.endmacro\n\nstart:\n    COUNT_TO 3\n    COUNT_TO 6\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "17-library",
       "experimental": false,
-      "source": "; Include a CRT routine\n.equ CRT, 5\n.equ STARS, 3\nstart:\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n.if STARS > 0\n.repeat STARS\n    ADDI     '*'\n    CALL     put\n.endrepeat\n.else\n    ADDI     '-'\n    CALL     put\n.endif\ndone:\n    JMP      done\n\n.include \"lib/crt.inc\"\n",
+      "source": "; Include a CRT routine\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.equ CRT, 5\n.equ STARS, 3\nstart:\n    ADDI     CRT\n    XCHG\n    IO\n    ANDI     0\n.if STARS > 0\n.repeat STARS\n    ADDI     '*'\n    CALL     put\n.endrepeat\n.else\n    ADDI     '-'\n    CALL     put\n.endif\ndone:\n    JMP      done\n\n.include \"lib/crt.inc\"\n",
       "files": {
-        "lib/crt.inc": "; Send one character in ACC to the selected CRT.\n.equ WRITE, 9\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n"
+        "lib/crt.inc": "; Send one character in ACC to the selected CRT.\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.equ WRITE, 9\nput:\n    XCHG\n    ADDI     WRITE\n    IO\n    ANDI     0\n    RET\n"
       },
       "mode": "standalone"
     },
     {
       "id": "18-page",
       "experimental": false,
-      "source": "; Write outside RAM page zero\n.reg pointer, A2\n.var destination = $0123\nstart:\n    ADDI     lo(destination)\n    ST       pointer\n    ADDI     page(destination)\n    PAGE\n    ADDI     42\n    ST       [pointer]\ndone:\n    JMP      done\n",
+      "source": "; Write outside RAM page zero\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n.reg pointer, A2\n.var destination = $0123\nstart:\n    ADDI     lo(destination)\n    ST       pointer\n    ADDI     page(destination)\n    PAGE\n    ADDI     42\n    ST       [pointer]\ndone:\n    JMP      done\n",
       "files": {},
       "mode": "standalone"
     },
     {
       "id": "19-symbols",
       "experimental": false,
-      "source": "; Follow a named call across banks\n; Disassemble this ROM to inspect the latch and call target.\n    BANK\n    CALL     twice\ndone:\n    JMP      done\n\n.org $2100\ntwice:\n    ADDI     21\n    ADDI     21\n    RET\n",
+      "source": "; Follow a named call across banks\n; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n; Disassemble this ROM to inspect the latch and call target.\n    BANK\n    CALL     twice\ndone:\n    JMP      done\n\n.org $2100\ntwice:\n    ADDI     21\n    ADDI     21\n    RET\n",
       "files": {},
       "mode": "standalone"
     }
@@ -22629,6 +22630,7 @@
         "51"
       ],
       "expected": "127.00000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 106,
       "inputs": [
         "1234567"
@@ -23089,6 +23091,7 @@
         "51"
       ],
       "expected": "-11.000000 23.000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 385,
       "inputs": [
         "2",
@@ -23345,6 +23348,7 @@
         "51"
       ],
       "expected": "-14.000000 0.0000000 7.0000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 205,
       "inputs": [
         "2",
@@ -23703,6 +23707,7 @@
         "51"
       ],
       "expected": "1.4058256 80.325234",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 288,
       "inputs": [
         "2.5",
@@ -23984,6 +23989,7 @@
         "51"
       ],
       "expected": "-3.0749196 6.7188450",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 232,
       "inputs": [
         "2.71828",
@@ -24471,6 +24477,7 @@
         "51"
       ],
       "expected": "2.0000000 -1.0000000 1.0000000 3.0000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 427,
       "inputs": [
         "2",
@@ -24823,6 +24830,7 @@
         "51"
       ],
       "expected": "16.000000 14.000000 13.000000 12.000000 9.0000000 8.0000000 6.0000000 5.0000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 294,
       "inputs": [
         "36000"
@@ -25033,6 +25041,7 @@
         "51"
       ],
       "expected": "1764.0000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 171,
       "inputs": [
         "441",
@@ -25196,6 +25205,7 @@
         "51+160"
       ],
       "expected": "0.000046566 0.145519152 0.747350901 0.471568107 0.650336295 0.300924480 0.388999879 0.624623000 0.946876406 0.988771021",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 135,
       "inputs": [
         "1"
@@ -25366,6 +25376,7 @@
         "51"
       ],
       "expected": "6.0000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 134,
       "inputs": [
         "5",
@@ -25561,6 +25572,7 @@
         "51"
       ],
       "expected": "1.0000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 157,
       "inputs": [
         "5",
@@ -25716,6 +25728,7 @@
         "51"
       ],
       "expected": "-487154.56",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 118,
       "inputs": [
         "15",
@@ -26014,6 +26027,7 @@
         "51"
       ],
       "expected": "312.00000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 205,
       "inputs": [
         "2",
@@ -26468,6 +26482,7 @@
         "51"
       ],
       "expected": "312.00000 312.00000 123.00000 0.6000000 0.3240000 0.0000000 -11.000000 -11.000000 -123.00000 -412.00000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 336,
       "inputs": [
         "2",
@@ -26824,6 +26839,7 @@
         "51"
       ],
       "expected": "0.0000000 0.3240000 0.6000000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 243,
       "inputs": [
         "2",
@@ -27158,6 +27174,7 @@
         "51"
       ],
       "expected": "-412.00000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 227,
       "inputs": [
         "2",
@@ -27630,6 +27647,7 @@
         "51"
       ],
       "expected": "-412.00000 -123.00000 -11.000000 -11.000000 0.0000000 0.3240000 0.6000000 123.00000 312.00000 312.00000",
+      "credit": "© Искра-1256 software library Д14, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 354,
       "inputs": [
         "2",
@@ -28492,7 +28510,8 @@
         "4c",
         "51"
       ],
-      "expected": "Check arithmetic, calls and memory. Expect ТЕСТ 1 ПРОШЕЛ."
+      "expected": "Check arithmetic, calls and memory. Expect ТЕСТ 1 ПРОШЕЛ.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
     },
     {
       "id": "factory-02",
@@ -28971,7 +28990,8 @@
         "4c",
         "51"
       ],
-      "expected": "Compare five precisions of 20/3. Expect ТЕСТ 2 ПРОШЕЛ."
+      "expected": "Compare five precisions of 20/3. Expect ТЕСТ 2 ПРОШЕЛ.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
     },
     {
       "id": "factory-04",
@@ -29210,7 +29230,8 @@
         "4c",
         "51"
       ],
-      "expected": "The first failure is intentional. The editor repairs the listing before ТЕСТ 4 ПРОШЕЛ."
+      "expected": "The first failure is intentional. The editor repairs the listing before ТЕСТ 4 ПРОШЕЛ.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
     },
     {
       "id": "factory-06",
@@ -30071,6 +30092,7 @@
         "51+360"
       ],
       "expected": "Display diagnostic · physical CRT comparison pending. Restart & run stops on the X grid. For the manual test press ПУСК four times to inspect the alphabet and H fill at both sizes, then reset.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 795
     },
     {
@@ -30502,7 +30524,8 @@
         "4c",
         "51"
       ],
-      "expected": "The firmware should report the configured RAM size and a successful memory test."
+      "expected": "The firmware should report the configured RAM size and a successful memory test.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982"
     },
     {
       "id": "factory-keyboard",
@@ -31043,6 +31066,7 @@
         "ea"
       ],
       "expected": "The sweep sends codes 0–106 and 128–234. Expect ТЕСТ КЛАВ ПРОШЕЛ.",
+      "credit": "© Искра-1256 factory tests Д15, authors not named, c. 1982. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/home.aspx#/item/ISKRA1256_1982",
       "start": 288
     },
     {
@@ -31215,7 +31239,8 @@
         "4c",
         "51"
       ],
-      "expected": "Convert variables 10 through 24 into six-digit fields, clear numeric storage and read them back."
+      "expected": "Convert variables 10 through 24 into six-digit fields, clear numeric storage and read them back.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-plot",
@@ -31296,7 +31321,8 @@
         "4c",
         "51"
       ],
-      "expected": "Seven rows plot 40 sin(x) for x from 0 through 1.2 in steps of 0.2."
+      "expected": "Seven rows plot 40 sin(x) for x from 0 through 1.2 in steps of 0.2.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-59",
@@ -31417,7 +31443,8 @@
         "4c",
         "51"
       ],
-      "expected": "Combine text and numbers. Expect measurement 37 and 45.47 radians."
+      "expected": "Combine text and numbers. Expect measurement 37 and 45.47 radians.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-tabs",
@@ -31509,7 +31536,8 @@
         "4c",
         "51"
       ],
-      "expected": "Look for headings starting in columns 4, 10 and 17, counting from zero."
+      "expected": "Look for headings starting in columns 4, 10 and 17, counting from zero.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-trap",
@@ -31649,7 +31677,8 @@
         "02",
         "51"
       ],
-      "expected": "F01 catches the letter X. The second entry prints 12 and returns to input."
+      "expected": "F01 catches the letter X. The second entry prints 12 and returns to input.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-convert",
@@ -31762,7 +31791,8 @@
         "4c",
         "51"
       ],
-      "expected": "F03 writes 12.34 and −56.78 to a string. F02 reads both back."
+      "expected": "F03 writes 12.34 and −56.78 to a string. F02 reads both back.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-exponent",
@@ -31884,7 +31914,8 @@
         "4c",
         "51"
       ],
-      "expected": "Convert −0.12 and 5600 through scientific notation, then read them back."
+      "expected": "Convert −0.12 and 5600 through scientific notation, then read them back.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-binary",
@@ -31992,7 +32023,8 @@
         "4c",
         "51"
       ],
-      "expected": "Decode ABCD as four single bytes and then as 16706 and 17220."
+      "expected": "Decode ABCD as four single bytes and then as 16706 and 17220.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-find",
@@ -32103,7 +32135,8 @@
         "4c",
         "51"
       ],
-      "expected": "К is third in ИСКРА. Searching for Я gives zero."
+      "expected": "К is third in ИСКРА. Searching for Я gives zero.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-buffer",
@@ -32200,7 +32233,8 @@
         "4c",
         "51"
       ],
-      "expected": "Use a temporary string to insert a space in ИСКРА 1256."
+      "expected": "Use a temporary string to insert a space in ИСКРА 1256.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-index",
@@ -32241,7 +32275,8 @@
         "00",
         "51"
       ],
-      "expected": "The stored index is zero. Immediate mode displays 0.5."
+      "expected": "The stored index is zero. Immediate mode displays 0.5.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-power",
@@ -32274,7 +32309,8 @@
         "00",
         "51"
       ],
-      "expected": "Expect error 28 at 2^210. Multiplying 2^209 by two gives 1.6455045E+63."
+      "expected": "Expect error 28 at 2^210. Multiplying 2^209 by two gives 1.6455045E+63.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-rounding",
@@ -32306,7 +32342,8 @@
         "00",
         "51"
       ],
-      "expected": "At four significant digits, 2815 divided by 256 rounds to 11.00."
+      "expected": "At four significant digits, 2815 divided by 256 rounds to 11.00.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-shift",
@@ -32368,7 +32405,8 @@
         "4c",
         "51"
       ],
-      "expected": "F05 shifts FA left five positions. The extracted bit is 1 and the remaining byte is 64."
+      "expected": "F05 shifts FA left five positions. The extracted bit is 1 and the remaining byte is 64.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-zero-step",
@@ -32410,7 +32448,8 @@
         "4c",
         "51+30"
       ],
-      "expected": "An index step of 0.3 becomes zero. The replay presses ОСТАН after six zeroes."
+      "expected": "An index step of 0.3 becomes zero. The replay presses ОСТАН after six zeroes.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-table",
@@ -32571,7 +32610,8 @@
         "4c",
         "51"
       ],
-      "expected": "Serialize 30 values, reset numeric storage and restore the sequence from 1 through 30."
+      "expected": "Serialize 30 values, reset numeric storage and restore the sequence from 1 through 30.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-editor",
@@ -32704,7 +32744,8 @@
         "4c",
         "51"
       ],
-      "expected": "Insert a logarithm and change the print format. Removing the line changes 4.7106 to 8.1830."
+      "expected": "Insert a logarithm and change the print format. Removing the line changes 4.7106 to 8.1830.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-48",
@@ -32768,7 +32809,8 @@
         "c6",
         "51"
       ],
-      "expected": "Trace the assignments through 8.1830695, then stop on line four."
+      "expected": "Trace the assignments through 8.1830695, then stop on line four.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-49",
@@ -32861,7 +32903,8 @@
         "4c",
         "51"
       ],
-      "expected": "Powers of two overflow at exponent 210. Error 28 is expected."
+      "expected": "Powers of two overflow at exponent 210. Error 28 is expected.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-53",
@@ -32961,7 +33004,8 @@
         "4c",
         "51"
       ],
-      "expected": "The branch stops at 205 before overflow."
+      "expected": "The branch stops at 205 before overflow.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-56",
@@ -33258,6 +33302,7 @@
         "51"
       ],
       "expected": "Test (2,2) inside and (0,0) outside. Enter more coordinates at the prompts.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681",
       "start": 257,
       "inputs": [
         "2",
@@ -33383,7 +33428,8 @@
         "4c",
         "51"
       ],
-      "expected": "Each of 10, 20 and 30 starts a nested count from 1 to 4."
+      "expected": "Each of 10, 20 and 30 starts a nested count from 1 to 4.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-array",
@@ -33452,7 +33498,8 @@
         "2b",
         "51"
       ],
-      "expected": "Read π back from three indexed variables."
+      "expected": "Read π back from three indexed variables.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-strings",
@@ -33539,7 +33586,8 @@
         "2b",
         "51"
       ],
-      "expected": "Print a table label, the machine name and a single letter."
+      "expected": "Print a table label, the machine name and a single letter.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-branch",
@@ -33618,7 +33666,8 @@
         "4c",
         "51"
       ],
-      "expected": "The computed jump skips division and prints 3.27."
+      "expected": "The computed jump skips division and prints 3.27.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-calls",
@@ -33723,7 +33772,8 @@
         "4c",
         "51"
       ],
-      "expected": "A nested call returns to the multiplication. Look for 2.4 and 0.3090170."
+      "expected": "A nested call returns to the multiplication. Look for 2.4 and 0.3090170.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-delimiter",
@@ -33811,7 +33861,8 @@
         "00",
         "51"
       ],
-      "expected": "A missing end marker gives error 37. The next calculation returns 56."
+      "expected": "A missing end marker gives error 37. The next calculation returns 56.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-input",
@@ -33887,7 +33938,8 @@
         "42",
         "43"
       ],
-      "expected": "Raw contacts 41, 42 and 43 produce ABC."
+      "expected": "Raw contacts 41, 42 and 43 produce ABC.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-boundaries",
@@ -34053,7 +34105,8 @@
         "00",
         "51"
       ],
-      "expected": "Trigger errors 32, 31, 7, 8, 13, 9, 16 and 33. Finish with 56."
+      "expected": "Trigger errors 32, 31, 7, 8, 13, 9, 16 and 33. Finish with 56.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-05",
@@ -34079,7 +34132,8 @@
         "00",
         "51"
       ],
-      "expected": "Square root and addition give 302.91608."
+      "expected": "Square root and addition give 302.91608.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-numbers",
@@ -34329,7 +34383,8 @@
         "00",
         "51"
       ],
-      "expected": "Number formats, trigonometry and π to twelve significant digits."
+      "expected": "Number formats, trigonometry and π to twelve significant digits.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-errors",
@@ -34378,7 +34433,8 @@
         "00",
         "51"
       ],
-      "expected": "Expect errors 1, 25, 28 and 28, then a successful result of 56."
+      "expected": "Expect errors 1, 25, 28 and 28, then a successful result of 56.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-28",
@@ -34454,7 +34510,8 @@
         "4c",
         "51"
       ],
-      "expected": "Look for 10, 22 and 8.1830695."
+      "expected": "Look for 10, 22 and 8.1830695.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "manual-32",
@@ -34543,7 +34600,8 @@
         "02",
         "51"
       ],
-      "expected": "Restart at line two. The first value changes from 10 to 0."
+      "expected": "Restart at line two. The first value changes from 10 to 0.",
+      "credit": "© Искра-1256 programming manual, authors not named, c. 1982. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/DocumentList/DispForm.aspx?ID=681"
     },
     {
       "id": "adc",
@@ -35022,6 +35080,7 @@
         "51"
       ],
       "expected": "Two simulated inputs feed 512 bytes each. The CRT shows nine sample pairs, from 0 and 510 to 510 and 0.",
+      "credit": "© А. В. Германенко, Г. М. Миньков, 1988. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Микропроцессорные средства и системы № 1, pp. 62–63",
       "source": "А. В. Германенко, Г. М. Миньков · Микропроцессорные средства и системы, № 1 (1988), pp. 62–63, fig. 2",
       "url": "https://www.netvalley.com/library/book2004_w051411/mpss_pdf/1988/mpss-1988-01.pdf#page=37",
       "adc": true,
@@ -36996,6 +37055,7 @@
         "51+1800"
       ],
       "expected": "Three cells across row 7 become a vertical line in column 31. The demo presses ОСТАН during generation 2.",
+      "credit": "© Е. Шушарина, 1989. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Вычислительная техника № 12, pp. 40–41",
       "source": "Е. Шушарина · Вычислительная техника, № 12 (1989), pp. 40–41 · 1989-12.djvu",
       "url": "https://hobot.pdp-11.net/BIBLIOTEKA/VTP/1989.rar",
       "ramKiB": 8,
@@ -40519,6 +40579,7 @@
         "51"
       ],
       "expected": "Mode 1 shows ACCUMULATOR - СУММАТОР, then waits at the second word. Press ПУСК for each next word. After the twentieth, choose 2, 3 or 4 for a graded test.",
+      "credit": "© С. В. Фадеев, 1990. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Вычислительная техника № 6, pp. 26–28",
       "source": "С. В. Фадеев · Вычислительная техника, № 6 (1990), pp. 26–28 · 1990-6.djvu",
       "url": "https://hobot.pdp-11.net/BIBLIOTEKA/VTP/1990.rar",
       "ramKiB": 8,
@@ -41169,6 +41230,7 @@
         "51"
       ],
       "expected": "The program stops at line 2 with error 43, because the crane controller it reads through device 32 is absent.",
+      "credit": "© С. А. Михайлов, 1985. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Микропроцессорные средства и системы № 4, p. 84",
       "source": "С. А. Михайлов · Микропроцессорные средства и системы, № 4 (1985), p. 84, fig. 2",
       "url": "https://www.netvalley.com/library/book2004_w051411/mpss_pdf/1985/mpss-1985-04.pdf#page=43",
       "corrections": "This is a 56-statement fragment of a three-speed motor drive. We read the faint label on line 46 as М08. The article omits the setup of И00–И05, and the thyristor outputs on device 36 have no simulation here."
@@ -44909,6 +44971,7 @@
         "51"
       ],
       "expected": "With every input at 1, the table for 1–10 Hz matches the photographed test run in every digit.",
+      "credit": "© Unknown author, c. 1980s. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Photographed printout",
       "source": "Photographed printout · author, date and origin unknown",
       "url": "https://github.com/ddanila/iskra-1256/tree/main/captures/izluchatel",
       "corrections": "All 197 lines are present and unchanged, including the misprint ШНАЧЕНИЕ on line 56. Ink covers one character in the prompt on line 22, which we read as a dash. If you know who wrote this program, please tell us."
@@ -49189,6 +49252,7 @@
         "51"
       ],
       "expected": "Enter both measured lengths. See the printer for five stations ending at 132 with settlement 1.089 and movement −0.786.",
+      "credit": "© Mine surveying guidelines, appendix 7, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://rags.ru/documents/prod/akt_forma/1/metod_27209.html",
       "source": "Mine surveying guidelines (1986) · Appendix 7, tables 20–22",
       "url": "https://rags.ru/documents/prod/akt_forma/1/metod_27209.html",
       "printer": true,
@@ -53171,6 +53235,7 @@
         "51"
       ],
       "expected": "Enter the first horizontal projection directly. See the printer for five stations ending at 132 with settlement 1.089 and movement −0.786.",
+      "credit": "© Mine surveying guidelines, appendix 7, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://rags.ru/documents/prod/akt_forma/1/metod_27209.html",
       "source": "Mine surveying guidelines (1986) · Appendix 7, tables 20–22",
       "url": "https://rags.ru/documents/prod/akt_forma/1/metod_27209.html",
       "printer": true,
@@ -57316,6 +57381,7 @@
         "51"
       ],
       "expected": "pH rises from 2.27 to 11.39. The last reply selects 1 for screen or 2 for printer.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I, p. 189",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "Experimental reconstruction checked against page images. We shortened prompts and repaired operators and branch labels. We paired the two output columns to prevent erasure. Enter 1 for indicators. For historical demonstration only.",
@@ -61465,6 +61531,7 @@
         "51"
       ],
       "expected": "pH falls from 11.72 to 2.60. The last reply selects 1 for screen or 2 for printer.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I, p. 196",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "Experimental reconstruction checked against page images. We shortened prompts and repaired operators and branch labels. The book prints pH and the indicator comparisons reversed from the acid routine. Enter 1 for indicators. For historical demonstration only.",
@@ -64371,6 +64438,7 @@
         "51"
       ],
       "expected": "The iron and permanganate example gives 1.409 V at F = 1. The last reply selects 1 for screen or 2 for printer.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I, p. 202",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "Experimental reconstruction checked against page images. We shortened prompts and repaired operators and branch labels. We read the hydrogen terms as powers and used LN / 2.3 in both directions. The example uses illustrative potentials of 0.77 and 1.51 V. For historical demonstration only.",
@@ -66768,6 +66836,7 @@
         "51"
       ],
       "expected": "The EDTA example displays pM 8.909 at F = 1. The last reply selects 1 for screen or 2 for printer.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I, p. 207",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "Experimental reconstruction checked against page images. We shortened prompts and repaired operators and branch labels. We used the pH register А04 and widened pM. Line 72 is uncertain. We retained its apparent excess volume term. The two logarithms 25.1 and 10 are illustrative. For historical demonstration only.",
@@ -68555,6 +68624,7 @@
         "51"
       ],
       "expected": "Discard 13.10. The four remaining readings give 12.570 ± 0.056 and 0.45% relative error.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "We repaired OCR punctuation, indexing and the Q test, restored squared terms and the sample deviation formula, and corrected the Student factor lookup and percentage calculation. Line 86 now prints the absolute interval from А20 to three decimal places. А22 holds the percentage. These readings still need checking against the page images.",
@@ -69728,6 +69798,7 @@
         "51"
       ],
       "expected": "The six pairs give a displayed intercept of −0.0025 and slope of 0.5144.",
+      "credit": "© Клещев et al., Задачник по аналитической химии, 1993. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/01OsfwuyKHvhp",
       "source": "Клещев et al. · Задачник по аналитической химии (1993), Appendix I",
       "url": "https://djvu.online/file/01OsfwuyKHvhp",
       "corrections": "We restored keyboard input, initialized А02, added the call to П40 and repaired indexing, squares, cross products and both least-squares formulas. The last column contains products despite its plus sign. An independent fit agrees with the display for these inputs. The workbook text gives −0.0008 and 0.508. The source data still need checking against the page images.",
@@ -72277,6 +72348,7 @@
         "51"
       ],
       "expected": "The sample hand wins 25. Enter ДА to play again or НЕТ to exit. For a new game enter a seven-digit seed, ДА, a stake and a number from 1 to 36 for each draw. Enter 0 to stand.",
+      "credit": "© Unknown author, c. 1980s. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Photographed printout",
       "corrections": "All 153 statements are represented. We normalized subroutine numbers and spacing. A fold obscures the joke on line 90. A 2014 film of the program running from cassette confirms the opening lines and one complete hand. The dealer and card generator follow the printout.",
       "game": true,
       "source": "ISKRA · photographed listings, author and date unknown",
@@ -73540,6 +73612,7 @@
         "51"
       ],
       "expected": "АЛЕКС serves from the left. Tap Serve, then press Return as the ball reaches the opposite goal. Two people share the same button. A miss awards a point. Use ОСТАН to end the victory display.",
+      "credit": "© Unknown author, c. 1980s. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Photographed printout",
       "rally": true,
       "corrections": "The title is descriptive. All 97 statements are represented. We read line 25 as 2ЗН and encode #--# as HEX. The ROM responds to asynchronous keyboard interrupts. The museum slows the flight and pauses between serves.",
       "game": true,
@@ -76445,6 +76518,7 @@
         "06"
       ],
       "expected": "Steer Ж to the numbered mouse before it counts down. Use 1–9 or the arrow keys. 5 and 0 keep the current direction. At the replay prompt enter Н to leave or Д to try again.",
+      "credit": "© Unknown author, lines 1–182, c. 1980s. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Photographed printout. Lines 183 on are from 2026",
       "ramKiB": 8,
       "corrections": "8 KiB. The photographed title and several right edges are cut off. Lines 183 onward are new code that uses the surviving direction table and shifts the coordinate strings. The function of П01 is unknown. Use the direction keys during play.",
       "game": true,
@@ -78808,6 +78882,7 @@
         "51"
       ],
       "expected": "With seed 1256, lane 9 wins two tickets. For a new race enter a seed, a symbol or lane (0 for 10), a ticket count, then 1 for another bet or 0 to start.",
+      "credit": "© Unknown author, lines 1–72, c. 1980s. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Photographed printout. Lines 73 on are from 2026",
       "corrections": "Only lines 1–72 survive. Some symbols are uncertain and decorative runs are normalized. The seed prompt, ticket handling, movement and result after line 72 are a modern completion in the Iskra language. The original race rules are unknown.",
       "game": true,
       "source": "ISKRA · photographed listings, author and date unknown",
@@ -82104,6 +82179,7 @@
         "51"
       ],
       "expected": "Move * to Ж in the lower right. Avoid mines (M), pirates (♦) and the edges. Seed 123 gives 19 visible mines after 20 placements.",
+      "credit": "© Пётр Гангнус, 1988. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Вычислительная техника № 3, pp. 86–92",
       "source": "Пётр Гангнус · Вычислительная техника, № 3 (1988), pp. 86–92",
       "url": "https://ru.djvu.online/file/OqY0VCUnFdx93",
       "corrections": "We transcribed all 222 lines. We restored the assignment on line 14, closed HEX on 33 and used two-digit subroutine numbers. Lines 5–6 supply 63 right steps and 15 down steps after the initial control byte. The article reverses left and right. The program moves left on 4 and right on 6. The diamond approximates character 19 hex."
@@ -82590,6 +82666,7 @@
         "51"
       ],
       "expected": "Count down from 99 to zero, then return from the store with 99.",
+      "credit": "© Евгений Степанищев, 2025. Modern listing, adapted by LLM, Danila Sukharev, 2026. Source: https://bolknote.ru/all/99-butylok-vhodnoy-yazyk-pevm-iskra-1256",
       "source": "Евгений Степанищев · 99 бутылок (2025)",
       "url": "https://bolknote.ru/all/99-butylok-vhodnoy-yazyk-pevm-iskra-1256",
       "corrections": "The published listing triggers error 32 on an empty string. We changed the loop step from 0 to 1, reversed И01−99 to 99−И01, and used a space for the singular suffix and S for the plural. Only this adaptation completes the countdown in our tests."
@@ -82763,6 +82840,7 @@
           "END"
         ],
         "expected": "The formatted product is 45756.0.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "63",
           "51",
@@ -82844,6 +82922,7 @@
           "END"
         ],
         "expected": "Look for K = 861.6 and F = 48.5 m². The book’s graphical estimate is 50 m².",
+        "credit": "© К. Ф. Павлов, П. Г. Романков, А. А. Носков, 1987. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/cdkbW1J2zGWmd",
         "inputGuide": "T1 R1 L1 RO1 MU1 DT1 / T2 RO2 ROP2 L2 MU2 SIGMA R2 / Q H DST LST RZ1 RZ2 EPS. SI units with temperatures in °C.",
         "source": "Pavlov, Romankov & Noskov · 1987 · pp. 237–243",
         "url": "https://djvu.online/file/cdkbW1J2zGWmd",
@@ -83806,6 +83885,7 @@
           "END"
         ],
         "expected": "The second numeric row gives air volumes 9.9271 and 12.4089, furnace temperature 1668 °C and mixing air 17.9462. Partial restoration.",
+        "credit": "© К. Ф. Павлов, П. Г. Романков, А. А. Носков, 1987. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://djvu.online/file/cdkbW1J2zGWmd",
         "inputGuide": "Fuel fractions C H N S O water, four temperatures, five molecular masses, W Q AL, then three columns of six heat-capacity coefficients.",
         "source": "Pavlov, Romankov & Noskov · 1987 · pp. 457–460",
         "url": "https://djvu.online/file/cdkbW1J2zGWmd",
@@ -85348,6 +85428,7 @@
           "END"
         ],
         "expected": "F exceeds 18.51. The line has intercept 10 and slope 2.1. The sample gives 2.3810 ± 1.0511.",
+        "credit": "© И. П. Калинкин, Н. В. Серова, 1988. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Физико-химические методы анализа, pp. 368–371",
         "source": "Калинкин & Серова · 1988 · pp. 368–369",
         "url": "https://github.com/ddanila/iskra-1256/blob/main/docs/trainer.md",
         "corrections": "Abbreviated numeric reports. We joined wrapped expressions and read 2.45 in the Student table. The F statistic differs slightly from a separate calculation.",
@@ -86450,6 +86531,7 @@
           "END"
         ],
         "expected": "Slope 2.1333. The sample gives 2.3438 ± 0.4860.",
+        "credit": "© И. П. Калинкин, Н. В. Серова, 1988. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Физико-химические методы анализа, pp. 368–371",
         "source": "Калинкин & Серова · 1988 · pp. 369–371",
         "url": "https://github.com/ddanila/iskra-1256/blob/main/docs/trainer.md",
         "inputGuide": "N, all X values, all Y values, M, then M sample readings.",
@@ -87386,6 +87468,7 @@
           "END"
         ],
         "expected": "The FOR loop prints A=55.0000.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "e3",
           "51",
@@ -87451,6 +87534,7 @@
           "END"
         ],
         "expected": "Enter 21 to see A=42.0000.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "inputGuide": "One value for A.",
         "inputs": [
           "21"
@@ -87500,6 +87584,7 @@
           "END"
         ],
         "expected": "A:=1 runs silently. Look for !0017 STOP.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "e3",
           "51",
@@ -87532,6 +87617,7 @@
           "END"
         ],
         "expected": "D-RUN gives A=-0.516515745727. Compare with ordinary RUN by removing <D-RUN> from the draft.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "modeKeys": "<D-RUN>",
         "contacts": [
           "e3",
@@ -87588,6 +87674,7 @@
           "END$"
         ],
         "expected": "DBL updates X(2) through COMMON. The main program prints 6.00.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "63",
           "51",
@@ -87695,6 +87782,7 @@
           "END"
         ],
         "expected": "13 transformed terms give A=0.693138.",
+        "credit": "© Revised Report on ALGOL 60, P. Naur (ed.), 1963. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://cseweb.ucsd.edu/~goguen/courses/130/algol60.html",
         "source": "Revised Report on ALGOL 60 · §5.4.4, Euler example",
         "url": "https://cseweb.ucsd.edu/~goguen/courses/130/algol60.html",
         "corrections": "Adaptation for the trainer. Specialize the series to the alternating harmonic series and use 13 fixed forward differences in place of adaptive termination.",
@@ -87870,6 +87958,7 @@
           "END$"
         ],
         "expected": "The triples 3,4,5 and 2,3,7 give 0 and 1.",
+        "credit": "© Gordon College FORTRAN IV reference, author not named, year unknown. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://www.math-cs.gordon.edu/courses/cs323/FORTRAN/fortran.html",
         "source": "Gordon College · FORTRAN IV reference, CMPVAL",
         "url": "https://www.math-cs.gordon.edu/courses/cs323/FORTRAN/fortran.html",
         "corrections": "Adapted comparison with the half perimeter to real arguments and numeric flags. Each program unit ends in a single dollar sign.",
@@ -88051,6 +88140,7 @@
           "END"
         ],
         "expected": "P(7) gives A=50.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "e3",
           "51",
@@ -88130,6 +88220,7 @@
           "END$"
         ],
         "expected": "POLY changes its argument to 50.00.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "63",
           "51",
@@ -88222,6 +88313,7 @@
           "END"
         ],
         "expected": "The last swap saves T=5. The sorted digits give A=12345.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "e3",
           "51",
@@ -88425,6 +88517,7 @@
           "END"
         ],
         "expected": "Sorted digits give 12345.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "63",
           "51",
@@ -88584,6 +88677,7 @@
           "END"
         ],
         "expected": "15 primes through 50.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "e3",
           "51",
@@ -88746,6 +88840,7 @@
           "END"
         ],
         "expected": "15 primes through 50.",
+        "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
         "contacts": [
           "63",
           "51",
@@ -88893,6 +88988,7 @@
           "END"
         ],
         "expected": "The last row is 3.00 and 11.8564.",
+        "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
         "inputGuide": "First X, step, row count.",
         "source": "Ильясов & Самандаров · 1986 · p. 35",
         "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -89105,6 +89201,7 @@
           "END"
         ],
         "expected": "Terms 1 through 3 give 6.6349.",
+        "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
         "inputGuide": "First and last integer indices.",
         "source": "Ильясов & Самандаров · 1986 · p. 36",
         "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -89265,6 +89362,7 @@
           "END$"
         ],
         "expected": "The first 7 occurs at index 2.",
+        "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
         "inputGuide": "Four array elements.",
         "source": "Ильясов & Самандаров · 1986 · p. 37",
         "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -89469,6 +89567,7 @@
           "END$"
         ],
         "expected": "For x² − 2 look for 1.41456 and status 11.",
+        "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
         "inputGuide": "Interval endpoints, tolerance, iteration limit.",
         "source": "Ильясов & Самандаров · 1986 · p. 39",
         "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -89802,6 +89901,7 @@
           "END$"
         ],
         "expected": "Integrating x² gives 0.333333 at 8 subdivisions and status 1.",
+        "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
         "inputGuide": "Endpoints, tolerance, initial even count ≥ 4, limit.",
         "source": "Ильясов & Самандаров · 1986 · p. 42",
         "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",

@@ -1,3 +1,4 @@
+; © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256
 ; Silent film player for an experimental Iskra-1256
 ; =================================================
 ;

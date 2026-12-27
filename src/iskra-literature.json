@@ -1,6 +1,6 @@
 {
-  "research": "20f7562dfa128fff69117e12f3420aad80da8696",
-  "wasm": "3bb0a3276bbda6e86ae3eeb6d9f771fefb990792f129ca54cf9e8bafe330f98d",
+  "research": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
+  "wasm": "a38af06152d2d042c0e2f2f60dea8f5d288f9cc4263260637cf4fe2fda803e65",
   "programs": [
     {
       "id": "history-nord-table-3",
@@ -915,6 +915,7 @@
         "END"
       ],
       "expected": "40.0",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -969,6 +970,7 @@
         "END"
       ],
       "expected": "9.0",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -1036,6 +1038,7 @@
         "END"
       ],
       "expected": "55",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -1097,6 +1100,7 @@
         "END"
       ],
       "expected": "19.60",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -1158,6 +1162,7 @@
         "END"
       ],
       "expected": "4  16",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -1219,6 +1224,7 @@
         "END"
       ],
       "expected": "*****",
+      "credit": "© LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256",
       "source": "И. Старостин. Политехник № 23 (2848), 17 сентября 1986",
       "url": "https://elib.spbstu.ru/dl/2/ed-1713_130012_0000704181pn_23.pdf/download#page=3",
       "corrections": "Reconstruction · new exercise on a documented topic. The original LPI assignments are missing.",
@@ -1326,6 +1332,7 @@
         "END$"
       ],
       "expected": "For x² − 2 look for 1.41456 and status 11.",
+      "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
       "inputGuide": "Interval endpoints, tolerance, iteration limit.",
       "source": "Ильясов & Самандаров · 1986 · p. 39",
       "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -1659,6 +1666,7 @@
         "END$"
       ],
       "expected": "Integrating x² gives 0.333333 at 8 subdivisions and status 1.",
+      "credit": "© М. И. Ильясов, Э. Г. Самандаров, 1986. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
       "inputGuide": "Endpoints, tolerance, initial even count ≥ 4, limit.",
       "source": "Ильясов & Самандаров · 1986 · p. 42",
       "url": "https://retro-computer.ru/Lists/PrintedMediaList/DispForm.aspx?ID=60",
@@ -2096,6 +2104,7 @@
         "END"
       ],
       "expected": "0076 ERROR  NO",
+      "credit": "© Александров, Голод, Лунев, Федотов, 1988. Period work, transcribed by LLM, Danila Sukharev, 2026. Source: Математическое моделирование металлургических процессов, p. 33",
       "source": "Александров, Голод, Лунев, Федотов. Математическое моделирование металлургических процессов. ЛПИ, 1988, §2.5",
       "url": "https://github.com/ddanila/iskra-1256/blob/main/docs/applied.md#ingot",
       "corrections": "Printed p. 33 · Expected diagnostic. NP is initialized but NO is tested. Stop at the first unit terminator.",
@@ -2379,6 +2388,7 @@
         "END"
       ],
       "expected": "20 → 87.842 and 22 → 90.152",
+      "credit": "© Александров, Голод, Лунев, Федотов, 1988. Period work, reconstructed by LLM, Danila Sukharev, 2026. Source: Математическое моделирование металлургических процессов, p. 33",
       "source": "Александров, Голод, Лунев, Федотов. Математическое моделирование металлургических процессов. ЛПИ, 1988, §2.5",
       "url": "https://github.com/ddanila/iskra-1256/blob/main/docs/applied.md#ingot",
       "inputGuide": "ALFA0 F V C0 RO T0 TK TP DLTAU B1 B2 C1. Use T0 < TK < TP and a positive step.",

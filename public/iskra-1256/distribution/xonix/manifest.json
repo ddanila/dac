@@ -1,34 +1,36 @@
 {
   "program": "xonix",
-  "version": "1d260d6a82ae",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "92e0af3fb3d0",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 3757,
-  "shifted": 295,
-  "minutesAtTwoPerSecond": 31.3,
+  "contacts": 3802,
+  "shifted": 309,
+  "minutesAtTwoPerSecond": 31.7,
   "verification": {
     "hardware": "unverified",
-    "zones": 18,
+    "zones": 19,
     "crb": [
       "base",
       "01",
       "02"
     ],
     "gameScreens": [
-      "cacdf0436f8b357b",
+      "c3cb253050ab3ae8",
       "93d44790f4d45a7a",
       "2f39170dcf84408b",
       "4b418ff0d5abb0bf"
     ]
   },
-  "edition": "1.0",
-  "revision": "78ba62ba9340c494266762b4080eb115969bcba2",
+  "edition": "1.1",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "xonix.flux": "e2e59ef1dfa4964e473430cd10b717fa5b69fa185afb89081fd9aab7a37cc43c",
-    "xonix.html": "07930d645656730ad3ba11954c794cc3a29b1cadd52adcb52119a04e301d3f9d",
-    "xonix.pdf": "814b439ce1f2913f5bb0df19a8d971be691661044169008c44c955e6942e9134",
-    "xonix.json": "043a6f5243dd60751e46ae66e1e2af025e6585511226edfed063e691d7907201",
-    "xonix.tap": "70e75cebb88938f9ca9fe4fd282d42280fe42ddd16b7284d1122b207ee401f3f",
-    "xonix.txt": "1d260d6a82ae6ca3420dada3715853f1df83425ccd4afe986df9f48e7a193e8d"
+    "xonix.flux": "190a4eaf8b635e34e478e173b4b1e9270e7ade39049c86c5e2849d3a391f0901",
+    "xonix.html": "feab5a1ae741fd48b88ad39fdc2a298194296fe3e08c21132ec13d5d4abcc43d",
+    "xonix.pdf": "909c5d0944a6c71abf0a1cc5ab189460ac12ac91b9e5159bc69b79dc2cb4ca65",
+    "xonix.json": "4a5e3875c6c68c1e53b25361cef2f4a24b5104ca02e31f68c2cc639137dfaf73",
+    "xonix.tap": "82ef714acb303a722a312da5b1108d9669b16c6018fe53f86863ef9b50b64da8",
+    "xonix.txt": "92e0af3fb3d0bed5e4110922c72c5cce28fad0f9af1e61a55e5ee42a7c105818"
   }
 }

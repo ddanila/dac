@@ -1,11 +1,13 @@
 {
   "program": "game2048",
-  "version": "eb409e3db26a",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "74030215b266",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
-  "contacts": 3246,
-  "shifted": 253,
-  "minutesAtTwoPerSecond": 27.1,
+  "contacts": 3295,
+  "shifted": 267,
+  "minutesAtTwoPerSecond": 27.5,
   "verification": {
     "hardware": "unverified",
     "zones": 16,
@@ -15,20 +17,20 @@
       "02"
     ],
     "gameScreens": [
-      "a361f16f39d087a8",
-      "6a774f3c781ba200",
-      "614ae65bf3d2a6fa",
-      "9869730bae9fe816"
+      "2469cc947a173a15",
+      "eb7f2a61b862546d",
+      "e252c18134195967",
+      "19714e30eee69a83"
     ]
   },
-  "edition": "1.1",
-  "revision": "e424a05cc048d46e49f39c81ea27c280156dda2b",
+  "edition": "1.2",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "game2048.html": "fd95db399d084d643376aebb494bb4524afe81230fb335015360683961860f5d",
-    "game2048.flux": "afcd1d8733e5908b47587005069284b0960ae62f59ddfb96617bbe0e189e57cb",
-    "game2048.pdf": "259b9db2a80ec1e43b9af6e15b9873943b9b3bc0460e9a35453a20b5b1b573fb",
-    "game2048.tap": "7845801fa16143c1ea6477e957e7bb7ea8ca6da893487780578360934121e90d",
-    "game2048.txt": "eb409e3db26a9b625e3b6e07b358f6fad0b7606162da9b4bf45c5221bcad49ad",
-    "game2048.json": "003e0688b9ecb67bf31aba5511f01a0178ca30a871179baa7841d816c41565c8"
+    "game2048.html": "575cf6157f4a9c5858f101565739b28ef9bf608cc56e4fc369bc790452a9b2ef",
+    "game2048.flux": "c6f0486c11e092d6503469072f21260d4d5ed0a3bb40a3168fa0aef4a3d7c442",
+    "game2048.pdf": "a997ca6617ba475e09a8d2b53bbaeb913328f9eea64aa42253c5b9bf9bdf7f27",
+    "game2048.tap": "bbbd8b17b5410f1eb1dbe7377ff751edfea7e862ef9731dbe003810aec0dcae7",
+    "game2048.txt": "74030215b2664020376bb72195cbd41ffb1a95a170ac82c2e4f4f8eb1b58a692",
+    "game2048.json": "77ca8fc52707c0d6e5183c5846ea70072f202ab769942073bd47826e3586bb80"
   }
 }

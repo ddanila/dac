@@ -1,7 +1,9 @@
 {
   "program": "calibration",
-  "version": "c1dde1333d94",
+  "credit": "© LLM, Danila Sukharev, 2026",
+  "version": "4952f955679e",
   "ramKiB": 4,
+  "empty": 2912,
   "keyboard": "007-30 · 1",
   "contacts": 18,
   "shifted": 1,
@@ -16,13 +18,13 @@
     ],
     "gameScreens": []
   },
-  "revision": "de2e5e5410fe3261b291e326b6e4c427d418fc14",
+  "revision": "c64859a381c48d1e8d1653431a7f5242d5ffa8b7",
   "sha256": {
-    "calibration.json": "b0290b68514b058e2383edf9d0a9f799dda51b70809d50f5902c729feda70f5f",
+    "calibration.json": "8a1fc060e2cc852376c3bc00041cfc28467469620290b201ddb73c249e74b6c4",
     "calibration.flux": "235975ebf795991dd93cf061929dd0c4e38f63bb90d82f53249b0a66b5b8e246",
-    "calibration.txt": "c1dde1333d9432ff9fcfd0f80d7d1c4bbe1224758ede274e2b280e299a38358b",
-    "calibration.html": "416997783d211f5e050a832a8002286d102d0ed7f2eecde9f90748eec9500585",
-    "calibration.pdf": "c6b83c6e17c5be2790a03334b88a61b0c4dcbcedb2426d8e4598b6f0396778ac",
+    "calibration.txt": "4952f955679ed895e6deb9bc69c930dec5248ea9dc93020d9f0810a8495e5af5",
+    "calibration.html": "3915255f6f2d1f5554d25b3b9cc0e9cc49241f4f508cf129ae96d84ba0bc8ad9",
+    "calibration.pdf": "8c9a9a3cd4242e627e9c2ec2deb5877c635ca382365d2b3509e3898204925920",
     "calibration.tap": "ee5fa8710720dff0fab473a97e5aae0f3285cfd978f2a642c9d0ccac4b60246a"
   }
 }

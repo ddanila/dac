@@ -17,9 +17,11 @@ test("Stock П7 kits match their manifests and 007-30 keyboard", async ({page}) 
     const guide = JSON.parse(read(program + ".json"));
     if (program !== "calibration") {
       const live = JSON.parse(readFileSync(new URL(`../src/iskra-${program}.json`, import.meta.url)));
-      expect(manifest.edition).toBe({cascade: "2.1", sokoban: "1.1", game2048: "1.1", chess: "1.2"}[program] ?? "1.0");
+      expect(manifest.edition).toBe({cascade: "2.2", sokoban: "1.2", game2048: "1.2", chess: "1.3"}[program] ?? "1.1");
       expect(live.research).toBe(manifest.revision);
-      expect(live.lines.join("\n") + "\n").toBe(read(program + ".txt").toString());
+      expect(live.lines.join("\n") + "\n").toBe(read(program + ".txt").toString().replace(/^; ©.*\n/, ""));
+      expect(read(program + ".txt").toString()).toContain("; " + live.credit + "\n");
+      expect(guide.credit).toContain("Danila Sukharev, 2026");
       expect(live.contacts.length - 2).toBe(guide.contacts);
     }
     const steps = [...guide.rows.flatMap(r => r.steps), ...Object.values(guide.commands).flat()];
@@ -68,7 +70,7 @@ test("Phone guide bookmarks a checked group without the emulator", async ({page}
 
 test("Cascade and the practice guide keep separate bookmarks", async ({page}) => {
   await page.goto(base + "cascade/cascade.html");
-  await expect(page.locator("#title")).toContainText("Cascade 2.1");
+  await expect(page.locator("#title")).toContainText("Cascade 2.2");
   // Only the current edition is hosted.
   await expect(page.locator("a[href*='cascade-']")).toHaveCount(0);
   await page.click("#next");

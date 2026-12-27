@@ -67,7 +67,9 @@ let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
 const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, seabattle, chess, chess4, video, journey, eclipse };
-el("eclipse-program").href = "data:text/plain;charset=utf-8," + encodeURIComponent(eclipse.lines.join("\n") + "\n");
+const credited = ({ credit, lines }) =>
+  (credit ? "; " + credit + "\n" : "") + lines.join("\n");
+el("eclipse-program").href = "data:text/plain;charset=utf-8," + encodeURIComponent(credited(eclipse) + "\n");
 el("eclipse-tape").href = "data:application/octet-stream;base64," + eclipse.tape;
 for (const [name, { research }] of Object.entries(liveGames)) {
   const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
@@ -406,7 +408,7 @@ function trainerContacts(source) {
 }
 
 function trainerDraft(text) {
-  const source = text.trim().replaceAll("\r", "");
+  const source = uncredited(text).trim().replaceAll("\r", "");
   if (!source) throw Error("Enter a program first.");
   // A main program and a separately entered procedure end in END$ each.
   if (/END\s*\$$/i.test(source))
@@ -457,12 +459,15 @@ function encode(text) {
 // Compile the whole draft before resetting. Only keyboard contacts cross
 // into the worker. Session syntax matches the native console, including
 // the raw switch rows and scheduled stops used by factory diagnostics.
+// The first line of a listing names its author. It is not a keystroke.
+const uncredited = (text) => text.replace(/^; ©.*(?:\r?\n|$)/gm, "");
+
 function sessionContacts(source, numbered) {
   const contacts = [];
   let statement = 1;
   for (const [index, raw] of source.split(/\r?\n/).entries()) {
     let row = raw.trim();
-    if (!row) continue;
+    if (!row || row.startsWith("; ©")) continue;
     try {
       if (numbered) {
         const match = row.match(/^(\d+)\s+(.+)$/);
@@ -496,7 +501,7 @@ function sessionContacts(source, numbered) {
   return contacts;
 }
 el("copy-listing").onclick = () => {
-  el("draft").value = selected().lines.join("\n");
+  el("draft").value = credited(selected());
   if (trainer && selected().modeKeys)
     el("draft").value += "$$" + selected().modeKeys + "<DISPLAY>";
   if (trainer && selected().inputs)
@@ -798,7 +803,6 @@ program.onchange = () => {
   if (automaticRam) ram.value = String(selected().ramKiB);
   const {
     id,
-    lines,
     expected,
     inputs: replies,
     corrections,
@@ -819,7 +823,8 @@ program.onchange = () => {
   el("source").textContent = source || "";
   el("source").href = url || "";
   el("corrections").textContent = corrections || "";
-  el("listing").textContent = lines.join("\n");
+  el("credit").textContent = selected().credit || (source ? "Source: " + source : "");
+  el("listing").textContent = credited(selected());
   el("replies").hidden = !replies;
   el("replies").open = false;
   inputs.value = replies?.join("\n") || "";
