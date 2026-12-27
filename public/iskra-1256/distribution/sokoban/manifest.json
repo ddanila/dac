@@ -1,34 +1,34 @@
 {
   "program": "sokoban",
-  "version": "4bb7a8e6d539",
+  "version": "d246cd8b2faf",
   "ramKiB": 4,
   "keyboard": "007-30 · 1",
-  "contacts": 2326,
-  "shifted": 164,
-  "minutesAtTwoPerSecond": 19.4,
+  "contacts": 3500,
+  "shifted": 255,
+  "minutesAtTwoPerSecond": 29.2,
   "verification": {
     "hardware": "unverified",
-    "zones": 11,
+    "zones": 16,
     "crb": [
       "base",
       "01",
       "02"
     ],
     "gameScreens": [
-      "2ff87882ac253f1a",
-      "c02ac4cb7f3b6a1b",
-      "9aa5b3006521891c",
-      "8adde1c3fbefa81d"
+      "e92140457672e3c5",
+      "543dd28706e8cec6",
+      "09a306b4aa2eadc7",
+      "d4c57b70fe5c8cc8"
     ]
   },
-  "edition": "1.0",
-  "revision": "bb2e56ddb93c214c9c461f9c9cec6aa1407fd393",
+  "edition": "1.1",
+  "revision": "283118625961323306b2025b04c56ee06bfc915d",
   "sha256": {
-    "sokoban.json": "607a88391a5c1c83de4aa04afc51272c0ea041b6c11025f6b941d4d01051323b",
-    "sokoban.flux": "87fff6929f7873f37250ebb201e2f76f8965b9e21fb96f8fd013b48e0579933c",
-    "sokoban.pdf": "518752b8dd6cd7523cd134cdae3d20f12a3ae5a5ff0702fd11f994f1caf9ead2",
-    "sokoban.tap": "7b6fe6e40e95e00f15fef60513e707c0f47e051c9a211c94d05c441a8ca40f26",
-    "sokoban.html": "a8aef842eccfe5e63c868c1d90804d9b0026c58e5bba2a341a52df83e9f75300",
-    "sokoban.txt": "4bb7a8e6d539598d56862003e85c527b01358e34329eb92c2f7e2c2fa5b07062"
+    "sokoban.json": "f215d43e1a50dfbdbe15e96e821ef493b713f63521a918bd01f4d4fc3855c634",
+    "sokoban.flux": "55fe55177b34da09771368d7eeb0e384d8f4db944be57d8f53b20e649add80f6",
+    "sokoban.pdf": "baaa780aa03788e2efc310896276e171ffbd3b824e0f24eb9ecf6283d225d9bc",
+    "sokoban.tap": "a61081d0d6e68cc9ee9324f129bf6304a8bcda4a6433fa3d020a547b85e26322",
+    "sokoban.html": "774f2ba3df6354f6ad6214551d1b2c22920cc2a293805665565f90836d0c6dc4",
+    "sokoban.txt": "d246cd8b2fafbfc3145eca0c85b861e2946cc09a4b02d61ed020ea1a86468b07"
   }
 }

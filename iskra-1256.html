@@ -76,6 +76,8 @@
             <button data-code="2" aria-label="Down">2 ↓</button>
             <button data-code="6" aria-label="Right">6 →</button>
             <button data-code="5">5 Undo</button>
+            <button data-code="7" aria-label="Previous level">7 Level −</button>
+            <button data-code="9" aria-label="Next level">9 Level +</button>
             <button data-code="81">ПУСК</button>
           </div>
           <div id="maze-pad" class="live-tools game-pad" role="group" aria-label="Maze controls" hidden>
@@ -168,11 +170,12 @@
             <div id="sokoban" class="live-game">
               <button class="action" id="live-sokoban" disabled>Play Sokoban</button>
               <a href="./iskra-1256/distribution/sokoban/sokoban.html">Type on a real Iskra</a>
-              <p><strong lang="ru">СОКОБАН</strong> · The first level of the DOS game on the standard 4 KiB machine.
+              <p><strong lang="ru">СОКОБАН</strong> · Four classic levels on the standard 4 KiB machine.
                 Push every box onto a target.
                 <a id="sokoban-source">П7 listing</a> · <a id="sokoban-guide">Rules and origin</a></p>
             </div>
-            <p>Use the arrow keys to walk and push, 5 to undo and ПУСК to start again.</p>
+            <p>Use the arrow keys to walk and push, 5 to undo, 7 and 9 to change level and ПУСК to start again.
+              After a solved level ПУСК goes to the next one.</p>
             <div id="maze" class="live-game">
               <button class="action" id="live-maze" disabled>Play Maze</button>
               <a href="./iskra-1256/distribution/maze/maze.html">Type on a real Iskra</a>
