@@ -150,6 +150,27 @@ test("record, export and remount a local tape", async ({ page }, info) => {
   await expect(page.locator("#status")).toContainText("Halt");
   await expect(page.locator("#paper")).toHaveText("320000000000");
 });
+test("a store just before the next command shows an idle tact", async ({
+  page,
+}) => {
+  // 20 0017, 16 0021, 37 0000 from 0002: the store repeats the fetch of 0004.
+  const words = [0o200017, 0o160021, 0o370000, ...Array(24).fill(0)];
+  const zone = ["82000200000", "80000000000", "80000200000"]
+    .concat(Array(2).fill("80000000000"))
+    .concat(words.map((w) => "80" + w.toString(8).padStart(6, "0") + "000"));
+  await page.setInputFiles("#upt", {
+    name: "near.upt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("# Zone 2\n" + zone.join("\n") + "\n"),
+  });
+  await expect(page.locator("#deckInfo")).toContainText("near.upt");
+  await page.click("#start");
+  await expect(page.locator("#status")).toContainText("Halt");
+  const idle = await page.evaluate(() =>
+    Object.values(window.samples).map((x) => x.state.idle),
+  );
+  expect(idle.filter(Boolean)).toEqual([2]);
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();

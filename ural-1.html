@@ -158,7 +158,9 @@
         <summary>Operator’s guide and reconstruction notes</summary>
         <p>
           Initial start seeks zone 2. Run resumes the current command. Pause
-          freezes the simulation. Step tact advances even within a group. The
+          freezes the simulation. Step tact advances even within a group. An idle
+          tact passes when a command is skipped, or fetched again because a
+          store came just before it on the drum. The
           historical single-step key excludes groups. Reset clears the counter
           and aborts unfinished recording. To erase the drum, latch both erase
           keys for one second.

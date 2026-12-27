@@ -7,7 +7,7 @@ let u,
   saved = 0,
   batch = 24;
 const fields =
-  "pc command s r extra omega phi phiLamp f op device zone progress length stop control writable ticks changes output value listing address instruction result accumulator decimal perforate writes first origin original seeking hold repeat lock protect service printMode response".split(
+  "pc command s r extra omega phi phiLamp f op device zone progress length stop control writable ticks changes output value listing address instruction result accumulator decimal perforate writes first origin original seeking hold repeat lock protect service printMode response idle".split(
     " ",
   );
 const oct = (x, n) => x.toString(8).padStart(n, "0");

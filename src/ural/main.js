@@ -154,7 +154,11 @@ function paint(d) {
       s.progress +
       " of " +
       s.length
-    : s.output
+    : s.idle
+      ? s.idle === 1
+        ? "Idle tact · command skipped"
+        : "Idle tact · command fetched again after a store"
+      : s.output
       ? s.perforate
         ? "S → Punch"
         : "S → Printer"

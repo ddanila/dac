@@ -20,7 +20,8 @@
       "length": 7,
       "committed": 0,
       "origin": 0,
-      "original": 102402
+      "original": 102402,
+      "idle": "none"
     },
     "8": {
       "pc": 2,
@@ -47,7 +48,8 @@
       "length": 7,
       "committed": 0,
       "origin": 0,
-      "original": 102402
+      "original": 102402,
+      "idle": "none"
     },
     "981": {
       "pc": 5,
@@ -74,7 +76,8 @@
       "length": 971,
       "committed": 0,
       "origin": 2,
-      "original": 102409
+      "original": 102409,
+      "idle": "none"
     },
     "1392": {
       "pc": 9,
@@ -105,7 +108,8 @@
       "length": 816,
       "committed": 0,
       "origin": 6,
-      "original": 105428
+      "original": 105428,
+      "idle": "none"
     },
     "1393": {
       "pc": 10,
@@ -127,7 +131,8 @@
       "length": 816,
       "committed": 0,
       "origin": 9,
-      "original": 10256
+      "original": 10256,
+      "idle": "none"
     },
     "1394": {
       "pc": 10,
@@ -149,7 +154,8 @@
       "length": 816,
       "committed": 0,
       "origin": 10,
-      "original": 30738
+      "original": 30738,
+      "idle": "none"
     },
     "1395": {
       "pc": 10,
@@ -171,7 +177,8 @@
       "length": 816,
       "committed": 0,
       "origin": 10,
-      "original": 30738
+      "original": 30738,
+      "idle": "none"
     },
     "1396": {
       "pc": 10,
@@ -193,7 +200,8 @@
       "length": 816,
       "committed": 0,
       "origin": 10,
-      "original": 30738
+      "original": 30738,
+      "idle": "none"
     },
     "1397": {
       "pc": 11,
@@ -215,7 +223,8 @@
       "length": 816,
       "committed": 0,
       "origin": 10,
-      "original": 30738
+      "original": 30738,
+      "idle": "none"
     },
     "1398": {
       "pc": 12,
@@ -242,7 +251,8 @@
       "length": 816,
       "committed": 0,
       "origin": 11,
-      "original": 106496
+      "original": 106496,
+      "idle": "none"
     },
     "1399": {
       "pc": 13,
@@ -269,7 +279,8 @@
       "length": 816,
       "committed": 0,
       "origin": 12,
-      "original": 114688
+      "original": 114688,
+      "idle": "none"
     },
     "1400": {
       "pc": 14,
@@ -291,7 +302,8 @@
       "length": 816,
       "committed": 0,
       "origin": 13,
-      "original": 129044
+      "original": 129044,
+      "idle": "none"
     }
   },
   "drum": {
