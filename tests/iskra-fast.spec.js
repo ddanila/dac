@@ -35,7 +35,7 @@ async function download(page, id) {
   return readFileSync(await (await wait).path());
 }
 
-for (const batch of [0, 2, 4])
+for (const batch of [0, 2, 4, 6])
   test(
     "FAST and linked assembly match native ROMs " + batch,
     async ({ page }) => {
@@ -67,6 +67,10 @@ for (const batch of [0, 2, 4])
         await expect(page.locator("#lab-status")).toContainText(
           i === 3 ? "Waiting for a key" : "Completed",
         );
+        if (i === 6 || i === 7)
+          await expect(page.locator("#lab-watches")).toContainText(
+            "Result = " + (i === 6 ? "65535" : "1.8125"),
+          );
         if (i === 2)
           await expect(page.locator("#lab-watches")).toContainText(
             "Result = 63",
@@ -206,4 +210,28 @@ test("FAST size mode round trips and rotated variables have location ranges", as
   await expect(el("passes")).toContainText("paired register rotation");
   await el("run").click();
   await expect(el("watches")).toContainText("Result = 144");
+});
+
+test("FAST fractional projects preserve exact arguments and reject overflow", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, 7);
+  const el = (id) => page.locator("#lab-" + id);
+  await el("source").fill("proc main(x: fixed): fixed\nreturn x\nend");
+  const x = "-0.00024414062499999999";
+  await el("args").fill(x);
+  await el("load").click();
+  await expect(el("dirty")).toBeEmpty();
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = 0");
+  expect(JSON.parse(await download(page, "bundle")).args).toEqual([x]);
+  await el("args").fill("-0.000244140625");
+  await el("load").click();
+  await expect(el("dirty")).toBeEmpty();
+  await el("run").click();
+  await expect(el("watches")).toContainText("Result = -0.000244140625");
+  await el("args").fill("8.0");
+  await el("load").click();
+  await expect(el("error")).toContainText("out of range");
 });

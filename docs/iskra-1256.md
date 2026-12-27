@@ -205,6 +205,12 @@ register moves and marks values it cannot reconstruct as **optimized away**.
 It follows the active procedure. Unavailable scalars have no
 observed initialization in that frame. The raw RAM view remains available.
 
+Try [Fixed-point distance](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-7#machine-code)
+with arguments `-1.25, 0.5`. **Run** gives 1.8125. The debugger reads the
+signed two-byte value in units of 1/4096. **Signed distance** uses
+32-bit subtraction so the difference between −32768 and 32767 fits.
+Saved projects preserve fractional arguments as decimal strings.
+
 The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before
 leaving. The [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md)

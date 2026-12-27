@@ -124,6 +124,7 @@ function execute(single = false) {
     if (linked) {
       const debug = linked.debug;
       if (pc === debug.done) return pause("Completed");
+      if (pc === debug.sqrtTrap) return pause("Negative square root");
       if (pc === debug.trap) return pause("Division by zero");
       const loc = debug.pcs[pc];
       if (

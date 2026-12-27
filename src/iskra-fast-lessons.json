@@ -12,7 +12,7 @@
       20
     ],
     "exampleROM": "818148934aaa6f661d8da6c64cffb9e5269e76ca2467de755e6aa584c13ff052",
-    "exampleMaps": "727a26c3e11a3121c4f8658372551849b0dbf48e0e431997b1cc5e045554e2a8"
+    "exampleMaps": "0c7370eb62012b1730e575e44cc3b99464e5096b474d5dd0125faa4d1c1bc2f5"
   },
   {
     "title": "Checksum comparison",
@@ -26,7 +26,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "7a4111a2f7c6695a1a1d73753f5278fb9f00d7f0e18702210f1e29b82b17cc93",
-    "exampleMaps": "d53e9edb23312269b6f653c84bf2b9fc123540596f9f286682ab37619d92ec11"
+    "exampleMaps": "541a3bacb5432aac93e0cb98e926346da4d7bb45410d6bcbd12bd65dbadf5687"
   },
   {
     "title": "Mixed arithmetic",
@@ -40,7 +40,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "4361776d9e6adef1c76c5f9a853f5b175ce28c607c2d50eefcc61bc906eb413a",
-    "exampleMaps": "0010ab17bc9d0f0c9f8b101e8456c1f8cb90329220135707523d15d4627aef31"
+    "exampleMaps": "79f59573188e4cf80e40c5a8fcd213f9abf35b0a7201187b04ae54d2a7d7af5c"
   },
   {
     "title": "Move with the keyboard",
@@ -55,7 +55,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "8af9e9c2f1a673edb007995743dc96cd668b885669d1fc1d3cf4c207258689c9",
-    "exampleMaps": "bbe55581775e549fddfb9d830c79b7deff022f35ca7b5f3f40ef70d84d2a9acd"
+    "exampleMaps": "f9988e4a324ecea0c05aabb729d91eecf38baf82553a3db0d2730ba09cb81bf6"
   },
   {
     "title": "Optimization laboratory",
@@ -70,7 +70,7 @@
       12
     ],
     "exampleROM": "e19a6e56a7f4ae942127c2d37bb8c457b9f514b87fd68da0514d9591fee94fe0",
-    "exampleMaps": "9288675d418ecba92fd44ef4e39d35c71dc927d97682d471cf9142123eda06fd"
+    "exampleMaps": "748b1d667ea567dded7e1a8c18f6c080d1a3969638bb40886afa091af8f76047"
   },
   {
     "title": "Linked assembly",
@@ -84,6 +84,38 @@
     "kib": 4,
     "args": [],
     "exampleROM": "15e4c6fe7f91ccecbbbbce95e7c4cd6644266583ad640eed927253f143e31695",
-    "exampleMaps": "d647c05386fca8b7be587a78a983062e03cad5f46c97f9e845f146a5dc6a5915"
+    "exampleMaps": "7ab34c8b994c9fef0782f8f7d0bde778d93500b0aee4554d86cc7cfe55c22ff3"
+  },
+  {
+    "title": "Signed distance",
+    "entry": "signed.fast",
+    "files": {
+      "signed.fast": "// Widen both sensor readings before the subtraction.\nproc main(left: integer, right: integer): long\n    long delta = long(left) - long(right)\n    return abs(delta)\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [
+      -32768,
+      32767
+    ],
+    "exampleROM": "3a098af37794c10847ba5ccfd22813a27ab554ba76d08b5b30f0316cefa7953c",
+    "exampleMaps": "ffc6a74a83f17f72f777a120849c42ed8b37aca5132180b1055ef5ee38f46782"
+  },
+  {
+    "title": "Fixed-point distance",
+    "entry": "fixed.fast",
+    "files": {
+      "fixed.fast": "// Squared distance in signed Q4.12.\nproc distance(x: fixed, y: fixed): fixed\n    return x * x + y * y\nend\n\nproc main(x: fixed, y: fixed): fixed\n    fixed r = distance(x, y)\n    return r\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [
+      "-1.25",
+      "0.5"
+    ],
+    "exampleROM": "beaae787e55752ca7b73189cce01b4e5b5b78829b34ed3e260a012333600ac7a",
+    "exampleMaps": "ad9fdc0b1bd03dd9163fc34161b966743b7a6dfaaf240898034043192be7398b"
   }
 ]

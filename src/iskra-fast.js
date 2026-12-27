@@ -82,11 +82,16 @@ export function inspectFrame(el, build, d) {
   function scalar(type, v) {
     if (v.some((x) => typeof x === "string" && !live.has(debug.ram[x])))
       return "unavailable";
-    const value = v.reduce(
+    let value = v.reduce(
       (n, x, i) =>
-        n + ((typeof x === "number" ? x : d.ram[debug.ram[x]]) << (8 * i)),
+        n + (typeof x === "number" ? x : d.ram[debug.ram[x]]) * 256 ** i,
       0,
     );
+    if (["sbyte", "integer", "long", "fixed"].includes(type)) {
+      const modulus = 256 ** v.length;
+      if (value >= modulus / 2) value -= modulus;
+      if (type === "fixed") return value / 4096;
+    }
     return type === "bool" ? String(Boolean(value)) : value;
   }
   const lines = Object.entries(frame?.variables || {})
@@ -112,7 +117,7 @@ export function inspectFrame(el, build, d) {
       return name + " · " + type + " = " + text;
     });
   if (pc === debug.done && frame?.result.length)
-    lines.unshift("Result = " + scalar("result", frame.result));
+    lines.unshift("Result = " + scalar(frame.resultType, frame.result));
   el("watches").textContent = lines.join("\n");
   el("watches").hidden = !lines.length;
   const box = el("assembly");

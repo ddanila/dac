@@ -175,7 +175,7 @@ export function mount(root, module, machine, asset) {
       ? el("args")
           .value.trim()
           .split(/[,\s]+/)
-          .map(Number)
+          .map((s) => (s.includes(".") ? s : Number(s)))
       : [],
   });
   const stock = () => ["stock", "trainer"].includes(mode.value);
@@ -642,9 +642,13 @@ export function mount(root, module, machine, asset) {
     ++ticket;
     pending = snapshot();
     if (linked()) {
-      if (pending.args.some((n) => !Number.isInteger(n))) {
+      if (
+        pending.args.some(
+          (n) => !Number.isSafeInteger(n) && !/^[+-]?\d+\.\d+$/.test(n),
+        )
+      ) {
         pending = null;
-        error("Use whole numbers for main arguments.");
+        error("Use integers or decimal fractions for main arguments.");
         update();
         return;
       }
