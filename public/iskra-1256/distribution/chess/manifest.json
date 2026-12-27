@@ -1,0 +1,33 @@
+{
+  "program": "chess",
+  "version": "ae5a9223eee3",
+  "ramKiB": 64,
+  "empty": 64352,
+  "keyboard": "007-30 · 1",
+  "contacts": 84864,
+  "shifted": 7822,
+  "minutesAtTwoPerSecond": 707.2,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 384,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": [
+      "d0acd365727d833c",
+      "bcc7bd02f65d3892",
+      "4c06c89028b3dd97",
+      "9336abbbea4182ac"
+    ]
+  },
+  "edition": "1.0",
+  "revision": "f4deb6e2b9af2e77f6e1f43e3a9a367e7d2bde57",
+  "sha256": {
+    "chess.txt": "ae5a9223eee3e0b89a2353160f426cd57eb94b3f1a22b950a8a907b9d4ef314a",
+    "chess.json": "962442155b676e3972cdc768379a796c53998a3bc41b35dfe1ae7f70da84f051",
+    "chess.tap": "335290a8fd52b4f9eed251698dad7bcb54088153aea1876c36a67877bb8cfe92",
+    "chess.html": "8f3d70bd730950c89b6bec0b41dfddb17a25d3d129422d37e9c7781863a0ab00"
+  }
+}

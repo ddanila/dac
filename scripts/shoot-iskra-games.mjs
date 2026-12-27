@@ -18,6 +18,8 @@ const plays = {
   xonix: [start, [R, 450], [D, 1800], [L, 250], [U, 420]],
   junkyard: [[81, 2500], [5, 700]],
   seabattle: [[81, 4000], [81, 4500], ...[[R, R], [D, R], [L, D], [D, R], [R, U], [U, U], [L, L], [D, D]].flatMap(([a, b]) => [[a, 250], [b, 250], [5, 2500]])],
+  chess: [[1, 1500], [1, 9000], ...[[5, 2, 5, 4], [7, 1, 6, 3], [6, 1, 3, 4]].flatMap(m => m.map((k, i) => [k, i === 3 ? 22000 : 400]))],
+  chess4: [[1, 3500], ...[[5, 2, 5, 4], [7, 1, 6, 3]].flatMap(m => m.map((k, i) => [k, i === 3 ? 32000 : 400]))],
   eclipse: [[81, 14000]],
   journey: [[81, 2000]],
   video: [[81, 1800]],
@@ -31,6 +33,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     await page.goto(url + "iskra-1256.html?play=" + name);
     await page.locator("#" + name + "-pad").waitFor({ timeout: 30000 });
     await page.locator("#live-speed").selectOption("2");
+    await page.waitForFunction(() => /measured/.test(document.querySelector("#live-time").textContent), null, { timeout: 30000 });
     await page.waitForTimeout(3500);
     for (const [key, wait] of plays[name]) {
       if (key === 81) await page.locator("#" + name + '-pad [data-code="81"]').click();

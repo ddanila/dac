@@ -10,6 +10,8 @@ import laser from "./iskra-laser.json";
 import xonix from "./iskra-xonix.json";
 import junkyard from "./iskra-junkyard.json";
 import seabattle from "./iskra-seabattle.json";
+import chess from "./iskra-chess.json";
+import chess4 from "./iskra-chess4.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -63,13 +65,13 @@ function guide() {
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, seabattle, video, journey, eclipse };
+const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, seabattle, chess, chess4, video, journey, eclipse };
 el("eclipse-program").href = "data:text/plain;charset=utf-8," + encodeURIComponent(eclipse.lines.join("\n") + "\n");
 el("eclipse-tape").href = "data:application/octet-stream;base64," + eclipse.tape;
 for (const [name, { research }] of Object.entries(liveGames)) {
   const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
   el(name + "-source").href = repo + "/software/" + name + ".txt";
-  el(name + "-guide").href = repo + "/docs/" + name + ".md";
+  el(name + "-guide").href = repo + "/docs/" + name.replace("chess4", "chess") + ".md";
   el("live-" + name).onclick = () => launchLive(liveGames[name]);
 }
 for (const button of document.querySelectorAll(".game-pad button"))
@@ -111,7 +113,7 @@ async function launchLive(demo) {
       throw Error("The live listing and machine builds differ.");
     liveModule ??= await WebAssembly.compile(await asset("live.wasm", liveManifest.sha256));
     if (request !== boot) return;
-    if (demo) el("ram").value = "4";
+    if (demo) el("ram").value = String(demo.ramKiB ?? 4);
     el("live-panel").open = true;
     const tape = demo?.tape ? Uint8Array.from(atob(demo.tape), c => c.charCodeAt(0)) : undefined;
     power(contacts, false, tape, undefined, true);

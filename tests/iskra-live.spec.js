@@ -99,7 +99,7 @@ test("Cascade steers, rotates and settles on the standard machine", async ({page
 
 // The Iskra repository checks every rule of these games against a separate model.
 // Here each one starts, takes its touch controls and the keyboard, and stops.
-for (const {game, title, begin, started, key, after} of [
+for (const {game, memory = "4", title, begin, started, key, after} of [
   {game: "sokoban", title: /XOДЫ +0/, key: "ArrowUp", after: /XOДЫ +1(?!\d)/},
   {game: "maze", title: /KAPTA/, begin: "ПУСК", started: /ШAГИ +0/, key: "ArrowUp", after: /ШAГИ +1(?!\d)/},
   // The typed listings show the same words, so look for these titles in their place.
@@ -108,6 +108,8 @@ for (const {game, title, begin, started, key, after} of [
   {game: "xonix", title: /^\s*K C O H И K C/, begin: "ПУСК", started: /\[\][^]*УPOBEHЬ +1/, key: "ArrowDown", after: /\+\+/},
   {game: "junkyard", title: /^\s*C B A Л K A/, begin: "ПУСК", started: /\[\][^]*УP +1  POБOTЫ +4/, key: "0", after: /ПPЫЖKИ +1(?!\d)/},
   {game: "seabattle", title: /^MOPCKOЙ БOЙ  ПУCK/, begin: "ПУСК", started: /KOPAБЛЬ 4/, key: "5", after: /KOPAБЛЬ 3/},
+  {game: "chess4", title: /ШAXMATЫ/, begin: "1", started: /1  Л   K   C   Ф/, key: "5", after: /^5 *$/m},
+  {game: "chess", memory: "64", title: /ШAXMATЫ/, begin: "1", started: /УPOBEHЬ/, key: "2", after: /BAШ XOД/},
 ]) test(`${game} starts, answers a key and stops`, async ({page}) => {
   await page.goto("/iskra-1256.html#" + game);
   await page.locator("#live-" + game).click();
@@ -115,12 +117,12 @@ for (const {game, title, begin, started, key, after} of [
   const pad = page.locator(`#${game}-pad`);
   await expect(pad).toBeVisible({timeout: 20000});
   await expect(page.locator(".game-pad:visible")).toHaveCount(1);
-  await expect(page.locator("#memory")).toHaveText("4");
+  await expect(page.locator("#memory")).toHaveText(memory);
   await page.locator("#live-speed").selectOption("2");
   const shows = pattern => expect.poll(() => screen.textContent(), {timeout: 25000}).toMatch(pattern);
   await shows(title);
   if (begin) {
-    await pad.getByRole("button", {name: begin}).click();
+    await pad.getByRole("button", {name: begin, exact: true}).click();
     await shows(started);
   }
   if (key) {

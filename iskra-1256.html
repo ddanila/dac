@@ -141,6 +141,32 @@
             <button data-code="0">0 Place down</button>
             <button data-code="81">ПУСК</button>
           </div>
+          <div id="chess-pad" class="live-tools game-pad" role="group" aria-label="Chess controls" hidden>
+            <button data-code="1">1</button>
+            <button data-code="2">2</button>
+            <button data-code="3">3</button>
+            <button data-code="4">4</button>
+            <button data-code="5">5</button>
+            <button data-code="6">6</button>
+            <button data-code="7">7</button>
+            <button data-code="8">8</button>
+            <button data-code="0">0 Take back</button>
+            <button data-code="9">9 Change sides</button>
+            <button data-code="81">ПУСК</button>
+          </div>
+          <div id="chess4-pad" class="live-tools game-pad" role="group" aria-label="Small chess controls" hidden>
+            <button data-code="1">1</button>
+            <button data-code="2">2</button>
+            <button data-code="3">3</button>
+            <button data-code="4">4</button>
+            <button data-code="5">5</button>
+            <button data-code="6">6</button>
+            <button data-code="7">7</button>
+            <button data-code="8">8</button>
+            <button data-code="0">0 Take back</button>
+            <button data-code="9">9 Change sides</button>
+            <button data-code="81">ПУСК</button>
+          </div>
           <div class="keyboard-viewport">
             <div
               id="keys"
@@ -225,6 +251,20 @@
                 <a id="seabattle-source">П7 listing</a> · <a id="seabattle-guide">Rules and timing</a></p>
             </div>
             <p>Press ПУСК, then ПУСК again to have your ships placed. Aim with the arrow keys and fire with 5.</p>
+            <div id="chess" class="live-game">
+              <button class="action" id="live-chess" disabled>Play Chess</button>
+              <a href="./iskra-1256/distribution/chess/chess.html">Load on a real Iskra</a>
+              <p><strong lang="ru">ШАХМАТЫ</strong> · Complete chess for a machine expanded to 64 KiB, with an opening book.
+                The quick level thinks for about half a minute and the strong level for a minute or two. Set the speed to Maximum to wait less.
+                <a id="chess-source">П7 listing</a> · <a id="chess-guide">Rules and rating</a></p>
+            </div>
+            <div id="chess4" class="live-game">
+              <button class="action" id="live-chess4" disabled>Play Small Chess</button>
+              <a href="./iskra-1256/distribution/chess4/chess4.html">Type on a real Iskra</a>
+              <p><strong lang="ru">ШАХМАТЫ</strong> · A chess opponent in the standard 4 KiB. It has no castling.
+                <a id="chess4-source">П7 listing</a> · <a id="chess4-guide">Rules and rating</a></p>
+            </div>
+            <p>Press 1 for White or 2 for Black, then a level in the large game. A move is four digits: 5254 is e2–e4.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed

@@ -1,0 +1,35 @@
+{
+  "program": "chess4",
+  "version": "c427b55234de",
+  "ramKiB": 4,
+  "empty": 2912,
+  "keyboard": "007-30 · 1",
+  "contacts": 5320,
+  "shifted": 431,
+  "minutesAtTwoPerSecond": 44.3,
+  "verification": {
+    "hardware": "unverified",
+    "zones": 26,
+    "crb": [
+      "base",
+      "01",
+      "02"
+    ],
+    "gameScreens": [
+      "d0acd365727d833c",
+      "17110d4ab9a8bff1",
+      "faf575fed294c9e7",
+      "dbadbc2f5ddca5f9"
+    ]
+  },
+  "edition": "1.0",
+  "revision": "f4deb6e2b9af2e77f6e1f43e3a9a367e7d2bde57",
+  "sha256": {
+    "chess4.pdf": "7dce4371a26fefe513e6dc1bcbaf5d0c82274cb51297525c69211f093535460d",
+    "chess4.json": "aaf282223ee70f4dc6f1ba2d9f4e1f3d65a87796e9f3d176a330cb0483d4f766",
+    "chess4.tap": "808009b639e253b5de1cb9be532034e918a3f35a7b3339994c2ab21b98796e99",
+    "chess4.txt": "c427b55234defc6ea4756e68bdaad0e606b4710e288209bf8a1ecbf5b6e4ef80",
+    "chess4.flux": "57d3c1a30b8edc5aebc0911b611533da7ccfd53a13601998072c59307b8865fe",
+    "chess4.html": "9e5b937c84f037a543b06c8e16b80d4e7f98efa604f1963be11e610933c61c9b"
+  }
+}
