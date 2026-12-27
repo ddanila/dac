@@ -1,13 +1,16 @@
 import lessons from "./iskra-fast-lessons.json";
-export { lessons };
+import targets from "./iskra-fast-targets.json";
+export { lessons, targets };
 
 export const controls = `
   <div id="lab-fast" hidden>
     <div class="lab-bar">
       <label>Optimize <select id="lab-opt"><option>0</option><option>1</option><option selected>2</option><option value="s">s · size</option></select></label>
-      <label>Target <select id="lab-target"><option value="rom">Stock ROM</option><option value="ram-exec">Executable RAM · simulation</option></select></label>
+      <label>Target <select id="lab-target">${Object.values(targets)
+        .map((t) => `<option value="${t.name}">${t.label}</option>`)
+        .join("")}</select></label>
       <label id="lab-boot-label" hidden><input type="checkbox" id="lab-boot">Boot from cassette</label>
-      <label>RAM KiB <select id="lab-kib">${[4, 8, 16, 32, 48, 64].map((k) => "<option>" + k + "</option>").join("")}</select></label>
+      <label>RAM KiB <select id="lab-kib">${targets.rom.ram.map((k) => "<option>" + k + "</option>").join("")}</select></label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
     </div>
     <div class="lab-bar"><button id="lab-compile">Compile</button><button id="lab-cancel" disabled>Cancel</button>

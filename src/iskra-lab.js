@@ -1,6 +1,7 @@
 import {
   compiler,
   lessons,
+  targets,
   controls,
   generated,
   inspectFrame,
@@ -137,7 +138,7 @@ export function mount(root, module, machine, asset) {
         ${plotControls}
         <h3>Memory</h3>
         <div class="lab-bar">
-          <select id="lab-space" aria-label="Memory space"><option>RAM</option><option>ROM</option></select>
+          <select id="lab-space" aria-label="Memory space"><option>RAM</option><option>ROM</option><option hidden>Program SRAM</option></select>
           <input id="lab-address" aria-label="Hex memory address" value="0000" maxlength="4">
           <select id="lab-format" aria-label="Display format"><option>Hex</option><option>Octal</option><option>Characters</option></select>
         </div>
@@ -183,8 +184,8 @@ export function mount(root, module, machine, asset) {
     version: 1,
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
     kib: +el("kib").value,
-    ...(el("target").value === "ram-exec"
-      ? { target: "ram-exec", boot: el("boot").checked }
+    ...(targets[el("target").value].cassette
+      ? { target: el("target").value, boot: el("boot").checked }
       : {}),
     args: el("args").value.trim()
       ? el("args")
@@ -226,7 +227,9 @@ export function mount(root, module, machine, asset) {
     el("edit").hidden = stock();
     el("fast").hidden = !linked();
     el("recover").hidden = !linked();
-    el("boot-label").hidden = el("target").value !== "ram-exec";
+    const target = targets[el("target").value];
+    el("boot-label").hidden = !target.cassette;
+    el("kib").disabled = target.ram.length === 1;
     el("tape-save").hidden = el("insert-label").hidden = !preview?.debug.tape;
     el("insert").disabled = !!pending || !!current?.running;
     for (const id of ["back", "previous", "rewind", "seek"])
@@ -234,7 +237,8 @@ export function mount(root, module, machine, asset) {
         !activeBuild || !!current?.running || !!pending || !current?.count;
     el("profile").hidden = !activeBuild || !current?.profile;
     el("seek").min = current?.earliest || 0;
-    el("seek").max = el("seek").value = current?.count || 0;
+    el("seek").max = current?.count || 0;
+    el("seek").value = el("seek").max;
     el("example").disabled = mode.disabled = !!pending;
     el("import").disabled = !!pending;
     el("results").hidden = !linked() || !preview;
@@ -797,8 +801,10 @@ export function mount(root, module, machine, asset) {
   root.dataset.view = "source";
   for (const id of ["into", "over", "out"]) el(id).onclick = () => send(id);
   el("target").oninput = () => {
-    if (el("target").value === "ram-exec" && +el("kib").value < 16)
-      el("kib").value = "16";
+    const target = targets[el("target").value];
+    if (!target.ram.includes(+el("kib").value))
+      el("kib").value = String(target.ram[0]);
+    if (!target.cassette) el("boot").checked = false;
     changed();
   };
   for (const id of ["opt", "kib", "args", "boot"]) el(id).oninput = changed;
@@ -905,20 +911,27 @@ export function mount(root, module, machine, asset) {
 
   function memory() {
     if (!current) return;
-    const isRom = el("space").value === "ROM",
-      data = isRom ? rom : current.ram;
+    const space = el("space");
+    space.options[2].hidden = !current.program;
+    if (!current.program && space.selectedIndex === 2) space.value = "RAM";
+    const isRom = space.value === "ROM",
+      program = space.selectedIndex === 2,
+      origin = program ? current.origin : 0,
+      data = program ? current.program : isRom ? rom : current.ram;
     const addr = el("address").value,
-      start = parseInt(addr, 16);
+      start = parseInt(addr, 16) - origin;
     const out = el("memory");
-    if (!/^[a-f\d]{1,4}$/i.test(addr) || start >= data.length) {
-      out.textContent = "Range 0000–" + hex(data.length - 1);
+    if (!/^[a-f\d]{1,4}$/i.test(addr) || start < 0 || start >= data.length) {
+      out.textContent =
+        "Range " + hex(origin) + "–" + hex(origin + data.length - 1);
       return;
     }
     const rows = [];
     for (let i = start; i < Math.min(start + 64, data.length); i += 8) {
       const chunk = data.slice(i, i + 8);
       const values = Array.from(chunk, (v, j) => {
-        if (isRom && !kind[i + j]) return "??";
+        if ((program && !current.initialized[i + j]) || (isRom && !kind[i + j]))
+          return "??";
         return el("format").value === "Octal"
           ? v.toString(8).padStart(3, "0")
           : el("format").value === "Characters"
@@ -926,12 +939,12 @@ export function mount(root, module, machine, asset) {
             : hex(v, 2);
       });
       rows.push(
-        hex(i) +
+        hex(origin + i) +
           "  " +
           values.join(" ") +
           (isRom
             ? "  " + Array.from(chunk, (_, j) => "?REU"[kind[i + j]]).join("")
-            : activeBuild?.debug.target === "ram-exec" && i >= 8192 && i < 16384
+            : program
               ? "  EXEC"
               : ""),
       );
@@ -1140,7 +1153,13 @@ export function mount(root, module, machine, asset) {
     "rewind",
   ])
     el(id).onclick = () => send(id === "send" ? "key" : id);
-  for (const id of ["space", "address", "format"]) el(id).oninput = memory;
+  el("space").oninput = () => {
+    el("address").value = hex(
+      el("space").selectedIndex === 2 ? current.origin : 0,
+    );
+    memory();
+  };
+  for (const id of ["address", "format"]) el(id).oninput = memory;
   for (const id of ["wrap", "experimental"]) el(id).oninput = changed;
   mode.oninput = () => {
     if (
@@ -1342,10 +1361,10 @@ export function mount(root, module, machine, asset) {
     el("explorer").open = true;
   function openLinked(spec) {
     if (
-      !["rom", "ram-exec"].includes(spec.target ?? "rom") ||
+      !Object.hasOwn(targets, spec.target ?? "rom") ||
+      !targets[spec.target ?? "rom"].ram.includes(spec.kib ?? 4) ||
       !Array.isArray(spec.args ?? []) ||
       ![0, 1, 2, "s"].includes(spec.opt ?? 2) ||
-      ![4, 8, 16, 32, 48, 64].includes(spec.kib ?? 4) ||
       (spec.version ?? 1) !== 1 ||
       !/\.(?:fast|asm)$/.test(spec.entry)
     )
@@ -1355,7 +1374,7 @@ export function mount(root, module, machine, asset) {
     el("opt").value = String(spec.opt ?? 2);
     el("target").value = spec.target || "rom";
     el("boot").checked = !!spec.boot;
-    el("kib").value = String(spec.kib ?? (spec.target === "ram-exec" ? 16 : 4));
+    el("kib").value = String(spec.kib ?? 4);
     el("args").value = (spec.args || []).join(", ");
     el("wrap").checked = el("experimental").checked = false;
     showProject(spec.files);

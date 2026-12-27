@@ -226,9 +226,10 @@ inspect the differences.
 Use **Previous line** or **Back one instruction** to revisit recent
 execution. Open **Execution profile** to jump to costly lines or pin a
 run before recompiling. For a simulated hardware experiment, select
-the executable RAM target with at least 16 KiB, enable cassette boot
-and compile. The loader reads a matching tape into the upper 8 KiB.
-This modification has only been tested in simulation.
+**UnHarvard**. Direct loading starts at $2000. Enable **Boot from cassette**
+to run the monitor and check each byte. **Program SRAM** shows the live
+$2000–2FFF window separately from the 4 KiB data RAM. Try the instruction
+patch lesson, then rewind and inspect $203F. The card is simulated.
 
 The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before

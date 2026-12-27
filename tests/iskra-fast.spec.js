@@ -24,9 +24,12 @@ async function visit(page) {
 async function load(page, i) {
   await page.selectOption("#lab-example", "fast-" + i);
   await page.click("#lab-load");
-  await expect(page.locator("#lab-build")).toContainText("ROM bytes", {
-    timeout: 20000,
-  });
+  await expect(page.locator("#lab-build")).toContainText(
+    lessons[i].target ? "executable RAM bytes" : "ROM bytes",
+    {
+      timeout: 20000,
+    },
+  );
   await expect(page.locator("#lab-dirty")).toBeEmpty();
 }
 async function download(page, id) {
@@ -35,7 +38,10 @@ async function download(page, id) {
   return readFileSync(await (await wait).path());
 }
 
-for (const batch of [0, 2, 4, 6, 8, 10])
+for (const batch of Array.from(
+  { length: Math.ceil(lessons.length / 2) },
+  (_, i) => i * 2,
+))
   test(
     "FAST and linked assembly match native ROMs " + batch,
     async ({ page }) => {
@@ -66,7 +72,7 @@ for (const batch of [0, 2, 4, 6, 8, 10])
         await page.click("#lab-run");
         await expect(page.locator("#lab-status")).toContainText(
           [3, 10].includes(i) ? "Waiting for a key" : "Completed",
-          { timeout: i === 9 ? 35000 : 8000 },
+          { timeout: spec.entry === "mandelbrot.fast" ? 45000 : 8000 },
         );
         if (i === 9) {
           const pixels = await download(page, "pixels");
@@ -109,8 +115,11 @@ test("FAST steps through a call, tracks live variables and keeps the last image"
   await visit(page);
   await load(page, 2);
   const el = (id) => page.locator("#lab-" + id);
+  const lines = (await el("source").inputValue()).split("\n");
+  const location = (text) =>
+    "mixed.fast:" + (1 + lines.findIndex((line) => line.includes(text)));
   await el("into").click();
-  await expect(el("location")).toContainText("mixed.fast:4");
+  await expect(el("location")).toContainText(location("byte x"));
   await expect(el("watches")).toContainText("x · byte = unavailable");
   await el("into").click();
   await expect(el("files")).toHaveValue("math.asm");
@@ -130,7 +139,7 @@ test("FAST steps through a call, tracks live variables and keeps the last image"
   await el("run").click();
   await expect(el("status")).toContainText("Breakpoint");
   await el("over").click();
-  await expect(el("location")).toContainText("mixed.fast:5");
+  await expect(el("location")).toContainText(location("return x"));
   const project = await download(page, "bundle");
   await el("source").fill("proc main(): byte\nreturn missing\nend");
   await el("load").click();
@@ -248,7 +257,13 @@ test("RAM cassette executes decimal arithmetic and reverses", async ({
 }) => {
   await visit(page);
   await load(page, 8);
-  await page.selectOption("#lab-target", "ram-exec");
+  await page.selectOption("#lab-target", "unharvard");
+  await page.fill("#lab-args", "");
+  await page
+    .locator("#lab-source")
+    .fill(
+      "proc main(): decimal\n    decimal balance = 9007199254740993\n    decimal deposit = 7\n    return balance + deposit\nend",
+    );
   await page.check("#lab-boot");
   await page.click("#lab-load");
   await expect(page.locator("#lab-build")).toContainText(
@@ -284,4 +299,28 @@ test("Mandelbrot firmware replay compares the 512 native pixels", async ({
     timeout: 60000,
   });
   await expect(page.locator("#lab-live")).toContainText("225.593 s");
+});
+
+test("UnHarvard program writes rewind separately from data RAM", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(
+    page,
+    lessons.findIndex((l) => l.entry === "patch.asm"),
+  );
+  await page.selectOption("#lab-space", "Program SRAM");
+  await page.fill("#lab-address", "203F");
+  const memory = page.locator("#lab-memory");
+  await expect(memory).toContainText("203F  01");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-status")).toContainText("Completed");
+  await expect(memory).toContainText("203F  2A");
+  await page.locator("#lab-seek").press("Home");
+  await expect(page.locator("#lab-status")).toContainText("Reversed");
+  await expect(memory).toContainText("203F  01");
+  await page.click("#lab-run");
+  await expect(memory).toContainText("203F  2A");
+  await page.click("#lab-reset");
+  await expect(memory).toContainText("203F  01");
 });

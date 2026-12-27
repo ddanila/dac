@@ -105,9 +105,7 @@ function reverse(mode, target) {
 }
 
 function opcode(pc) {
-  return linked.debug.target === "ram-exec" && pc >= 8192
-    ? memory[c.lab_ram() + pc]
-    : rom[pc];
+  return linked.debug.target === "unharvard" ? c.lab_byte(pc) : rom[pc];
 }
 
 function costs() {
@@ -140,14 +138,12 @@ function initializeDebug() {
   stepping = null;
   kernel = false;
   if (!linked) return;
-  if (linked.debug.target === "ram-exec") {
-    const tape = linked.boot ? linked.debug.tape : [];
-    if (tape.length) {
-      view(c.tape_data(), tape.length).set(tape);
-      rom.set(linked.debug.loader);
-      kind.fill(1, 0, 256);
-    }
-    if (!c.lab_ram_exec(tape.length)) throw Error("Invalid RAM executable");
+  if (linked.debug.target === "unharvard") {
+    const { tape, loader } = linked.debug;
+    view(c.lab_monitor(), loader.length).set(loader);
+    if (linked.boot) view(c.tape_data(), tape.length).set(tape);
+    if (!c.lab_unharvard(tape.length - 256, +linked.boot))
+      throw Error("Invalid UnHarvard program");
   }
   const ram = view(c.lab_ram(), linked.debug.kib * 1024);
   for (const [a, v] of Object.entries(linked.debug.initial)) {
@@ -201,14 +197,13 @@ function instruction(pc) {
   const size = c.lab_size(pc);
   const bytes = Array.from({ length: size }, (_, i) => {
     const a = next(pc, i);
-    if (linked?.debug.target === "ram-exec" && a >= 8192)
-      return hex(opcode(a), 2);
+    if (linked?.debug.target === "unharvard")
+      return c.lab_present(a) ? hex(opcode(a), 2) : "??";
     return kind[a] ? hex(rom[a], 2) : "??";
   }).join(" ");
   const text =
-      (linked?.debug.target === "ram-exec" && pc >= 8192
-        ? null
-        : listing.decoded[pc]) || string(c.lab_decode(pc)),
+      (linked?.debug.target === "unharvard" ? null : listing.decoded[pc]) ||
+      string(c.lab_decode(pc)),
     label = string(c.lab_manual(pc));
   return (
     hex(pc) +
@@ -230,7 +225,12 @@ function frame(loaded = false) {
   const code = [];
   let at = pc;
   for (let i = 0; i < 10 && at < 16384; ++i) {
-    code.push({ at, kind: kind[at], line: lines[at], text: instruction(at) });
+    code.push({
+      at,
+      kind: linked?.debug.target === "unharvard" ? c.lab_present(at) : kind[at],
+      line: lines[at],
+      text: instruction(at),
+    });
     at = next(at, c.lab_size(at));
   }
   const trace = [];
@@ -248,6 +248,13 @@ function frame(loaded = false) {
     code,
     trace,
     ram: view(c.lab_ram(), state[15]),
+    ...(linked?.debug.target === "unharvard"
+      ? {
+          program: view(c.lab_program(), linked.link.capacity),
+          initialized: view(c.lab_program_valid(), linked.link.capacity),
+          origin: linked.debug.origin,
+        }
+      : {}),
     rom: loaded ? rom : null,
     kind: loaded ? kind : null,
     metadata: loaded ? analysis : null,
