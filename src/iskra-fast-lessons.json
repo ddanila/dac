@@ -144,8 +144,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "128965c7583994fa75e297de6bfa99386647a0bbb4a28fe13a574525347d5259",
-    "exampleMaps": "1729c6453506829161e5cfd587bfa4a5a7e93f861ba3d9e518387f6fac77f28a"
+    "exampleROM": "f7fc3762e3f90265eb69c6837cb9f5d32c8d96d4510775edf0040a4eda4d7075",
+    "exampleMaps": "2765427024570afc799498a9fd4064c9c652afcc3c9d75adbfc800c2e0c15ab2"
   },
   {
     "title": "Decimal calculator",
@@ -160,8 +160,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "cdbf6e007aaef5ff96b23afb4e2ded157999083c7ce413a4dec94e4b8282b424",
-    "exampleMaps": "31f11e856b3ea62be286dc449f7631324fc0d9e4bb4a44b92c35e9b673faf2ce"
+    "exampleROM": "2dd68b6c20ada341f5ba96cb85bab67220f31d22545a39727b8a9c718eff0767",
+    "exampleMaps": "3dfb4eae4a984d4a1429009c18f29e1b02bdc21322b4c5e8142d6ef832025fca"
   },
   {
     "title": "UnHarvard · patch an instruction",
@@ -188,7 +188,7 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "a591362699ec25b83d9122a47706dc3ac1aacb10c389e4367374db6954a2de2c",
-    "exampleMaps": "5aacd6ea7c8ce7cb74ac743e8b5984ec442968cb68f5c342a1f2d99b4c850e06"
+    "exampleROM": "79250a74e5fb2beb3cc2c284c65364b5a726445aed116b7c0aae3dcd23ea1d5f",
+    "exampleMaps": "e179ce7a2c5e23785c1da5846efcd7a4903c6e70b616cb6484af62fa4c740950"
   }
 ]
