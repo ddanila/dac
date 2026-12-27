@@ -235,3 +235,27 @@ The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before
 leaving. The [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md)
 explains the CLI, register bindings and linker files.
+
+## FAST Interactive
+
+Choose **FAST Interactive** in the machine selector or open the
+[counted sum](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=sum).
+This modern replacement ROM lets you program the simulated Iskra from its
+keyboard. It uses the original processor and 4 KiB of RAM.
+
+Press **Run** for 210. In the keyboard line enter `4 FOR I=1 UNTIL 30`
+and press Enter. Toggle a breakpoint on line 4, run again and use **Step**
+to watch the variables change. **Continue** finishes with 465. Enter `=X`
+to inspect the result. Enter a line number alone to delete that line.
+
+**Open example** and **Open file** replace the draft. **Load into Iskra**
+types the draft into the machine. Run and Step load changed drafts automatically.
+Expand **Source in RAM** to check what the machine received. Save the draft
+as a local `.fi` file before leaving the page. **Open in native FAST** converts
+the source to a project in the machine code lab. Changes there do not update
+the numbered program.
+
+In Calculator, enter 13, press the multiplication key and enter 4.
+The machine should print 52. The
+[language guide](https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md)
+covers the keyboard commands, memory limits and timing measurements.

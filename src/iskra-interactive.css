@@ -1,0 +1,96 @@
+.interactive-mode main > :not(.title, #interactive, #machine-code) {
+  display: none;
+}
+#interactive {
+  margin: 1rem 0 2rem;
+}
+.fi-heading,
+.fi-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin: 0.6rem 0;
+}
+.fi-heading {
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+}
+.fi-heading span,
+#interactive small,
+#fi-usage {
+  color: var(--light);
+  font-size: 0.87rem;
+}
+.fi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+}
+#interactive textarea,
+#fi-line,
+#fi-at {
+  font: 1rem/1.5 monospace;
+  background: #0d1414;
+  border: 1px solid #556460;
+  color: #eff4e9;
+  padding: 0.6rem;
+  border-radius: 0.3rem;
+}
+#fi-source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.4rem;
+  resize: vertical;
+  min-height: 17rem;
+}
+#fi-crt {
+  background: #0b1410;
+  width: 100%;
+  box-sizing: border-box;
+  border: 8px solid #37413d;
+  border-radius: 0.55rem;
+  padding: 0.65rem;
+}
+#fi-screen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#fi-run,
+#fi-load {
+  background: var(--green);
+  color: #18211e;
+}
+#fi-line {
+  flex: 1;
+  min-width: 0;
+}
+#fi-status {
+  color: var(--green);
+}
+#fi-vars,
+#fi-program {
+  font: 0.9rem/1.65 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#fi-pad button {
+  padding: 0.35rem 0.55rem;
+  min-width: 2rem;
+}
+#interactive select {
+  max-width: 100%;
+}
+@media (max-width: 780px) {
+  .fi-grid {
+    grid-template-columns: 1fr;
+  }
+  #fi-source {
+    min-height: 8rem;
+    height: 11rem;
+  }
+}

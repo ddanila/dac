@@ -1407,4 +1407,5 @@ export function mount(root, module, machine, asset) {
   root.parentElement.addEventListener("toggle", () => {
     if (!root.parentElement.open) send("pause");
   });
+  return { openLinked };
 }

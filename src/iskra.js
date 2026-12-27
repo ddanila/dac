@@ -1398,12 +1398,13 @@ async function load() {
   };
   if (["#w2", "#trainer-coverage"].includes(location.hash)) coverage.open = true;
   const panel = el("machine-code");
+  let lab;
   const openLab = async () => {
     if (!panel.open) return;
     panel.removeEventListener("toggle", openLab);
     try {
       const { mount } = await import("./iskra-lab.js");
-      mount(el("lab"), module, machine, asset);
+      lab = mount(el("lab"), module, machine, asset);
     } catch (error) {
       el("lab").textContent = error.message;
     }
@@ -1417,13 +1418,29 @@ async function load() {
     machine.unresolved +
     " unknown bytes.";
   const params = new URLSearchParams(location.search);
-  configuration.value =
+  const interactive = params.get("mode") === "interactive";
+  configuration.value = interactive ? "interactive" :
     params.get("mode") === "trainer" ? "trainer" : "standard";
   configuration.disabled = false;
   configuration.onchange = () => {
+    if (interactive || configuration.value === "interactive") {
+      location.search = new URLSearchParams({ mode: configuration.value });
+      return;
+    }
     laterKeyboard = false;
     configure();
   };
+  if (interactive) {
+    document.body.classList.add("interactive-mode");
+    const { mountInteractive } = await import("./iskra-interactive.js");
+    mountInteractive(el("interactive"), module, machine, params.get("program"), async spec => {
+      panel.open = true;
+      if (!lab) await openLab();
+      lab.openLinked(spec);
+      panel.scrollIntoView();
+    });
+    return;
+  }
   cassetteReader(asset, (tape, record) => {
     if (trainer) return;
     const contacts = encode(record.command);
