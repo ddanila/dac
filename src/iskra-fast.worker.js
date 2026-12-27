@@ -29,6 +29,27 @@ async function initialize(base, module) {
       symbols,
     });
   });
+  py.globals.set("libraries_json", JSON.stringify(bundle.libraries));
+  const prepare = py.runPython(`
+import json
+from fast.common import prepare, interactive, import_numbered
+libraries=json.loads(libraries_json)
+def adapt(data):
+    spec,request=json.loads(data)
+    try:
+        if request:
+            if request.get("legacy"):
+                result=import_numbered(request["text"],request["keys"])
+            else:
+                result=interactive(request["text"],request["keys"],request["strict"])
+        else:
+            spec.pop("_minimal",None)
+            result=prepare(spec,libraries)
+        return json.dumps({"result":result})
+    except (ValueError,RecursionError) as exc:
+        return json.dumps({"error":str(exc)})
+adapt
+`);
   const build = py.runPython(`
 import json
 from fast.linker import project
@@ -40,13 +61,17 @@ def compile_project(data):
         return json.dumps({"error":str(exc)})
 compile_project
 `);
-  return { build, backend, ticks: bundle.ticks };
+  return { prepare, build, backend, ticks: bundle.ticks };
 }
 
-self.onmessage = async ({ data: { base, module, spec, id } }) => {
+self.onmessage = async ({ data: { base, module, spec, request, id } }) => {
   try {
     ready ??= initialize(base, module);
-    const { build, backend, ticks } = await ready;
+    const { prepare, build, backend, ticks } = await ready;
+    const adapted = JSON.parse(prepare(JSON.stringify([spec, request])));
+    if (adapted.error) throw Error(adapted.error);
+    if (request) return postMessage({ id, result: adapted.result });
+    spec = adapted.result;
     const roots = Object.keys(spec.files).filter((f) => f.endsWith(".asm"));
     if (spec.entry.endsWith(".asm"))
       roots.unshift(...roots.splice(roots.indexOf(spec.entry), 1));

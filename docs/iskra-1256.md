@@ -243,17 +243,23 @@ Choose **FAST Interactive** in the machine selector or open the
 This modern replacement ROM lets you program the simulated Iskra from its
 keyboard. It uses the original processor and 4 KiB of RAM.
 
-Press **Run** for 210. In the keyboard line enter `4 FOR I=1 UNTIL 30`
+Press **Run** for 210. In the keyboard line enter `4 for index = 1 to 30`
 and press Enter. Toggle a breakpoint on line 4, run again and use **Step**
-to watch the variables change. **Continue** finishes with 465. Enter `=X`
+to watch the variables change. **Continue** finishes with 465. Enter `=total`
 to inspect the result. Enter a line number alone to delete that line.
 
 **Open example** and **Open file** replace the draft. **Load into Iskra**
 types the draft into the machine. Run and Step load changed drafts automatically.
 Expand **Source in RAM** to check what the machine received. Save the draft
-as a local `.fi` file before leaving the page. **Open in native FAST** converts
-the source to a project in the machine code lab. Changes there do not update
-the numbered program.
+as a local `.fi` file before leaving the page. **Open in native FAST** copies
+the same source into the machine code lab. Both modes load the shared
+Python compiler locally on first use. Edits in the lab stay independent.
+
+Use **Strict declarations** to check for undeclared variables. For example,
+change the first line to `word total = 0`. Use **Convert numbered source**
+after opening an older single-letter listing. Review the conversion before
+loading it. The original comments and spelling remain in the draft during
+normal runs. The debugger shows both RAM line numbers and draft line numbers.
 
 In Calculator, enter 13, press the multiplication key and enter 4.
 The machine should print 52. The

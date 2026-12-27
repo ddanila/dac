@@ -180,6 +180,7 @@ export function mount(root, module, machine, asset) {
     nextBuild,
     preview;
   const options = () => ({
+    ...(el("strict").checked ? { strict: true } : {}),
     entry,
     version: 1,
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
@@ -807,7 +808,8 @@ export function mount(root, module, machine, asset) {
     if (!target.cassette) el("boot").checked = false;
     changed();
   };
-  for (const id of ["opt", "kib", "args", "boot"]) el(id).oninput = changed;
+  for (const id of ["opt", "kib", "args", "boot", "strict"])
+    el(id).oninput = changed;
   el("toggle").onclick = () => {
     const line = source.value
       .slice(0, source.selectionStart)
@@ -1244,9 +1246,11 @@ export function mount(root, module, machine, asset) {
       const data = await f.text();
       const next = f.name.endsWith(".json")
         ? JSON.parse(data)
-        : f.name.endsWith(".fast")
-          ? { entry: f.name, files: { [f.name]: data } }
-          : { "main.asm": data };
+        : f.name.endsWith(".fi")
+          ? { entry: "main.fast", files: { "main.fast": data } }
+          : f.name.endsWith(".fast")
+            ? { entry: f.name, files: { [f.name]: data } }
+            : { "main.asm": data };
       if (next?.files && Object.hasOwn(next.files, next.entry)) {
         if (
           !Object.entries(next.files).every(
@@ -1369,6 +1373,7 @@ export function mount(root, module, machine, asset) {
       !/\.(?:fast|asm)$/.test(spec.entry)
     )
       throw Error("Invalid project settings");
+    el("strict").checked = !!spec.strict;
     entry = spec.entry;
     mode.value = entry.endsWith(".fast") ? "fast" : "linked";
     el("opt").value = String(spec.opt ?? 2);

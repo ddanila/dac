@@ -94,3 +94,51 @@
     height: 11rem;
   }
 }
+.fi-editor {
+  position: relative;
+  background: #0d1414;
+  border-radius: 0.3rem;
+}
+#interactive #fi-source {
+  position: relative;
+  background: transparent;
+  color: transparent;
+  caret-color: #fff;
+  white-space: pre;
+}
+#fi-color {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: pre;
+  margin: 0;
+  padding: 0.6rem;
+  font: 1rem/1.5 monospace;
+  border: 1px solid transparent;
+  color: #eff4e9;
+}
+#fi-color .keyword {
+  color: #8fe5cb;
+}
+#fi-color .number {
+  color: #ffc57c;
+}
+#fi-color .comment {
+  color: #a1afa8;
+}
+#fi-arrays {
+  overflow: auto;
+  max-height: 12rem;
+}
+.fi-grid > section {
+  min-width: 0;
+}
+@media (forced-colors: active) {
+  #fi-color {
+    display: none;
+  }
+  #interactive #fi-source {
+    color: CanvasText;
+  }
+}

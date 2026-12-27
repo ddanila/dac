@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+test.use({ actionTimeout: 15000 });
 async function visit(page) {
   page.on("pageerror", (err) => console.error(err.message));
   await page.goto("/iskra-1256.html?mode=interactive");
@@ -11,7 +12,7 @@ test("guest edits, breakpoints, continuation and native handoff", async ({
   const el = (k) => page.locator("#fi-" + k);
   await el("run").click();
   await expect(el("screen")).toContainText("210");
-  await el("line").fill("4 FOR I=1 UNTIL 30");
+  await el("line").fill("4 for index = 1 to 30");
   await el("line").press("Enter");
   await expect(el("source")).toHaveValue(/30/);
   await el("break").click();
@@ -22,7 +23,7 @@ test("guest edits, breakpoints, continuation and native handoff", async ({
   await el("cont").click();
   await expect(el("screen")).toContainText("465");
   await el("native").click();
-  await expect(page.locator("#lab-source")).toHaveValue(/lim4/);
+  await expect(page.locator("#lab-source")).toHaveValue(/for index = 1 to 30/);
   await page.click("#lab-load");
   await expect(page.locator("#lab-build")).toContainText("ROM bytes", {
     timeout: 30000,
@@ -38,7 +39,7 @@ test("local file round trip, numeric input and STOP", async ({ page }) => {
   const path = await (await saved).path();
   await el("new").click();
   await el("upload").setInputFiles(path);
-  await expect(el("source")).toHaveValue(/INPUT X/);
+  await expect(el("source")).toHaveValue(/input left/);
   await el("run").click();
   await expect(el("status")).toContainText("Enter a number");
   for (const key of ["13", "*", "4"]) {
@@ -62,4 +63,44 @@ test("configuration switch and recoverable diagnostics", async ({ page }) => {
   );
   await page.selectOption("#configuration", "trainer");
   await expect(page.locator("#configuration")).toHaveValue("trainer");
+});
+
+test("strict checks keep the loaded draft intact and map host lines", async ({
+  page,
+}) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  const text =
+    "// sum\nword Total = 1 // start\nfor index = 1 to 3\n    total += index\nend\nprint total";
+  await el("strict").check();
+  await el("source").fill(text);
+  await expect(el("color").locator(".comment")).toHaveCount(2);
+  await el("run").click();
+  await expect(el("screen")).toContainText("7", { timeout: 20000 });
+  await expect(el("usage")).toContainText("Names 12 B");
+  await expect(el("vars")).toContainText("total=7");
+  await expect(el("source")).toHaveValue(text);
+  await el("break").click();
+  await el("run").click();
+  await expect(el("status")).toContainText("line 4 · source 3");
+  const original = await el("program").textContent();
+  await el("source").fill("// typo\ntoatl = 1");
+  await el("run").click();
+  await expect(el("status")).toContainText("line 2: undeclared toatl");
+  await expect(el("program")).toHaveText(original);
+  await el("source").fill(text);
+  await el("native").click();
+  await expect(page.locator("#lab-source")).toHaveValue(text);
+  await expect(page.locator("#lab-strict")).toBeChecked();
+});
+
+test("numbered import and named array inspection", async ({ page }) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill("2 FOR I=1 UNTIL 3\n4 A[I]=I\n6 END\n8 PRINT A[3]");
+  await el("import").click();
+  await expect(el("source")).toHaveValue(/for i = 1 to 3/, { timeout: 20000 });
+  await el("run").click();
+  await expect(el("arrays")).toContainText("00 01 02 03");
+  await expect(el("screen")).toContainText("3");
 });

@@ -11,6 +11,7 @@ export const controls = `
         .join("")}</select></label>
       <label id="lab-boot-label" hidden><input type="checkbox" id="lab-boot">Boot from cassette</label>
       <label>RAM KiB <select id="lab-kib">${targets.rom.ram.map((k) => "<option>" + k + "</option>").join("")}</select></label>
+      <label><input id="lab-strict" type="checkbox"> Strict Minimal</label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
     </div>
     <div class="lab-bar"><button id="lab-compile">Compile</button><button id="lab-cancel" disabled>Cancel</button>
@@ -143,6 +144,7 @@ export function inspectFrame(el, build, d) {
         debug.locations?.find(
           (r) => pc >= r.start && pc < r.end && r.names.includes(name),
         );
+      name = debug.sourceNames?.[name] ?? name;
       if (range && !range.cells)
         return name + " · " + type + " = optimized away";
       if (range) v = range.cells;

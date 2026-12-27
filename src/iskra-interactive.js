@@ -1,9 +1,5 @@
 import config from "./iskra-interactive.json";
-import {
-  encode,
-  listing,
-  nativeProject,
-} from "./iskra-interactive-translate.mjs";
+import { encode, listing, dictionary } from "./iskra-contacts.js";
 import { draw } from "./iskra-display.js";
 import "./iskra-interactive.css";
 
@@ -21,6 +17,8 @@ const errors = [
   "No paused program",
   "Procedure or call depth",
   "Division by zero",
+  "Invalid name",
+  "Name slots full",
 ];
 
 export function mountInteractive(root, module, machine, selected, open) {
@@ -33,12 +31,14 @@ export function mountInteractive(root, module, machine, selected, open) {
           <label>Example <select id="fi-example"></select></label>
           <button id="fi-insert">Open example</button>
         </div>
-        <label for="fi-source">Numbered source</label>
-        <textarea spellcheck="false" id="fi-source" rows="14"></textarea>
+        <label for="fi-source">FAST source</label>
+        <label><input id="fi-strict" type="checkbox"> Strict declarations</label>
+        <div class="fi-editor"><pre id="fi-color" aria-hidden="true"></pre>
+        <textarea spellcheck="false" id="fi-source" rows="14" wrap="off"></textarea></div>
         <div class="fi-tools">
           <button id="fi-load">Load into Iskra</button>
           <button id="fi-save">Save source</button>
-          <button id="fi-file">Open file</button>
+          <button id="fi-file">Open file</button><button id="fi-import">Convert numbered source</button>
           <input type="file" id="fi-upload" hidden>
           <button id="fi-native">Open in native FAST</button>
         </div>
@@ -55,19 +55,20 @@ export function mountInteractive(root, module, machine, selected, open) {
           <button id="fi-new">New</button>
         </div>
         <output id="fi-status" role="status"></output>
-        <form class="fi-tools" id="fi-form"><input id="fi-line" aria-label="Keyboard line" autocomplete="off" placeholder="4 FOR I=1 UNTIL 30 or =X"><button>Enter</button></form>
+        <form class="fi-tools" id="fi-form"><input id="fi-line" aria-label="Keyboard line" autocomplete="off" placeholder="4 for index = 1 to 30 or =total"><button>Enter</button></form>
         <div id="fi-pad" class="fi-tools"></div>
         <div class="fi-tools"><label>Line <input id="fi-at" type="number" min="1" max="199" value="4"></label>
           <button id="fi-break">Toggle breakpoint</button><span id="fi-breaks"></span>
         </div>
-        <div id="fi-usage"></div>
+        <div id="fi-usage"></div><small id="fi-timing"></small>
+        <pre id="fi-arrays"></pre>
         <details open><summary>Variables</summary><output id="fi-vars"></output></details>
       </section>
     </div>
     <details><summary>Keyboard guide</summary>
-      <p>Run or Step loads changed source through key contacts. Use lines 1–199. Enter a line number alone to delete it. Enter =X to see X, or X=7 to change it. Breakpoints pause before the selected statement. Editing cancels a pause.</p>
+      <p>Run or Step loads changed source through key contacts. Lines are numbered 2, 4, … in RAM. Use explicit numbers 1–199 to control placement. Enter a line number alone to delete it. Enter =total to see total, or ?total=7 to change it. Breakpoints pause before the selected statement. Editing cancels a pause.</p>
       <p>INPUT expects a number and Enter. KEY reads one contact. In Calculator enter a number, press an operator on the keypad, then enter another number. In Guess the number, + means higher and − means lower.</p>
-      <p>Words wrap at 65536. BYTE X narrows X. Use A[0] through D[255] for byte arrays. Type keywords with spaces. Programs are local to this tab until you save the source.</p>
+      <p>Words wrap at 65536. BYTE X narrows X. Four slots hold byte arrays or decimals. Longer names and static locals receive short aliases. Type keywords with spaces. Programs are local to this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
   const c = new WebAssembly.Instance(module).exports;
@@ -92,11 +93,88 @@ export function mountInteractive(root, module, machine, selected, open) {
     stop = false,
     sync = null;
   const status = (t) => (el("status").textContent = t);
+  let info = {},
+    worker,
+    preparing = false,
+    loadedStrict = false,
+    steps = 0;
+  const strict = el("strict");
+  function adapt(text, legacy = false) {
+    worker ??= new Worker(new URL("./iskra-fast.worker.js", import.meta.url), {
+      type: "module",
+    });
+    return new Promise((resolve, reject) => {
+      worker.onerror = (e) => {
+        worker.terminate();
+        worker = null;
+        reject(Error(e.message));
+      };
+      worker.onmessage = ({ data }) =>
+        data.error ? reject(Error(data.error)) : resolve(data.result);
+      worker.postMessage({
+        base: new URL(
+          import.meta.env.BASE_URL + "iskra-1256/",
+          document.baseURI,
+        ).href,
+        module,
+        request: { text, strict: strict.checked, legacy, keys: config.keys },
+      });
+    });
+  }
+  function paint() {
+    const pre = el("color");
+    pre.replaceChildren();
+    for (const t of source.value
+      .split(
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|if|else|while|for|to|repeat|until|end|proc|call|key|put|input|print|dec|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
+      )
+      .entries()) {
+      const [i, v] = t;
+      if (!(i % 2)) {
+        pre.append(v);
+        continue;
+      }
+      const token = document.createElement("span");
+      token.className = v.startsWith("//")
+        ? "comment"
+        : /^\d/.test(v)
+          ? "number"
+          : "keyword";
+      token.textContent = v;
+      pre.append(token);
+    }
+    pre.append("\n");
+    source.onscroll();
+  }
+  source.onscroll = () => {
+    el("color").scrollTop = source.scrollTop;
+    el("color").scrollLeft = source.scrollLeft;
+  };
+  source.onkeydown = (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    const row = source.value.slice(0, source.selectionStart).split("\n").pop();
+    source.setRangeText(
+      "\n" +
+        row.match(/^\s*/)[0] +
+        (/^\s*(?:\d+\s+)?(?:if|for|while|repeat|proc|else)\b/i.test(row)
+          ? "    "
+          : ""),
+      source.selectionStart,
+      source.selectionEnd,
+      "end",
+    );
+    dirty();
+  };
+  strict.onchange = () => dirty();
+  function matches() {
+    return source.value === loaded && strict.checked === loadedStrict;
+  }
   function dirty() {
-    el("dirty").textContent =
-      source.value === loaded
-        ? "Source matches the machine."
-        : "Draft · Run or Step will load this source.";
+    paint();
+    el("dirty").textContent = matches()
+      ? "Source matches the machine."
+      : "Draft · Run or Step will load this source.";
   }
   source.oninput = dirty;
   function insert() {
@@ -123,23 +201,68 @@ export function mountInteractive(root, module, machine, selected, open) {
     const breaks = [];
     for (let i = 1; i <= 199; i++) if (ram[3840 + i] & 128) breaks.push(i);
     el("breaks").textContent = breaks.join(", ");
-    el("vars").textContent = Array.from(
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-      (v, i) => v + "=" + (ram[256 + i * 2] + ram[257 + i * 2] * 256),
-    ).join("  ");
+    const arrays = [],
+      values = [];
+    for (const [slot, alias] of dictionary(ram, config.keys)) {
+      const i = slot.charCodeAt(0) - 65,
+        name = info.names?.[alias] ?? alias;
+      if (info.procedures?.includes(name)) continue;
+      if (info.arrays?.includes(name)) {
+        const start = (6 + i) * 256;
+        arrays.push(
+          name +
+            "[0…255]\n" +
+            Array.from(
+              { length: 16 },
+              (_, n) =>
+                String(n * 16).padStart(3) +
+                "  " +
+                Array.from(
+                  ram.slice(start + n * 16, start + n * 16 + 16),
+                  (x) => x.toString(16).padStart(2, "0"),
+                ).join(" "),
+            ).join("\n"),
+        );
+      } else if (info.decimals?.includes(name)) {
+        values.push(
+          name +
+            "=" +
+            Array.from(ram.slice(3808 + i * 8, 3816 + i * 8))
+              .reverse()
+              .map((x) => x.toString(16).padStart(2, "0"))
+              .join(""),
+        );
+      } else
+        values.push(name + "=" + (ram[256 + i * 2] + ram[257 + i * 2] * 256));
+    }
+    el("vars").textContent = values.join("  ");
+    el("arrays").textContent = arrays.join("\n");
+    el("timing").textContent =
+      steps.toLocaleString() +
+      " CPU steps · " +
+      (info.contacts?.length ?? 0) +
+      " entry contacts";
     const used = ["end0", "end1", "end2", "end3"].reduce(
       (s, k) => s + cell(k),
       0,
     );
     el("usage").textContent =
-      `Source ${used} / 1020 B · Code ${cell("valid") ? (cell("work") - 2) * 256 + cell("state") : "—"} / 1024 B`;
+      `Source ${used} B · Names ${255 - ram[127]} B · Free ${1020 - used - (255 - ram[127])} B · Code ${cell("valid") ? (cell("work") - 2) * 256 + cell("state") : "—"} / 1024 B`;
   }
   function execute() {
     try {
       for (let n = 0; n < 50000; n++) {
         const r = c.lab_step();
+        steps++;
         if (stop && c.lab_key(config.keys.STOP)) stop = false;
         if (r === 1) {
+          if (
+            sync !== null &&
+            cell("err") &&
+            queue.length &&
+            queue[0] !== config.keys["<ERASE>"]
+          )
+            queue = [];
           if (queue.length) {
             if (!c.lab_key(queue.shift())) throw Error("Keyboard did not arm");
             continue;
@@ -150,16 +273,33 @@ export function mountInteractive(root, module, machine, selected, open) {
           el("program").textContent = listingText;
           waiting = cell("debug");
           if (sync !== null && !cell("err")) {
-            loaded = listingText;
-            if (source.value === sync) source.value = loaded;
+            loaded = sync;
             sync = null;
           }
           dirty();
+          const line = cell("err") ? cell("line") : cell("current"),
+            origin = info.origins?.[line];
+          if (
+            origin &&
+            (matches() || source.value === sync) &&
+            (cell("paused") || cell("err"))
+          ) {
+            const lines = source.value.split("\n"),
+              start = lines
+                .slice(0, origin - 1)
+                .reduce((a, b) => a + b.length + 1, 0);
+            source.setSelectionRange(start, start + lines[origin - 1].length);
+          }
           status(
             cell("err")
-              ? errors[cell("err")] + " · line " + cell("line")
+              ? (errors[cell("err")] ?? "Editor error " + cell("err")) +
+                  " · line " +
+                  line +
+                  (origin ? " · source " + origin : "")
               : cell("paused")
-                ? "Paused · line " + cell("current")
+                ? "Paused · line " +
+                  line +
+                  (origin ? " · source " + origin : "")
                 : waiting === 1
                   ? "Enter a number"
                   : waiting === 2
@@ -186,7 +326,10 @@ export function mountInteractive(root, module, machine, selected, open) {
     try {
       if (running)
         throw Error("Stop the machine before entering another command");
-      queue = encode(text, config.keys);
+      steps = 0;
+      queue = Array.isArray(text)
+        ? text
+        : encode(text, { ...config.keys, "?": 159 });
       sync = update ? source.value : null;
       running = true;
       status("Running…");
@@ -195,62 +338,57 @@ export function mountInteractive(root, module, machine, selected, open) {
       status(e.message);
     }
   }
-  function load(command = "") {
-    if (running) return;
-    if (waiting) {
-      status("Finish the pending input or press Stop");
-      return;
-    }
-    if (source.value !== loaded) {
-      try {
-        const rows = source.value
-          .trim()
-          .split(/\r?\n/)
-          .filter((s) => s.trim());
-        for (const row of rows) {
-          if (
-            !/^\s*\d+/.test(row) ||
-            /[<>](?:RUN|ERASE|LIST|MEM|BREAK|LINE)>/i.test(row)
-          )
-            throw Error("Use numbered source lines");
-          const m = row.trim().match(/^(\d+)(.*)$/);
-          if (
-            +m[1] < 1 ||
-            +m[1] > 199 ||
-            encode(row, config.keys).length > 63 ||
-            /STOP/i.test(row)
-          )
-            throw Error("Use lines 1–199 and at most 63 contacts per line");
-        }
-        const pages = [0, 0, 0, 0],
-          numbers = new Set();
-        for (const row of rows) {
-          const [, number, tail] = row.trim().match(/^(\d+)(.*)$/);
-          if (numbers.has(+number)) throw Error("Duplicate line " + number);
-          numbers.add(+number);
-          const size = encode(tail, config.keys).length + 2;
-          const i = pages.findIndex((n) => n + size <= 255);
-          if (i < 0) throw Error("Source full");
-          pages[i] += size;
-        }
-        send(
-          "<ERASE>" + rows.map((row) => row + "\n").join("") + command,
-          true,
-        );
-      } catch (e) {
-        status(e.message);
+  async function load(command = "", legacy = false) {
+    if (running || preparing) return;
+    if (waiting) return status("Finish the pending input or press Stop");
+    if (matches() && !legacy) return send(command);
+    preparing = true;
+    const draft = source.value,
+      checked = strict.checked;
+    status("Checking FAST source…");
+    try {
+      const data = await adapt(draft, legacy);
+      if (source.value !== draft || checked !== strict.checked)
+        return status("Draft changed · load again");
+      if (legacy) {
+        source.value = data;
+        dirty();
+        return status("Converted · review before loading");
       }
-    } else send(command);
+      info = data;
+      loadedStrict = checked;
+      loaded = null;
+      send(
+        [
+          config.keys["<ERASE>"],
+          ...data.contacts,
+          ...encode(command, config.keys),
+        ],
+        true,
+      );
+    } catch (e) {
+      status(e.message);
+    } finally {
+      preparing = false;
+    }
   }
+  el("import").onclick = () => load("", true);
   el("load").onclick = () => load();
   el("run").onclick = () => load("<RUN>");
   el("step").onclick = () => load("STEP");
   el("cont").onclick = () => send("CONTINUE");
   el("list").onclick = () => send("<LIST>");
   el("mem").onclick = () => send("<MEM>");
-  el("new").onclick = () => send("<ERASE>", true);
+  el("new").onclick = () => {
+    if (!running && !waiting && !preparing) {
+      source.value = "";
+      info = {};
+      send("<ERASE>", true);
+    }
+  };
   el("stop").onclick = () => {
     if (running) {
+      sync = null;
       queue = [];
       stop = true;
     } else send("STOP");
@@ -260,12 +398,39 @@ export function mountInteractive(root, module, machine, selected, open) {
     e.preventDefault();
     const text = input.value.trim();
     const change = !waiting && /^\d/.test(text);
-    if (running) return;
-    if (change && source.value !== loaded) {
+    if (running || preparing) return;
+    if (change && !matches()) {
       status("Load the draft before editing lines on the machine");
       return;
     }
-    send(text + (waiting === 2 ? "" : "\n"), change, true);
+    if (change) {
+      const [, n, body] = text.match(/^(\d+)\s*(.*)$/),
+        line = info.origins?.[n];
+      const rows = source.value.split("\n");
+      if (line) {
+        if (Object.values(info.origins).filter((x) => x === line).length > 1)
+          return status("Edit expanded statements in the source pane");
+        const comment = rows[line - 1].match(/\s*\/\/.*/)?.[0] ?? "";
+        rows[line - 1] = (body ? n + " " + body : "") + comment;
+      } else if (body) {
+        const after = Object.keys(info.origins ?? {}).find((k) => +k > +n);
+        rows.splice(after ? info.origins[after] - 1 : rows.length, 0, text);
+      }
+      source.value = rows.join("\n");
+      dirty();
+      load();
+    } else {
+      const row = waiting
+        ? text
+        : text.replace(
+            /[a-z][a-z0-9_]*/gi,
+            (word) =>
+              Object.entries(info.names ?? {}).find(
+                ([, name]) => name === word.toLowerCase(),
+              )?.[0] ?? word,
+          );
+      send(row + (waiting === 2 ? "" : "\n"), false, true);
+    }
     input.value = "";
   };
   for (const k of [..."789/456*123-0+", "Enter"]) {
@@ -293,7 +458,12 @@ export function mountInteractive(root, module, machine, selected, open) {
   };
   el("native").onclick = async () => {
     try {
-      await open(nativeProject(source.value, config));
+      await open({
+        entry: "main.fast",
+        files: { "main.fast": source.value },
+        args: [],
+        strict: strict.checked,
+      });
     } catch (e) {
       status(e.message);
     }
