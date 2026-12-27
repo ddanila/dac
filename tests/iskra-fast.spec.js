@@ -324,3 +324,30 @@ test("UnHarvard program writes rewind separately from data RAM", async ({
   await page.click("#lab-reset");
   await expect(memory).toContainText("203F  01");
 });
+
+test("FAST arrays, signed tables and loop exits appear in the inspector", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, 0);
+  await page.fill("#lab-args", "");
+  await page
+    .locator("#lab-source")
+    .fill(
+      "word sums[8]\ninteger scores[8]\ntable step: sbyte = -21,\n  8\n" +
+        "proc main(): integer\n    for i = 0 to 7\n        if i == 3\n" +
+        "            continue\n        else if i == 5\n            break\n        end\n" +
+        "        sums[i] = 1000 * word(i)\n        scores[i] = step[i and 1]\n    end\n" +
+        "    return scores[4]\nend",
+    );
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = -21");
+  await expect(page.locator("#lab-watches")).toContainText(
+    "scores · integer_array = [-21, 8, -21, 0, -21, 0, 0, 0]",
+  );
+  await expect(page.locator("#lab-watches")).toContainText(
+    "sums · word_array = [0, 1000, 2000, 0, 4000, 0, 0, 0]",
+  );
+});

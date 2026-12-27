@@ -90,7 +90,15 @@ export function inspectFrame(el, build, d) {
   function scalar(type, v) {
     if (type === "record") return v.length + " packed bytes";
     if (type === "matrix") return v.slice(1).join(" × ");
-    if (type === "table") return v.length + " ROM bytes";
+    if (type.endsWith("table")) return v.length + " ROM bytes";
+    if (type.endsWith("_array") && type !== "decimal_array") {
+      const base = v[0] * 256;
+      const preview = Array.from({ length: Math.min(8, v[1]) }, (_, i) => {
+        const n = d.ram[base + 2 * i] + 256 * d.ram[base + 2 * i + 1];
+        return type === "integer_array" && n > 32767 ? n - 65536 : n;
+      });
+      return "[" + preview.join(", ") + (v[1] > 8 ? ", …" : "") + "]";
+    }
     if (type === "string") {
       const base = v[0] * 256,
         length = d.ram[base];

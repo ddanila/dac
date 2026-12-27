@@ -115,3 +115,12 @@ test("numbered import and named array inspection", async ({ page }) => {
   await expect(el("arrays")).toContainText("00 01 02 03");
   await expect(el("screen")).toContainText("3");
 });
+test("files may leave a loop early", async ({ page }) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill(
+    "word sum = 0\nfor i = 1 to 20\n  if i == 3\n    continue\n  else if i > 5\n    break\n  end\n  sum += i\nend\nprint sum",
+  );
+  await el("run").click();
+  await expect(el("screen")).toContainText("12");
+});
