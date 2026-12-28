@@ -973,6 +973,48 @@ body:not(.with-guide) #program :is(li, .legend) b {
 #program li.next {
   box-shadow: inset 4px 0 #d9731a;
 }
+#guideLamps {
+  min-height: 3.6em;
+  margin-top: 8px;
+  font-size: 13px;
+}
+#guideLamps p {
+  padding-left: 8px;
+}
+#guideLamps .ran:not(:empty) {
+  border-left: 4px solid #e3b84a;
+}
+#guideLamps .next:not(:empty) {
+  border-left: 4px solid #d9731a;
+}
+#program h3 {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.with-guide #program .cells li {
+  grid-template-columns: 2.6em 7.6em 1fr auto;
+}
+#program .cells i {
+  margin-left: 6px;
+  color: #52675e;
+}
+#panel .frame {
+  display: none;
+  fill: none;
+  stroke-width: 4;
+}
+body:not(.plain) #panel.show-ran .frame.ran {
+  display: block;
+  stroke: #ffd873;
+}
+body:not(.plain) #panel.show-next .frame.next {
+  display: block;
+  stroke: #f08a24;
+}
+.book #panel rect.frame {
+  fill: none;
+  stroke-width: 4;
+}
 #program .watch {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -982,6 +1024,7 @@ body:not(.with-guide) #program :is(li, .legend) b {
 }
 #program .watch dd {
   margin: 0;
+  text-align: right;
   font:
     bold 14px/1.5 ui-monospace,
     monospace;

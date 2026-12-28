@@ -40,6 +40,9 @@ function bank(id, width, x, y, early = false) {
     );
   });
 }
+// A guide frames the lamps that show the last and the next command.
+const frame = (id, x, width) =>
+  `<rect class="frame ${id}" x="${x - 20}" y="311" width="${width + 40}" height="66" rx="8"/>`;
 function clock(early) {
   return `<g class="clock" transform="translate(740 403) scale(${early ? 0.88 : 1})">
     ${early ? '<path fill="#bcb7a1" stroke="#262c29" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>' : ""}
@@ -100,10 +103,10 @@ export function panel(early = false, book = false) {
     ${label(746, 43, "СУММАТОР", 16, 49)}${bank("s", 37, 67, 68)}
     ${label(731, 132, "РЕГИСТР АРИФМЕТИЧЕСКОГО УСТРОЙСТВА", 16, 20)}${lamp("r-35", 67, 157, "ЗНАК")}${bank("r", 35, 145, 157)}
     ${label(746, 220, "КОНТРОЛЬНЫЙ РЕГИСТР", 16, 21)}${bank("control", 36, 100, 245)}
-    ${label(137, 306, "НОМЕР ОПЕРАЦИИ", 14, 2)}${bank("op", 5, 65, 331)}
+    ${label(137, 306, "НОМЕР ОПЕРАЦИИ", 14, 2)}${bank("op", 5, 65, 331)}${frame("ran", 65, 144)}
     ${label(458, 306, "СЧЁТЧИК КОМАНД", 16, 11)}${bank("pc", 11, 270, 331)}
     ${lamp("phi", 720, 293, "φ")}${lamp("omega", 760, 293, "ω")}
-    ${label(1122, 306, "РЕГИСТР КОМАНД", 16, 15)}${bank("command", 18, early ? 805 : 820, 331, early)}
+    ${label(1122, 306, "РЕГИСТР КОМАНД", 16, 15)}${bank("command", 18, early ? 805 : 820, 331, early)}${frame("next", early ? 805 : 820, 621)}
     ${clock(early)}${label(356, early ? 388 : 394, "РЕЖИМЫ РАБОТЫ", 15, 24)}
     ${label(945, early ? 388 : 394, "ПРИЧИНЫ ОСТАНОВКИ", 14, 3)}${label(1260, early ? 388 : 394, "НЕ ВЫКЛЮЧЕНО", 14, 9)}
     ${early ? earlyModes.map(([id, text], i) => lamp(id, [80, 159, 236, 313, 391, 469, 549, 629, 852, 940, 1028, 1105, 1180, 1255, 1330, 1405][i], 419, text)).join("") : modes.map(([id, text], i) => lamp(id, i < 9 ? 76 + i * 70 : i < 12 ? 850 + (i - 9) * 94 : 1120 + (i - 12) * 73, 425, text)).join("")}

@@ -2,6 +2,7 @@ import { panel } from "./panel.js";
 import { desk } from "./desk.js";
 import { programView } from "./program.js";
 import { clock, power } from "./power.js";
+import { code, name } from "./names.js";
 const $ = (id) => document.getElementById(id);
 const worker = new Worker(new URL("./worker.js", import.meta.url), {
   type: "module",
@@ -142,15 +143,22 @@ function renderDrum() {
   if ($("follow").checked) page = Math.floor(s.pc / 16) * 16;
   if (document.activeElement !== $("address"))
     $("address").value = oct(page, 4);
+  const commands = $("asCommands").checked;
   $("drum").textContent =
-    "HALF    LEFT      RIGHT\n" +
+    (commands ? "HALF    LEFT             RIGHT\n" : "HALF    LEFT      RIGHT\n") +
     Array.from({ length: 8 }, (_, i) => {
       const a = (page + i * 2) % 2048;
       return (
         oct(a, 4) +
         "   " +
         [a, a + 1]
-          .map((x) => (x === s.pc ? "›" : " ") + oct(drum[x], 6))
+          .map(
+            (x) =>
+              (x === s.pc ? "›" : " ") +
+              (commands
+                ? code(drum[x]) + " " + name(drum[x]).padEnd(6)
+                : oct(drum[x], 6)),
+          )
           .join("   ")
       );
     }).join("\n");
@@ -317,7 +325,7 @@ $("aids").onchange = (e) =>
   document.body.classList.toggle("plain", !e.target.checked);
 $("real").onchange = (e) => setSpeed(e.target.checked ? "real" : "slow");
 $("clear").onclick = () => ($("paper").textContent = "");
-$("follow").onchange = renderDrum;
+$("follow").onchange = $("asCommands").onchange = renderDrum;
 function jump(n) {
   $("follow").checked = false;
   page = ((n + 2048) % 2048) & ~1;

@@ -1,3 +1,4 @@
+import { code as split, name } from "./names.js";
 // Step-by-step guides. Each belongs to the deck of the same name, assembled from
 // https://github.com/ddanila/ural-1/tree/main/examples/guides. A line is
 // [code, address, comment, what to see once it has run]. The last part gets the
@@ -19,10 +20,16 @@ export const guides = {
     next: ["guide-loop", "Guide 2 · A loop"],
     legend,
     watch: [
-      ["First number, 0200", 0o200],
-      ["Second number, 0202", 0o202],
-      ["Sum, 0204", 0o204],
+      ["First number", 0o200],
+      ["Second number", 0o202],
+      ["Sum", 0o204],
     ],
+    // Z12, Z15: twelve switches choose the drum cell that the lamps show.
+    look: {
+      address: 0o4204,
+      ask: "One more thing to try: read the sum from the drum itself, as the operator did. Under АДРЕС КОНТРОЛЬНОГО РЕГИСТРА on the desk, set only switches 12, 8 and 3. They spell 4204 in binary: 4000 + 0200 + 4.",
+      seen: "The row КОНТРОЛЬНЫЙ РЕГИСТР now shows cell 0204. Lamps 1 and 2 are lit: there is your 3, on the drum.",
+    },
     groups: [
       {
         at: 0o20,
@@ -49,8 +56,9 @@ export const guides = {
     // From the second pass on, let the machine run.
     enough: ({ n }) => n > 0,
     watch: [
-      ["Last number, 0202", 0o202],
-      ["Sum, 0204", 0o204],
+      ["The number 1", 0o200],
+      ["Last number", 0o202],
+      ["Sum", 0o204],
     ],
     groups: [
       {
@@ -85,22 +93,22 @@ const cues = {
   2: ["run", "act2", "guideRun"],
   6: ["step", "act5", "guideStep"],
 };
-export function cue(action) {
+export function cue(ids = [], frames = {}) {
   for (const node of document.querySelectorAll(".cue"))
-    node.classList.remove("cue");
-  for (const id of cues[action] || [])
-    document.getElementById(id)?.classList.add("cue");
+    if (!ids.includes(node.id)) node.classList.remove("cue");
+  for (const id of ids) document.getElementById(id)?.classList.add("cue");
+  // Frames around the two lamp groups that show commands.
+  const panel = document.getElementById("panel");
+  panel.classList.toggle("show-next", !!frames.next);
+  panel.classList.toggle("show-ran", !!frames.ran);
 }
-// Names from the instruction card. The assembler accepts them.
-const names = {
-  0o01: "ADD",
-  0o02: "LOAD",
-  0o16: "STORE",
-  0o24: "LOOP",
-  0o25: "BEGIN",
-  0o32: "PRINT",
-  0o37: "HALT",
-};
+// Address switches that are not yet where the guide wants them.
+const wrong = (address) =>
+  Array.from({ length: 12 }, (_, i) => "control" + (i + 1)).filter(
+    (id, i) =>
+      (document.getElementById(id).ariaPressed === "true") !==
+      !!((address >> i) & 1),
+  );
 const octal = (x, n) => x.toString(8).padStart(n, "0");
 const press = (name, russian) => `Press <b>${name}</b>, or «${russian}» on the desk`;
 
@@ -111,15 +119,22 @@ export function guideView(box, guide, { action, open }) {
   box.innerHTML = `<h2>${guide.title}</h2><p>${guide.goal}</p>
     <div class="buttons"><button class="primary" id="guideRun"></button><button id="guideStep">Step tact</button><button id="guideNext">${guide.next[1]} →</button></div>
     <div id="guideNow" aria-live="polite"><p></p><p class="do"></p></div>
-    <ol>${lines
+    <div id="guideLamps"><p class="ran"></p><p class="next"></p></div>
+    <h3>Commands on the drum</h3>
+    <ol class="commands">${lines
       .map(
         ([code, address, text], i) =>
-          `<li data-at="${at + i}"><code>${octal(at + i, 4)}</code><code>${octal(code, 2)} ${octal(address, 4)}</code><b>${names[code]}</b><span>${text}</span></li>`,
+          `<li data-at="${at + i}"><code>${octal(at + i, 4)}</code><code>${octal(code, 2)} ${octal(address, 4)}</code><b>${name(code << 12)}</b><span>${text}</span></li>`,
       )
       .join("")}</ol>
-    <dl class="watch"><dt>S, the accumulator</dt><dd></dd>${guide.watch
-      .map(([name]) => `<dt>${name}</dt><dd></dd>`)
-      .join("")}<dt>Paper</dt><dd></dd></dl>
+    <h3>Numbers on the drum</h3>
+    <ol class="cells">${guide.watch
+      .map(
+        ([text, a]) =>
+          `<li data-cell="${a}"><code>${octal(a, 4)}</code><code></code><span>${text}<i></i></span><b></b></li>`,
+      )
+      .join("")}</ol>
+    <dl class="watch"><dt>S, the accumulator</dt><dd></dd><dt>Paper</dt><dd></dd></dl>
     <p class="legend">${guide.legend}</p>`;
   find("#guideRun").onclick = (e) => action(+e.currentTarget.dataset.do);
   find("#guideStep").onclick = () => action(6);
@@ -138,11 +153,17 @@ export function guideView(box, guide, { action, open }) {
     const enough = guide.enough?.(values) && ran?.[0] === 0o24 && s.pc !== last;
     let seen = guide.start,
       todo = press("Start", "Начальный пуск"),
-      next = 1;
+      next = 1,
+      left = [];
     if (done) {
       seen = guide.done;
       todo = `Go on to the next guide, or press <b>Start again</b> to repeat this one.`;
       next = 0;
+      if (guide.look) {
+        left = wrong(guide.look.address);
+        if (left.length) todo = guide.look.ask;
+        else seen = guide.look.seen;
+      }
     } else if (s.device) {
       seen = "The tape is being copied to the drum…";
       todo = s.stop ? press("Continue", "Пуск") : "";
@@ -152,7 +173,7 @@ export function guideView(box, guide, { action, open }) {
       const line = lines[s.pc - at];
       todo = enough
         ? press("Continue", "Пуск") + " to run the rest, or keep stepping."
-        : `${press("Step tact", "Однотактный режим")}. Next command: <b>${names[line[0]]}</b>, ${line[2][0].toLowerCase() + line[2].slice(1)}.`;
+        : `${press("Step tact", "Однотактный режим")}. Next command: <b>${name(line[0] << 12)}</b>, ${line[2][0].toLowerCase() + line[2].slice(1)}.`;
       next = enough ? 2 : 6;
     } else if (!s.stop) {
       seen = ran?.[3]?.(values) || "Running…";
@@ -177,19 +198,47 @@ export function guideView(box, guide, { action, open }) {
     find("#guideStep").disabled = !(waiting || (paused && inside));
     find("#guideNext").hidden = !done;
     // Mark the command that has just run and the one that comes next.
-    for (const li of box.querySelectorAll("li")) {
+    for (const li of box.querySelectorAll(".commands li")) {
       const here = +li.dataset.at;
       li.classList.toggle("now", !!ran && !waiting && here === s.origin);
       li.classList.toggle("next", next === 6 && here === s.pc);
     }
-    const cells = box.querySelectorAll("dd");
-    [s.s, ...guide.watch.map(([, a]) => word(a))].forEach((x, i) => {
-      cells[i].textContent = inside
-        ? x + (x > 7 ? ` · octal ${octal(x, 1)}` : "")
-        : "–";
-    });
-    cells[cells.length - 1].textContent =
+    // The command register holds the next command. The decoder keeps the last one.
+    const still = inside && !!s.stop;
+    const lit = { ran: still && ran, next: still && !done };
+    put(
+      find("#guideLamps .ran"),
+      lit.ran
+        ? `НОМЕР ОПЕРАЦИИ <code>${octal(s.op, 2)}</code> <b>${name(s.op << 12)}</b> has just run`
+        : "",
+    );
+    put(
+      find("#guideLamps .next"),
+      lit.next
+        ? `РЕГИСТР КОМАНД <code>${split(s.command)}</code> <b>${name(s.command)}</b> comes next`
+        : "",
+    );
+    // Codes 01, 02 and 37 read the cell in their address, and 16 writes it.
+    const used = ran && !waiting && [1, 2, 0o16, 0o37].includes(ran[0]) && ran[1];
+    const number = (x) => x + (x > 7 ? ` · octal ${octal(x, 1)}` : "");
+    for (const li of box.querySelectorAll(".cells li")) {
+      const a = +li.dataset.cell,
+        here = used === 0o4000 + a;
+      li.classList.toggle("now", here);
+      li.children[1].textContent = inside
+        ? octal(drum[a], 6) + " " + octal(drum[a + 1], 6)
+        : "";
+      li.querySelector("i").textContent = !here
+        ? ""
+        : ran[0] === 0o16
+          ? "written"
+          : "read";
+      li.lastChild.textContent = inside ? number(word(a)) : "–";
+    }
+    const [sum, paper] = box.querySelectorAll("dd");
+    sum.textContent = inside ? number(s.s) : "–";
+    paper.textContent =
       document.getElementById("paper").textContent.trim().split("\n").pop() || "–";
-    cue(next);
+    cue(done ? left : cues[next], lit);
   };
 }

@@ -156,7 +156,14 @@
               ><input id="follow" type="checkbox" checked /> Follow PC</label
             >
           </div>
+          <label
+            ><input id="asCommands" type="checkbox" /> Show as commands</label
+          >
           <pre id="drum"></pre>
+          <p>
+            Commands and numbers look the same on the drum. An empty half reads
+            as 00, NOP.
+          </p>
         </article>
         <article>
           <small>03 / OUTPUT</small>
@@ -176,6 +183,13 @@
           button to press. Their numbers are whole. The machine itself treats a
           word as a fraction, so the guides count in units of its last place.
           Addition works the same way.
+        </p>
+        <p>
+          While the machine is paused, НОМЕР ОПЕРАЦИИ shows the code that has
+          just run and РЕГИСТР КОМАНД holds the next command. Three lamps make
+          one octal digit. To see a drum cell in the lamps, set its address on
+          the switches АДРЕС КОНТРОЛЬНОГО РЕГИСТРА. The row КОНТРОЛЬНЫЙ РЕГИСТР
+          then shows it. Switch 12 asks for a full-length number.
         </p>
         <p>
           Initial start seeks zone 2. Run resumes the current command. Pause
