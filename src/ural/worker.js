@@ -48,6 +48,23 @@ function send(extra = {}) {
   });
   spool = [];
 }
+// Share of time each lamp was lit since the last call. The core counts in µs.
+let exposure = null;
+function lamps() {
+  const n = [37, 36, 18, 5, 11, 1, 1];
+  const v = new Float64Array(u.memory.buffer, u.ural_lamps(), 110);
+  if (v[109]) {
+    let at = 0;
+    exposure = Object.fromEntries(
+      ["s", "r", "command", "op", "pc", "omega", "phi"].map((id, i) => [
+        id,
+        Array.from(v.subarray(at, (at += n[i])), (x) => x / v[109]),
+      ]),
+    );
+    u.ural_lamps_clear();
+  }
+  return exposure;
+}
 // Real speed: machine time may not run ahead of the clock on the wall.
 function follow() {
   const now = performance.now();
@@ -56,7 +73,10 @@ function follow() {
   for (let i = 0; i < 2000 && !state.stop && state.elapsed < due; i++) act(6);
   // After a pause of the page continue from here instead of catching up.
   if (state.elapsed < due) pace = null;
-  send({ clock: Math.min(due, state.elapsed) });
+  send({
+    clock: Math.min(due, state.elapsed),
+    lamps: state.stop ? null : lamps(),
+  });
   if (!state.stop) timer = setTimeout(advance, 20);
 }
 function advance() {
@@ -161,6 +181,8 @@ function fresh() {
   u = new WebAssembly.Instance(machine).exports;
   u._initialize();
   u.ural_boot();
+  u.ural_lamps_clear();
+  exposure = null;
   saved = 0;
   mounted = false;
   spool = [];

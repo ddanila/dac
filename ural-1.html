@@ -106,6 +106,7 @@
             <option value="visitor">Division · 13/16</option>
             <option value="roundtrip">Magnetic round trip</option>
             <option value="playback">Read zone 0011</option>
+            <option value="film">Division test · 1966 film</option>
           </select>
           <p id="deckInfo">
             Zhdanyuk’s loader with a substitute calculation and decimal sample.
@@ -190,6 +191,25 @@
           it, then choose Read zone 0011 and start again. Local files stay in
           the browser. Recording replaces a complete zone. Reset discards a
           partial replacement.
+        </p>
+        <p>
+          The deck Division test · 1966 film repeats a program seen on a
+          <a href="https://www.youtube.com/watch?v=WpCA1LylZu4"
+            >film of a school’s Ural-1</a
+          >. It makes six divisions, compares each with a stored answer and
+          starts again, 50 tacts a pass. The lamps on the film give the
+          division addresses, the timing and most digits. The other commands,
+          the first digit, the last ten and a few weak ones are
+          <a href="https://github.com/ddanila/ural-1/blob/main/evidence/film.md"
+            >filled in</a
+          >. Choosing the deck blocks overflow, because the fifth division
+          overflows on purpose, and turns on Real speed.
+        </p>
+        <p>
+          At Real speed each lamp is as bright as the share of time it is lit.
+          The command register and ω then look almost dark, as on the film,
+          because they hold a value for only a small part of a tact. At the slow
+          speed the lamps show the state after each tact.
         </p>
         <p>
           Switch consoles without restarting the computer. The 1959 view follows

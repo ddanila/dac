@@ -199,6 +199,49 @@ test("machine time counts drum turns and can run at real speed", async ({
   const last = samples.reduce((a, b) => (b.ticks > a.ticks ? b : a));
   expect(last.elapsed).toBeGreaterThan(last.ticks * 1e7 + 1e10);
 });
+test("the filmed division test runs with lamps lit for their share of time", async ({
+  page,
+}) => {
+  await page.goto("/ural-1.html?deck=film");
+  await expect(page.locator("#deckInfo")).toContainText("1966 film");
+  await expect(page.locator("#response")).toHaveValue("Block");
+  await expect(page.locator("#real")).toBeChecked();
+  await page.evaluate(() => {
+    window.lit = [];
+    const read = (id) =>
+      Number(
+        document.querySelector("#lamp-" + id).style.getPropertyValue("--lit"),
+      );
+    new MutationObserver(() => {
+      if (document.querySelector("#panel").classList.contains("timed"))
+        window.lit.push({
+          pc: parseInt(document.querySelector("#registers").textContent.slice(3), 8),
+          phi: read("phi"),
+          omega: read("omega"),
+          index: read("command-17"),
+          operation: read("command-12"),
+        });
+    }).observe(document.querySelector("#status"), { childList: true });
+  });
+  await page.click("#start");
+  await expect(page.locator("#registers")).toContainText("PC 02");
+  await page.waitForTimeout(3000);
+  await expect(page.locator("#status")).toContainText("Running");
+  const lit = (await page.evaluate(() => window.lit)).filter(
+    (x) => x.pc >= 0o216 && x.pc <= 0o263,
+  );
+  expect(lit.length).toBeGreaterThan(30);
+  const mean = (key) => lit.reduce((n, x) => n + x[key], 0) / lit.length;
+  // One overflow of three tacts and two signs of one tact in a pass of 50.
+  expect(mean("phi")).toBeGreaterThan(0.04);
+  expect(mean("phi")).toBeLessThan(0.2);
+  expect(Math.max(...lit.map((x) => x.phi))).toBeGreaterThan(0.8);
+  expect(mean("omega")).toBeLessThan(0.1);
+  expect(mean("operation")).toBeGreaterThan(0.2);
+  expect(lit.every((x) => x.index === 0)).toBe(true);
+  await page.click("#pause");
+  await expect(page.locator("#panel")).not.toHaveClass(/timed/);
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();

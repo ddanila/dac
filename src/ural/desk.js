@@ -20,7 +20,7 @@ const actions = [
   [2, "Пуск", "Run", 5],
   [5, "Однотактный режим", "Single step", 6],
   [7, "Пропуск такта", "Clear command to skip", 6],
-  [10, "Сброс φ", "Clear overflow lamp", 7],
+  [10, "Сброс φ", "Clear the trigger in the rack that remembers an overflow. The φ lamp above shows the arithmetic unit itself", 7],
   [9, "Печать С", "Print accumulator", 10],
 ];
 function key(id, caption, help, page, attr = "") {

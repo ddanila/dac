@@ -40,7 +40,8 @@ under MIT. The original panel drawing uses the surviving 1959 machine as
 a visual reference. The punched decks are editorial reconstructions from
 [Ural-1](https://github.com/ddanila/ural-1). The seven boot words in the
 visitor deck are from Zhdanyuk pp. 17–19 and are outside the MIT grant.
-The remaining input is substitute data and the division example follows the
+The film deck is rebuilt from the lamps on a film of a Ural-1. The film
+itself is linked, not distributed. The remaining input is substitute data and the division example follows the
 technical description, vol. 2, p. 47. No original tape or photo is distributed.
 
 The guided software bundles in `public/ural-1/software/` contain

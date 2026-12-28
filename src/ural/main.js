@@ -49,10 +49,10 @@ function consoleView() {
     node,
     ...node.id.slice(6).split("-"),
   ]);
-  showLamps = (s) => {
+  showLamps = (s, timed) => {
+    $("panel").classList.toggle("timed", !!timed);
     const display = {
       ...s,
-      phi: s.phiLamp,
       stop: s.stop !== 0,
       read: s.device === 1,
       play: s.device === 2,
@@ -74,11 +74,15 @@ function consoleView() {
           ? !!display[id]
           : !!(Math.floor(display[id] / 2 ** Number(bit)) % 2);
       node.classList.toggle("on", lit);
+      node.style.setProperty(
+        "--lit",
+        timed && id in timed ? timed[id][Number(bit ?? 0)] : Number(lit),
+      );
     }
     for (const [node, id, group] of digits)
       node.textContent = Math.floor(display[id] / 8 ** Number(group)) % 8;
   };
-  if (current) showLamps(current.state);
+  if (current) showLamps(current.state, current.lamps);
 }
 const url = new URL(location.href);
 const requested = url.searchParams.get("console");
@@ -140,7 +144,7 @@ function paint(d) {
   current = d;
   updateJob();
   const s = d.state;
-  showLamps(s);
+  showLamps(s, d.lamps);
   $("panel").dataset.transfer =
     s.device === 1 || s.device === 2
       ? "input"
@@ -197,7 +201,8 @@ function paint(d) {
     "   ω " +
     s.omega +
     "   φ " +
-    s.phiLamp;
+    s.phi +
+    (s.phiLamp ? "   φ remembered" : "");
   renderDrum();
   if (d.spool.length) {
     const paper = $("paper");
@@ -216,6 +221,14 @@ function paint(d) {
         $("guide").textContent =
           "Local punched tape. Initial start reads zone 2. Use Reset to interrupt a transfer.";
       }
+    }
+    if (!d.kind && !d.local && !d.job && $("deck").value === "film") {
+      // The fifth division overflows on purpose, and the film runs at 100 tacts
+      // a second.
+      $("response").value = "Block";
+      $("response").dispatchEvent(new Event("change"));
+      $("real").checked = true;
+      $("real").dispatchEvent(new Event("change"));
     }
     if (d.kind) magName = d.loaded;
     else
@@ -320,7 +333,9 @@ async function load(initial = false) {
         ? "Initial start loads zones 2–4. The substitute program computes (91/256) ÷ (7/16) and prints 320000000000 in octal, or 13/16."
         : id === "roundtrip"
           ? "Choose New blank, then Initial start. The program records and reads zone 0011. Save the tape to try the playback deck."
-          : "Open a recording from Magnetic round trip, then use Initial start. The program reads both operands from zone 0011.";
+          : id === "film"
+            ? "Initial start loads the loop seen on a film of a real Ural-1: six divisions, each checked, twice a second. Watch φ: a long flash for the overflow in the fifth, short ones for the two negative dividends. The guide below has the film."
+            : "Open a recording from Magnetic round trip, then use Initial start. The program reads both operands from zone 0011.";
     send({
       cmd: initial ? "init" : "mount",
       url: new URL("ural1.wasm", root).href,
@@ -334,6 +349,8 @@ async function load(initial = false) {
   }
 }
 $("deck").onchange = () => load();
+const deck = url.searchParams.get("deck");
+if ([...$("deck").options].some((o) => o.value === deck)) $("deck").value = deck;
 load(true);
 
 let catalog = [],

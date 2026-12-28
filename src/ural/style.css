@@ -164,6 +164,21 @@ svg {
 .on {
   filter: drop-shadow(0 0 4px #f7b347);
 }
+/* Real speed: brightness is the share of time a lamp is lit. */
+#panel.timed .bulb .glass {
+  fill: color-mix(in srgb, #ffc454 calc(var(--lit, 0) * 100%), #232e2b);
+  stroke: #fff2b0;
+  stroke-width: 3;
+  stroke-opacity: var(--lit, 0);
+}
+.book #panel.timed .bulb .glass {
+  fill: var(--active);
+  fill-opacity: var(--lit, 0);
+  stroke: var(--active);
+}
+#panel.timed .on {
+  filter: none;
+}
 .octal {
   fill: #a1e5d7;
 }
