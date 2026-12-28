@@ -332,19 +332,6 @@ svg {
 .toggle[aria-pressed="true"] {
   text-decoration: underline;
 }
-.meter {
-  margin: auto;
-  background: #eee6cc;
-  width: 6cqw;
-  height: 3.1cqw;
-  border: 0.4cqw solid #28322f;
-  border-radius: 3px;
-  font: bold 1.4cqw serif;
-}
-.inactive {
-  opacity: 0.7;
-  margin: 0.4cqw;
-}
 #desk .erase button {
   padding: 0.44cqw 0.8cqw;
   margin: 0 0.2cqw;
@@ -541,7 +528,6 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 }
 .foldout .row,
 .dials,
-.power,
 .foldout .aux {
   display: flex;
   align-items: center;
@@ -648,43 +634,6 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
   justify-content: center;
   gap: 1.3cqw;
 }
-.foldout .supply svg {
-  width: 85%;
-  margin: 0 auto;
-}
-.dials i {
-  width: 3.6cqw;
-  height: 3.6cqw;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle,
-      #878b7d 25%,
-      #29332d 27% 44%,
-      #a3a99a 47% 60%,
-      transparent 61%
-    ),
-    repeating-conic-gradient(#2c342e 0deg 3deg, transparent 3deg 30deg);
-}
-.power {
-  font-size: 0.57cqw;
-}
-.power span {
-  max-width: 4cqw;
-}
-.power > div:before,
-.power > div:after,
-.power span:before,
-.power span:after {
-  content: "";
-  display: block;
-  width: 1.8cqw;
-  height: 1.8cqw;
-  margin: 0.4cqw auto;
-  border-radius: 50%;
-  background: #464941;
-  border: 0.2cqw double #d1cdb5;
-}
 .foldout .aux {
   grid-column: 1/-1;
   border-top: 1px solid #576557;
@@ -711,7 +660,6 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 }
 
 /* Smolnikov II.7–8, ink on paper. Keep the same live controls and lamp IDs. */
-.dial,
 .book-caption {
   display: none;
 }
@@ -755,9 +703,11 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .book #panel .bulb > path {
   display: none;
 }
-.book #panel .clock path[stroke-width="4"] {
-  fill: none;
-  stroke-width: 3.5;
+.book #panel .clock [id^="hand"] {
+  stroke-width: 3;
+}
+.book #panel .clock #hand-second {
+  stroke-width: 1;
 }
 .book #panel .clock circle[cy="29"] {
   fill: none;
@@ -843,9 +793,7 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .book .plate:after {
   right: 8%;
 }
-.book #desk .foldout :is(button[data-action], [id^="erase"]):before,
-.book .power > *:before,
-.book .power > *:after {
+.book #desk .foldout :is(button[data-action], [id^="erase"]):before {
   background: none;
   border: 1px solid var(--ink);
   outline: 1px solid var(--ink);
@@ -871,53 +819,6 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 }
 .book #desk button:hover {
   box-shadow: 0 0 0 2px var(--active);
-}
-.book .foldout .supply svg rect {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-}
-.book .dials i {
-  display: none;
-}
-.book .foldout .supply .dial {
-  display: block;
-  width: 49%;
-  stroke: currentColor;
-  fill: none;
-}
-.book .dial text {
-  fill: currentColor;
-  stroke: none;
-  text-anchor: middle;
-  font-size: 10px;
-}
-.book .power-label {
-  font-size: 0.53cqw;
-  display: flex;
-  justify-content: space-around;
-}
-.book .power-label:before,
-.book .power-label:after {
-  content: "Включено";
-}
-.book .power-label:last-child:before,
-.book .power-label:last-child:after {
-  content: "Выключено";
-}
-.book .power {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: stretch;
-}
-.book .power > * {
-  display: grid;
-  grid-template-rows: 3.6cqw 1.5cqw 3.6cqw;
-  align-items: center;
-}
-.book .power > *:before,
-.book .power > *:after {
-  margin: auto;
 }
 .book .foldout .transport57 {
   margin-top: 1.75cqw;
@@ -1054,5 +955,135 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
   }
   .with-program .cabinet {
     min-width: 780px;
+  }
+}
+
+.film-link {
+  display: inline-block;
+  margin: 8px 0 0 8px;
+  font-size: 14px;
+}
+#program .film-link {
+  display: block;
+  margin: 4px 0 8px;
+}
+
+/* Voltmeter, its two switches and the power buttons. */
+.supply59 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1cqw;
+  align-items: center;
+  font-size: 0.68cqw;
+}
+.voltmeter {
+  width: 8.2cqw;
+  margin: 0 auto;
+}
+.needle {
+  transform-origin: 80px 132px;
+  transition: transform 0.7s cubic-bezier(0.3, 1.3, 0.6, 1);
+}
+#desk [data-dial] {
+  width: 4.6cqw;
+  max-width: none;
+  border-radius: 50%;
+}
+.dial {
+  stroke: #1b2225;
+  fill: none;
+}
+.dial text {
+  fill: #14201d;
+  stroke: none;
+  text-anchor: middle;
+  font-size: 9px;
+}
+.dial circle {
+  fill: #29332d;
+}
+.dial .knob path {
+  stroke: #878b7d;
+}
+.dial .knob {
+  transition: transform 0.15s;
+}
+.dial .knob .mark {
+  stroke: #f5f2e7;
+  stroke-width: 3;
+}
+.volts {
+  margin-top: 0.3cqw;
+  min-height: 2.6em;
+  text-transform: none;
+  font-weight: 600;
+}
+.plain .volts {
+  display: none;
+}
+.power {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3cqw;
+}
+.power > div {
+  display: grid;
+  grid-template-rows: auto auto 2.6em auto;
+  gap: 0.35cqw;
+  justify-items: center;
+  align-items: center;
+}
+.pilot {
+  width: 0.9cqw;
+  height: 0.9cqw;
+  border-radius: 50%;
+  background: #4a2420;
+  border: 1px solid #232e2b;
+}
+.pilot.lit {
+  background: #ff5a3c;
+  box-shadow: 0 0 0.6cqw #ff6b4a;
+}
+#desk .power button {
+  width: 1.9cqw;
+  height: 1.9cqw;
+  border-radius: 50%;
+  background: #273331;
+  border: 0.2cqw double #d1cdb5;
+}
+#desk.early .supply {
+  gap: 0.8cqw;
+}
+.book #desk .voltmeter rect,
+.book #desk .dial circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.book #desk .dial,
+.book #desk .dial .knob path {
+  stroke: currentColor;
+}
+.book #desk .dial text {
+  fill: currentColor;
+}
+.book #desk .power button {
+  background: none;
+  border: 1px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 0.18cqw;
+}
+.book .pilot {
+  background: none;
+  border-color: var(--ink);
+}
+.book .pilot.lit {
+  background: var(--active);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .needle,
+  .dial .knob {
+    transition: none;
   }
 }

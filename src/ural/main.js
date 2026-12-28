@@ -1,6 +1,7 @@
 import { panel } from "./panel.js";
 import { desk } from "./desk.js";
 import { programView } from "./program.js";
+import { clock, power } from "./power.js";
 const $ = (id) => document.getElementById(id);
 const worker = new Worker(new URL("./worker.js", import.meta.url), {
   type: "module",
@@ -29,9 +30,14 @@ function setSpeed(value) {
   view.speed(value);
   send({ cmd: "speed", real: value === "real", delay: value === "read" ? 1000 : 160 });
 }
+const operate = (message) => {
+  if (message.cmd === "action" && !supply.ready())
+    return error("No anode power. Use Сеть, Накал and Анод on the desk.");
+  send(message);
+};
 const act = (action) => {
   error("");
-  send({ cmd: "action", action });
+  operate({ cmd: "action", action });
 };
 const view = programView($("program"), { action: act, speed: setSpeed });
 function ready(value) {
@@ -40,7 +46,18 @@ function ready(value) {
 }
 
 $("desk").insertAdjacentHTML("afterend", '<div id="help"></div>');
-const arrange = desk(send);
+const arrange = desk(operate);
+const supply = power($("desk"), {
+  isReal: () => $("real").checked,
+  notice: error,
+  // Without anode power nothing runs. After switching on, the operator had to
+  // press the initial reset (B431).
+  changed(on) {
+    if (on) act(4);
+    else if (!current.state.stop) send({ cmd: "action", action: 3 });
+    showLamps(current.state);
+  },
+});
 ready(false);
 let showLamps;
 function consoleView() {
@@ -62,8 +79,10 @@ function consoleView() {
     ...node.id.slice(6).split("-"),
   ]);
   showLamps = (s, timed) => {
+    const lit = supply.ready();
+    if (!lit) timed = null;
     $("panel").classList.toggle("timed", !!timed);
-    const display = {
+    const display = !lit ? {} : {
       ...s,
       stop: s.stop !== 0,
       read: s.device === 1,
@@ -81,21 +100,27 @@ function consoleView() {
       service: false,
     };
     for (const [node, id, bit] of lamps) {
-      const lit =
+      const glow =
         bit === undefined
           ? !!display[id]
           : !!(Math.floor(display[id] / 2 ** Number(bit)) % 2);
-      node.classList.toggle("on", lit);
+      node.classList.toggle("on", glow);
       node.style.setProperty(
         "--lit",
-        timed && id in timed ? timed[id][Number(bit ?? 0)] : Number(lit),
+        timed && id in timed ? timed[id][Number(bit ?? 0)] : Number(glow),
       );
     }
     for (const [node, id, group] of digits)
-      node.textContent = Math.floor(display[id] / 8 ** Number(group)) % 8;
+      node.textContent = lit
+        ? Math.floor(display[id] / 8 ** Number(group)) % 8
+        : "";
   };
+  clock();
   if (current) showLamps(current.state, current.lamps);
 }
+(function tick() {
+  setTimeout(tick, clock());
+})();
 const url = new URL(location.href);
 const requested = url.searchParams.get("console");
 if (requested === "book") {
@@ -156,6 +181,7 @@ function paint(d) {
   current = d;
   updateJob();
   const s = d.state;
+  if (!s.stop && !supply.ready()) send({ cmd: "action", action: 3 });
   showLamps(s, d.lamps);
   $("panel").dataset.transfer =
     s.device === 1 || s.device === 2
@@ -366,6 +392,7 @@ async function load(initial = false) {
 }
 $("deck").onchange = () => load();
 $("playFilm").onclick = () => {
+  supply.restore();
   // A running machine has to stop before the tape can be changed.
   act(4);
   autostart = true;
@@ -450,6 +477,7 @@ $("searchJobs").oninput = filterJobs;
 $("jobs").onchange = selectJob;
 $("playJob").onclick = () => {
   if (!bundle || playing || !discard()) return;
+  supply.restore();
   playing = true;
   for (const key of document.querySelectorAll("#desk [aria-pressed]"))
     key.ariaPressed = "false";

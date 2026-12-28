@@ -49,7 +49,8 @@ function clock(early) {
     <circle cy="29" r="17" stroke="#dad2b9" fill="none"/>
     ${repeat(12, (i) => `<path d="M0 13v3" transform="rotate(${i * 30} 0 29)" stroke="#d7d2b9"/>`)}
     ${early ? label(0, 22, "60", 6) + label(-10, 31, "45", 6) + label(10, 31, "15", 6) + label(0, 42, "30", 6) : ""}
-    <path fill="none" stroke="#e9ddbd" stroke-width="4" d="${early ? "M-51 -10L0 0 26 -15" : "M-28 -13L0 0 36 -23"}"/><path stroke="#ddd3bc" d="M0 29l8 -8"/>
+    <title>Clock · times a program · your local time · Z16</title>
+    <path id="hand-hour" stroke="#e9ddbd" stroke-width="5" d="M0 5V-30"/><path id="hand-minute" stroke="#e9ddbd" stroke-width="3" d="M0 7V-44"/><path id="hand-second" stroke="#ddd3bc" transform="translate(0 29)" d="M0 3V-13"/>
     ${dot(0, 0, 5, "#c7c3ad")}${dot(-66, 47, 7, early ? "#aaa799" : "#71392e")}${dot(66, 47, 7, "#aaa799")}</g>`;
 }
 const modes = [

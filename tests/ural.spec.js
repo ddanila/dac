@@ -294,6 +294,53 @@ test("one click runs the film test and its listing follows the machine", async (
   await page.selectOption("#deck", "visitor");
   await expect(page.locator("#program")).toBeHidden();
 });
+test("the voltmeter, the power buttons and the clock work as on the machine", async ({
+  page,
+}) => {
+  const desk = page.locator(".supply59");
+  const volts = desk.locator(".volts");
+  const button = (id, on) =>
+    desk.locator(`[data-power=${id}]${on ? "[data-on]" : ":not([data-on])"}`);
+  const dial = desk.locator("[data-dial='1']");
+  // Three positions each: phase and line voltage after the stabiliser, mains.
+  await expect(volts).toContainText("220 V · after the stabiliser, lines 1–2");
+  for (let i = 0; i < 3; i++) await dial.press("ArrowLeft");
+  await expect(volts).toContainText("127 V");
+  await dial.press("ArrowLeft");
+  await expect(volts).toContainText("140 V · rectifier 25 of 36");
+  await page.click("#start");
+  await expect(page.locator("#status")).toContainText("Running");
+  // The interlock drops the anode supply with the heaters and stops the machine.
+  await button("heat").click();
+  await expect(volts).toContainText("0 V");
+  await expect(page.locator("#status")).toContainText("Paused");
+  await expect(page.locator(".bulb.on")).toHaveCount(0);
+  await page.click("#start");
+  await expect(page.locator("#error")).toContainText("No anode power");
+  await button("anode", true).click();
+  await expect(page.locator("#error")).toContainText("Switch on Накал first");
+  await button("heat", true).click();
+  await button("anode", true).click();
+  await expect(desk.locator("[data-pilot=anode]")).not.toHaveClass(/lit/);
+  await expect(page.locator("#error")).toContainText("Press Анод", {
+    timeout: 9000,
+  });
+  await button("anode", true).click();
+  await expect(volts).toContainText("140 V");
+  await expect(page.locator("#registers")).toContainText("PC 0000");
+  await button("mains").click();
+  for (let i = 0; i < 3; i++) await dial.press("ArrowLeft");
+  await expect(volts).toContainText("0 V · mains");
+  // The clock shows the time of the visitor and moves.
+  const hand = () => page.locator("#hand-second").getAttribute("transform");
+  const before = await hand();
+  await expect.poll(hand).not.toBe(before);
+  const minute = await page.locator("#hand-minute").getAttribute("transform");
+  const expected = await page.evaluate(() => new Date().getMinutes() * 6);
+  expect(
+    Math.abs(Number(minute.match(/[\d.]+/)[0]) - expected) % 354,
+  ).toBeLessThan(7);
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();
@@ -451,7 +498,7 @@ test("book drawing keeps the live desk and printed legends", async ({
   await expect(page.locator("#edition")).toHaveValue("book");
   await expect(page.locator("#aids")).not.toBeChecked();
   await expect(page.locator(".book-caption")).toBeVisible();
-  await expect(page.locator(".dial")).toHaveCount(2);
+  await expect(page.locator(".foldout .dial")).toHaveCount(2);
   await page
     .locator(".cabinet")
     .screenshot({ path: test.info().outputPath("book.png") });

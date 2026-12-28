@@ -13,8 +13,9 @@ const divisions = [
 export const programs = {
   film: {
     title: "Division test · 1966 film",
+    link: '<a href="https://www.youtube.com/watch?v=WpCA1LylZu4&amp;t=18s" target="_blank" rel="noopener">Watch the lamps on the film ↗</a>',
     intro:
-      'The lamps of a school’s Ural-1 are visible for a few seconds in <a href="https://www.youtube.com/watch?v=WpCA1LylZu4">this film</a>. We rebuilt the program they show: six divisions, each checked against a stored answer, twice a second.',
+      'The film shows the lamps of a school’s Ural-1 in Leningrad for a few seconds. We rebuilt the program they show: six divisions, each checked against a stored answer, twice a second.',
     real: "Watch φ on the panel. In each pass it has one longer flash, for the overflow in division 5, and two short ones, for the negative dividends in 3 and 4.",
     legend:
       'Addresses and codes are octal. The 4 in 4300 asks for the full-length number at 0300. <b class="seen">film</b> The lamps show this command’s address and its four tacts. The address of its number is ours. <b>ours</b> Fits the lamps, but the film does not show the code. Most digits of the numbers come from the film. <a href="https://github.com/ddanila/ural-1/blob/main/evidence/film.md">What was read and what was filled in</a> · <a href="https://github.com/ddanila/ural-1/blob/main/examples/film/division-test.asm">Whole source</a>',
@@ -84,7 +85,7 @@ export function programView(box, { action, speed }) {
     program = next;
     selected = tick = origin = began = undefined;
     if (!program) return;
-    box.innerHTML = `<h2>${program.title}</h2>
+    box.innerHTML = `<h2>${program.title}</h2><p class="film-link">${program.link}</p>
       <div class="buttons"><button class="primary" id="programRun"></button><button id="programStep">Step tact</button>
       <select id="programSpeed" aria-label="Program speed">${Object.entries(speeds)
         .map(([k, v]) => `<option value="${k}">${v}</option>`)
