@@ -32,18 +32,15 @@ async function initialize(base, module) {
   py.globals.set("libraries_json", JSON.stringify(bundle.libraries));
   const prepare = py.runPython(`
 import json
-from fast.common import prepare, interactive, import_numbered
+from fast.common import prepare, keyboard_source
 libraries=json.loads(libraries_json)
 def adapt(data):
     spec,request=json.loads(data)
     try:
         if request:
-            if request.get("legacy"):
-                result=import_numbered(request["text"],request["keys"])
-            else:
-                result=interactive(request["text"],request["keys"],request["strict"])
+            lines,origins,names=keyboard_source(request["text"],request["strict"])
+            result={"lines":lines,"origins":origins,"names":names}
         else:
-            spec.pop("_minimal",None)
             result=prepare(spec,libraries)
         return json.dumps({"result":result})
     except (ValueError,RecursionError) as exc:

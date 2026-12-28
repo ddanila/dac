@@ -12,14 +12,22 @@ test("guest edits, breakpoints, continuation and native handoff", async ({
   const el = (k) => page.locator("#fi-" + k);
   await el("run").click();
   await expect(el("screen")).toContainText("210");
-  await el("line").fill("4 for index = 1 to 30");
+  await el("line").fill("2 for index = 1 to 30");
   await el("line").press("Enter");
   await expect(el("source")).toHaveValue(/30/);
+  await expect(el("status")).toHaveText("Ready");
+  await el("at").fill("2");
   await el("break").click();
+  await expect(el("breaks")).toHaveText("2");
   await el("run").click();
-  await expect(el("status")).toContainText("Paused · line 4");
+  await expect(el("status")).toContainText("Paused · line 2");
   await el("step").click();
-  await expect(el("status")).toContainText("Paused · line 6");
+  await expect(el("status")).toContainText("Paused · line 3");
+  await el("line").fill("? total = 1000");
+  await el("line").press("Enter");
+  await expect(el("vars")).toContainText("total=1000");
+  await el("line").fill("? total = 0");
+  await el("line").press("Enter");
   await el("cont").click();
   await expect(el("screen")).toContainText("465");
   await el("native").click();
@@ -42,12 +50,13 @@ test("local file round trip, numeric input and STOP", async ({ page }) => {
   await expect(el("source")).toHaveValue(/input left/);
   await el("run").click();
   await expect(el("status")).toContainText("Enter a number");
+  await expect(el("dirty")).toHaveText("Source matches the machine.");
   for (const key of ["13", "*", "4"]) {
     await el("line").fill(key);
     await el("line").press("Enter");
   }
   await expect(el("screen")).toContainText("52");
-  await el("source").fill("word x\n1 WHILE 1\n2 X=X+1\n3 END");
+  await el("source").fill("word x\nwhile true\n  x += 1\nend");
   await el("run").click();
   await el("stop").click();
   await expect(el("status")).toContainText("Paused");
@@ -56,10 +65,10 @@ test("configuration switch and recoverable diagnostics", async ({ page }) => {
   await page.goto("/iskra-1256.html");
   await page.selectOption("#configuration", "interactive");
   await expect(page.locator("#fi-status")).toContainText("Ready");
-  await page.fill("#fi-source", "10 word a=7/0");
+  await page.fill("#fi-source", "// zero\nword a = 7\na /= a - 7");
   await page.click("#fi-run");
   await expect(page.locator("#fi-status")).toContainText(
-    "Division by zero · line 10",
+    "Division by zero · line 2 · source 3",
   );
   await page.selectOption("#configuration", "trainer");
   await expect(page.locator("#configuration")).toHaveValue("trainer");
@@ -77,12 +86,12 @@ test("strict checks keep the loaded draft intact and map host lines", async ({
   await expect(el("color").locator(".comment")).toHaveCount(2);
   await el("run").click();
   await expect(el("screen")).toContainText("7", { timeout: 20000 });
-  await expect(el("usage")).toContainText("Names 12 B");
+  await expect(el("usage")).toContainText("names");
   await expect(el("vars")).toContainText("total=7");
   await expect(el("source")).toHaveValue(text);
   await el("break").click();
   await el("run").click();
-  await expect(el("status")).toContainText("line 4 · source 3");
+  await expect(el("status")).toContainText("line 3 · source 4");
   const original = await el("program").textContent();
   await el("source").fill("// typo\ntoatl = 1");
   await el("run").click();
@@ -105,15 +114,42 @@ test("strict checks keep the loaded draft intact and map host lines", async ({
   await expect(page.locator("#lab-strict")).toBeChecked();
 });
 
-test("numbered import and named array inspection", async ({ page }) => {
+test("arrays, tables and edits by line number", async ({ page }) => {
   await visit(page);
   const el = (k) => page.locator("#fi-" + k);
-  await el("source").fill("2 FOR I=1 UNTIL 3\n4 A[I]=I\n6 END\n8 PRINT A[3]");
-  await el("import").click();
-  await expect(el("source")).toHaveValue(/for i = 1 to 3/, { timeout: 20000 });
+  await el("source").fill(
+    'byte small[4]\nword large[3]\nsmall[3] = 200\nlarge[1] = 1000\nprint "SUM ", small[3] + large[1] : 6',
+  );
   await el("run").click();
-  await expect(el("arrays")).toContainText("00 01 02 03");
-  await expect(el("screen")).toContainText("3");
+  await expect(el("screen")).toContainText("SUM   1200");
+  await expect(el("arrays")).toContainText("small[4]");
+  await expect(el("arrays")).toContainText("00 00 00 c8");
+  await expect(el("arrays")).toContainText("0  1000     0");
+  await el("line").fill("4+large[2] = 5");
+  await el("line").press("Enter");
+  await expect(el("program")).toContainText("5 LARGE[2] = 5");
+  await expect(el("source")).toHaveValue(/1000\nlarge\[2\] = 5\nprint/);
+  await expect(el("status")).toHaveText("Ready");
+  await el("line").fill("5");
+  await el("line").press("Enter");
+  await expect(el("program")).not.toContainText("LARGE[2]");
+});
+test("a running program looks for keys at its original speed", async ({
+  page,
+}) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill(
+    'byte k\nword n\nrepeat\n  wait 100\n  n += 1\n  poll k\nuntil k != 255\nprint "KEY ", k\n',
+  );
+  await el("run").click();
+  await expect(el("status")).toHaveText("Running…");
+  await page.waitForTimeout(1000);
+  await el("pad").getByRole("button", { name: "7", exact: true }).click();
+  await expect(el("screen")).toContainText("KEY 7");
+  const passes = Number((await el("vars").textContent()).match(/n=(\d+)/)[1]);
+  expect(passes).toBeGreaterThan(5);
+  expect(passes).toBeLessThan(40);
 });
 test("files may leave a loop early", async ({ page }) => {
   await visit(page);

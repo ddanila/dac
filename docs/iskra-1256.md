@@ -260,10 +260,15 @@ Choose **FAST Interactive** in the machine selector or open the
 This modern replacement ROM lets you program the simulated Iskra from its
 keyboard. It uses the original processor and 4 KiB of RAM.
 
-Press **Run** for 210. In the keyboard line enter `4 for index = 1 to 30`
-and press Enter. Toggle a breakpoint on line 4, run again and use **Step**
-to watch the variables change. **Continue** finishes with 465. Enter `=total`
-to inspect the result. Enter a line number alone to delete that line.
+Press **Run** for 210. In the keyboard line enter `2 for index = 1 to 30`
+and press Enter. Toggle a breakpoint on line 2, run again and use **Step**
+to watch the variables change. **Continue** finishes with 465.
+Enter `= total` to see a value. A line number alone deletes that line, and
+`2+print total` inserts one after line 2.
+
+A program runs at the speed of the original processor, so `wait 200` takes a fifth of a second.
+Clear **Original speed** for long calculations such as the Mandelbrot set, which
+takes nearly a minute on the Iskra. The keypad works while a program runs.
 
 **Open example** and **Open file** replace the draft. **Load into Iskra**
 types the draft into the machine. Run and Step load changed drafts automatically.
@@ -272,10 +277,8 @@ as a local `.fi` file before leaving the page. **Open in native FAST** copies
 the same source into the machine code lab. Both modes load the shared
 Python compiler locally on first use. Edits in the lab stay independent.
 
-Use **Strict declarations** to check for undeclared variables. For example,
-change the first line to `word total = 0`. Use **Convert numbered source**
-after opening an older single-letter listing. Review the conversion before
-loading it. The original comments and spelling remain in the draft during
+Clear **Require declarations** to accept names that you never declared, as the
+keyboard does. The original comments and spelling remain in the draft during
 normal runs. The debugger shows both RAM line numbers and draft line numbers.
 
 In Calculator, enter 13, press the multiplication key and enter 4.

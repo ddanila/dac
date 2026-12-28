@@ -1,44 +1,89 @@
-export function encode(text, keys) {
-  const bytes = [];
-  const tokens =
-    text
-      .toUpperCase()
-      .replaceAll("\r", "")
-      .match(/<[A-Z]+>|[A-Z]+|==|!=|<=|>=|[^ \t]/g) ?? [];
-  for (const t of tokens) {
-    const token = { TO: "UNTIL", "==": "=", "!=": "#" }[t] ?? t;
-    if (Object.hasOwn(keys, token)) bytes.push(keys[token]);
-    else if (/^[A-Z]+$/.test(token)) for (const c of token) bytes.push(keys[c]);
-    else throw Error("Unknown key " + token);
+const TOKEN =
+  /"[^"]*"|<[A-Z]+>|0[xX][0-9a-fA-F_]+|0[bB][01_]+|[0-9][0-9_]*|[A-Za-z][A-Za-z0-9]*|[<>=!+*/-]=|\S/g;
+const ALIAS = { decimal: "dec", true: "1", false: "0" };
+
+/** Keys for program lines and commands, as in Iskra's rom/machine.py. */
+export function encode(text, { words, commands, quoted, letters }) {
+  const keys = [];
+  const own = (table, key) => Object.hasOwn(table, key);
+  for (const line of text.split("\n")) {
+    const tokens =
+      line
+        .replace(/("[^"]*")|\/\/.*/g, (_, quote) => quote ?? "")
+        .match(TOKEN) ?? [];
+    let command = false;
+    for (const token of tokens) {
+      const low = ALIAS[token.toLowerCase()] ?? token.toLowerCase();
+      if (own(commands, token)) {
+        command = !["<BREAK>", "<LINE>", "?"].includes(token);
+        keys.push(commands[token]);
+      } else if (token.length > 1 && token[0] === '"') {
+        keys.push(words['"']);
+        for (const char of token.slice(1, -1)) {
+          if (!own(quoted, char)) throw Error("No key types " + char);
+          keys.push(quoted[char]);
+        }
+        keys.push(words['"']);
+      } else if (own(words, low)) keys.push(words[low]);
+      else if (/^[-+*/]=$/.test(token)) keys.push(words[token[0]], words["="]);
+      else if (/^\d/.test(low))
+        keys.push(
+          ...String(Number(low.replaceAll("_", "")))
+            .split("")
+            .map(Number),
+        );
+      else if (/^[a-z][a-z0-9]*$/.test(low))
+        for (const char of low.toUpperCase())
+          keys.push(/\d/.test(char) ? Number(char) : letters[char]);
+      else throw Error("No key types " + token);
+    }
+    if (tokens.length && !command) keys.push(words["\n"]);
   }
-  return bytes;
+  return keys;
 }
 
-export function listing(ram, keys) {
-  const name = Object.fromEntries(Object.entries(keys).map(([k, v]) => [v, k]));
-  for (const [slot, n] of dictionary(ram, keys)) name[keys[slot]] = n;
-  const rows = [];
-  for (let i = 1; i <= 199; i++) {
-    const page = ram[3840 + i] & 15;
-    if (!page) continue;
-    let at = page * 256 + ram[3584 + i] + 1;
-    const tokens = [];
-    while (ram[at] !== 81 && tokens.length < 64) tokens.push(name[ram[at++]]);
-    rows.push(i + " " + tokens.join(" ").replace(/(?<=\d) (?=\d)/g, ""));
-  }
-  return rows.join("\n");
-}
+const KINDS = [, "word", "byte", "bytes", "table", "proc", "decimal", "words"];
 
-export function dictionary(ram, keys) {
-  const letters = Object.fromEntries(
-    Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (c) => [keys[c], c]),
-  );
-  const records = [];
-  for (let pos = 3328 + ram[127]; pos < 3583;) {
-    const header = ram[pos++];
-    let name = "";
-    for (let n = 0; n <= (header & 7); n++) name += letters[ram[pos++]];
-    records.push([String.fromCharCode(65 + (header >> 3)), name.toLowerCase()]);
+/** Names and values that the ROM keeps on RAM pages 1 and 2. */
+export function variables(ram, letters) {
+  const digits = Array.from({ length: 10 }, (_, i) => [i, i]);
+  const chars = Object.fromEntries([
+    ...digits,
+    ...Object.entries(letters).map(([char, key]) => [key, char.toLowerCase()]),
+  ]);
+  const found = [];
+  let slot = 0;
+  for (let at = 512 + 32; ram[at] && at < 768; slot++) {
+    const length = ram[at] & 15;
+    const kind = KINDS[ram[at] >> 4];
+    const name = Array.from(
+      ram.subarray(at + 1, at + 1 + length),
+      (code) => chars[code],
+    ).join("");
+    at += length + 1;
+    if (!length || !kind || kind === "proc" || kind === "table") continue;
+    const cell = 256 + slot * 2;
+    const [low, high] = [ram[cell], ram[cell + 1]];
+    let value = kind === "byte" ? low : low + 256 * high;
+    if (["bytes", "words", "decimal"].includes(kind)) {
+      if (!high) continue;
+      const start = high * 256 + low;
+      if (kind === "decimal")
+        value = Array.from(ram.subarray(start, start + 8), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        )
+          .reverse()
+          .join("");
+      else {
+        const size = low ? ram[start - 1] : 256;
+        value = Array.from({ length: size }, (_, i) =>
+          kind === "bytes"
+            ? ram[start + i]
+            : ram[start + 2 * i] + 256 * ram[start + 2 * i + 1],
+        );
+      }
+    }
+    found.push({ name, kind, value });
   }
-  return records.reverse();
+  return found;
 }

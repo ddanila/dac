@@ -1,25 +1,25 @@
 import config from "./iskra-interactive.json";
-import { encode, listing, dictionary } from "./iskra-contacts.js";
+import { encode, variables } from "./iskra-contacts.js";
 import { draw } from "./iskra-display.js";
 import "./iskra-interactive.css";
 
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
-const errors = [
-  "",
-  "Syntax",
-  "Line too long",
-  "Number outside range",
-  "Source full",
-  "Unmatched block",
-  "Code full",
-  "Array or index",
-  "Expression too deep",
-  "No paused program",
-  "Procedure or call depth",
-  "Division by zero",
-  "Invalid name",
-  "Name slots full",
-];
+const errors = {
+  1: "Not a statement",
+  2: "Line too long",
+  3: "Number or line outside the range",
+  4: "Memory full",
+  5: "Blocks do not match",
+  6: "Not allowed here",
+  7: "Index outside the array, or a wrong kind of name",
+  8: "Blocks or parentheses too deep",
+  10: "Recursive call",
+  11: "Division by zero",
+  12: "Name too long, or already declared",
+  13: "No space for names",
+};
+// The model counts 100 ns ticks.
+const TICKS_PER_MS = 10000;
 
 export function mountInteractive(root, module, machine, selected, open) {
   root.hidden = false;
@@ -38,7 +38,7 @@ export function mountInteractive(root, module, machine, selected, open) {
         <div class="fi-tools">
           <button id="fi-load">Load into Iskra</button>
           <button id="fi-save">Save source</button>
-          <button id="fi-file">Open file</button><button id="fi-import">Convert numbered source</button>
+          <button id="fi-file">Open file</button>
           <input type="file" id="fi-upload" hidden>
           <button id="fi-native">Open in native FAST</button>
         </div>
@@ -53,11 +53,12 @@ export function mountInteractive(root, module, machine, selected, open) {
           <button id="fi-step">Step</button><button id="fi-cont">Continue</button>
           <button id="fi-list">List</button><button id="fi-mem">Memory</button>
           <button id="fi-new">New</button>
+          <label><input id="fi-pace" type="checkbox" checked> Original speed</label>
         </div>
         <output id="fi-status" role="status"></output>
-        <form class="fi-tools" id="fi-form"><input id="fi-line" aria-label="Keyboard line" autocomplete="off" placeholder="4 for index = 1 to 30 or =total"><button>Enter</button></form>
+        <form class="fi-tools" id="fi-form"><input id="fi-line" aria-label="Keyboard line" autocomplete="off" placeholder="2 for index = 1 to 30 or = total"><button>Enter</button></form>
         <div id="fi-pad" class="fi-tools"></div>
-        <div class="fi-tools"><label>Line <input id="fi-at" type="number" min="1" max="199" value="4"></label>
+        <div class="fi-tools"><label>Line <input id="fi-at" type="number" min="1" max="999" value="3"></label>
           <button id="fi-break">Toggle breakpoint</button><span id="fi-breaks"></span>
         </div>
         <div id="fi-usage"></div><small id="fi-timing"></small>
@@ -66,20 +67,23 @@ export function mountInteractive(root, module, machine, selected, open) {
       </section>
     </div>
     <details><summary>Keyboard guide</summary>
-      <p>Run or Step loads changed source through key contacts. Lines are numbered 2, 4, … in RAM. Use explicit numbers 1–199 to control placement. Enter a line number alone to delete it. Enter =total to see total, or ?total=7 to change it. Breakpoints pause before the selected statement. Editing cancels a pause.</p>
-      <p>INPUT expects a number and Enter. KEY reads one contact. In Calculator enter a number, press an operator on the keypad, then enter another number. In Guess the number, + means higher and − means lower.</p>
-      <p>Words wrap at 65536. BYTE X narrows X. Four slots hold byte arrays or decimals. Longer names and static locals receive short aliases. Type keywords with spaces. Programs are local to this tab until you save the source.</p>
+      <p>Run and Step first type changed source at the simulated keyboard. Lines are numbered 1, 2, 3 and so on. Enter <code>4 print x</code> to replace line 4, <code>4+print x</code> to insert after it, or 4 alone to delete it. Enter <code>= total</code> to see a value and <code>? total = 7</code> to change it. A breakpoint pauses before its line. An edit ends the paused run.</p>
+      <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower.</p>
+      <p>Clear Original speed to run a long calculation as fast as this computer can. The language is described in the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#keyboard-reference">keyboard reference</a>. Programs stay in this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
-  const c = new WebAssembly.Instance(module).exports;
-  c._initialize();
-  c.configure(4);
-  const view = (ptr, size) => new Uint8Array(c.memory.buffer, ptr, size);
-  view(c.lab_rom(), 16384).set(unhex(config.rom));
-  view(c.lab_kind(), 16384).set(unhex(config.mask));
-  c.lab_reset();
-  const ram = view(c.lab_ram(), 4096);
-  const cell = (k) => ram[config.cells[k]];
+  const boot = () => {
+    const core = new WebAssembly.Instance(module).exports;
+    core._initialize();
+    core.configure(4);
+    const view = (ptr, size) => new Uint8Array(core.memory.buffer, ptr, size);
+    view(core.lab_rom(), 16384).set(unhex(config.rom));
+    view(core.lab_kind(), 16384).set(unhex(config.mask));
+    core.lab_reset();
+    return { core, view, ram: view(core.lab_ram(), 4096) };
+  };
+  const { core: c, view, ram } = boot();
+  const key = config.commands;
   const source = el("source"),
     example = el("example"),
     input = el("line");
@@ -88,18 +92,21 @@ export function mountInteractive(root, module, machine, selected, open) {
   if (Object.hasOwn(config.programs, selected)) example.value = selected;
   let loaded = "",
     queue = [],
+    typed = 0,
     running = false,
-    waiting = false,
+    waiting = null,
     stop = false,
-    sync = null;
+    sync = null,
+    written = 0,
+    clock = 0;
   const status = (t) => (el("status").textContent = t);
   let info = {},
     worker,
     preparing = false,
     loadedStrict = true,
-    steps = 0;
+    started = 0;
   const strict = el("strict");
-  function adapt(text, legacy = false) {
+  function adapt(text) {
     worker ??= new Worker(new URL("./iskra-fast.worker.js", import.meta.url), {
       type: "module",
     });
@@ -117,7 +124,7 @@ export function mountInteractive(root, module, machine, selected, open) {
           document.baseURI,
         ).href,
         module,
-        request: { text, strict: strict.checked, legacy, keys: config.keys },
+        request: { text, strict: strict.checked },
       });
     });
   }
@@ -126,7 +133,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     pre.replaceChildren();
     for (const t of source.value
       .split(
-        /(\/\/[^\n]*|\b(?:const|let|word|byte|if|else|while|for|to|repeat|until|end|proc|call|key|put|input|print|dec|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
       )
       .entries()) {
       const [i, v] = t;
@@ -157,9 +164,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     source.setRangeText(
       "\n" +
         row.match(/^\s*/)[0] +
-        (/^\s*(?:\d+\s+)?(?:if|for|while|repeat|proc|else)\b/i.test(row)
-          ? "    "
-          : ""),
+        (/^\s*(?:if|for|while|repeat|proc|else)\b/i.test(row) ? "    " : ""),
       source.selectionStart,
       source.selectionEnd,
       "end",
@@ -198,245 +203,271 @@ export function mountInteractive(root, module, machine, selected, open) {
     )
       .join("\n")
       .trimEnd();
-    const breaks = [];
-    for (let i = 1; i <= 199; i++) if (ram[3840 + i] & 128) breaks.push(i);
-    el("breaks").textContent = breaks.join(", ");
-    const arrays = [],
-      values = [];
-    for (const [slot, alias] of dictionary(ram, config.keys)) {
-      const i = slot.charCodeAt(0) - 65,
-        name = info.names?.[alias] ?? alias;
-      if (info.procedures?.includes(name)) continue;
-      if (info.arrays?.includes(name)) {
-        const start = (6 + i) * 256;
-        arrays.push(
-          name +
-            "[0…255]\n" +
-            Array.from(
-              { length: 16 },
-              (_, n) =>
-                String(n * 16).padStart(3) +
-                "  " +
-                Array.from(
-                  ram.slice(start + n * 16, start + n * 16 + 16),
-                  (x) => x.toString(16).padStart(2, "0"),
-                ).join(" "),
-            ).join("\n"),
+    const values = [],
+      arrays = [];
+    for (const { name, kind, value } of variables(ram, config.letters)) {
+      const shown = info.names?.[name] ?? name;
+      if (!Array.isArray(value)) {
+        values.push(shown + "=" + value);
+        continue;
+      }
+      const rows = [shown + "[" + value.length + "]"];
+      for (let i = 0; i < value.length; i += 16)
+        rows.push(
+          String(i).padStart(3) +
+            "  " +
+            value
+              .slice(i, i + 16)
+              .map((n) =>
+                kind === "bytes"
+                  ? n.toString(16).padStart(2, "0")
+                  : String(n).padStart(5),
+              )
+              .join(" "),
         );
-      } else if (info.decimals?.includes(name)) {
-        values.push(
-          name +
-            "=" +
-            Array.from(ram.slice(3808 + i * 8, 3816 + i * 8))
-              .reverse()
-              .map((x) => x.toString(16).padStart(2, "0"))
-              .join(""),
-        );
-      } else
-        values.push(name + "=" + (ram[256 + i * 2] + ram[257 + i * 2] * 256));
+      arrays.push(rows.join("\n"));
     }
     el("vars").textContent = values.join("  ");
     el("arrays").textContent = arrays.join("\n");
     el("timing").textContent =
-      steps.toLocaleString() +
-      " CPU steps · " +
-      (info.contacts?.length ?? 0) +
-      " entry contacts";
-    const used = ["end0", "end1", "end2", "end3"].reduce(
-      (s, k) => s + cell(k),
-      0,
+      ((c.live_ticks() - started) / TICKS_PER_MS).toFixed(1) +
+      " ms on the original processor";
+  }
+  // What the machine wants a key for, or null while it computes.
+  function wanted() {
+    if ((c.live_keys() & 3) !== 1) return null;
+    const state = new Uint32Array(c.memory.buffer, c.lab_state(), 32);
+    const inside = ([from, to], at) => at >= from && at < to;
+    if (!inside(config.waits.read, state[0])) return null;
+    const caller = state[16 + state[7]];
+    if (inside(config.waits.number, caller)) return "number";
+    return inside(config.waits.key, caller) ? "key" : "prompt";
+  }
+  // The ROM lists its own program, on a second machine with the same RAM.
+  function command(contact) {
+    const twin = boot();
+    const text = [];
+    for (let pressed = false, n = 0; n < 5e6; n++) {
+      const result = twin.core.lab_step();
+      if (result === 2)
+        text.push(
+          new Uint32Array(
+            twin.core.memory.buffer,
+            twin.core.lab_state(),
+            32,
+          )[10],
+        );
+      else if (result === 1) {
+        if (pressed) break;
+        twin.ram.set(ram);
+        twin.core.lab_key(contact);
+        pressed = true;
+      } else if (result) break;
+    }
+    return String.fromCharCode(...text).replaceAll("\r", "");
+  }
+  // The last line of the screen, if the machine wrote since the last command.
+  function message() {
+    if (c.live_writes() === written) return null;
+    const last = el("screen").textContent.trimEnd().split("\n").pop().trim();
+    const [, mark, a, b] =
+      last.match(/^(?:.*[^\d])?([?!])(\d+)(?: (\d+))?$/) ?? [];
+    if (mark === "!") return { paused: true, line: Number(a) };
+    return mark ? { code: Number(a), line: Number(b) } : null;
+  }
+  function settle(why) {
+    running = false;
+    waiting = why === "prompt" ? null : why;
+    frame();
+    const note = waiting ? null : message();
+    if (!waiting) {
+      const rows = command(key["<LIST>"]);
+      el("program").textContent = rows;
+      el("breaks").textContent = Array.from(
+        rows.matchAll(/^ *(\d+) +\*/gm),
+        (m) => m[1],
+      ).join(", ");
+      const [, free, names] =
+        command(key["<MEM>"]).match(/(\d+)\D+(\d+)/) ?? [];
+      el("usage").textContent =
+        `Free for program and arrays ${free} B · Free for names ${names} B`;
+    }
+    if (sync !== null && !note?.code) loaded = sync;
+    sync = null;
+    dirty();
+    if (waiting)
+      return status(waiting === "key" ? "Press a key" : "Enter a number");
+    if (!note) return status("Ready");
+    const origin = info.origins?.[note.line];
+    if (origin && matches()) {
+      const lines = source.value.split("\n");
+      const start = lines.slice(0, origin - 1).join("\n").length + (origin > 1);
+      source.setSelectionRange(start, start + lines[origin - 1].length);
+    }
+    status(
+      (note.paused ? "Paused" : (errors[note.code] ?? "Error " + note.code)) +
+        " · line " +
+        note.line +
+        (origin ? " · source " + origin : ""),
     );
-    el("usage").textContent =
-      `Source ${used} B · Names ${255 - ram[127]} B · Free ${1020 - used - (255 - ram[127])} B · Code ${cell("valid") ? (cell("work") - 2) * 256 + cell("state") : "—"} / 1024 B`;
   }
   function execute() {
     try {
-      for (let n = 0; n < 50000; n++) {
-        const r = c.lab_step();
-        steps++;
-        if (stop && c.lab_key(config.keys.STOP)) stop = false;
-        if (r === 1) {
+      const now = performance.now();
+      // Typing always runs at full speed.
+      const paced = el("pace").checked && !queue.length;
+      const deadline =
+        c.live_ticks() + Math.floor(Math.min(now - clock, 60) * TICKS_PER_MS);
+      clock = now;
+      while (paced ? c.live_ticks() < deadline : performance.now() < now + 12) {
+        const why = wanted();
+        if (stop && c.live_keys() & 1) {
+          c.live_key(key["<STOP>"]);
+          stop = false;
+        } else if (why && queue.length) {
+          // An error drops the rest of the program that is being typed.
           if (
             sync !== null &&
-            cell("err") &&
-            queue.length &&
-            queue[0] !== config.keys["<ERASE>"]
-          )
+            queue.length < typed &&
+            c.live_writes() > written
+          ) {
             queue = [];
-          if (queue.length) {
-            if (!c.lab_key(queue.shift())) throw Error("Keyboard did not arm");
             continue;
           }
-          running = false;
-          frame();
-          const listingText = listing(ram, config.keys);
-          el("program").textContent = listingText;
-          waiting = cell("debug");
-          if (sync !== null && !cell("err")) {
-            loaded = sync;
-            sync = null;
-          }
-          dirty();
-          const line = cell("err") ? cell("line") : cell("current"),
-            origin = info.origins?.[line];
-          if (
-            origin &&
-            (matches() || source.value === sync) &&
-            (cell("paused") || cell("err"))
-          ) {
-            const lines = source.value.split("\n"),
-              start = lines
-                .slice(0, origin - 1)
-                .reduce((a, b) => a + b.length + 1, 0);
-            source.setSelectionRange(start, start + lines[origin - 1].length);
-          }
-          status(
-            cell("err")
-              ? (errors[cell("err")] ?? "Editor error " + cell("err")) +
-                  " · line " +
-                  line +
-                  (origin ? " · source " + origin : "")
-              : cell("paused")
-                ? "Paused · line " +
-                  line +
-                  (origin ? " · source " + origin : "")
-                : waiting === 1
-                  ? "Enter a number"
-                  : waiting === 2
-                    ? "Press a key"
-                    : "Ready",
-          );
-          return;
-        }
-        if (r >= 3) throw Error("CPU stop " + r + " at " + c.pc().toString(16));
+          if (!c.live_key(queue.shift())) throw Error("Keyboard did not arm");
+        } else if (why) return settle(why);
+        const result = c.live_until(
+          Math.min(
+            c.live_ticks() + (queue.length ? 2000 : 20000),
+            paced ? deadline : Infinity,
+          ),
+        );
+        if (result)
+          throw Error("CPU stop " + result + " at " + c.pc().toString(16));
       }
       frame();
-      setTimeout(execute, 0);
+      setTimeout(execute, paced ? 16 : 0);
     } catch (e) {
       running = false;
       queue = [];
       status(e.message);
     }
   }
-  function send(text, update = false, keyboard = false) {
-    if (waiting && !keyboard && text !== "STOP") {
-      status("Finish the pending input or press Stop");
-      return;
-    }
-    try {
-      if (running)
-        throw Error("Stop the machine before entering another command");
-      steps = 0;
-      queue = Array.isArray(text)
-        ? text
-        : encode(text, { ...config.keys, "?": 159 });
-      sync = update ? source.value : null;
-      running = true;
-      status("Running…");
-      execute();
-    } catch (e) {
-      status(e.message);
-    }
+  function send(keys, update = false) {
+    if (running)
+      return status("Stop the machine before entering another command");
+    queue = [...keys];
+    typed = update ? queue.length : 0;
+    sync = update ? source.value : null;
+    written = c.live_writes();
+    started = c.live_ticks();
+    clock = performance.now();
+    stop = false;
+    running = true;
+    status("Running…");
+    execute();
   }
-  async function load(command = "", legacy = false) {
+  async function load(command = "") {
     if (running || preparing) return;
     if (waiting) return status("Finish the pending input or press Stop");
-    if (matches() && !legacy) return send(command);
+    if (matches()) return send(encode(command, config));
     preparing = true;
     const draft = source.value,
       checked = strict.checked;
     status("Checking FAST source…");
     try {
-      const data = await adapt(draft, legacy);
+      const data = await adapt(draft);
       if (source.value !== draft || checked !== strict.checked)
         return status("Draft changed · load again");
-      if (legacy) {
-        source.value = data;
-        dirty();
-        return status("Converted · review before loading");
-      }
+      const lines = encode(data.lines, config);
       info = data;
       loadedStrict = checked;
       loaded = null;
-      send(
-        [
-          config.keys["<ERASE>"],
-          ...data.contacts,
-          ...encode(command, config.keys),
-        ],
-        true,
-      );
+      send([key["<ERASE>"], ...lines, ...encode(command, config)], true);
     } catch (e) {
       status(e.message);
     } finally {
       preparing = false;
     }
   }
-  el("import").onclick = () => load("", true);
   el("load").onclick = () => load();
   el("run").onclick = () => load("<RUN>");
-  el("step").onclick = () => load("STEP");
-  el("cont").onclick = () => send("CONTINUE");
-  el("list").onclick = () => send("<LIST>");
-  el("mem").onclick = () => send("<MEM>");
+  el("step").onclick = () => load("<STEP>");
+  el("cont").onclick = () => send([key["<CONTINUE>"]]);
+  el("list").onclick = () => send([key["<LIST>"]]);
+  el("mem").onclick = () => send([key["<MEM>"]]);
   el("new").onclick = () => {
     if (!running && !waiting && !preparing) {
       source.value = "";
       info = {};
-      send("<ERASE>", true);
+      send([key["<ERASE>"]], true);
     }
   };
   el("stop").onclick = () => {
     if (running) {
-      sync = null;
       queue = [];
       stop = true;
-    } else send("STOP");
+    } else if (waiting) send([key["<STOP>"]]);
   };
   el("break").onclick = () => load("<BREAK>" + el("at").value + "\n");
+  function edit(text) {
+    if (!matches())
+      return status("Load the draft before editing lines on the machine");
+    const [, n, insert, body] = text.match(/^(?:(\d+)\s*(\+?))?\s*(.*)$/);
+    const rows = source.value.split("\n");
+    const line = info.origins?.[n];
+    if (n && !line) return status("No line " + n);
+    if (!n) rows.splice(rows.at(-1) ? rows.length : rows.length - 1, 0, body);
+    else if (insert) rows.splice(line, 0, body);
+    else {
+      if (Object.values(info.origins).filter((x) => x === line).length > 1)
+        return status("Edit expanded statements in the source pane");
+      const [indent, comment] = [/^\s*/, /\s*\/\/.*|$/].map(
+        (part) => rows[line - 1].match(part)[0],
+      );
+      if (body) rows[line - 1] = indent + body + comment;
+      else rows.splice(line - 1, 1);
+    }
+    source.value = rows.join("\n");
+    dirty();
+    load();
+  }
+  // Names in the source may be longer than those on the machine.
+  const translate = (text) =>
+    text.replace(
+      /[a-z][a-z0-9_]*/gi,
+      (word) =>
+        Object.entries(info.names ?? {}).find(
+          ([, name]) => name === word.toLowerCase(),
+        )?.[0] ?? word,
+    );
+  function type(text) {
+    try {
+      const keys = encode(text, config);
+      if (running) c.live_key(keys[0]);
+      else if (waiting === "number") send(keys);
+      else if (waiting) send(keys.slice(0, 1));
+      else if (/^[=?<]/.test(text)) send(encode(translate(text), config));
+      else edit(text);
+    } catch (e) {
+      status(e.message);
+    }
+  }
   el("form").onsubmit = (e) => {
     e.preventDefault();
     const text = input.value.trim();
-    const change = !waiting && /^\d/.test(text);
-    if (running || preparing) return;
-    if (change && !matches()) {
-      status("Load the draft before editing lines on the machine");
-      return;
-    }
-    if (change) {
-      const [, n, body] = text.match(/^(\d+)\s*(.*)$/),
-        line = info.origins?.[n];
-      const rows = source.value.split("\n");
-      if (line) {
-        if (Object.values(info.origins).filter((x) => x === line).length > 1)
-          return status("Edit expanded statements in the source pane");
-        const comment = rows[line - 1].match(/\s*\/\/.*/)?.[0] ?? "";
-        rows[line - 1] = (body ? n + " " + body : "") + comment;
-      } else if (body) {
-        const after = Object.keys(info.origins ?? {}).find((k) => +k > +n);
-        rows.splice(after ? info.origins[after] - 1 : rows.length, 0, text);
-      }
-      source.value = rows.join("\n");
-      dirty();
-      load();
-    } else {
-      const row = waiting
-        ? text
-        : text.replace(
-            /[a-z][a-z0-9_]*/gi,
-            (word) =>
-              Object.entries(info.names ?? {}).find(
-                ([, name]) => name === word.toLowerCase(),
-              )?.[0] ?? word,
-          );
-      send(row + (waiting === 2 ? "" : "\n"), false, true);
-    }
+    if (text && !preparing) type(text);
     input.value = "";
   };
   for (const k of [..."789/456*123-0+", "Enter"]) {
     const button = document.createElement("button");
     button.textContent = k;
-    button.onclick = () => send(k === "Enter" ? "\n" : k, false, true);
+    button.onclick = () => {
+      const contact = config.words[k === "Enter" ? "\n" : k] ?? Number(k);
+      if (running) c.live_key(contact);
+      else if (waiting) send([contact]);
+      else status("The program does not wait for a key");
+    };
     el("pad").append(button);
   }
   el("save").onclick = () => {
@@ -468,5 +499,5 @@ export function mountInteractive(root, module, machine, selected, open) {
       status(e.message);
     }
   };
-  send("");
+  send([]);
 }
