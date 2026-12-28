@@ -158,6 +158,9 @@ test('Iskra identifies restored sessions and runs their reviewed examples', asyn
     ['workbook-fit', /djvu.online/, '−0.0008', /-0\.0025.*0\.5144/],
     ['crane', /mpss-1985-04/, 'three-speed motor drive', /OШИБKA 43/],
     ['izluchatel', /captures\/izluchatel/, 'All 197 lines', /6\.632328330E-13/],
+    ['search-1', /iskra1251\.md/, 'example on p. 10', /3\s+3\s+3[\s\S]*4\s+3/],
+    ['search-2', /iskra1251\.md/, 'example on p. 10', /3\s+2[\s\S]*4\s+4/],
+    ['search-3', /iskra1251\.md/, 'names are invented', /1\s+1\s+3\s+2/],
     ['vocabulary', /VTP\/1990/, 'All 171 statements', /APPLICATION/],
     ['bottles-adapted', /bolknote.ru/, 'error 32', /NO MORE BOTTLES[\s\S]*99 ON THE WALL!/],
   ]) {
@@ -541,7 +544,7 @@ test('Iskra presents matching CPU measurements independently of boot', async ({p
     await select.selectOption(code);
     await expect(opcodes.locator('.roles')).toContainText('0 instructions');
     await expect(lab).toContainText('489 sequences per model');
-    if (code === '33') await expect(opcodes).toContainText('3308 · Speculative path only');
+    if (code === '33') await expect(opcodes).toContainText('3318 · Speculative path only');
     if (code === '2a') await expect(lab).toContainText('W2 flip → 2E');
     if (code === '3e') await expect(lab).toContainText('300, 264, 228, 192, 156, 120, 84, 48');
     await expect(opcodes.locator('pre')).toContainText('capture');

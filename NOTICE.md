@@ -58,6 +58,14 @@ and [corrections and credits](https://github.com/ddanila/ural-1/blob/main/NOTICE
 rights stay with their author. See their
 [description](https://github.com/ddanila/iskra-1256/blob/main/captures/rostov/README.md).
 
+## Iskra 1251 card search programs
+
+The three card searches are translated from ФИАН preprint 263 (1978) by
+Ф. Г. Богатов, Э. Г. Морозов, В. И. Пелипенко and В. И. Федоров. The
+MIT grant excludes them, and the rights stay with the authors. The
+[Iskra repository](https://github.com/ddanila/iskra-1256/blob/main/docs/iskra1251.md)
+marks every repair to the printed listings.
+
 ## Излучатель program
 
 The Искра-1256 program «Излучатель» comes from a photographed printout. Its
