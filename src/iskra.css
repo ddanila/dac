@@ -1516,3 +1516,28 @@ summary {
 }
 #film-progress { width: 100%; accent-color: var(--green); }
 #film-scene, #film-clock { font-variant-numeric: tabular-nums; }
+
+#laboratory svg {
+  display: block;
+  width: 100%;
+  margin-bottom: .8rem;
+  background: #0c1212;
+  fill: var(--light);
+  font: 12px monospace;
+}
+.lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: .6rem;
+}
+.lab-controls label { min-width: 0; font-size: .9rem; }
+.lab-controls select { margin-top: .35rem; }
+#laboratory output {
+  display: block;
+  color: var(--green);
+  font: 14px/1.6 monospace;
+  margin: .8rem 0;
+}
+
+#laboratory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
+#cloud-tick { display: block; width: 100%; margin: .65rem 0; accent-color: var(--green); }

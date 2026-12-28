@@ -26,6 +26,17 @@ It stays in your browser. See [media credits](../NOTICE.md).
 
 ## Historical applications
 
+In the [measurement laboratory](https://ddanila.github.io/dac/iskra-1256.html#literature)
+choose two resistance readings to compare your estimate with the ten-point
+fit. In the simulated scanner, align the traces and switch converter ranges.
+On the IL-14 chart, move the slider from reading 4 to reading 3 to see
+why the water peak at the threshold is excluded. The plots leave the
+current session intact. Open a П7 example to start a new
+session with editable replies. The scanner program starts with the wide
+range. Set its last reply to 1 to reproduce the narrow range.
+[Sources and reconstruction methods](https://github.com/ddanila/iskra-1256/blob/main/docs/laboratory.md)
+identify the published tables and synthetic signals.
+
 In [Historical applications](https://ddanila.github.io/dac/iskra-1256.html#literature),
 compare the [printed ingot listing](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-print)
 with the [heating adaptation](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer&program=history-ingot-heat).

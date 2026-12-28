@@ -828,6 +828,56 @@
             <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/literature.md">Methods and open questions ↗</a>
           </div>
         </div>
+        <div class="history-grid applied" id="laboratory">
+          <div>
+            <h2>Germanium · 2006</h2>
+            <p>Pick two of the ten readings in lab 33. The amber line joins your points. The green line fits the full table.</p>
+            <svg id="gap-chart" role="img" aria-label="Log resistance against inverse absolute temperature" viewBox="0 0 340 190"></svg>
+            <div class="lab-controls">
+              <label>First reading<select id="gap-first"></select></label>
+              <label>Second reading<select id="gap-last"></select></label>
+            </div>
+            <output id="gap-value" for="gap-first gap-last"></output>
+            <a href="?program=history-germanium">Fit all ten readings on П7</a>
+          </div>
+          <div>
+            <h2>Crimean scanner · 1985</h2>
+            <p>Two simulated scans, one step apart. Subtract the zero channel, then align the amber trace with the green one.</p>
+            <svg id="scan-chart" role="img" aria-label="Two corrected scans in millivolts against position in micrometres" viewBox="0 0 340 190"></svg>
+            <div class="lab-controls">
+              <label>Converter range<select id="scan-range"><option value="10">±5 V</option><option value="1">±0.5 V</option></select></label>
+              <label>Second scan<select id="scan-align"><option value="raw">As recorded</option><option value="aligned">Align by correlation</option></select></label>
+            </div>
+            <output id="scan-value" for="scan-range scan-align"></output>
+            <a href="?program=history-scanner">Average scan one on П7 (±5 V)</a> ·
+            <a href="?program=history-wedge">Try cubic calibration</a>
+          </div>
+          <div>
+            <h2>IL-14 · cloud crossing</h2>
+            <p>Follow a simulated pass at 1.8 Hz. A reading must fall outside the amber limits to count. The limits are 0.1 °C above and below the mean.</p>
+            <svg id="cloud-chart" role="img" aria-label="Eight radiometer readings with deviation limits" viewBox="0 0 340 190"></svg>
+            <label for="cloud-tick">Reading along the flight path</label>
+            <input id="cloud-tick" type="range" min="1" value="4">
+            <output id="cloud-value" for="cloud-tick"></output>
+            <a href="?program=history-clouds">Find the regions and peak water level on П7</a>
+          </div>
+          <div>
+            <h2>Repeat the calculations</h2>
+            <p>These modern reconstructions use keyboard input. Opening a program resets memory. The charts leave it unchanged.</p>
+            <a href="?program=history-moisture">Storage · water loss</a>
+            <p>Fit the ten published means. The slope is in percentage points per day.</p>
+            <a href="?program=history-aperture">Antenna · field samples</a>
+            <p id="probe-times"></p>
+            <a href="?program=history-kinetics">Tartu · first-order rate</a>
+            <p>Halve the interval between synthetic readings to double the rate.</p>
+            <a href="?program=history-prominence">Solar prominence · intensity ratios</a>
+            <p>Correct three simulated readings for scattered light.</p>
+            <a href="?program=history-event">Recorder · two channels</a>
+            <p>Measure two synthetic delays from a shared cue.</p>
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/laboratory.md">Methods and sources ↗</a> ·
+            <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/laboratory-ru.md">По-русски ↗</a>
+          </div>
+        </div>
         <div class="history-grid applied">
           <div>
             <h2>Heating an ingot · LPI, 1988</h2>

@@ -34,6 +34,7 @@ export function historyPanel() {
     link.rel = "noopener";
     el("history-scans").append(link);
   }
+  laboratory(el, edition.laboratory);
   compareKits(el);
   recording(el);
   sieve(el);
@@ -244,4 +245,101 @@ function engineering(el) {
   node.onchange();
   el("dron-counts").textContent =
     `The simulated scan gives ${nets.join(" and ")} net counts on both the display and printer.`;
+}
+
+// Both plots use the same coordinates for their dots and connecting lines.
+function labPlot(svg, xlabel, ylabel, series, intervals=4, limits) {
+  svg.replaceChildren();
+  const add = (name, attrs, text = "") => {
+    const node = document.createElementNS(svg.namespaceURI, name);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k, v);
+    node.textContent = text;
+    svg.append(node);
+  };
+  const extent = column => {
+    const values = series.flatMap(({points}) => points.map(p => p[column]));
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const [left,right] = extent(0), [low,high] = limits ?? extent(1);
+  const x = t => 48 + (t-left)*268/(right-left);
+  const y = t => 143 - (t-low)*111/(high-low);
+  add("text",{x:10,y:17},ylabel);
+  add("text",{x:182,y:181,"text-anchor":"middle"},xlabel);
+  for (let i=0; i<=intervals; i++) {
+    const a=left+i*(right-left)/intervals;
+    add("text",{x:x(a),y:162,"text-anchor":"middle"},Number(a.toFixed(2)));
+  }
+  const rows=limits ? 6 : 4;
+  for (let i=0; i<=rows; i++) {
+    const b=low+i*(high-low)/rows;
+    add("line",{x1:48,x2:316,y1:y(b),y2:y(b),stroke:"#394140"});
+    add("text",{x:41,y:y(b)+4,"text-anchor":"end"},Number(b.toFixed(2)));
+  }
+  for (const {points, color, dots, dashed} of series) {
+    if (!dots) add("polyline",{points:points.map(([a,b])=>x(a)+","+y(b)).join(" "),
+      fill:"none",stroke:color,"stroke-width":2,"stroke-dasharray":dashed?"5 3":"none"});
+    if (dots || dashed) for (const [a,b] of points)
+      add("circle",{cx:x(a),cy:y(b),r:points.length===1 ? 5 : 3,fill:color});
+  }
+}
+
+function laboratory(el, data) {
+  const green="#c1d79c", amber="#ffbe72";
+  const first=el("gap-first"), last=el("gap-last");
+  const points=data.germanium.map(([t,r],i)=>{
+    for (const select of [first,last]) select.add(new Option(t+" °C · "+r+" Ω",i));
+    return [1000/(273.15+t),Math.log(r)];
+  });
+  last.selectedIndex=points.length-1;
+  const slope=data.bandGap/.1724;
+  const offset=points.reduce((sum,[x,y])=>sum+y-slope*x,0)/points.length;
+  first.onchange=last.onchange=()=>{
+    const [a,b]=[points[first.selectedIndex],points[last.selectedIndex]];
+    const selected=[a,b];
+    const fit=[points[0],points.at(-1)].map(([x])=>[x,offset+slope*x]);
+    labPlot(el("gap-chart"),"1000 / T (K⁻¹)","ln R (Ω)",[
+      {points:fit,color:green},{points,color:green,dots:true},
+      {points:selected,color:amber,dashed:true}
+    ]);
+    const estimate=a===b?"Select different readings":
+      "Two points "+(.1724*(b[1]-a[1])/(b[0]-a[0])).toFixed(4)+" eV";
+    el("gap-value").textContent=estimate+" · Full fit "+data.bandGap.toFixed(4)+" eV";
+  };
+  first.onchange();
+
+  const range=el("scan-range"), align=el("scan-align");
+  range.onchange=align.onchange=()=>{
+    const scale=Number(range.value)/10;
+    const lag=align.value==="aligned"?data.lag:0;
+    const scan=data.scanner.map(([,x,v])=>[x,v*scale]);
+    const second=scan.slice(0,scan.length-lag).map(([x],i)=>[x,data.shifted[i+lag]*scale]);
+    labPlot(el("scan-chart"),"Position (µm)","Signal (mV)",[
+      {points:scan,color:green},{points:second,color:amber,dashed:true}
+    ]);
+    const mean=scan.reduce((sum,[,v])=>sum+v,0)/scan.length;
+    const overlap=lag?" · Aligned peak "+(Math.max(...data.average)*scale).toFixed(1)+" mV":"";
+    el("scan-value").textContent="Mean "+mean.toFixed(2)+" mV · Shift "+lag+" step"+(lag===1?"":"s")+overlap;
+  };
+  range.onchange();
+  const {samples, liquid, hz, regions}=data.clouds;
+  const mean=samples.reduce((a,b)=>a+b)/samples.length;
+  const tick=el("cloud-tick");
+  tick.max=samples.length;
+  tick.oninput=()=>{
+    const i=Number(tick.value)-1;
+    const points=samples.map((v,j)=>[j+1,v/100]);
+    const region=regions.findIndex(([start,end])=>i>=start && i<=end);
+    const status=region>=0?"Region "+(region+1):
+      Math.abs(samples[i]-mean)===10?"On limit · excluded":"Within limits · excluded";
+    const limit=v=>({points:[[1,v/100],[samples.length,v/100]],color:amber,dashed:true});
+    labPlot(el("cloud-chart"),"Reading","Temperature (°C)",[
+      limit(mean-10),limit(mean+10),{points,color:green},{points,dots:true,color:green},
+      {points:[points[i]],dots:true,color:amber}
+    ],samples.length-1,[1.7,2.3]);
+    el("cloud-value").textContent="№ "+(i+1)+" · "+(i/hz).toFixed(2)+" s · "+
+      points[i][1].toFixed(2)+" °C · Water "+liquid[i]+" a.u. · "+status;
+  };
+  tick.oninput();
+  el("probe-times").textContent="Triggers at "+data.triggers.map(row=>row[1]).join(", ")+
+    " µs mark evenly spaced positions. Combine the simulated pairs in phase and in opposition.";
 }

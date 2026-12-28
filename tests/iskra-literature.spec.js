@@ -172,3 +172,46 @@ test("Rostov exchange programs are credited and shown as original listings", asy
   await expect.poll(() => image.evaluate(el => el.naturalWidth)).toBe(741);
   expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThan(2);
 });
+
+test("international laboratory programs run on the historical П7 machine", async ({page}) => {
+  await page.goto("/iskra-1256.html?program=history-germanium");
+  for (const [id,result] of [
+    ["germanium", "0.79900"], ["moisture","0.21883"], ["aperture","13.453"],
+    ["scanner","866.66"], ["prominence","0.80000"], ["wedge","1.1316"],
+    ["clouds",/2\.00000\d*\s+2\.00000\d*\s+7\.00000/], ["event","60.000"], ["kinetics","0.34657"]
+  ]) {
+    await page.selectOption("#program", "history-"+id);
+    await expect(page.locator("#hint")).toContainText("Reconstruction");
+    await page.click("#play");
+    await expect(page.locator("#screen")).toContainText(result);
+    await expect(page.locator("#message")).toBeEmpty();
+  }
+  await page.locator("#replies summary").click();
+  await page.fill("#inputs","160\n96\n64\n48\n40\n1");
+  await page.click("#play");
+  await expect(page.locator("#screen")).toContainText("0.69314");
+});
+
+test("laboratory plots compare observations without resetting the machine", async ({page}) => {
+  await page.goto("/iskra-1256.html#literature");
+  const gap = page.locator("#gap-value"), scan = page.locator("#scan-value");
+  await expect(page.locator("#cloud-value")).toContainText("Water 9 a.u. · On limit · excluded");
+  await page.locator("#cloud-tick").press("ArrowLeft");
+  await expect(page.locator("#cloud-value")).toContainText("Water 7 a.u. · Region 1");
+  await expect(gap).toContainText("Full fit 0.7990 eV");
+  await page.selectOption("#gap-first", "9");
+  await expect(gap).toContainText("Select different readings");
+  await page.selectOption("#gap-last", "1");
+  await expect(gap).toContainText("Two points");
+  await expect(scan).toContainText("427.78 mV");
+  await page.selectOption("#scan-align","aligned");
+  await expect(scan).toContainText("Aligned peak 1305.0 mV");
+  await page.selectOption("#scan-range","1");
+  await expect(scan).toContainText("42.78 mV");
+  await expect(scan).toContainText("130.5 mV");
+  await expect(page.locator("#program")).toHaveValue("library-03");
+  await page.setViewportSize({width:375,height:720});
+  expect(await page.locator("#laboratory").evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2);
+  await page.locator('#laboratory a[href="?program=history-scanner"]').click();
+  await expect(page.locator("#program")).toHaveValue("history-scanner");
+});
