@@ -242,6 +242,58 @@ test("the filmed division test runs with lamps lit for their share of time", asy
   await page.click("#pause");
   await expect(page.locator("#panel")).not.toHaveClass(/timed/);
 });
+test("one click runs the film test and its listing follows the machine", async ({
+  page,
+}) => {
+  const now = page.locator("#programNow");
+  const line = page.locator("#program li.now");
+  await expect(page.locator("#program")).toBeHidden();
+  // The button also works while another program runs.
+  await page.click("#start");
+  await expect(page.locator("#status")).toContainText("Running");
+  await page.click("#playFilm");
+  await expect(now).toContainText("Watch φ", { timeout: 15000 });
+  await expect(line).toHaveCount(0);
+  await page.click("#programRun");
+  await expect(page.locator("#status")).toContainText("Paused");
+  // The listing shows the commands that the tape put on the drum.
+  const groups = page.locator("#program [data-group]");
+  await expect(groups).toHaveCount(7);
+  for (let i = 0; i < 7; i++) {
+    await groups.nth(i).click();
+    const rows = await page.locator("#program li").evaluateAll((all) =>
+      all.map((li) => {
+        const [at, code] = [...li.querySelectorAll("code")].map((c) => c.textContent);
+        const word = window.finalDrum[parseInt(at, 8)].toString(8).padStart(6, "0");
+        return [code, word.slice(0, 2) + " " + word.slice(2)];
+      }),
+    );
+    for (const [shown, stored] of rows) expect(shown).toBe(stored);
+  }
+  // One pass by hand: every command but the six stops, 07 for four tacts.
+  const seen = [];
+  for (let i = 0; i < 50; i++) {
+    const tick = Number(await page.locator("#status").getAttribute("data-tick"));
+    await page.click("#programStep");
+    await expect(page.locator("#status")).toHaveAttribute("data-tick", String(tick + 1));
+    await expect(line).toHaveCount(1);
+    seen.push([await line.getAttribute("data-at"), await now.textContent()]);
+  }
+  const at = seen.map(([a]) => Number(a));
+  expect(new Set(at).size).toBe(32);
+  expect(at.filter((a) => a === 0o247)).toHaveLength(4);
+  expect(at).not.toContain(0o253);
+  expect(
+    seen.filter(([a, text]) => Number(a) === 0o247 && text.includes("φ is lit")),
+  ).toHaveLength(4);
+  await page.selectOption("#programSpeed", "slow");
+  await expect(page.locator("#real")).not.toBeChecked();
+  await page.click("#programRun");
+  await expect(line).toHaveCount(1);
+  await page.click("#programRun");
+  await page.selectOption("#deck", "visitor");
+  await expect(page.locator("#program")).toBeHidden();
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();

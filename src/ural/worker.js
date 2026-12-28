@@ -7,6 +7,7 @@ let u,
   saved = 0,
   batch = 24,
   real = false,
+  delay = 160,
   pace;
 const fields =
   "pc command s r extra omega phi phiLamp f op device zone progress length stop control writable ticks changes output value listing address instruction result accumulator decimal perforate writes first origin original seeking hold repeat lock protect service printMode response idle idleNext elapsed".split(
@@ -88,7 +89,7 @@ function advance() {
     if (!state.device || state.output) break;
   }
   send();
-  if (!state.stop) timer = setTimeout(advance, state.device ? 30 : 160);
+  if (!state.stop) timer = setTimeout(advance, state.device ? 30 : delay);
 }
 function mount(kind, bytes) {
   if (bytes.length > 4000000) throw Error("Tape exceeds the 4 MB limit.");
@@ -156,6 +157,7 @@ onmessage = async ({ data: d }) => {
 
     if (d.cmd === "speed") {
       real = d.real;
+      delay = d.delay;
       pace = null;
       return;
     }

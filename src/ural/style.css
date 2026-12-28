@@ -954,3 +954,105 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .plain .book .aux {
   display: none;
 }
+
+/* A commented listing beside the console. */
+#playFilm {
+  margin-top: 10px;
+}
+.stage {
+  display: grid;
+  gap: 16px;
+}
+.stage > * {
+  min-width: 0;
+}
+#program {
+  font-size: 14px;
+}
+#program[hidden] {
+  display: none;
+}
+#program h2 {
+  font:
+    24px Georgia,
+    serif;
+}
+#programNow {
+  min-height: 5.1em;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ink);
+  background: #fcfbf5;
+}
+#program .groups {
+  margin: 12px 0;
+}
+#program .groups button {
+  display: grid;
+  grid-template-columns: 1.4em 1fr auto;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 8px;
+  text-align: left;
+  border-color: transparent;
+  background: none;
+}
+#program .groups i {
+  font-style: normal;
+  color: #52675e;
+}
+#program .groups button[aria-pressed="true"] {
+  border-color: #aeb5a8;
+  background: #fcfbf5;
+}
+#program .now,
+#program .groups button.now {
+  background: #ffe3a3;
+}
+#program ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#program li {
+  display: grid;
+  grid-template-columns: 2.6em 4.6em 1fr auto;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+}
+#program code {
+  font:
+    13px/1.6 ui-monospace,
+    monospace;
+}
+#program :is(li, .legend) b {
+  align-self: start;
+  padding: 0 5px;
+  border: 1px solid #aeb5a8;
+  border-radius: 3px;
+  font:
+    11px/1.6 ui-monospace,
+    monospace;
+}
+#program b.seen {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
+}
+#program .legend {
+  font-size: 13px;
+}
+@media (min-width: 1280px) {
+  .with-program :is(header, main) {
+    max-width: 1760px;
+  }
+  .with-program .stage {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+  }
+  .with-program .cabinet {
+    min-width: 780px;
+  }
+}

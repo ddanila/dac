@@ -1,5 +1,6 @@
 import { panel } from "./panel.js";
 import { desk } from "./desk.js";
+import { programView } from "./program.js";
 const $ = (id) => document.getElementById(id);
 const worker = new Worker(new URL("./worker.js", import.meta.url), {
   type: "module",
@@ -21,7 +22,18 @@ const stops = [
 let current,
   dirty = false,
   magName = "",
-  page = 0;
+  page = 0,
+  autostart = false;
+function setSpeed(value) {
+  $("real").checked = value === "real";
+  view.speed(value);
+  send({ cmd: "speed", real: value === "real", delay: value === "read" ? 1000 : 160 });
+}
+const act = (action) => {
+  error("");
+  send({ cmd: "action", action });
+};
+const view = programView($("program"), { action: act, speed: setSpeed });
 function ready(value) {
   for (const node of document.querySelectorAll("button,input,select"))
     node.disabled = !value;
@@ -227,8 +239,13 @@ function paint(d) {
       // a second.
       $("response").value = "Block";
       $("response").dispatchEvent(new Event("change"));
-      $("real").checked = true;
-      $("real").dispatchEvent(new Event("change"));
+      setSpeed("real");
+    }
+    if (!d.kind) {
+      view.show(d.local || d.job ? "" : $("deck").value);
+      if ($("program").hidden) setSpeed($("real").checked ? "real" : "slow");
+      if (autostart) act(1);
+      autostart = false;
     }
     if (d.kind) magName = d.loaded;
     else
@@ -252,6 +269,7 @@ function paint(d) {
   $("pause").disabled = !!s.stop;
   $("run").disabled = $("step").disabled = !s.stop;
   $("act5").disabled = busy;
+  view.render(d);
   if (d.file) {
     const a = document.createElement("a");
     a.download = "ural.umt";
@@ -267,14 +285,11 @@ worker.onerror = (e) => error(e.message);
 worker.onmessage = ({ data }) => (data.error ? error(data.error) : paint(data));
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-action]");
-  if (b) {
-    error("");
-    send({ cmd: "action", action: +b.dataset.action });
-  }
+  if (b) act(+b.dataset.action);
 });
 $("aids").onchange = (e) =>
   document.body.classList.toggle("plain", !e.target.checked);
-$("real").onchange = (e) => send({ cmd: "speed", real: e.target.checked });
+$("real").onchange = (e) => setSpeed(e.target.checked ? "real" : "slow");
 $("clear").onclick = () => ($("paper").textContent = "");
 $("follow").onchange = renderDrum;
 function jump(n) {
@@ -334,7 +349,7 @@ async function load(initial = false) {
         : id === "roundtrip"
           ? "Choose New blank, then Initial start. The program records and reads zone 0011. Save the tape to try the playback deck."
           : id === "film"
-            ? "Initial start loads the loop seen on a film of a real Ural-1: six divisions, each checked, twice a second. Watch φ: a long flash for the overflow in the fifth, short ones for the two negative dividends. The guide below has the film."
+            ? "A program rebuilt from a film of a real Ural-1. The commented listing next to the console follows the machine."
             : "Open a recording from Magnetic round trip, then use Initial start. The program reads both operands from zone 0011.";
     send({
       cmd: initial ? "init" : "mount",
@@ -344,11 +359,19 @@ async function load(initial = false) {
       bytes: new Uint8Array(await file.arrayBuffer()),
     });
   } catch (e) {
+    autostart = false;
     error(e.message);
     if (current) paint({ ...current, spool: [], file: null });
   }
 }
 $("deck").onchange = () => load();
+$("playFilm").onclick = () => {
+  // A running machine has to stop before the tape can be changed.
+  act(4);
+  autostart = true;
+  $("deck").value = "film";
+  load();
+};
 const deck = url.searchParams.get("deck");
 if ([...$("deck").options].some((o) => o.value === deck)) $("deck").value = deck;
 load(true);
