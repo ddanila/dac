@@ -108,9 +108,6 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
   {game: "xonix", title: /^\s*K C O H И K C/, begin: "ПУСК", started: /\[\][^]*УPOBEHЬ +1/, key: "ArrowDown", after: /\+\+/},
   {game: "junkyard", title: /^\s*C B A Л K A/, begin: "ПУСК", started: /\[\][^]*УP +1  POБOTЫ +4/, key: "0", after: /ПPЫЖKИ +1(?!\d)/},
   {game: "seabattle", title: /^MOPCKOЙ БOЙ  ПУCK/, begin: "ПУСК", started: /KOPAБЛЬ 4/, key: "5", after: /KOPAБЛЬ 3/},
-  {game: "chess4", title: /ШAXMATЫ/, begin: "1", started: /1  Л   K   C   Ф/, key: "5", after: /^5 *$/m},
-  {game: "chess", memory: "64", title: /ШAXMATЫ/, begin: "1", started: /3 ГЛУБOKO.*9 MИH/, key: "2", after: /BAШ XOД/},
-  {game: "chessrom", title: /ШАХМАТЫ/, begin: "1", started: /\* 1 БЕЛЫЕ/, key: "2", after: /ВАШ ХОД/},
 ]) test(`${game} starts, answers a key and stops`, async ({page}) => {
   await page.goto("/iskra-1256.html#" + game);
   await page.locator("#live-" + game).click();
@@ -121,6 +118,8 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
   await expect(page.locator("#memory")).toHaveText(memory);
   await page.locator("#live-speed").selectOption("2");
   const shows = pattern => expect.poll(() => screen.textContent(), {timeout: 25000}).toMatch(pattern);
+  // The ROM echoes the title while entering the listing. Only RUN starts the clock.
+  await expect(page.locator("#live-time")).toContainText("measured", {timeout: 25000});
   await shows(title);
   if (begin) {
     await pad.getByRole("button", {name: begin, exact: true}).click();
@@ -146,12 +145,16 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
 });
 
 // A click sends the two digits of its square. Find squares by the labels.
-for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null], ["chessrom", true, 2]])
-  test(`${game} takes clicks on the board`, async ({page}) => {
+for (const game of ["chess", "chess4", "chessrom"])
+  test(`${game} selects a side and plays E2–E4 on the board`, async ({page}) => {
     await page.goto("/iskra-1256.html#" + game);
     await page.locator("#live-" + game).click();
+    const level = game !== "chess4";
     const pad = page.locator(`#${game}-pad`), dots = page.locator("#dots");
     await expect(pad).toBeVisible({timeout: 20000});
+    await expect(page.locator("#memory")).toHaveText(game === "chess" ? "64" : "4");
+    await page.locator("#live-speed").selectOption("2");
+    await expect(page.locator("#live-time")).toContainText("measured", {timeout: 25000});
     const rows = async () => (await page.locator("#screen").textContent()).split("\n");
     const shows = pattern => expect.poll(async () => (await rows()).join("\n"), {timeout: 25000}).toMatch(pattern);
     // A П7 listing writes the shapes that both alphabets share in Latin.
@@ -160,7 +163,7 @@ for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null],
     await pad.getByRole("button", {name: "1", exact: true}).click();
     if (level) {
       await shows(game === "chess" ? /3 ГЛУБOKO.*9 MИH/ : /\* 1 БЕЛЫЕ/); // it is ready for a level
-      await pad.getByRole("button", {name: "1", exact: true}).click();
+      await page.keyboard.press("1");
     }
     await shows(level ? latin("ВАШ ХОД") : /A   B   C[^]*\?/);
     const click = async (file, rank) => {
@@ -177,6 +180,7 @@ for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null],
     else await expect.poll(async () => (await rows()).filter(row => / 4 .* П /.test(row)).length, {timeout: 25000}).toBeGreaterThan(0);
     await page.locator("#live-stop").click();
     await expect(page.locator("#state")).toHaveText("Ready");
+    await expect(pad).toBeHidden();
   });
 
 test("CRT text keeps the specified 230 by 150 proportions in both views", async ({page}) => {

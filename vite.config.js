@@ -9,6 +9,16 @@ const revision = execFileSync("git", ["rev-parse", "HEAD"], gitOptions).trim();
 const pages = {ural: "ural-1.html", museum: "index.html", iskra: "iskra-1256.html", iskraGames: "iskra-games.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
 
 // Keep the historical measured machine manifest byte-for-byte intact.
+const machineBytes = readFileSync(new URL("./public/iskra-1256/machine.json", import.meta.url));
+const machineDigest = createHash("sha256").update(machineBytes).digest("hex");
+const machine = JSON.parse(machineBytes);
+const accuracyBytes = readFileSync(new URL("./public/iskra-1256/accuracy.json", import.meta.url));
+const accuracy = JSON.parse(accuracyBytes);
+const mismatches = ["research", "core", "hardware", "sha256"].filter(key => accuracy[key] !== machine[key]);
+if (accuracy.manifest !== machineDigest) mismatches.push("manifest");
+if (mismatches.length)
+  throw Error("Iskra accuracy.json does not match machine.json (" + mismatches.join(", ") + "). Publish the measured pair together.");
+
 // The lab and the explorer share the symbol inventory from each source export.
 const profiles = JSON.parse(readFileSync(new URL("./src/iskra-flow.json", import.meta.url)));
 const stock = {};
@@ -244,16 +254,8 @@ export default defineConfig({
         .update(readFileSync(new URL("./public/iskra-1256/p7-audit.json", import.meta.url)))
         .digest("hex"),
     ),
-    "import.meta.env.VITE_ISKRA_ACCURACY": JSON.stringify(
-      createHash("sha256")
-        .update(readFileSync(new URL("./public/iskra-1256/accuracy.json", import.meta.url)))
-        .digest("hex"),
-    ),
-    "import.meta.env.VITE_ISKRA_MANIFEST": JSON.stringify(
-      createHash("sha256")
-        .update(readFileSync(new URL("./public/iskra-1256/machine.json", import.meta.url)))
-        .digest("hex"),
-    ),
+    "import.meta.env.VITE_ISKRA_ACCURACY": JSON.stringify(createHash("sha256").update(accuracyBytes).digest("hex")),
+    "import.meta.env.VITE_ISKRA_MANIFEST": JSON.stringify(machineDigest),
     "import.meta.env.VITE_APP_REVISION":JSON.stringify(revision),
     "import.meta.env.VITE_EMULATOR_REVISION": JSON.stringify(
       createHash("sha256")

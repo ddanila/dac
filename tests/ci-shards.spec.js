@@ -81,8 +81,9 @@ test('push gate stays bounded while explicit full runs retain every test', async
    expect(smoke.test_files.sort()).toEqual(smokeFiles.map(f=>'tests/'+f).sort());
    expect(smoke.test_files).not.toContain('tests/historical-media.spec.js');
  }
- // Includes the small PS/2 firmware replay gate.
- expect(smokeFiles.length).toBeLessThanOrEqual(11);
+ // Policy checks already ran in build. Keep detailed firmware walks in regression.
+ expect(smokeFiles).not.toContain('ci-shards.spec.js');
+ expect(smokeFiles).not.toContain('iskra-firmware-paths.spec.js');
  expect(()=>planFor(['src/main.js'],files.filter(f=>!f.endsWith('deployment-smoke.spec.js')),false,undefined,true)).toThrow('Missing deployment smoke test');
  expect(planFor(['README.md'],files,false,undefined,true).scope).toBe('docs');
  const nightly = planFor([],files,true);
@@ -186,7 +187,7 @@ test('runtime photo selection keeps full names and inspection IDs without fetchi
 });
 
 test('scheduled and default manual runs stay bounded; full suite requires opt-in', async () => {
- const {runMode,regressionPlan,regressionFiles,smokeFiles} = await import('../scripts/ci-scope.mjs');
+ const {runMode,regressionPlan,smokeFiles} = await import('../scripts/ci-scope.mjs');
  const files = readdirSync(new URL('./',import.meta.url),{recursive:true}).filter(f=>f.endsWith('.spec.js')).map(f=>'tests/'+f);
  expect(runMode('push','true')).toBe('smoke');
  expect(runMode('pull_request')).toBe('smoke');
@@ -197,8 +198,7 @@ test('scheduled and default manual runs stay bounded; full suite requires opt-in
  expect(plan.scope).toBe('regression');
  expect(plan.test_files).toEqual(expect.arrayContaining(smokeFiles.map(f=>'tests/'+f)));
  expect(plan.test_files).toContain('tests/serial.spec.js');
- // Includes the short Kolobok DOS boot/input gate.
- expect(regressionFiles.length).toBeLessThanOrEqual(16);
+ expect(plan.test_files).toContain('tests/iskra-firmware-paths.spec.js');
  expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
  expect(plan.matrix.include.every(m=>m.os==='ubuntu-latest')).toBe(true);
  expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);

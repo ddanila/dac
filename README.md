@@ -159,7 +159,8 @@ suite is listed explicitly in `scripts/ci-scope.mjs`; adding a feature does not
 automatically add its full test suite to every push.
 
 Daily and default manual runs add media integrity, keyboard routing, disk browsing,
-checkpoints and native serial replay, plus focused Linux Firefox/WebKit checks and deeper
+checkpoints, native serial replay and detailed Iskra cassette and firmware paths,
+plus focused Linux Firefox/WebKit checks and deeper
 analyzer oracles. Each browser job has an eight-minute budget. Scheduled checks
 run separately from pushes and do not redeploy the site.
 
