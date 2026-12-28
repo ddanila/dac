@@ -12,6 +12,7 @@ import junkyard from "./iskra-junkyard.json";
 import seabattle from "./iskra-seabattle.json";
 import chess from "./iskra-chess.json";
 import chess4 from "./iskra-chess4.json";
+import chessrom from "./iskra-chessrom.json";
 import liveManifest from "./iskra-live.json";
 import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
@@ -66,23 +67,23 @@ let chessGame = null;
 let live = false, paused = false, liveModule, boot = 0;
 el("live-source").href = "https://github.com/ddanila/iskra-1256/blob/" +
   liveManifest.research + "/software/motion.txt";
-const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, seabattle, chess, chess4, video, journey, eclipse };
+const liveGames = { cascade, sokoban, maze, game2048, laser, xonix, junkyard, seabattle, chess, chess4, chessrom, video, journey, eclipse };
 const credited = ({ credit, lines }) =>
   (credit ? "; " + credit + "\n" : "") + lines.join("\n");
 el("eclipse-program").href = "data:text/plain;charset=utf-8," + encodeURIComponent(credited(eclipse) + "\n");
 el("eclipse-tape").href = "data:application/octet-stream;base64," + eclipse.tape;
 for (const [name, { research }] of Object.entries(liveGames)) {
   const repo = "https://github.com/ddanila/iskra-1256/blob/" + research;
-  el(name + "-source").href = repo + "/software/" + name + ".txt";
-  el(name + "-guide").href = repo + "/docs/" + name.replace("chess4", "chess") + ".md";
+  el(name + "-source").href = repo + (name === "chessrom" ? "/examples/fast/chess/game.fast" : "/software/" + name + ".txt");
+  el(name + "-guide").href = repo + "/docs/" + name.replace(/^chess.+/, "chess") + ".md";
   el("live-" + name).onclick = () => launchLive(liveGames[name]);
 }
 for (const button of document.querySelectorAll(".game-pad button"))
   button.onclick = () => liveControl({ key: Number(button.dataset.code) });
-// The large chess program reads the arrow keys, ПУСК and letters of the Iskra.
+// The large chess programs read the arrow keys, ПУСК and letters of the Iskra.
 const chessKeys = { ArrowUp: 85, ArrowDown: 88, ArrowLeft: 87, ArrowRight: 90, Enter: 81, " ": 81,
   a: 58, b: 57, c: 67, d: 63, e: 48, f: 55, g: 50, h: 49 };
-// Both chess programs take a square as two digits, its file and its rank.
+// Every chess program takes a square as two digits, its file and its rank.
 // The labels beside and below the board tell which square was clicked.
 function chessSquare(event) {
   const canvas = el("dots"), rows = el("screen").textContent.split("\n");
@@ -103,7 +104,7 @@ function playSquare(keys) {
   setTimeout(() => liveControl({ key: keys[1] }), speed ? 250 / speed : 60);
 }
 function showPad(demo) {
-  chessGame = demo === chess || demo === chess4 ? demo : null;
+  chessGame = [chess, chess4, chessrom].includes(demo) ? demo : null;
   for (const [name, game] of Object.entries(liveGames))
     el(name + "-pad").hidden = demo !== game;
 }
@@ -122,7 +123,7 @@ document.addEventListener("visibilitychange", () => liveControl({ hidden: docume
 document.addEventListener("keydown", event => {
   if (!live || paused || event.ctrlKey || event.metaKey || event.altKey ||
       event.target.closest("input,textarea,select,#machine-code,#accuracy")) return;
-  const key = (chessGame === chess ? chessKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key] : undefined) ??
+  const key = (chessGame && chessGame !== chess4 ? chessKeys[event.key.length === 1 ? event.key.toLowerCase() : event.key] : undefined) ??
     { ArrowUp: el("cascade-pad").hidden ? 8 : 5, ArrowDown: 2, ArrowLeft: 4, ArrowRight: 6 }[event.key]
     ?? (/^[0-9]$/.test(event.key) ? Number(event.key) : undefined);
   if (key === undefined) return;
@@ -143,8 +144,9 @@ async function launchLive(demo) {
     if (request !== boot) return;
     if (demo) el("ram").value = String(demo.ramKiB ?? 4);
     el("live-panel").open = true;
-    const tape = demo?.tape ? Uint8Array.from(atob(demo.tape), c => c.charCodeAt(0)) : undefined;
-    power(contacts, false, tape, undefined, true);
+    const bytes = text => text && Uint8Array.from(atob(text), c => c.charCodeAt(0));
+    const tape = bytes(demo?.tape);
+    power(contacts, false, tape, undefined, true, bytes(demo?.rom));
     const game = Object.values(liveGames).includes(demo);
     showPad(demo);
     if (game) setCloseup(true);
@@ -335,7 +337,7 @@ function render({
   }
 }
 
-function power(contacts = [], manual = false, tape, game, continuous = false) {
+function power(contacts = [], manual = false, tape, game, continuous = false, rom) {
   ++boot;
   live = continuous;
   paused = false;
@@ -380,6 +382,7 @@ function power(contacts = [], manual = false, tape, game, continuous = false) {
     kib: Number(el("ram").value),
     adc: el("adc").checked,
     tape,
+    rom,
   });
 }
 

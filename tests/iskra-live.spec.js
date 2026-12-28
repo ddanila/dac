@@ -110,6 +110,7 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
   {game: "seabattle", title: /^MOPCKOЙ БOЙ  ПУCK/, begin: "ПУСК", started: /KOPAБЛЬ 4/, key: "5", after: /KOPAБЛЬ 3/},
   {game: "chess4", title: /ШAXMATЫ/, begin: "1", started: /1  Л   K   C   Ф/, key: "5", after: /^5 *$/m},
   {game: "chess", memory: "64", title: /ШAXMATЫ/, begin: "1", started: /3 ГЛУБOKO.*9 MИH/, key: "2", after: /BAШ XOД/},
+  {game: "chessrom", title: /ШАХМАТЫ/, begin: "1", started: /\* 1 БЕЛЫЕ/, key: "2", after: /ВАШ ХОД/},
 ]) test(`${game} starts, answers a key and stops`, async ({page}) => {
   await page.goto("/iskra-1256.html#" + game);
   await page.locator("#live-" + game).click();
@@ -145,7 +146,7 @@ for (const {game, memory = "4", title, begin, started, key, after} of [
 });
 
 // A click sends the two digits of its square. Find squares by the labels.
-for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null]])
+for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null], ["chessrom", true, 2]])
   test(`${game} takes clicks on the board`, async ({page}) => {
     await page.goto("/iskra-1256.html#" + game);
     await page.locator("#live-" + game).click();
@@ -153,13 +154,15 @@ for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null]]
     await expect(pad).toBeVisible({timeout: 20000});
     const rows = async () => (await page.locator("#screen").textContent()).split("\n");
     const shows = pattern => expect.poll(async () => (await rows()).join("\n"), {timeout: 25000}).toMatch(pattern);
-    await shows(/ШAXMATЫ/);
+    // A П7 listing writes the shapes that both alphabets share in Latin.
+    const latin = text => new RegExp(text.replace(/[А-Я]/g, c => "[" + c + ("ABCEHKMOPTX"["АВСЕНКМОРТХ".indexOf(c)] ?? "") + "]"));
+    await shows(latin("ШАХМАТЫ"));
     await pad.getByRole("button", {name: "1", exact: true}).click();
     if (level) {
-      await shows(/3 ГЛУБOKO.*9 MИH/); // the last line of the menu
+      await shows(game === "chess" ? /3 ГЛУБOKO.*9 MИH/ : /\* 1 БЕЛЫЕ/); // it is ready for a level
       await pad.getByRole("button", {name: "1", exact: true}).click();
     }
-    await shows(level ? /BAШ XOД/ : /A   B   C[^]*\?/);
+    await shows(level ? latin("ВАШ ХОД") : /A   B   C[^]*\?/);
     const click = async (file, rank) => {
       const text = await rows(), box = await dots.boundingBox();
       const y = text.findIndex(row => row.startsWith(` ${rank} `));
@@ -167,10 +170,10 @@ for (const [game, level, board] of [["chess", true, 2], ["chess4", false, null]]
       await page.mouse.click(box.x + (x + 0.5) * box.width / text[0].length, box.y + (y + 0.5) * box.height / text.length);
     };
     await click("E", 2);
-    await shows(level ? /BAШ XOД +E2-/ : /52/);
+    await shows(level ? latin("ВАШ ХОД +E2-") : /52/);
     await page.waitForTimeout(400);
     await click("E", 4);
-    if (level) await shows(/BЫ +E2 E4/);
+    if (level) await shows(latin("ВЫ +E2 E4"));
     else await expect.poll(async () => (await rows()).filter(row => / 4 .* П /.test(row)).length, {timeout: 25000}).toBeGreaterThan(0);
     await page.locator("#live-stop").click();
     await expect(page.locator("#state")).toHaveText("Ready");

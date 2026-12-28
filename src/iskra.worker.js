@@ -78,6 +78,14 @@ self.onmessage = async ({ data }) => {
       cpu.trainer_mode(data.trainer ? 1 : 0);
       cpu.adc_demo(data.adc ? 1 : 0);
       if (cpu.configure(data.kib)) throw Error("Invalid memory size");
+      // A modern program in place of П7: its bytes, then which of them are known.
+      if (data.rom) {
+        const half = data.rom.length / 2;
+        if (half !== 16384) throw Error("Invalid ROM");
+        new Uint8Array(cpu.memory.buffer, cpu.own_rom(), half).set(data.rom.subarray(0, half));
+        new Uint8Array(cpu.memory.buffer, cpu.own_valid(), half).set(data.rom.subarray(half));
+        cpu.use_own_rom(1);
+      }
     }
     if (data.p12) {
       const { bytePolls, rewindPolls, badFrame, lossAt, disconnectAfter,
@@ -118,7 +126,9 @@ self.onmessage = async ({ data }) => {
       // A program may never yield at a keyboard read after RUN.
       if (enterLive && index === input.length - 1 && (status === 0 || status === 1)) {
         await clock.run(() => reset || stop);
-        status = cpu.slice(reset ? -2 : -4, 0);
+        // Without its program the machine gets П7 back and starts cold.
+        if (data.rom) cpu.use_own_rom(0);
+        status = cpu.slice(data.rom ? -1 : reset ? -2 : -4, 0);
         reset = stop = enterLive = false;
         clock = undefined;
       }

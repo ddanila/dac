@@ -52,6 +52,12 @@ To update this optional module, run `make check-realtime-browser` in a
 committed Iskra checkout with WASI configured. Copy its `build/browser/live.json`
 to `src/iskra-live.json` and the matching `build/browser/iskra.wasm` to
 `public/iskra-1256/live.wasm`. The historical module stays pinned.
+Every live game names the module that replayed it, so replay them all with
+`tools/check-realtime.mjs` before changing the checksum in `src/iskra-*.json`.
+
+Machine Code Chess is a ROM of its own. The worker puts it in place of П7, and
+Stop or Reset brings П7 back. `make check-chess-browser` writes it to
+`build/browser/chessrom.json`, for `src/iskra-chessrom.json`.
 
 ## Restored software
 

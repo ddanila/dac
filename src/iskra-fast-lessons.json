@@ -11,8 +11,8 @@
     "args": [
       20
     ],
-    "exampleROM": "818148934aaa6f661d8da6c64cffb9e5269e76ca2467de755e6aa584c13ff052",
-    "exampleMaps": "5c0303e2c4b4dbf5a3e81f2af0919a97cee1ad48052546a404bd8c7838fc5a92"
+    "exampleROM": "6a15de74084b57afacdba5af9ff891ccb4d3e8016b26773dd70f3c4e13a11af5",
+    "exampleMaps": "6a0b25ea6f480904dc1bf39dbae606766dbf7dcb71ddbf4f151fe07a538796e0"
   },
   {
     "title": "Checksum comparison",
@@ -25,8 +25,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "7a4111a2f7c6695a1a1d73753f5278fb9f00d7f0e18702210f1e29b82b17cc93",
-    "exampleMaps": "628d118a4761a4b2c32c3876417f81bd129b0b78886c13852ad343ed02b53466"
+    "exampleROM": "a8e6ba179b3dd891fe627fc26d30accb1e1818b009e6c1d9a3f4e3b4b5e71955",
+    "exampleMaps": "be6d9b8fa977b197523b18630c3ef329cdfab57d5f0289b8449f27764ff3aa4f"
   },
   {
     "title": "Mixed arithmetic",
@@ -39,8 +39,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "4361776d9e6adef1c76c5f9a853f5b175ce28c607c2d50eefcc61bc906eb413a",
-    "exampleMaps": "de0e556fc1bb9653cf41332c52a597520ec20f0a19e62e2a3bf2c05568b31944"
+    "exampleROM": "cadb42c7ffbaa362693c9eb42c47638fd10472b294cab07299155a768ad46202",
+    "exampleMaps": "a68e5757c95700a04855b96dcea4d725c68b244482cd8df20214bd0af7d24fc3"
   },
   {
     "title": "Move with the keyboard",
@@ -54,8 +54,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "8af9e9c2f1a673edb007995743dc96cd668b885669d1fc1d3cf4c207258689c9",
-    "exampleMaps": "edfd6da6dc303edf1904c295b45a815c8fb979dbaf43b35746ed8dfd39bbf5c7"
+    "exampleROM": "223a38452f2ea5dbda8c13eaba0f2daa55272084ec45317e0326cf1053ea34fe",
+    "exampleMaps": "35e8448c128d40a51da83d37ded1901b03d7eaba3987406d9fc9ae25ea23dc5f"
   },
   {
     "title": "Optimization laboratory",
@@ -69,8 +69,8 @@
     "args": [
       12
     ],
-    "exampleROM": "e19a6e56a7f4ae942127c2d37bb8c457b9f514b87fd68da0514d9591fee94fe0",
-    "exampleMaps": "76df2e48681f10da865ec793170f28895d0ac63788a394c9c5ca44dbff816469"
+    "exampleROM": "2a73552f184c21174d39d13cbf9f623616ac09fb1c922ae937c11e0b93ba49b5",
+    "exampleMaps": "46be395e608c2e953d89e0d5acbdd8ee1e4c75f826e998af6c594ada57797237"
   },
   {
     "title": "Linked assembly",
@@ -99,8 +99,8 @@
       -32768,
       32767
     ],
-    "exampleROM": "391af682fa9754015690b626f358079fc0fa55fc2997e8655900bcf45edcc2ac",
-    "exampleMaps": "129b9bb2df4380ecd64f41e48d8110d95476966fbe1c9a185015ec36d8c44ed0"
+    "exampleROM": "217324fc11c20b189079eee924b3e2a677ac1528adf60226a0756cf2ef8d0cc1",
+    "exampleMaps": "56975f5f76d002a0eb7345f626268d57aa885e31836e208ad774ec69e1bdb9d8"
   },
   {
     "title": "Fixed-point distance",
@@ -115,8 +115,8 @@
       "-1.25",
       "0.5"
     ],
-    "exampleROM": "bda36e0a964d974a177a438ef69f595f9f882dc903578def0f1e234f445283ce",
-    "exampleMaps": "e29b010897e3b691305dd57ea5cef0108ee9bc7794339fc59397e61cac292e80"
+    "exampleROM": "d653297fd4cf146c3db46fa486710180a1b27bc410cef9849c31a225ec1e9d51",
+    "exampleMaps": "a07bc7322605a865426ca6c0f44594c70322eebc14bb1fea70fc0ba98c2cd850"
   },
   {
     "title": "Packed decimal",
@@ -131,8 +131,8 @@
       "9007199254740993",
       "7"
     ],
-    "exampleROM": "b1130184d90ec7ec6d262ebd1647fecf3197932761bb35a4ae08c0ad89aae16c",
-    "exampleMaps": "5599448a87ee05c0461114bb4f5c9d8e6beecabff1c2f1cdee8f263e21b35db4"
+    "exampleROM": "cea1ef0a21c07b473a4dcf19b61109dc8d9cc3b2c82cf2560cf726c87330a0e7",
+    "exampleMaps": "3ac0ffb9b2290a1f997d6b7a0bf6e16d1b3cc391bc1d1c5a37704220cda926e6"
   },
   {
     "title": "Mandelbrot",
@@ -144,8 +144,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "f7fc3762e3f90265eb69c6837cb9f5d32c8d96d4510775edf0040a4eda4d7075",
-    "exampleMaps": "2765427024570afc799498a9fd4064c9c652afcc3c9d75adbfc800c2e0c15ab2"
+    "exampleROM": "e49dc53f5fc6fc4f9f6612f31f714b6c5541fef65719990c0ee595de4c152b99",
+    "exampleMaps": "0375317567e308340cf3db1365e9505bcccd46b9a8442ba498f12503f0653923"
   },
   {
     "title": "Decimal calculator",
@@ -160,8 +160,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "2dd68b6c20ada341f5ba96cb85bab67220f31d22545a39727b8a9c718eff0767",
-    "exampleMaps": "3dfb4eae4a984d4a1429009c18f29e1b02bdc21322b4c5e8142d6ef832025fca"
+    "exampleROM": "a84a484f822c26201853950853f31aba10ba1e7f36cedc7e9c31e068708c41f3",
+    "exampleMaps": "e06e2604ff11bf602c6015586b2d8578afb443f63290aa09a791052d6234efbb"
   },
   {
     "title": "UnHarvard · patch an instruction",

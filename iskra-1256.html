@@ -156,6 +156,20 @@
             <button data-code="9">9 Change sides</button>
             <button data-code="77">СБРОС New game</button>
           </div>
+          <div id="chessrom-pad" class="live-tools game-pad" role="group" aria-label="Machine code chess controls" hidden>
+            <button data-code="1">1</button>
+            <button data-code="2">2</button>
+            <button data-code="3">3</button>
+            <button data-code="4">4</button>
+            <button data-code="87" aria-label="Left">←</button>
+            <button data-code="85" aria-label="Up">↑</button>
+            <button data-code="88" aria-label="Down">↓</button>
+            <button data-code="90" aria-label="Right">→</button>
+            <button data-code="81">ПУСК</button>
+            <button data-code="0">0 Take back</button>
+            <button data-code="9">9 Change sides</button>
+            <button data-code="77">СБРОС New game</button>
+          </div>
           <div id="chess4-pad" class="live-tools game-pad" role="group" aria-label="Small chess controls" hidden>
             <button data-code="1">1</button>
             <button data-code="2">2</button>
@@ -275,7 +289,23 @@
               <p><strong lang="ru">ШАХМАТЫ</strong> · A chess opponent in the standard 4 KiB. It has no castling.
                 <a id="chess4-source">П7 listing</a> · <a id="chess4-guide">Rules and rating</a></p>
             </div>
-            <p>Press 1 for White or 2 for Black, then a level in the large game. Click a piece and then its new square. In the large game you can also use the arrow keys and Enter, or type E2E4. The small one takes digits: 5254 is e2–e4.</p>
+            <div id="chessrom" class="live-game">
+              <button class="action" id="live-chessrom" disabled>Play Machine Code Chess</button>
+              <p><strong lang="ru">ШАХМАТЫ</strong> · Complete chess in the standard 4 KiB. Its own ROM replaces П7,
+                so it thinks in seconds. It is written in FAST, a modern language for this processor.
+                <a id="chessrom-source">FAST source</a> · <a id="chessrom-guide">Rules and rating</a></p>
+              <table class="levels">
+                <caption>Rating against chess engines and thinking time at the speed of the real machine</caption>
+                <thead><tr><th scope="col">Level</th><th scope="col">Rating</th><th scope="col">Typical move</th><th scope="col">Longest</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>1325</td><td>3 seconds</td><td>12 seconds</td></tr>
+                  <tr><th scope="row">2</th><td>1500</td><td>10 seconds</td><td>24 seconds</td></tr>
+                  <tr><th scope="row">3</th><td>1650</td><td>26 seconds</td><td>1 minute</td></tr>
+                  <tr><th scope="row">4</th><td>1750</td><td>2 minutes</td><td>3½ minutes</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Press 1 for White or 2 for Black, then a level in the two complete games. Click a piece and then its new square. The complete games also take the arrow keys and Enter, or a typed E2E4. The small one takes digits: 5254 is e2–e4.</p>
             <div class="live-tools">
               <button id="live-demo" disabled>Start motion demo</button>
               <label>Speed
