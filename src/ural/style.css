@@ -860,6 +860,12 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 #playFilm {
   margin-top: 10px;
 }
+.plays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
 .stage {
   display: grid;
   gap: 16px;
@@ -928,7 +934,7 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
     13px/1.6 ui-monospace,
     monospace;
 }
-#program :is(li, .legend) b {
+body:not(.with-guide) #program :is(li, .legend) b {
   align-self: start;
   padding: 0 5px;
   border: 1px solid #aeb5a8;
@@ -944,6 +950,52 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 }
 #program .legend {
   font-size: 13px;
+}
+#guideNow {
+  min-height: 9.5em;
+  margin-top: 12px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--ink);
+  background: #fcfbf5;
+}
+.with-guide #program li b {
+  font:
+    bold 13px/1.6 ui-monospace,
+    monospace;
+}
+#program .do {
+  margin-top: 8px;
+  color: var(--ink);
+}
+.with-guide #program li {
+  grid-template-columns: 2.6em 4.6em 3.4em 1fr;
+}
+#program li.next {
+  box-shadow: inset 4px 0 #d9731a;
+}
+#program .watch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 12px 0;
+  padding: 0 8px;
+}
+#program .watch dd {
+  margin: 0;
+  font:
+    bold 14px/1.5 ui-monospace,
+    monospace;
+}
+/* The control that a guide asks for. */
+.cue,
+#desk .cue {
+  outline: 3px solid #f08a24;
+  outline-offset: 3px;
+}
+@media (max-width: 1279px) {
+  .with-guide #program {
+    order: -1;
+  }
 }
 @media (min-width: 1280px) {
   .with-program :is(header, main) {

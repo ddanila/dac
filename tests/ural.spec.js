@@ -294,6 +294,83 @@ test("one click runs the film test and its listing follows the machine", async (
   await page.selectOption("#deck", "visitor");
   await expect(page.locator("#program")).toBeHidden();
 });
+test("the guides explain each step up to the printed sum", async ({ page }) => {
+  const now = page.locator("#guideNow");
+  const step = page.locator("#guideStep");
+  const values = page.locator("#program .watch dd");
+  const cued = () =>
+    page.locator(".cue").evaluateAll((all) => all.map((node) => node.id).sort());
+  // The listing shows the commands that the tape put on the drum.
+  const listed = async () => {
+    const rows = await page.locator("#program li").evaluateAll((all) =>
+      all.map((li) => {
+        const [at, code] = [...li.querySelectorAll("code")].map((c) => c.textContent);
+        return [code.replace(" ", ""), window.finalDrum[parseInt(at, 8)]];
+      }),
+    );
+    for (const [shown, stored] of rows)
+      expect(shown).toBe(stored.toString(8).padStart(6, "0"));
+  };
+  // A guide also starts while another program runs.
+  await page.click("#start");
+  await expect(page.locator("#status")).toContainText("Running");
+  await page.click("[data-play=guide-add]");
+  await expect(page.locator("#program h2")).toHaveText("Guide 1 · Add 1 and 2");
+  await expect(now).toContainText("Press Start");
+  await expect(step).toBeDisabled();
+  expect(await cued()).toEqual(["act1", "guideRun", "start"]);
+  await page.click("#guideRun");
+  await expect(now).toContainText("stopped to wait for you");
+  await listed();
+  expect(await cued()).toEqual(["act5", "guideStep", "step"]);
+  await step.click();
+  await expect(now).toContainText("S holds 1");
+  expect((await lamps(page)).s).toBe(1);
+  // The key on the desk does the same.
+  await page.click("#act5");
+  await expect(now).toContainText("S holds 3");
+  expect((await lamps(page)).s).toBe(3);
+  await step.click();
+  await expect(values.nth(3)).toHaveText("3");
+  await step.click();
+  await expect(page.locator("#paper")).toHaveText("000000000003");
+  await expect(values.last()).toHaveText("000000000003");
+  await step.click();
+  await expect(now).toContainText("You have run a program");
+  await expect(step).toBeDisabled();
+
+  await page.click("#guideNext");
+  await expect(page.locator("#program h2")).toContainText("1 + 2 + 3 + 4 + 5");
+  await expect(now).toContainText("Press Start");
+  await expect(page.locator("#paper")).toBeEmpty();
+  await page.click("#guideRun");
+  await expect(now).toContainText("The machine waits");
+  await listed();
+  for (const text of [
+    "The counter holds 4",
+    "S holds the last number, 0",
+    "S holds the next number, 1",
+    "drum is now 1",
+    "1 + 0 = 1",
+    "The sum on the drum is now 1",
+    "Pass 1 of 5 is over",
+  ]) {
+    await step.click();
+    await expect(now).toContainText(text);
+  }
+  expect(await cued()).toEqual(["act2", "guideRun", "run"]);
+  await page.click("#guideRun");
+  await expect(now).toContainText("make 15", { timeout: 15000 });
+  await expect(page.locator("#paper")).toHaveText("000000000017");
+  await expect(values.first()).toHaveText("15 · octal 17");
+  // Start again gives the same sum, because the tape restores the numbers.
+  await page.click("#guideRun");
+  await expect(now).toContainText("The machine waits");
+  await expect(values.nth(2)).toHaveText("0");
+  await page.selectOption("#deck", "visitor");
+  await expect(page.locator("#program")).toBeHidden();
+  await expect(page.locator(".cue")).toHaveCount(0);
+});
 test("the voltmeter, the power buttons and the clock work as on the machine", async ({
   page,
 }) => {

@@ -1,3 +1,4 @@
+import { cue, guides, guideView } from "./guides.js";
 // A commented listing that follows the machine. Each entry of `programs` belongs
 // to a deck of the same name. A line is
 // [code, address, comment, seen on the film, note for the running text].
@@ -60,8 +61,8 @@ export const programs = {
 };
 const speeds = { real: "Real · 100 tacts/s", slow: "Slow · 6 tacts/s", read: "Reading · 1 tact/s" };
 
-export function programView(box, { action, speed }) {
-  let program, selected, tick, origin, began;
+export function programView(box, { action, speed, open }) {
+  let guide, program, selected, tick, origin, began;
   const find = (q) => box.querySelector(q);
   function select(i) {
     if (selected === i) return;
@@ -79,8 +80,11 @@ export function programView(box, { action, speed }) {
   }
   function show(id) {
     const next = programs[id];
-    document.body.classList.toggle("with-program", !!next);
-    box.hidden = !next;
+    document.body.classList.toggle("with-program", !!next || !!guides[id]);
+    document.body.classList.toggle("with-guide", !!guides[id]);
+    box.hidden = !next && !guides[id];
+    guide = guides[id] && guideView(box, guides[id], { action, open });
+    if (!guide) cue();
     if (next === program) return;
     program = next;
     selected = tick = origin = began = undefined;
@@ -109,6 +113,7 @@ export function programView(box, { action, speed }) {
     select(0);
   }
   function render(d) {
+    if (guide) return guide(d);
     if (!program) return;
     const s = d.state,
       timed = !!d.lamps,

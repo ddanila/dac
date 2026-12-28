@@ -39,7 +39,7 @@ const act = (action) => {
   error("");
   operate({ cmd: "action", action });
 };
-const view = programView($("program"), { action: act, speed: setSpeed });
+const view = programView($("program"), { action: act, speed: setSpeed, open: play });
 function ready(value) {
   for (const node of document.querySelectorAll("button,input,select"))
     node.disabled = !value;
@@ -369,9 +369,14 @@ async function load(initial = false) {
     const file = await fetch(new URL(id + ".upt", root));
     if (!file.ok) throw Error("Missing deck");
     $("lesson").textContent = name;
-    $("guide").textContent =
-      id === "visitor"
-        ? "Initial start loads zones 2–4. The substitute program computes (91/256) ÷ (7/16) and prints 320000000000 in octal, or 13/16."
+    const guided = id.startsWith("guide");
+    // The counter may still point into the program of an earlier tape.
+    if (guided && !initial) send({ cmd: "action", action: 4 });
+    if (guided) $("paper").textContent = "";
+    $("guide").textContent = guided
+      ? "Follow the steps next to the console. The button to press next has an orange frame."
+      : id === "visitor"
+        ? "New here? Take guide 1. This tape divides two fractions: Initial start loads zones 2–4, and the substitute program computes (91/256) ÷ (7/16) and prints 320000000000 in octal, or 13/16."
         : id === "roundtrip"
           ? "Choose New blank, then Initial start. The program records and reads zone 0011. Save the tape to try the playback deck."
           : id === "film"
@@ -391,14 +396,17 @@ async function load(initial = false) {
   }
 }
 $("deck").onchange = () => load();
-$("playFilm").onclick = () => {
+function play(id) {
   supply.restore();
   // A running machine has to stop before the tape can be changed.
   act(4);
-  autostart = true;
-  $("deck").value = "film";
+  // In a guide the visitor presses Start.
+  autostart = id === "film";
+  $("deck").value = id;
   load();
-};
+}
+for (const b of document.querySelectorAll("[data-play]"))
+  b.onclick = () => play(b.dataset.play);
 const deck = url.searchParams.get("deck");
 if ([...$("deck").options].some((o) => o.value === deck)) $("deck").value = deck;
 load(true);

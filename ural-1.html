@@ -25,10 +25,14 @@
         <div class="lesson">
           <b id="lesson">01 &nbsp; Divide two fractions</b>
           <p id="guide">
-            Press Initial start. Watch zones 2–4 load, then see (91/256) ÷
+            New here? Take guide 1 below. Or press Initial start, watch zones 2–4 load and see (91/256) ÷
             (7/16) appear on paper as 320000000000 in octal, or 13/16.
           </p>
-          <button id="playFilm">▶ Run the division test from a 1966 film</button>
+          <div class="plays">
+            <button data-play="guide-add" class="primary">Guide 1 · Add 1 and 2</button>
+            <button data-play="guide-loop">Guide 2 · A loop</button>
+          </div>
+          <button id="playFilm" data-play="film">▶ Run the division test from a 1966 film</button>
           <a class="film-link" href="https://www.youtube.com/watch?v=WpCA1LylZu4&amp;t=18s" target="_blank" rel="noopener"
             >Watch the film on YouTube ↗</a
           >
@@ -111,6 +115,8 @@
           <h2>Punched tape</h2>
           <select id="deck" aria-label="Choose a punched tape">
             <option value="visitor">Division · 13/16</option>
+            <option value="guide-add">Guide 1 · Add 1 and 2</option>
+            <option value="guide-loop">Guide 2 · A loop</option>
             <option value="roundtrip">Magnetic round trip</option>
             <option value="playback">Read zone 0011</option>
             <option value="film">Division test · 1966 film</option>
@@ -165,6 +171,12 @@
       </section>
       <details>
         <summary>Operator’s guide and reconstruction notes</summary>
+        <p>
+          The two guides explain each step next to the console and mark the
+          button to press. Their numbers are whole. The machine itself treats a
+          word as a fraction, so the guides count in units of its last place.
+          Addition works the same way.
+        </p>
         <p>
           Initial start seeks zone 2. Run resumes the current command. Pause
           freezes the simulation. Step tact advances even within a group. An idle
