@@ -76,6 +76,8 @@ export function variables(ram, letters) {
           .join("");
       else {
         const size = low ? ram[start - 1] : 256;
+        // RUN is still placing the arrays.
+        if (start + size * (kind === "words" ? 2 : 1) > ram.length) continue;
         value = Array.from({ length: size }, (_, i) =>
           kind === "bytes"
             ? ram[start + i]

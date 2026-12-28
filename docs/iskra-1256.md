@@ -268,7 +268,12 @@ Enter `= total` to see a value. A line number alone deletes that line, and
 
 A program runs at the speed of the original processor, so `wait 200` takes a fifth of a second.
 Clear **Original speed** for long calculations such as the Mandelbrot set, which
-takes nearly a minute on the Iskra. The keypad works while a program runs.
+takes nearly a minute on the Iskra. The keypad works while a program runs, and so do
+digits, arrows and Enter once you click the display.
+
+The example list ends with [games ported from П7](https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#ports-of-п7-programs),
+such as [Sokoban](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=sokoban).
+Each plays as its original does. The same source opens in native FAST.
 
 **Open example** and **Open file** replace the draft. **Load into Iskra**
 types the draft into the machine. Run and Step load changed drafts automatically.

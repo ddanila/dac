@@ -46,7 +46,7 @@ export function mountInteractive(root, module, machine, selected, open) {
         <details><summary>Source in RAM</summary><pre id="fi-program"></pre></details>
       </section>
       <section>
-        <canvas id="fi-crt" width="1024" height="384" aria-label="Interactive display"></canvas>
+        <canvas id="fi-crt" width="1024" height="384" tabindex="0" aria-label="Interactive display, takes digits, arrows and Enter"></canvas>
         <pre id="fi-screen" aria-live="polite"></pre>
         <div class="fi-tools">
           <button id="fi-run">Run</button><button id="fi-stop">Stop</button>
@@ -68,7 +68,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     </div>
     <details><summary>Keyboard guide</summary>
       <p>Run and Step first type changed source at the simulated keyboard. Lines are numbered 1, 2, 3 and so on. Enter <code>4 print x</code> to replace line 4, <code>4+print x</code> to insert after it, or 4 alone to delete it. Enter <code>= total</code> to see a value and <code>? total = 7</code> to change it. A breakpoint pauses before its line. An edit ends the paused run.</p>
-      <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower.</p>
+      <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower. Click the display to play from your own keyboard with digits, arrows and Enter.</p>
       <p>Clear Original speed to run a long calculation as fast as this computer can. The language is described in the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#keyboard-reference">keyboard reference</a>. Programs stay in this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
@@ -87,8 +87,19 @@ export function mountInteractive(root, module, machine, selected, open) {
   const source = el("source"),
     example = el("example"),
     input = el("line");
-  for (const [k, v] of Object.entries(config.programs))
-    example.add(new Option(v.title, k));
+  const groups = {};
+  for (const [k, v] of Object.entries(config.programs)) {
+    if (!v.group) {
+      example.add(new Option(v.title, k));
+      continue;
+    }
+    if (!groups[v.group]) {
+      groups[v.group] = document.createElement("optgroup");
+      groups[v.group].label = v.group;
+      example.append(groups[v.group]);
+    }
+    groups[v.group].append(new Option(v.title, k));
+  }
   if (Object.hasOwn(config.programs, selected)) example.value = selected;
   let loaded = "",
     queue = [],
@@ -241,6 +252,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     if (!inside(config.waits.read, state[0])) return null;
     const caller = state[16 + state[7]];
     if (inside(config.waits.number, caller)) return "number";
+    if (inside(config.waits.text, caller)) return "text";
     return inside(config.waits.key, caller) ? "key" : "prompt";
   }
   // The ROM lists its own program, on a second machine with the same RAM.
@@ -296,7 +308,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     sync = null;
     dirty();
     if (waiting)
-      return status(waiting === "key" ? "Press a key" : "Enter a number");
+      return status(waiting === "key" ? "Press a key" : "Enter a " + waiting);
     if (!note) return status("Ready");
     const origin = info.origins?.[note.line];
     if (origin && matches()) {
@@ -391,7 +403,10 @@ export function mountInteractive(root, module, machine, selected, open) {
     }
   }
   el("load").onclick = () => load();
-  el("run").onclick = () => load("<RUN>");
+  el("run").onclick = () => {
+    el("crt").focus();
+    load("<RUN>");
+  };
   el("step").onclick = () => load("<STEP>");
   el("cont").onclick = () => send([key["<CONTINUE>"]]);
   el("list").onclick = () => send([key["<LIST>"]]);
@@ -443,6 +458,12 @@ export function mountInteractive(root, module, machine, selected, open) {
     );
   function type(text) {
     try {
+      // Quotes make the letters of a text count as they stand.
+      if (waiting === "text")
+        return send([
+          ...encode(`"${text.toUpperCase()}"`, config).slice(1, -2),
+          config.words["\n"],
+        ]);
       const keys = encode(text, config);
       if (running) c.live_key(keys[0]);
       else if (waiting === "number") send(keys);
@@ -459,17 +480,32 @@ export function mountInteractive(root, module, machine, selected, open) {
     if (text && !preparing) type(text);
     input.value = "";
   };
-  for (const k of [..."789/456*123-0+", "Enter"]) {
+  const PAD = [..."789/456*123-0+", "Enter"];
+  const ARROWS = {
+    ArrowUp: "8",
+    ArrowDown: "2",
+    ArrowLeft: "4",
+    ArrowRight: "6",
+  };
+  function press(k) {
+    const contact = config.words[k === "Enter" ? "\n" : k] ?? Number(k);
+    if (running) {
+      if (!queue.length) c.live_key(contact);
+    } else if (waiting) send([contact]);
+    else status("The program does not wait for a key");
+  }
+  for (const k of PAD) {
     const button = document.createElement("button");
     button.textContent = k;
-    button.onclick = () => {
-      const contact = config.words[k === "Enter" ? "\n" : k] ?? Number(k);
-      if (running) c.live_key(contact);
-      else if (waiting) send([contact]);
-      else status("The program does not wait for a key");
-    };
+    button.onclick = () => press(k);
     el("pad").append(button);
   }
+  el("crt").onkeydown = (e) => {
+    const k = ARROWS[e.key] ?? e.key;
+    if (e.ctrlKey || e.metaKey || e.altKey || !PAD.includes(k)) return;
+    e.preventDefault();
+    if (!e.repeat) press(k);
+  };
   el("save").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(

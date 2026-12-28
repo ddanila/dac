@@ -160,3 +160,43 @@ test("files may leave a loop early", async ({ page }) => {
   await el("run").click();
   await expect(el("screen")).toContainText("12");
 });
+test("a ported game plays from the keyboard", async ({ page }) => {
+  await page.goto("/iskra-1256.html?mode=interactive&program=motion");
+  const el = (k) => page.locator("#fi-" + k);
+  await expect(el("status")).toContainText("Ready");
+  await el("run").click();
+  await expect(el("status")).toHaveText("Running…");
+  await expect(el("screen")).toContainText("++", { timeout: 20000 });
+  await expect(el("vars")).toContainText("x=8");
+  await page.keyboard.press("ArrowRight");
+  await expect(el("vars")).toContainText("x=10");
+  await el("stop").click();
+});
+test("a program reads a text", async ({ page }) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill(
+    'byte name[6]\ninput name[0 : 6]\nput "<", name[0 : 6], ">"\nprint\n',
+  );
+  await el("run").click();
+  await expect(el("status")).toHaveText("Enter a text");
+  await el("line").fill("Мир 1");
+  await el("line").press("Enter");
+  await expect(el("screen")).toContainText("<МИР 1 >");
+});
+for (const [name, shown] of [
+  ["sokoban", "(C) LLM"],
+  ["treasure-island", "ОСТРОВ СОКРОВИЩ"],
+  ["chess4", "1 БЕЛЫЕ"],
+])
+  test(`${name} fits the machine and starts`, async ({ page }) => {
+    await page.goto("/iskra-1256.html?mode=interactive&program=" + name);
+    await expect(page.locator("#fi-status")).toContainText("Ready");
+    await page.click("#fi-run");
+    await expect(page.locator("#fi-screen")).toContainText(shown, {
+      timeout: 20000,
+    });
+    await expect(page.locator("#fi-status")).toHaveText(
+      /Running…|Press a key|Enter a text/,
+    );
+  });
