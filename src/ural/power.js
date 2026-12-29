@@ -1,4 +1,4 @@
-// Voltmeter, power buttons and clock. B is volume III of the technical
+// Voltmeter and power buttons. B is volume III of the technical
 // description with PDF pages, Z is Zhdanyuk.
 const range = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join("");
 const names = {
@@ -150,24 +150,4 @@ export function power(box, { isReal, changed, notice }) {
     ready: () => on.anode,
     restore: () => update({ mains: true, heat: true, bias: true, anode: true }),
   };
-}
-
-// An ordinary clock for timing a program (Z16). It keeps the visitor's time.
-export function clock() {
-  const now = new Date();
-  const s = now.getSeconds(),
-    m = now.getMinutes() + s / 60,
-    h = now.getHours() + m / 60;
-  for (const [id, angle] of [
-    ["hour", h * 30],
-    ["minute", m * 6],
-    ["second", s * 6],
-  ])
-    document
-      .getElementById("hand-" + id)
-      ?.setAttribute(
-        "transform",
-        (id === "second" ? "translate(0 29) " : "") + `rotate(${angle})`,
-      );
-  return 1000 - now.getMilliseconds();
 }

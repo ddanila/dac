@@ -706,8 +706,24 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .book #panel .clock [id^="hand"] {
   stroke-width: 3;
 }
-.book #panel .clock #hand-second {
+.book #panel .clock :is(#hand-second, #hand-watch) {
   stroke-width: 1;
+}
+.knob-button {
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+}
+.knob-button:focus-visible .cap {
+  outline: 2px solid #f0c76a;
+  outline-offset: 2px;
+}
+.knob-button.pulled .cap {
+  transform: scale(1.35);
+}
+.book #panel .clock .hit {
+  fill: transparent;
+  stroke: none;
 }
 .book #panel .clock circle[cy="29"] {
   fill: none;

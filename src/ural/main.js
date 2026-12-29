@@ -1,7 +1,8 @@
 import { panel } from "./panel.js";
 import { desk } from "./desk.js";
 import { programView } from "./program.js";
-import { clock, power } from "./power.js";
+import { clock } from "./clock.js";
+import { power } from "./power.js";
 import { code, name } from "./names.js";
 const $ = (id) => document.getElementById(id);
 const worker = new Worker(new URL("./worker.js", import.meta.url), {
@@ -61,6 +62,7 @@ const supply = power($("desk"), {
 });
 ready(false);
 let showLamps;
+const drawClock = clock($("panel"));
 function consoleView() {
   const book = $("edition").value === "book";
   const early = book || $("edition").value === "1957";
@@ -116,12 +118,9 @@ function consoleView() {
         ? Math.floor(display[id] / 8 ** Number(group)) % 8
         : "";
   };
-  clock();
+  drawClock();
   if (current) showLamps(current.state, current.lamps);
 }
-(function tick() {
-  setTimeout(tick, clock());
-})();
 const url = new URL(location.href);
 const requested = url.searchParams.get("console");
 if (requested === "book") {

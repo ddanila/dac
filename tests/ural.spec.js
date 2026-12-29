@@ -450,6 +450,57 @@ test("the voltmeter, the power buttons and the clock work as on the machine", as
     Math.abs(Number(minute.match(/[\d.]+/)[0]) - expected) % 354,
   ).toBeLessThan(7);
 });
+test("the clock knobs set the hands and work the stopwatch", async ({
+  page,
+}) => {
+  const angle = async (id) =>
+    Number(
+      (await page.locator("#hand-" + id).getAttribute("transform")).match(
+        /rotate\(([\d.]+)/,
+      )[1],
+    );
+  // Turning past 12 wraps, and a minute may pass between two readings.
+  const minutes = async (from) =>
+    Math.round((((await angle("minute")) - from + 366) % 360) / 6) - 1;
+  const set = page.locator("#knob-set");
+  const watch = page.locator("#knob-watch");
+  const start = await angle("minute");
+  await set.focus();
+  await set.press("ArrowRight");
+  expect(await minutes(start)).toBeLessThan(2);
+  await set.click();
+  await expect(set).toHaveAttribute("aria-label", /pulled out/);
+  for (let i = 0; i < 10; i++) await set.press("ArrowRight");
+  expect(await minutes(start)).toBeGreaterThanOrEqual(10);
+  expect(await minutes(start)).toBeLessThan(12);
+  const box = await set.locator(".cap").boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y, { steps: 5 });
+  await page.mouse.up();
+  expect(await minutes(start)).toBeGreaterThanOrEqual(30);
+  expect(await minutes(start)).toBeLessThan(32);
+  await expect(set).toHaveAttribute("aria-label", /pulled out/);
+  await set.click();
+  await expect(set).toHaveAttribute("aria-label", /click to pull/);
+  // Start, stop, zero.
+  expect(await angle("watch")).toBe(0);
+  await watch.click();
+  await expect.poll(() => angle("watch")).toBeGreaterThan(6);
+  // Another console keeps the clock running and the hands as set.
+  await page.selectOption("#edition", "1957");
+  await expect(watch).toHaveAttribute("aria-label", /running/);
+  expect(await minutes(start)).toBeGreaterThanOrEqual(30);
+  await watch.press("Enter");
+  await expect(page.locator("#help")).toContainText("stopped at 0 min");
+  const stopped = await angle("watch");
+  await page.waitForTimeout(300);
+  expect(await angle("watch")).toBe(stopped);
+  await watch.press(" ");
+  expect(await angle("watch")).toBe(0);
+});
 test("desk switches, keyboard and small screens", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const click = (id) => page.locator("#" + id).click();

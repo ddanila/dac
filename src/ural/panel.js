@@ -43,6 +43,9 @@ function bank(id, width, x, y, early = false) {
 // A guide frames the lamps that show the last and the next command.
 const frame = (id, x, width) =>
   `<rect class="frame ${id}" x="${x - 20}" y="311" width="${width + 40}" height="66" rx="8"/>`;
+const knob = (id, x, fill) =>
+  `<g id="knob-${id}" class="knob-button" role="button" tabindex="0" transform="translate(${x} 47)"><title></title>
+    <circle class="hit" r="16" fill="transparent"/><g class="cap">${dot(0, 0, 9, "#1b2425")}${dot(0, 0, 7, fill)}<path d="M0 -6V-2" stroke="#1b2425" stroke-width="1.5"/></g></g>`;
 function clock(early) {
   return `<g class="clock" transform="translate(740 403) scale(${early ? 0.88 : 1})">
     ${early ? '<path fill="#bcb7a1" stroke="#262c29" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>' : ""}
@@ -53,8 +56,8 @@ function clock(early) {
     ${repeat(12, (i) => `<path d="M0 13v3" transform="rotate(${i * 30} 0 29)" stroke="#d7d2b9"/>`)}
     ${early ? label(0, 22, "60", 6) + label(-10, 31, "45", 6) + label(10, 31, "15", 6) + label(0, 42, "30", 6) : ""}
     <title>Clock · times a program · your local time · Z16</title>
-    <path id="hand-hour" stroke="#e9ddbd" stroke-width="5" d="M0 5V-30"/><path id="hand-minute" stroke="#e9ddbd" stroke-width="3" d="M0 7V-44"/><path id="hand-second" stroke="#ddd3bc" transform="translate(0 29)" d="M0 3V-13"/>
-    ${dot(0, 0, 5, "#c7c3ad")}${dot(-66, 47, 7, early ? "#aaa799" : "#71392e")}${dot(66, 47, 7, "#aaa799")}</g>`;
+    <path id="hand-hour" stroke="#e9ddbd" stroke-width="5" d="M0 5V-30"/><path id="hand-minute" stroke="#e9ddbd" stroke-width="3" d="M0 7V-44"/><path id="hand-second" stroke="#ddd3bc" transform="translate(0 29)" d="M0 3V-13"/><path id="hand-watch" stroke="#e9ddbd" stroke-width="1.2" d="M0 10V-55"/>
+    ${dot(0, 0, 5, "#c7c3ad")}${knob("set", -66, early ? "#aaa799" : "#71392e")}${knob("watch", 66, "#aaa799")}</g>`;
 }
 const modes = [
   ["record", "ЗАПИСЬ/НА НМЛ"],
@@ -94,7 +97,7 @@ export function panel(early = false, book = false) {
         : dot(0, 2, 16, "#222c2d") + dot(0, 0, 15, "#bbbcae")) +
       dot(0, 0, 13, "#595d55") +
       dot(0, 0, 11, "#aba796");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 492" role="img" aria-label="Урал — панель сигнализации" font-family="Arial, sans-serif" fill="#eee7cd" text-anchor="middle">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 492" role="group" aria-label="Урал — панель сигнализации" font-family="Arial, sans-serif" fill="#eee7cd" text-anchor="middle">
     <defs><g id="socket">${socket}</g></defs>
     <rect width="1480" height="492" rx="${book ? 0 : 14}" fill="#666f68"/>
     <rect x="17" y="13" width="1446" height="466" rx="32" fill="#3c4846" stroke="#273532" stroke-width="4"/>
