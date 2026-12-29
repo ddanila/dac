@@ -254,6 +254,22 @@ segment and use **Previous line** to step back through the load. The
 [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md#segments)
 explains how the lab finds the running segment.
 
+In [The Iskra compiles FAST](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-14#machine-code)
+the program is a compiler, and **Behind the program** names the file that it finds on the
+cassette. **Run** it, wait for `NEW TAPE Y/N`, then choose `N` under the CRT and send it.
+The compiler records GCD, and the monitor starts it. It stops at $2002 with the result 17,
+in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its code and line on
+the CRT instead.
+
+Choose `compiler.fast` behind the program, and the compiler reads its own source. That
+takes about 75 million instructions. **Pause** works all the while, and the status counts
+the zones of the tape. At the question send any key but `N`. **Save recorded program**
+keeps the new compiler. **Load it as the next compiler** starts from a cassette with that
+one and the same source. After another run the lab says whether both generations are
+identical. A
+[study of this compiler](https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#compile-fast-on-the-iskra)
+is in the research repository.
+
 The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before
 leaving. The [FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md)

@@ -71,7 +71,9 @@ for (const batch of Array.from(
         ).toBe(spec.exampleMaps);
         await page.click("#lab-run");
         await expect(page.locator("#lab-status")).toContainText(
-          [3, 10].includes(i) ? "Waiting for a key" : "Completed",
+          ["move.fast", "calculator.fast", "compiler.fast"].includes(spec.entry)
+            ? "Waiting for a key"
+            : "Completed",
           { timeout: spec.entry === "mandelbrot.fast" ? 45000 : 8000 },
         );
         if (i === 9) {
@@ -622,4 +624,112 @@ test("A program that is no segment shows addresses only", async ({ page }) => {
   await expect(page.locator("#lab-watches")).toBeHidden();
   await page.click("#lab-rewind");
   await expect(status).toContainText("segment 1 of 2");
+});
+
+const self = lessons.findIndex((l) => l.entry === "compiler.fast");
+const recorded = (page) => page.locator("#lab-made-text");
+// Compile what lies behind the compiler, and answer NEW TAPE Y/N.
+async function compileThere(page, key) {
+  const status = page.locator("#lab-status");
+  await page.click("#lab-run");
+  await expect(status).toContainText("Waiting for a key", { timeout: 200000 });
+  await page.selectOption("#lab-key", { label: key });
+  await page.click("#lab-send");
+}
+const N = "N · B1",
+  other = "1 · 01";
+
+test("The Iskra compiles a program and starts it", async ({ page }) => {
+  await visit(page);
+  await load(page, self);
+  const status = page.locator("#lab-status");
+  await expect(page.locator("#lab-note")).toContainText("NEW TAPE Y/N");
+  await expect(page.locator("#lab-data")).toHaveValue("gcd.fast");
+  await expect(page.locator("#lab-boot")).toBeDisabled();
+  await expect(page.locator("#lab-made")).toBeHidden();
+  // Any other key records at the start of the tape.
+  await compileThere(page, other);
+  await expect(status).toContainText("Completed");
+  await expect(recorded(page)).toContainText("recorded a program · 42 bytes");
+  // Only a compiler can be the next compiler.
+  await expect(page.locator("#lab-made-load")).toBeHidden();
+  const tape = await download(page, "made-save");
+  expect(tape.length).toBe(512);
+  expect(tape.subarray(0, 4).toString()).toBe("FAST");
+  // Back to before the question, and on with the other answer
+  await page.locator("#lab-seek").evaluate((el) => {
+    el.value = el.min;
+    el.dispatchEvent(new Event("change"));
+  });
+  await expect(status).toContainText("Reversed");
+  await expect(page.locator("#lab-made")).toBeHidden();
+  await compileThere(page, N);
+  await expect(status).toContainText("Stopped at 2002");
+  await expect(status).toContainText("unknown program");
+  await expect(recorded(page)).toContainText("42 bytes");
+  expect(await download(page, "made-save")).toEqual(tape);
+  await page.fill("#lab-address", "0020");
+  await expect(page.locator("#lab-memory")).toHaveText(/^0020 {2}11 /);
+  await page.click("#lab-reset");
+  await expect(status).toContainText("segment 1 of 3");
+  await expect(page.locator("#lab-made")).toBeHidden();
+  // The project brings its text along.
+  const project = JSON.parse(await download(page, "bundle"));
+  expect(project.data).toBe("gcd.fast");
+  project.data = "missing.fast";
+  await page.setInputFiles("#lab-file", {
+    name: "project.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.locator("#lab-error")).toContainText("Invalid project");
+});
+
+test("The compiler on the Iskra names the wrong line", async ({ page }) => {
+  await visit(page);
+  await load(page, self);
+  await page.selectOption("#lab-files", "gcd.fast");
+  const source = page.locator("#lab-source");
+  const text = await source.inputValue();
+  await source.fill(text.replace("a -= b", "a -= c"));
+  await expect(page.locator("#lab-dirty")).toContainText("Changes pending");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 30000 });
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-status")).toContainText("Stopped at");
+  await expect(page.locator("#lab-status")).toContainText("segment 2 of 3");
+  const line = text.split("\n").findIndex((l) => l.includes("a -= b")) + 1;
+  await expect(page.locator("#lab-watches")).toContainText(
+    `line · byte = ${line}`,
+  );
+  await expect(page.locator("#lab-made")).toBeHidden();
+});
+
+test("The compiler makes the same compiler again", async ({ page }) => {
+  test.setTimeout(600000);
+  await visit(page);
+  await load(page, self);
+  await page.selectOption("#lab-data", "compiler.fast");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 30000 });
+  const status = page.locator("#lab-status");
+  await page.click("#lab-run");
+  // The page answers during the long run.
+  await expect(status).toContainText("segment 2 of 3");
+  await page.click("#lab-pause");
+  await expect(status).toContainText("Paused");
+  await page.click("#lab-back");
+  await expect(status).toContainText("Reversed");
+  await compileThere(page, other);
+  await expect(status).toContainText("Completed");
+  await expect(recorded(page)).toContainText("recorded 3 segments");
+  await expect(recorded(page)).not.toContainText("identical");
+  const second = await download(page, "made-save");
+  await page.click("#lab-made-load");
+  await expect(status).toContainText("Cassette inserted");
+  await expect(page.locator("#lab-made")).toBeHidden();
+  await compileThere(page, other);
+  await expect(status).toContainText("Stopped at");
+  await expect(recorded(page)).toContainText("identical to the compiler");
+  expect(await download(page, "made-save")).toEqual(second);
 });

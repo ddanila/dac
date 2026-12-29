@@ -5,10 +5,11 @@ import {
   controls,
   generated,
   inspectFrame,
+  recording,
 } from "./iskra-fast.js";
 import { inspector } from "./iskra-decimal.js";
 import { draw } from "./iskra-display.js";
-import { programs, unknown } from "./iskra-segments.js";
+import { behind, programs, unknown } from "./iskra-segments.js";
 import "./iskra-lab.css";
 
 const firmware = import.meta.env.VITE_ISKRA_FIRMWARE;
@@ -60,6 +61,7 @@ export function mount(root, module, machine, asset) {
     <div class="lab-grid">
       <section>
         <label>Example<select id="lab-example"></select></label>
+        <p id="lab-note" hidden></p>
         <label>ROM<select id="lab-mode">
           <option value="standalone">Standalone · empty ROM</option>
           <option value="fast">FAST · standalone ROM</option>
@@ -136,6 +138,7 @@ export function mount(root, module, machine, asset) {
           <form method="dialog" class="lab-bar"><button>Close CRT</button></form>
         </dialog>
         <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button></div>
+        ${recording}
         ${plotControls}
         <h3>Memory</h3>
         <div class="lab-bar">
@@ -183,9 +186,13 @@ export function mount(root, module, machine, asset) {
     nextBuild,
     // The last project that was compiled, and the segment that is on show
     preview,
-    seen;
-  // The monitor has to load a program with segments.
-  const segmented = () =>
+    seen,
+    // What the Iskra recorded, and the recorded program that runs in place of the project
+    made,
+    maker;
+  // Only the monitor leaves the tape behind a program, and only it loads segments.
+  const booted = () =>
+    !!el("data").value ||
     /^\s*segment\s*(?:\/\/.*)?$/m.test(projectFiles()[entry] ?? "");
   const options = () => ({
     ...(el("strict").checked ? {} : { strict: false }),
@@ -194,7 +201,11 @@ export function mount(root, module, machine, asset) {
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
     kib: +el("kib").value,
     ...(targets[el("target").value].cassette
-      ? { target: el("target").value, boot: el("boot").checked || segmented() }
+      ? {
+          target: el("target").value,
+          boot: el("boot").checked || booted(),
+          ...(el("data").value ? { data: el("data").value } : {}),
+        }
       : {}),
     args: el("args").value.trim()
       ? el("args")
@@ -232,17 +243,40 @@ export function mount(root, module, machine, asset) {
     save,
     module,
   );
+  function showMade() {
+    el("made").hidden = !made;
+    if (!made) return;
+    const { sizes, tape } = made;
+    const same =
+      maker?.length === tape.length && maker.every((x, i) => x === tape[i]);
+    el("made-text").textContent =
+      "The Iskra recorded " +
+      (sizes.length > 1 ? sizes.length + " segments" : "a program") +
+      " · " +
+      sizes.map((n) => n.toLocaleString()).join(" + ") +
+      " bytes" +
+      (maker
+        ? same
+          ? " · identical to the compiler that made it"
+          : " · different from the compiler that made it"
+        : "");
+    // Only a compiler that has read its own source makes another one.
+    el("made-load").hidden = !loaded?.data || loaded.data !== loaded.entry;
+    el("made-load").disabled = !!pending || !!current?.running;
+  }
   function update() {
     el("edit").hidden = stock();
     el("fast").hidden = !linked();
     el("recover").hidden = !linked();
     const target = targets[el("target").value];
     el("boot-label").hidden = !target.cassette;
-    el("boot").disabled = linked() && segmented();
+    el("data-label").hidden = !target.cassette;
+    el("boot").disabled = linked() && booted();
     if (el("boot").disabled && target.cassette) el("boot").checked = true;
     el("kib").disabled = target.ram.length === 1;
     el("tape-save").hidden = el("insert-label").hidden = !preview?.debug.tape;
     el("insert").disabled = !!pending || !!current?.running;
+    showMade();
     for (const id of ["back", "previous", "rewind", "seek"])
       el(id).disabled =
         !activeBuild || !!current?.running || !!pending || !current?.count;
@@ -301,6 +335,12 @@ export function mount(root, module, machine, asset) {
       ...Object.keys(files).map((name) => new Option(name, name)),
     );
     chooser.value = file;
+    const data = el("data").value;
+    el("data").replaceChildren(
+      new Option("nothing", ""),
+      ...Object.keys(files).map((name) => new Option(name, name)),
+    );
+    el("data").value = Object.hasOwn(files, data) ? data : "";
   };
   const names = new Set(["CALL", ...machine.instructions.map((i) => i.name)]);
   const keywords = new Set(
@@ -842,7 +882,16 @@ export function mount(root, module, machine, asset) {
     if (!target.cassette) el("boot").checked = false;
     changed();
   };
-  for (const id of ["opt", "kib", "args", "boot", "strict"])
+  el("made-save").onclick = () => save("recorded.tap", made.tape);
+  el("made-load").onclick = () => {
+    maker = made.tape;
+    const source = behind(active[0].debug.tape);
+    worker.postMessage({
+      action: "insert",
+      tape: Uint8Array.from([...maker, ...source]),
+    });
+  };
+  for (const id of ["opt", "kib", "args", "boot", "strict", "data"])
     el(id).oninput = changed;
   el("toggle").onclick = () => {
     const line = source.value
@@ -1045,7 +1094,8 @@ export function mount(root, module, machine, asset) {
         ? ""
         : d.segment < 0
           ? " · unknown program"
-          : " · segment " + (d.segment + 1) + " of " + active.length);
+          : " · segment " + (d.segment + 1) + " of " + active.length) +
+      (d.zones ? " · tape zone " + d.zone + " of " + d.zones : "");
     el("registers").textContent = [
       "PC",
       "ACC",
@@ -1186,6 +1236,8 @@ export function mount(root, module, machine, asset) {
       return;
     }
     current = d;
+    if (d.loaded) made = maker = null;
+    if (d.made !== undefined) made = d.made;
     if (d.loaded) {
       watch = null;
       el("comparison").textContent = "";
@@ -1223,7 +1275,8 @@ export function mount(root, module, machine, asset) {
       if (preview === active[0] && active[d.segment])
         showBuild(preview, d.segment);
     }
-    if (d.loaded || d.reason === "Reset") el("paper").textContent = "";
+    if (d.loaded || ["Reset", "Cassette inserted"].includes(d.reason))
+      el("paper").textContent = "";
     frame(d);
     if (d.loaded && nextAction) {
       const action = nextAction;
@@ -1458,6 +1511,7 @@ export function mount(root, module, machine, asset) {
       !Array.isArray(spec.args ?? []) ||
       ![0, 1, 2, "s"].includes(spec.opt ?? 2) ||
       (spec.version ?? 1) !== 1 ||
+      (spec.data && !Object.hasOwn(spec.files, spec.data)) ||
       !/\.(?:fast|asm)$/.test(spec.entry)
     )
       throw Error("Invalid project settings");
@@ -1471,11 +1525,17 @@ export function mount(root, module, machine, asset) {
     el("args").value = (spec.args || []).join(", ");
     el("wrap").checked = el("experimental").checked = false;
     showProject(spec.files);
+    el("data").value = spec.data ?? "";
+    note(spec.note);
     bp.value = spec.breakpoints || "";
     importedFiles = JSON.stringify(spec.files);
     cassette = spec.cassette;
     el("build").textContent = "";
     changed();
+  }
+  function note(text = "") {
+    el("note").textContent = text;
+    el("note").hidden = !text;
   }
   const select = el("example");
   for (const item of machine.assembly)
@@ -1485,6 +1545,7 @@ export function mount(root, module, machine, asset) {
   select.onchange = () => {
     if (select.value.startsWith("fast-"))
       return openLinked(lessons[+select.value.slice(5)]);
+    note();
     const item = machine.assembly[select.selectedIndex];
     mode.value = item.mode;
     el("experimental").checked = !!item.experimental;

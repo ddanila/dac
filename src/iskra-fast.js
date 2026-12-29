@@ -10,6 +10,7 @@ export const controls = `
         .map((t) => `<option value="${t.name}">${t.label}</option>`)
         .join("")}</select></label>
       <label id="lab-boot-label" hidden><input type="checkbox" id="lab-boot">Boot from cassette</label>
+      <label id="lab-data-label" hidden>Behind the program <select id="lab-data"></select></label>
       <label>RAM KiB <select id="lab-kib">${targets.rom.ram.map((k) => "<option>" + k + "</option>").join("")}</select></label>
       <label><input id="lab-strict" type="checkbox" checked> Require declarations</label>
       <label>Arguments <input id="lab-args" size="9" placeholder="7, 9"></label>
@@ -34,6 +35,16 @@ export const generated = `
       <ul id="lab-passes"></ul>
     </details>
     <textarea readonly wrap="off" id="lab-assembly" aria-label="Generated assembly"></textarea>
+  </div>`;
+
+// What the running program has recorded on the cassette
+export const recording = `
+  <div id="lab-made" hidden>
+    <p id="lab-made-text" role="status"></p>
+    <div class="lab-bar">
+      <button id="lab-made-save">Save recorded program</button>
+      <button id="lab-made-load">Load it as the next compiler</button>
+    </div>
   </div>`;
 
 export function compiler(module, el, success, failure) {

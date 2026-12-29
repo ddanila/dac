@@ -6,7 +6,13 @@ import {
   wasm,
   stage,
 } from "./iskra-toolchain.js";
-import { holds, programs, unknown } from "./iskra-segments.js";
+import {
+  common,
+  holds,
+  programs,
+  recorded,
+  unknown,
+} from "./iskra-segments.js";
 const profiles = import.meta.env.VITE_ISKRA_STOCK;
 let listing, isa, catalog, analysis;
 let c, memory, lines, rom, kind, symbols, timer, breaks, lastBreak;
@@ -14,7 +20,9 @@ let running = false,
   count = 0,
   lastFrame = 0,
   reason = "Ready";
-let linked, ticks, depth, stepping, stack, live, kernel;
+let linked, ticks, depth, stepping, stack, kernel;
+// The cells with a value: those of the running procedure, and the global variables
+let live, everywhere, globals;
 // The programs of a project, what the page shows about each one, and the number of the
 // one in program RAM, or -1. The page hears about a new one with the next frame.
 let segments = [],
@@ -24,6 +32,9 @@ let segments = [],
   latest,
   shown,
   nowhere;
+// The cassette that the page has put in place of that of the project, and how many
+// recorded zones the page knows about
+let inserted, reported;
 const blank = {
   listing: { source: "", decoded: {}, labels: {}, references: [] },
   symbols: {},
@@ -38,15 +49,15 @@ let checkpoints, retained, profile, printedBytes, slots;
 function remember() {
   const size = c.lab_snapshot_size();
   const state = view(c.lab_snapshot(), size).slice();
-  // Few programs write to the tape, so checkpoints share the copies of it.
-  const now = view(c.tape_data(), c.tape_size());
-  const before = checkpoints.at(-1)?.tape;
-  const same =
-    before?.length === now.length && before.every((x, i) => x === now[i]);
-  const tape = same ? before : now.slice();
+  // Checkpoints share the copy of the tape until the program records a zone.
+  const zones = c.lab_recorded();
+  const before = checkpoints.at(-1);
+  const same = before?.zones === zones;
+  const tape = same ? before.tape : view(c.tape_data(), c.tape_size()).slice();
   const entry = {
     state,
     tape,
+    zones,
     count,
     ticks,
     depth,
@@ -54,6 +65,7 @@ function remember() {
     segment,
     latest,
     live: new Set(live),
+    everywhere: new Set(everywhere),
     stack: stack.map((x) => ({ ...x, live: new Set(x.live) })),
     trace: history.slice(),
     paper: Uint8Array.from(printedBytes),
@@ -78,11 +90,15 @@ function remember() {
   }
 }
 
+// A cell has its first value. Global variables keep theirs in every procedure.
+const store = (cell) => (globals.has(cell) ? everywhere : live).add(cell);
+
 const maps = (n) => segments[n] ?? nowhere;
 
 function select(n) {
   segment = n;
   linked = maps(n);
+  globals = views[n]?.globals ?? new Set();
   ({ listing, symbols, analysis, rom, kind, lines } = views[n] ?? blank);
 }
 
@@ -98,6 +114,8 @@ function started() {
   select(found);
   // RESTART may leave a procedure without its RET.
   live = stack[0]?.live ?? live;
+  const shared = common(segments);
+  everywhere = new Set([...everywhere].filter((cell) => shared.has(cell)));
   stack = [];
   depth = 0;
 }
@@ -142,6 +160,7 @@ function reverse(mode, target) {
   latest = s.latest;
   select(s.segment);
   live = new Set(s.live);
+  everywhere = new Set(s.everywhere);
   stack = s.stack.map((x) => ({ ...x, live: new Set(x.live) }));
   history.set(s.trace);
   profile.fill(0);
@@ -150,7 +169,7 @@ function reverse(mode, target) {
   lastBreak = stepping = null;
   while (count < target) {
     const pc = c.pc(),
-      acc = new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
+      acc = registers()[1];
     if (pc !== s.pcs[count - s.count])
       throw Error("Replay diverged at " + hex(pc));
     const op = opcode(pc),
@@ -205,11 +224,14 @@ function initializeDebug() {
   ticks = depth = 0;
   stack = [];
   live = new Set();
+  everywhere = new Set();
   stepping = null;
   kernel = false;
+  reported = undefined;
   if (!linked) return;
   if (linked.debug.target === "unharvard") {
-    const { tape, loader } = linked.debug;
+    const { loader } = linked.debug;
+    const tape = inserted ?? linked.debug.tape;
     view(c.lab_monitor(), loader.length).set(loader);
     if (segments[0].boot) view(c.tape_data(), tape.length).set(tape);
     const { boot } = segments[0];
@@ -224,7 +246,7 @@ function initializeDebug() {
   const ram = view(c.lab_ram(), linked.debug.kib * 1024);
   for (const [a, v] of Object.entries(linked.debug.initial)) {
     ram[+a] = v;
-    live.add(+a);
+    store(+a);
   }
 }
 function retire(pc, acc, op) {
@@ -236,7 +258,7 @@ function retire(pc, acc, op) {
       printedBytes.splice(0, printedBytes.length - 65536);
   }
 
-  const state = new Uint32Array(c.memory.buffer, c.lab_state(), 32);
+  const state = registers();
   if (!kernel && pc === symbols.FN_MAIN) {
     ticks = 0;
     kernel = true;
@@ -249,9 +271,9 @@ function retire(pc, acc, op) {
   profile[i]++;
   profile[i + 1] += elapsed;
   profile[i + 2] += elapsed;
-  for (const caller of stack) profile[slots.get(caller.key) + 2] += elapsed;
+  for (const caller of stack) profile[caller.slot + 2] += elapsed;
   if (op < 32) {
-    stack.push({ pc, key, live });
+    stack.push({ pc, slot: i, live });
     depth++;
     const frame = debug.frames[debug.pcs[c.pc()]?.proc];
     live = new Set(frame?.args.flatMap(([, v]) => v.map((x) => debug.ram[x])));
@@ -260,8 +282,7 @@ function retire(pc, acc, op) {
     live = stack.pop().live;
     for (const x of debug.frames[debug.pcs[pc]?.proc]?.result || [])
       live.add(debug.ram[x]);
-  } else if (op === 37 || op >= 192 || (op >= 88 && op < 96))
-    live.add(state[6]);
+  } else if (op === 37 || op >= 192 || (op >= 88 && op < 96)) store(state[6]);
   if (segments.length > 1 && pc < debug.origin && c.pc() === debug.origin)
     started();
 }
@@ -269,6 +290,12 @@ const history = new Uint16Array(256);
 const decoder = new TextDecoder();
 const hex = (n, width = 4) => n.toString(16).padStart(width, "0").toUpperCase();
 const string = (p) => decoder.decode(memory.subarray(p, memory.indexOf(0, p)));
+// The same array each time, so read it before the next call.
+let latch;
+function registers() {
+  const at = c.lab_state();
+  return (latch ??= new Uint32Array(memory.buffer, at, 32));
+}
 const view = (p, n) => memory.subarray(p, p + n);
 const next = (pc, n) => (pc & 0x3f00) | ((pc + n) & 255);
 
@@ -296,13 +323,26 @@ function instruction(pc) {
   );
 }
 
+// What the program has recorded, once it is whole. Undefined means that the page knows
+// it already.
+function recording() {
+  const start = c.lab_recorded_start(),
+    end = c.lab_recorded_end();
+  const zones = c.lab_recorded_whole() ? c.lab_recorded() : 0;
+  if (zones === reported) return undefined;
+  reported = zones;
+  const tape = view(c.tape_data() + start, end - start).slice();
+  const sizes = zones ? recorded(tape) : null;
+  return sizes && { tape, sizes };
+}
+
 function frame(loaded = false) {
   const changed = loaded || shown !== segment;
   shown = segment;
   lastFrame = performance.now();
   const pc = c.pc(),
     width = c.width();
-  const state = new Uint32Array(memory.buffer, c.lab_state(), 32);
+  const state = registers();
   const code = [];
   let at = pc;
   for (let i = 0; i < 10 && at < 16384; ++i) {
@@ -322,7 +362,11 @@ function frame(loaded = false) {
     segment: linked && segment,
     earliest: checkpoints?.[0]?.count ?? 0,
     profile: linked && !running ? costs() : null,
-    fast: linked && { ticks, stack: stack.map((x) => x.pc), live: [...live] },
+    fast: linked && {
+      ticks,
+      stack: stack.map((x) => x.pc),
+      live: [...live, ...everywhere],
+    },
     running,
     reason,
     count,
@@ -335,6 +379,9 @@ function frame(loaded = false) {
           program: view(c.lab_program(), linked.link.capacity),
           initialized: view(c.lab_program_valid(), linked.link.capacity),
           origin: linked.debug.origin,
+          zone: c.tape_position() / 256,
+          zones: c.tape_size() / 256,
+          made: recording(),
         }
       : {}),
     rom: changed ? rom : null,
@@ -394,8 +441,7 @@ function execute(single = false) {
       return pause("Breakpoint at " + hex(pc));
     }
     lastBreak = null;
-    const acc =
-      linked && new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
+    const acc = linked && registers()[1];
     // One checkpoint never covers two segments.
     const last = checkpoints?.at(-1);
     if (
@@ -424,6 +470,8 @@ function execute(single = false) {
       retire(pc, acc, op);
     }
     history[count++ & 255] = pc;
+    if (linked && result === 0 && c.pc() === pc)
+      return pause("Stopped at " + hex(pc));
     if (single) return pause("Stepped");
   }
   if (printed || performance.now() - lastFrame > 100) frame();
@@ -498,6 +546,7 @@ self.onmessage = ({ data: d }) => {
       c = new WebAssembly.Instance(d.module).exports;
       c._initialize();
       memory = new Uint8Array(c.memory.buffer);
+      latch = null;
       if (d.action === "init") return;
     }
     if (d.action === "disassemble") {
@@ -580,8 +629,10 @@ self.onmessage = ({ data: d }) => {
               d,
             ),
           );
+      for (const [i, b] of segments.entries()) views[i].globals = common([b]);
       nowhere = d.build && unknown(d.build);
       linked = d.build;
+      inserted = null;
       segment = 0;
       initializeDebug();
       clearTimeout(timer);
@@ -591,12 +642,13 @@ self.onmessage = ({ data: d }) => {
       reason = "Loaded";
       return frame(true);
     }
-    if (d.action === "reset") {
+    if (d.action === "reset" || d.action === "insert") {
+      if (d.action === "insert") inserted = d.tape;
       c.lab_reset();
       initializeDebug();
       count = 0;
       lastBreak = null;
-      return pause("Reset");
+      return pause(d.action === "insert" ? "Cassette inserted" : "Reset");
     }
     if (d.action === "pause") return pause("Paused");
     if (running) return;
