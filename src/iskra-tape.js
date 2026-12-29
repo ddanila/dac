@@ -1,7 +1,7 @@
 const ZONE = 256;
 const SUMS = 25;
-// Kind 1 was a program of an earlier ROM, whose codes this one cannot read.
-const PROGRAM = 2;
+// Kinds 1 and 2 were programs of earlier ROMs, whose codes this one cannot read.
+const PROGRAM = 3;
 
 /** The files on a tape of FAST Interactive, as docs/interactive.md describes. */
 export function files(tape, glyphs) {
@@ -16,7 +16,7 @@ export function files(tape, glyphs) {
         "",
       ),
       program: head[3] === PROGRAM,
-      old: head[3] === 1,
+      old: head[3] === 1 || head[3] === 2,
       zone: at / ZONE,
       whole: Array.from({ length: zones }).every((_, i) => {
         const part = tape.subarray(at + ZONE * (i + 1), at + ZONE * (i + 2));

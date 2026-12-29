@@ -131,8 +131,8 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "e49dc53f5fc6fc4f9f6612f31f714b6c5541fef65719990c0ee595de4c152b99",
-    "exampleMaps": "0375317567e308340cf3db1365e9505bcccd46b9a8442ba498f12503f0653923"
+    "exampleROM": "af2189bdecb0752deb5d40ebbb9da5b364cf641a336e367b164fed726623122a",
+    "exampleMaps": "43d79462967ceb5c6a132c79f5cd68eb07abc48150ee1b966dda1afe8c2e266a"
   },
   {
     "title": "Decimal calculator",
@@ -175,7 +175,7 @@
     "opt": 2,
     "kib": 4,
     "args": [],
-    "exampleROM": "79250a74e5fb2beb3cc2c284c65364b5a726445aed116b7c0aae3dcd23ea1d5f",
-    "exampleMaps": "9af5d1f31a10ca6924c2fc1ef80edf0c3859dc252321117e754325a78470d5bc"
+    "exampleROM": "0d311b8492ab485576e8ace703a1cbde6dd06cb80d248c283351e83ce2272252",
+    "exampleMaps": "0e72468c5eb4ed6dd9d850d7da6ef8a883e92f706d27e4c022f7b43833ab25e2"
   }
 ]

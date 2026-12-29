@@ -18,7 +18,7 @@ const errors = {
   11: "Division by zero",
   12: "Name too long, or already declared",
   13: "No space for names",
-  14: "No tape",
+  14: "No tape, or no such device",
   15: "The tape is protected",
   16: "File not found before the end of the tape",
   17: "Damaged on tape, or different from memory",
@@ -73,6 +73,8 @@ export function mountInteractive(root, module, machine, selected, open) {
           <button id="fi-tape-blank">Blank tape</button>
         </div>
         <div id="fi-tape"></div>
+        <details id="fi-printer"><summary>Printer</summary><pre id="fi-paper"></pre>
+          <button id="fi-tear">Remove the paper</button></details>
         <div id="fi-usage"></div><small id="fi-timing"></small>
         <pre id="fi-arrays"></pre>
         <details open><summary>Variables</summary><output id="fi-vars"></output></details>
@@ -188,7 +190,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     pre.replaceChildren();
     for (const t of source.value
       .split(
-        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|fraction|sqrt|ln|exp|sin|cos|tan|atan|abs|number|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|save|load|verify|rewind|put|input|print|write|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9_]*\.?[0-9]*(?:e-?[0-9]+)?\b|\b[0-9][0-9a-fx_]*\b)/gi,
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|fraction|device|output|sqrt|ln|exp|sin|cos|tan|atan|abs|number|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|save|load|verify|rewind|put|input|print|write|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9_]*\.?[0-9]*(?:e-?[0-9]+)?\b|\b[0-9][0-9a-fx_]*\b)/gi,
       )
       .entries()) {
       const [i, v] = t;
@@ -245,7 +247,27 @@ export function mountInteractive(root, module, machine, selected, open) {
   }
   el("insert").onclick = insert;
   insert();
+  // OUTPUT 12 sends what the program shows to the printer.
+  function print() {
+    const n = c.take_print();
+    if (!n) return;
+    el("printer").open = true;
+    el("paper").textContent = (
+      el("paper").textContent +
+      Array.from(view(c.print_data(), n), (b) =>
+        b === 13
+          ? ""
+          : b === 12
+            ? "\n\n"
+            : b >= 224
+              ? machine.screenGlyphs[b - 128]
+              : machine.glyphs[b],
+      ).join("")
+    ).slice(-65536);
+  }
+  el("tear").onclick = () => (el("paper").textContent = "");
   function frame() {
+    print();
     drive();
     const w = c.width(),
       h = c.height();

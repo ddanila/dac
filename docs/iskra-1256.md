@@ -299,6 +299,10 @@ and the files. **Save tape** keeps the cassette as a `.tap` file and **Insert ta
 with a tape of its pictures. **Open in native FAST** takes the tape along. The drive answers at
 once here, while a real one needs about 1.3 s for 256 bytes.
 
+A printer is attached. After `output 12` a program prints on paper, which opens below the
+tape buttons, and `output 5` returns to the screen. The machine has no converters, so
+`device(32, 6, 0)` stops with error 14.
+
 In Calculator, enter 13, press the multiplication key and enter 4.
 The machine should print 52. The
 [language guide](https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md)

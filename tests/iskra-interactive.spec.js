@@ -224,6 +224,21 @@ test("fractions are entered and shown as FAST prints them", async ({
   await expect(el("arrays")).toContainText("-0.00083333333");
   await expect(el("arrays")).toContainText("2.1213204E12");
 });
+test("a program prints on paper", async ({ page }) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill(
+    'output 12\nfor i = 1 to 3\n    print "ЧИСЛО ", i * i : 3\nend\noutput 5\nprint "ГОТОВО"\nword x = device(32, 6, 0)\n',
+  );
+  await el("run").click();
+  await expect(el("paper")).toHaveText(/ЧИСЛО +1\n.*ЧИСЛО +4\n.*ЧИСЛО +9/s);
+  await expect(el("screen")).toContainText("ГОТОВО");
+  await expect(el("screen")).not.toContainText("ЧИСЛО");
+  // There is no converter on this machine.
+  await expect(el("status")).toContainText("no such device · line 7");
+  await el("tear").click();
+  await expect(el("paper")).toHaveText("");
+});
 test("a program and its data go to tape and return", async ({ page }) => {
   await visit(page);
   const el = (k) => page.locator("#fi-" + k);
