@@ -184,6 +184,28 @@ test("a program reads a text", async ({ page }) => {
   await el("line").press("Enter");
   await expect(el("screen")).toContainText("<МИР 1 >");
 });
+test("negative numbers are entered, shown and compared", async ({ page }) => {
+  await page.goto("/iskra-1256.html?mode=interactive&program=frost");
+  const el = (k) => page.locator("#fi-" + k);
+  await expect(el("status")).toContainText("Ready");
+  await el("run").click();
+  for (const [wait, text] of [
+    ["Enter a text", "MO"],
+    ["Enter a number", "-7"],
+    ["Enter a text", "TU"],
+    ["Enter a number", "4"],
+  ]) {
+    await expect(el("status")).toHaveText(wait);
+    await el("line").fill(text);
+    await el("line").press("Enter");
+  }
+  await expect(el("vars")).toContainText("lowest=-7");
+  await expect(el("status")).toHaveText("Enter a text");
+  await el("line").fill("0");
+  await el("line").press("Enter");
+  await expect(el("screen")).toContainText("AVERAGE -1");
+  await expect(el("screen")).toContainText("COLDEST MO -7, 7 BELOW ZERO");
+});
 for (const [name, shown] of [
   ["sokoban", "(C) LLM"],
   ["treasure-island", "ОСТРОВ СОКРОВИЩ"],

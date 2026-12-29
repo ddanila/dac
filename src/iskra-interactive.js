@@ -144,7 +144,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     pre.replaceChildren();
     for (const t of source.value
       .split(
-        /(\/\/[^\n]*|\b(?:const|let|word|byte|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|abs|number|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
       )
       .entries()) {
       const [i, v] = t;

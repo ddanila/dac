@@ -286,6 +286,10 @@ Clear **Require declarations** to accept names that you never declared, as the
 keyboard does. The original comments and spelling remain in the draft during
 normal runs. The debugger shows both RAM line numbers and draft line numbers.
 
+[Frost](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=frost)
+uses negative numbers and compares texts. Enter a day such as `MO` and a temperature
+such as `-7`, and end the list with `0`.
+
 In Calculator, enter 13, press the multiplication key and enter 4.
 The machine should print 52. The
 [language guide](https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md)

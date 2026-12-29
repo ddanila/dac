@@ -42,7 +42,11 @@ export function encode(text, { words, commands, quoted, letters }) {
   return keys;
 }
 
-const KINDS = [, "word", "byte", "bytes", "table", "proc", "decimal", "words"];
+const KINDS = [
+  ...[, "word", "byte", "bytes", "table", "proc", "decimal", "words"],
+  ...["integer", "integers"],
+];
+const signed = (value) => (value > 32767 ? value - 65536 : value);
 
 /** Names and values that the ROM keeps on RAM pages 1 and 2. */
 export function variables(ram, letters) {
@@ -65,7 +69,8 @@ export function variables(ram, letters) {
     const cell = 256 + slot * 2;
     const [low, high] = [ram[cell], ram[cell + 1]];
     let value = kind === "byte" ? low : low + 256 * high;
-    if (["bytes", "words", "decimal"].includes(kind)) {
+    if (kind === "integer") value = signed(value);
+    if (["bytes", "words", "integers", "decimal"].includes(kind)) {
       if (!high) continue;
       const start = high * 256 + low;
       if (kind === "decimal")
@@ -77,12 +82,13 @@ export function variables(ram, letters) {
       else {
         const size = low ? ram[start - 1] : 256;
         // RUN is still placing the arrays.
-        if (start + size * (kind === "words" ? 2 : 1) > ram.length) continue;
+        if (start + size * (kind === "bytes" ? 1 : 2) > ram.length) continue;
         value = Array.from({ length: size }, (_, i) =>
           kind === "bytes"
             ? ram[start + i]
             : ram[start + 2 * i] + 256 * ram[start + 2 * i + 1],
         );
+        if (kind === "integers") value = value.map(signed);
       }
     }
     found.push({ name, kind, value });
