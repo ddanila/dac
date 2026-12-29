@@ -10,10 +10,11 @@ export function profiler(el, go) {
     const lines = new Map(),
       procedures = new Map();
     for (const r of rows) {
-      const key = r.file + ":" + r.line;
+      const segment = r.segment ? r.segment + " · " : "";
+      const key = segment + r.file + ":" + r.line;
       for (const [map, id] of [
         [lines, key],
-        [procedures, r.procedure],
+        [procedures, segment + r.procedure],
       ]) {
         const row = map.get(id) || { name: id, ticks: 0, inclusive: 0, loc: r };
         row.ticks += r.ticks;

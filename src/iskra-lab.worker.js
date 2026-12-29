@@ -6,6 +6,7 @@ import {
   wasm,
   stage,
 } from "./iskra-toolchain.js";
+import { holds, programs, unknown } from "./iskra-segments.js";
 const profiles = import.meta.env.VITE_ISKRA_STOCK;
 let listing, isa, catalog, analysis;
 let c, memory, lines, rom, kind, symbols, timer, breaks, lastBreak;
@@ -14,13 +15,35 @@ let running = false,
   lastFrame = 0,
   reason = "Ready";
 let linked, ticks, depth, stepping, stack, live, kernel;
+// The programs of a project, what the page shows about each one, and the number of the
+// one in program RAM, or -1. The page hears about a new one with the next frame.
+let segments = [],
+  views,
+  segment,
+  // The last segment that started, or -1 before the first one
+  latest,
+  shown,
+  nowhere;
+const blank = {
+  listing: { source: "", decoded: {}, labels: {}, references: [] },
+  symbols: {},
+  analysis: { defs: [], rows: [], xref: {}, issues: [] },
+  rom: new Uint8Array(16384),
+  kind: new Uint8Array(16384),
+  lines: [],
+};
 // Retain private snapshots and the retired PCs between them. A key press
 // creates an extra boundary so replay never needs to synthesize a contact.
 let checkpoints, retained, profile, printedBytes, slots;
 function remember() {
   const size = c.lab_snapshot_size();
   const state = view(c.lab_snapshot(), size).slice();
-  const tape = view(c.tape_data(), c.tape_size()).slice();
+  // Few programs write to the tape, so checkpoints share the copies of it.
+  const now = view(c.tape_data(), c.tape_size());
+  const before = checkpoints.at(-1)?.tape;
+  const same =
+    before?.length === now.length && before.every((x, i) => x === now[i]);
+  const tape = same ? before : now.slice();
   const entry = {
     state,
     tape,
@@ -28,8 +51,10 @@ function remember() {
     ticks,
     depth,
     kernel,
+    segment,
+    latest,
     live: new Set(live),
-    stack: stack.map(({ pc, live }) => ({ pc, live: new Set(live) })),
+    stack: stack.map((x) => ({ ...x, live: new Set(x.live) })),
     trace: history.slice(),
     paper: Uint8Array.from(printedBytes),
     pcs: new Uint16Array(1024),
@@ -37,16 +62,48 @@ function remember() {
   };
   entry.bytes =
     size +
-    tape.length +
+    (same ? 0 : tape.length) +
     entry.paper.length +
     entry.profile.byteLength +
     4096 +
     8192 * (1 + depth);
   checkpoints.push(entry);
   retained += entry.bytes;
-  while (retained > 32 * 1024 * 1024 && checkpoints.length > 1)
-    retained -= checkpoints.shift().bytes;
+  while (retained > 32 * 1024 * 1024 && checkpoints.length > 1) {
+    const gone = checkpoints.shift();
+    retained -= gone.bytes;
+    if (checkpoints[0].tape !== gone.tape) continue;
+    checkpoints[0].bytes += gone.tape.length;
+    retained += gone.tape.length;
+  }
 }
+
+const maps = (n) => segments[n] ?? nowhere;
+
+function select(n) {
+  segment = n;
+  linked = maps(n);
+  ({ listing, symbols, analysis, rom, kind, lines } = views[n] ?? blank);
+}
+
+// The monitor has started a program. Equal segments follow each other.
+function started() {
+  const memory = view(c.lab_program(), segments[0].link.capacity);
+  let found = -1;
+  for (let i = 1; i <= segments.length && found < 0; i++) {
+    const n = (latest + i) % segments.length;
+    if (holds(memory, segments[n])) found = n;
+  }
+  if (found >= 0) latest = found;
+  select(found);
+  // RESTART may leave a procedure without its RET.
+  live = stack[0]?.live ?? live;
+  stack = [];
+  depth = 0;
+}
+
+const stops = (pc, n = segment) =>
+  breaks.all.has(pc) || !!breaks.segments[n]?.has(pc);
 
 function reverse(mode, target) {
   const here = linked.debug.pcs[c.pc()]?.statement;
@@ -56,7 +113,7 @@ function reverse(mode, target) {
     const end = Math.min(count, checkpoints[k + 1]?.count ?? count);
     for (let i = end - 1; i >= s.count; i--) {
       const pc = s.pcs[i - s.count],
-        loc = linked.debug.pcs[pc];
+        loc = maps(s.segment).debug.pcs[pc];
       if (
         mode === "back" ||
         (mode === "seek" && i === target) ||
@@ -64,7 +121,7 @@ function reverse(mode, target) {
           loc?.line &&
           !loc.generated &&
           loc.statement !== here) ||
-        (mode === "rewind" && breaks.has(pc))
+        (mode === "rewind" && stops(pc, s.segment))
       ) {
         target = i;
         found = true;
@@ -82,8 +139,10 @@ function reverse(mode, target) {
   ticks = s.ticks;
   depth = s.depth;
   kernel = s.kernel;
+  latest = s.latest;
+  select(s.segment);
   live = new Set(s.live);
-  stack = s.stack.map(({ pc, live }) => ({ pc, live: new Set(live) }));
+  stack = s.stack.map((x) => ({ ...x, live: new Set(x.live) }));
   history.set(s.trace);
   profile.fill(0);
   profile.set(s.profile);
@@ -110,10 +169,13 @@ function opcode(pc) {
 
 function costs() {
   const rows = [];
-  for (const [pc, i] of slots) {
+  for (const [slot, i] of slots) {
     if (!profile[i]) continue;
-    const loc = linked.debug.pcs[pc];
+    const pc = slot & 0xffff,
+      n = slot >> 16;
+    const loc = maps(n).debug.pcs[pc];
     rows.push({
+      ...(segments.length > 1 && loc ? { segment: n + 1 } : {}),
       pc,
       procedure: loc?.proc || "boot",
       file: loc?.file || "loader",
@@ -126,11 +188,19 @@ function costs() {
   return rows.sort((a, b) => b.ticks - a.ticks);
 }
 
+// The monitor is the same for all segments.
+const slot = (pc) =>
+  segments.length > 1 && pc >= linked.debug.origin
+    ? ((segment < 0 ? segments.length : segment) << 16) | pc
+    : pc;
+
 function initializeDebug() {
+  if (linked) select(0);
+  latest = -1;
   retained = 0;
   checkpoints = [];
   printedBytes = [];
-  profile = new Float64Array(3 * 16384);
+  profile = new Float64Array(3 * 16384 * (segments.length + 1));
   slots = new Map();
   ticks = depth = 0;
   stack = [];
@@ -141,8 +211,9 @@ function initializeDebug() {
   if (linked.debug.target === "unharvard") {
     const { tape, loader } = linked.debug;
     view(c.lab_monitor(), loader.length).set(loader);
-    if (linked.boot) view(c.tape_data(), tape.length).set(tape);
-    if (!c.lab_unharvard(tape.length - 256, +linked.boot))
+    if (segments[0].boot) view(c.tape_data(), tape.length).set(tape);
+    const { boot } = segments[0];
+    if (!c.lab_unharvard(tape.length - (boot ? 0 : 256), +boot))
       throw Error("Invalid UnHarvard program");
   }
   // A program from FAST Interactive brings the tape of its drive.
@@ -170,16 +241,17 @@ function retire(pc, acc, op) {
     ticks = 0;
     kernel = true;
   }
-  const elapsed = linked.ticks[op * 16 + (acc & 7) * 2 + state[2]];
+  const elapsed = segments[0].ticks[op * 16 + (acc & 7) * 2 + state[2]];
   ticks += elapsed;
-  if (!slots.has(pc)) slots.set(pc, slots.size * 3);
-  const i = slots.get(pc);
+  const key = slot(pc);
+  if (!slots.has(key)) slots.set(key, slots.size * 3);
+  const i = slots.get(key);
   profile[i]++;
   profile[i + 1] += elapsed;
   profile[i + 2] += elapsed;
-  for (const caller of stack) profile[slots.get(caller.pc) + 2] += elapsed;
+  for (const caller of stack) profile[slots.get(caller.key) + 2] += elapsed;
   if (op < 32) {
-    stack.push({ pc, live });
+    stack.push({ pc, key, live });
     depth++;
     const frame = debug.frames[debug.pcs[c.pc()]?.proc];
     live = new Set(frame?.args.flatMap(([, v]) => v.map((x) => debug.ram[x])));
@@ -190,6 +262,8 @@ function retire(pc, acc, op) {
       live.add(debug.ram[x]);
   } else if (op === 37 || op >= 192 || (op >= 88 && op < 96))
     live.add(state[6]);
+  if (segments.length > 1 && pc < debug.origin && c.pc() === debug.origin)
+    started();
 }
 const history = new Uint16Array(256);
 const decoder = new TextDecoder();
@@ -223,6 +297,8 @@ function instruction(pc) {
 }
 
 function frame(loaded = false) {
+  const changed = loaded || shown !== segment;
+  shown = segment;
   lastFrame = performance.now();
   const pc = c.pc(),
     width = c.width();
@@ -243,6 +319,7 @@ function frame(loaded = false) {
     trace.push(instruction(history[i & 255]));
   postMessage({
     loaded,
+    segment: linked && segment,
     earliest: checkpoints?.[0]?.count ?? 0,
     profile: linked && !running ? costs() : null,
     fast: linked && { ticks, stack: stack.map((x) => x.pc), live: [...live] },
@@ -260,10 +337,10 @@ function frame(loaded = false) {
           origin: linked.debug.origin,
         }
       : {}),
-    rom: loaded ? rom : null,
-    kind: loaded ? kind : null,
-    metadata: loaded ? analysis : null,
-    symbols: loaded ? symbols : null,
+    rom: changed ? rom : null,
+    kind: changed ? kind : null,
+    metadata: changed ? analysis : null,
+    symbols: changed ? symbols : null,
     width,
     raster: view(c.raster(!running), width * c.height() * 12),
     paper: linked
@@ -312,16 +389,18 @@ function execute(single = false) {
         }
       }
     }
-    if (!single && !stepping && breaks.has(pc) && lastBreak !== pc) {
+    if (!single && !stepping && stops(pc) && lastBreak !== pc) {
       lastBreak = pc;
       return pause("Breakpoint at " + hex(pc));
     }
     lastBreak = null;
     const acc =
       linked && new Uint32Array(c.memory.buffer, c.lab_state(), 32)[1];
+    // One checkpoint never covers two segments.
+    const last = checkpoints?.at(-1);
     if (
       linked &&
-      (!checkpoints.length || count - checkpoints.at(-1).count >= 1024)
+      (!last || count - last.count >= 1024 || last.segment !== segment)
     )
       remember();
     const op = linked && opcode(pc);
@@ -351,6 +430,66 @@ function execute(single = false) {
   timer = setTimeout(() => execute(), 0);
 }
 
+function reassemble(build) {
+  const result = wasm(c, build.source);
+  if (result.error) throw Error(result.error);
+  if (
+    result.bytes.some(
+      (b, i) => b !== build.bytes[i] || result.kind[i] !== build.kind[i],
+    )
+  )
+    throw Error("Linked image differs from the lab assembler");
+  return {
+    ...result,
+    source: build.source,
+    issues: [],
+    xref: {},
+    rows: build.source
+      .split("\n")
+      .map((text, i) => ({ text, file: "generated.asm", line: i + 1 })),
+  };
+}
+
+// The listing, the symbols and their uses in one image
+function describe(result, image, d) {
+  const stock = d.trainer ? "trainer" : "p7";
+  const names = new Set(result.defs.map((x) => x.name.toUpperCase()));
+  const defs = d.mode
+    ? [
+        ...result.defs,
+        ...catalog[stock].filter(
+          (s) => !names.has(s.name.toUpperCase()) && !result.lines?.[s.value],
+        ),
+      ]
+    : result.defs;
+  const listing = disassemble(image.rom, image.kind, isa, {
+    defs,
+    experimental: d.experimental,
+    rows: result.rows,
+    lines: result.lines,
+    starts: d.mode ? undefined : result.starts,
+    ...(d.mode === 1 ? profiles[stock] : {}),
+  });
+  const symbols = Object.fromEntries(
+    defs
+      .filter((s) => s.type === "label")
+      .map((s) => [s.name.toUpperCase(), s.value]),
+  );
+  const { xref } = result;
+  for (const s of defs)
+    if (s.type === "label" && !s.at)
+      xref[s.name] = listing.references
+        .filter((r) => r.target === s.value)
+        .map((r) => ({ address: r.pc }));
+  const analysis = { defs, rows: result.rows, xref, issues: result.issues };
+  return { ...image, listing, symbols, analysis };
+}
+
+const breakpoints = (list) => ({
+  all: new Set(list.all),
+  segments: list.segments.map((x) => new Set(x)),
+});
+
 self.onmessage = ({ data: d }) => {
   try {
     if (d.module) {
@@ -359,9 +498,6 @@ self.onmessage = ({ data: d }) => {
       c = new WebAssembly.Instance(d.module).exports;
       c._initialize();
       memory = new Uint8Array(c.memory.buffer);
-      lines = new Uint32Array(memory.buffer, c.lab_lines(), 16384);
-      rom = view(c.lab_rom(), 16384);
-      kind = view(c.lab_kind(), 16384);
       if (d.action === "init") return;
     }
     if (d.action === "disassemble") {
@@ -388,8 +524,9 @@ self.onmessage = ({ data: d }) => {
       const read = (name) =>
         Object.hasOwn(d.files, name) ? d.files[name] : undefined;
       const run = d.action === "format" ? formatted : project;
+      const assembled = programs(d.build).map(reassemble);
       const result = d.build
-        ? wasm(c, d.build.source)
+        ? assembled[0]
         : d.mode === 1
           ? { source: "", rows: [], defs: [], issues: [], xref: {} }
           : run(
@@ -399,22 +536,6 @@ self.onmessage = ({ data: d }) => {
               options,
               d.file,
             );
-      if (d.build) {
-        if (result.error) throw Error(result.error);
-        if (
-          result.bytes.some(
-            (b, i) =>
-              b !== d.build.bytes[i] || result.kind[i] !== d.build.kind[i],
-          )
-        )
-          throw Error("Linked image differs from the lab assembler");
-        result.source = d.build.source;
-        result.issues = [];
-        result.xref = {};
-        result.rows = result.source
-          .split("\n")
-          .map((text, i) => ({ text, file: "generated.asm", line: i + 1 }));
-      }
       const failure = result.issues.find((i) => i.severity === "error");
       if (d.action !== "load" || failure) {
         postMessage({
@@ -438,39 +559,31 @@ self.onmessage = ({ data: d }) => {
         );
       if (loaded > 0)
         throw Error("Expected byte mismatch at " + hex(loaded - 1));
-      linked = d.build;
-      initializeDebug();
-      const image = d.trainer ? "trainer" : "p7";
-      const names = new Set(result.defs.map((x) => x.name.toUpperCase()));
-      const defs = d.mode
-        ? [
-            ...result.defs,
-            ...catalog[image].filter(
-              (s) =>
-                !names.has(s.name.toUpperCase()) && !result.lines?.[s.value],
+      const image = {
+        rom: view(c.lab_rom(), 16384),
+        kind: view(c.lab_kind(), 16384),
+        lines: new Uint32Array(memory.buffer, c.lab_lines(), 16384),
+      };
+      views = [describe(result, image, d)];
+      ({ listing, symbols, analysis, rom, kind, lines } = views[0]);
+      segments = programs(d.build);
+      for (const [i, b] of segments.entries())
+        if (i)
+          views.push(
+            describe(
+              assembled[i],
+              {
+                rom: Uint8Array.from(b.bytes),
+                kind: Uint8Array.from(b.kind),
+                lines: assembled[i].lines,
+              },
+              d,
             ),
-          ]
-        : result.defs;
-      listing = disassemble(rom, kind, isa, {
-        defs,
-        experimental: d.experimental,
-        rows: result.rows,
-        lines: result.lines,
-        starts: d.mode ? undefined : result.starts,
-        ...(d.mode === 1 ? profiles[image] : {}),
-      });
-      symbols = Object.fromEntries(
-        defs
-          .filter((s) => s.type === "label")
-          .map((s) => [s.name.toUpperCase(), s.value]),
-      );
-      const xref = result.xref;
-      for (const s of defs)
-        if (s.type === "label" && !s.at)
-          xref[s.name] = listing.references
-            .filter((r) => r.target === s.value)
-            .map((r) => ({ address: r.pc }));
-      analysis = { defs, rows: result.rows, xref, issues: result.issues };
+          );
+      nowhere = d.build && unknown(d.build);
+      linked = d.build;
+      segment = 0;
+      initializeDebug();
       clearTimeout(timer);
       running = false;
       count = 0;
@@ -491,7 +604,7 @@ self.onmessage = ({ data: d }) => {
       throw Error("Keyboard is not armed");
     if (linked && d.action === "key") remember();
     if (linked && ["back", "previous", "rewind", "seek"].includes(d.action)) {
-      breaks = new Set(d.breaks);
+      breaks = breakpoints(d.breaks);
       return reverse(d.action, d.target);
     }
     stepping = null;
@@ -506,7 +619,7 @@ self.onmessage = ({ data: d }) => {
         statement: linked.debug.pcs[c.pc()]?.statement,
       };
     }
-    breaks = new Set(d.breaks);
+    breaks = breakpoints(d.breaks);
     running = true;
     reason = "Running";
     frame();

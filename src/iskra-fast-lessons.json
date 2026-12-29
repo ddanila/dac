@@ -177,5 +177,19 @@
     "args": [],
     "exampleROM": "0d311b8492ab485576e8ace703a1cbde6dd06cb80d248c283351e83ce2272252",
     "exampleMaps": "a3dab57977bcf31f433e5494f94eec5cc610eb35f8a38c1e684ada2da2eee3ec"
+  },
+  {
+    "title": "UnHarvard · two segments",
+    "target": "unharvard",
+    "entry": "segments.fast",
+    "files": {
+      "segments.fast": "// © LLM, Danila Sukharev, 2026. Modern program. https://github.com/ddanila/iskra-1256\n// Count the primes below 256 in two segments. The first one marks the products, and the\n// second one counts what is left. The array and the procedure belong to both.\nbyte product[256]\nbyte found = 0\n\nproc set(n: byte, value: byte)\n    product[n] = value\nend\n\nsegment\nproc main()\n    for n = 0 to 255\n        set(n, 0)\n    end\n    for step = 2 to 15\n        byte n = step * step\n        repeat\n            set(n, 1)\n            byte before = n\n            n += step\n        until n < before\n    end\n    restart\nend\n\nsegment\nproc main(): byte\n    set(0, 1)\n    set(1, 1)\n    for n = 0 to 255\n        if product[n] == 0\n            found += 1\n        end\n    end\n    return found\nend\n"
+    },
+    "version": 1,
+    "opt": 2,
+    "kib": 4,
+    "args": [],
+    "exampleROM": "b1325c2154f1cb4cfc0a204994ea3e8de8d17921d6a16bb5daa1e90d0399c5c0",
+    "exampleMaps": "937c3457e3d2595b91e15a2862579e40d8c1231316b86e4f7020740b5ae4e01a"
   }
 ]

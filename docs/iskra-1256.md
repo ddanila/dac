@@ -245,9 +245,14 @@ execution. Open **Execution profile** to jump to costly lines or pin a
 run before recompiling. For a simulated hardware experiment, select
 **UnHarvard**. Direct loading starts at $2000. Enable **Boot from cassette**
 to run the monitor and check each byte. **Program SRAM** shows the live
-$2000–3FFF window separately from the data RAM. The page runs programs
-of one segment. Try the instruction
+$2000–3FFF window separately from the data RAM. Try the instruction
 patch lesson, then rewind and inspect $203F. The card is simulated.
+
+The lesson [Two segments](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-13#machine-code)
+loads its second part from the cassette while it runs. Set a breakpoint in each
+segment and use **Previous line** to step back through the load. The
+[FAST guide](https://github.com/ddanila/iskra-1256/blob/main/docs/fast.md#segments)
+explains how the lab finds the running segment.
 
 The first compilation downloads the Python runtime and compiler from the
 same site. Programs stay in the browser. Save the project JSON before

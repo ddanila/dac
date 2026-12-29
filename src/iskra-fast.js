@@ -22,6 +22,7 @@ export const controls = `
 export const generated = `
   <div id="lab-results" hidden>
     <div class="lab-bar">
+      <label id="lab-segment-label" hidden>Segment <select id="lab-segment"></select></label>
       <button id="lab-tape-save" hidden>Save cassette</button>
       <label id="lab-insert-label" hidden>Insert matching tape <input id="lab-insert" type="file" accept=".tap"></label>
       <button id="lab-asm-save">Save assembly</button>

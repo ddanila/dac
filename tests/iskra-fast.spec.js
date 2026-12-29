@@ -369,16 +369,257 @@ test("FAST arrays, signed tables and loop exits appear in the inspector", async 
   );
 });
 
-test("The page says that it runs one segment only", async ({ page }) => {
+const segments = lessons.findIndex((l) => l.entry === "segments.fast");
+const row = (text) =>
+  lessons[segments].files["segments.fast"]
+    .split("\n")
+    .findIndex((l) => l.includes(text)) + 1;
+async function breakOn(page, text) {
+  await page.locator("#lab-source").evaluate(
+    (el, n) => {
+      const at = el.value.split("\n").slice(0, n).join("\n").length + 1;
+      el.setSelectionRange(at, at);
+    },
+    row(text) - 1,
+  );
+  await page.click("#lab-toggle");
+}
+
+test("Segments load each other and the page follows them", async ({ page }) => {
   await visit(page);
-  await load(page, 8);
-  await page.selectOption("#lab-target", "unharvard");
-  await page.fill("#lab-args", "");
-  await page
-    .locator("#lab-source")
-    .fill(
-      "byte n = 7\nsegment\nproc main()\n    n += 30\n    restart\nend\nsegment\nproc main(): byte\n    return n + 5\nend",
-    );
+  await load(page, segments);
+  const status = page.locator("#lab-status");
+  await expect(page.locator("#lab-boot")).toBeChecked();
+  await expect(page.locator("#lab-boot")).toBeDisabled();
+  await expect(page.locator("#lab-segment option")).toHaveCount(2);
+  await expect(status).toContainText("segment 1 of 2");
+  await page.click("#lab-disassemble");
+  const listing = page.locator("#lab-listing");
+  await expect(listing).not.toHaveValue("");
+  const first = await listing.inputValue();
+  await page.click("#lab-run");
+  await expect(status).toContainText("Completed");
+  await expect(status).toContainText("segment 2 of 2");
+  await expect(page.locator("#lab-segment")).toHaveValue("1");
+  await expect(listing).not.toHaveValue(first);
+  await expect(page.locator("#lab-watches")).toContainText("Result = 54");
+  await expect(page.locator("#lab-watches")).toContainText("found · byte = 54");
+  // The same processor time as python3 -m tools.fast run
+  await expect(status).toContainText("54910.0 µs");
+  await page.locator("#lab-profile summary").click();
+  const costs = JSON.parse(await download(page, "profile-json"));
+  const spent = (n) =>
+    costs.some((r) => r.segment === n && r.procedure === "main" && r.ticks);
+  expect([spent(1), spent(2), spent(undefined)]).toEqual([true, true, false]);
+  await expect(page.locator("#lab-costs")).toContainText("2 · main");
+  const csv = (await download(page, "profile-csv")).toString();
+  expect(csv).toContain("segment,pc,");
+  expect(new Set(csv.split("\n").map((l) => l.split(",").length)).size).toBe(1);
+  await page.click("#lab-reset");
+  await expect(status).toContainText("segment 1 of 2");
+  await expect(page.locator("#lab-segment")).toHaveValue("0");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 54");
+});
+
+test("Breakpoints belong to a segment or to the common part", async ({
+  page,
+}) => {
+  await visit(page);
+  await load(page, segments);
+  const status = page.locator("#lab-status");
+  const at = page.locator("#lab-location");
+  const run = () => page.click("#lab-run");
+  await breakOn(page, "restart");
+  await breakOn(page, "found += 1");
+  await run();
+  await expect(status).toContainText("Breakpoint");
+  await expect(status).toContainText("segment 1 of 2");
+  await expect(at).toContainText(":" + row("restart"));
+  await run();
+  await expect(status).toContainText("segment 2 of 2");
+  await expect(at).toContainText(":" + row("found += 1"));
+  await expect(page.locator("#lab-watches")).toContainText("n · byte = 2");
+  // Back through the load, and forward again
+  await page.click("#lab-rewind");
+  await expect(status).toContainText("segment 1 of 2");
+  await expect(at).toContainText(":" + row("restart"));
+  await expect(page.locator("#lab-segment")).toHaveValue("0");
+  await page.click("#lab-over");
+  await expect(status).toContainText("Source step");
+  await expect(status).toContainText("segment 2 of 2");
+  await page.click("#lab-previous");
+  await expect(status).toContainText("segment 1 of 2");
+  await expect(at).toContainText(":" + row("restart"));
+  // The first run stops where it stands.
+  await run();
+  await expect(status).toContainText("Breakpoint");
+  await run();
+  await expect(page.locator("#lab-watches")).toContainText("n · byte = 2");
+  await breakOn(page, "restart");
+  await breakOn(page, "found += 1");
+  await expect(page.locator("#lab-break")).toHaveValue("");
+  // The common part stops in both segments.
+  await breakOn(page, "product[n] = value");
+  await page.click("#lab-reset");
+  await run();
+  await expect(status).toContainText("segment 1 of 2");
+  await expect(at).toContainText(":" + row("product[n] = value"));
+  const words = (await page.inputValue("#lab-break")).split(", ");
+  expect(new Set(words.map((w) => w[0]))).toEqual(new Set(["1", "2"]));
+  await page.fill("#lab-break", words.filter((w) => w[0] === "2").join(", "));
+  await run();
+  await expect(status).toContainText("segment 2 of 2");
+  await expect(at).toContainText(":" + row("product[n] = value"));
+  await page.fill("#lab-break", "3:2010");
+  await run();
+  await expect(page.locator("#lab-error")).toContainText("Invalid breakpoint");
+});
+
+test("Projects and cassettes keep all segments", async ({ page }) => {
+  await visit(page);
+  await load(page, segments);
+  await breakOn(page, "found += 1");
+  const tape = await download(page, "tape-save");
+  const project = await download(page, "bundle");
+  const name = "segments.tap",
+    mimeType = "application/octet-stream";
+  const damaged = Buffer.from(tape);
+  damaged[damaged.length - 200] ^= 1;
+  await page.setInputFiles("#lab-insert", { name, mimeType, buffer: damaged });
+  await expect(page.locator("#lab-error")).toContainText("Tape differs");
+  const status = page.locator("#lab-status");
+  await page.setInputFiles("#lab-insert", { name, mimeType, buffer: tape });
+  await expect(status).toContainText("Loaded");
+  await page.fill("#lab-break", "");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 54");
+  await page.selectOption("#lab-example", "fast-0");
+  await page.setInputFiles("#lab-file", {
+    name: "project.json",
+    mimeType: "application/json",
+    buffer: project,
+  });
+  await expect(page.locator("#lab-boot")).toBeChecked();
   await page.click("#lab-load");
-  await expect(page.locator("#lab-error")).toContainText("one segment");
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+  await page.click("#lab-run");
+  await expect(status).toContainText("Breakpoint");
+  await expect(status).toContainText("segment 2 of 2");
+});
+
+// A program that winds the tape to load its first segment again. A variable would get its
+// first value each time, but an array keeps what it holds.
+const winding = {
+  entry: "main.fast",
+  target: "unharvard",
+  args: [],
+  files: {
+    "main.fast": `byte turns[256]
+extern proc tape_state(): byte
+extern proc tape_move(code: byte)
+
+segment
+proc main()
+    turns[0] += 1
+    restart
+end
+
+segment
+proc main(): byte
+    byte state = 1
+    if turns[0] < 3
+        state = tape_state()
+        tape_move(15)
+        repeat
+            state = tape_state()
+        until (state and 8) == 0
+        restart
+    end
+    return turns[0]
+end
+`,
+    "tape.asm": `.proc tape_state
+.result byte, B0
+    ADDI 8
+    XCHG
+    ANDI 0
+    IO
+    XORI 2
+    BNW1 .none
+    ADDI 15
+    IO
+    ANDI 0
+    XCHG
+.none:
+    ST B0
+    RET
+.endproc
+
+; 0 stops, 4 records, 12 plays and 15 rewinds.
+.proc tape_move
+.param code, byte, B0
+    ADD B0
+    XCHG
+    ANDI 0
+    ADDI 11
+    IO
+    ANDI 0
+    RET
+.endproc
+`,
+  },
+};
+async function open(page, project) {
+  await page.setInputFiles("#lab-file", {
+    name: "project.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText("Segment 1");
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+}
+
+test("A program winds the tape and loads a segment again", async ({ page }) => {
+  await visit(page);
+  await open(page, winding);
+  await page.click("#lab-run");
+  const status = page.locator("#lab-status");
+  await expect(status).toContainText("Completed");
+  await expect(status).toContainText("segment 2 of 2");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 3");
+});
+
+test("A program that is no segment shows addresses only", async ({ page }) => {
+  await visit(page);
+  await open(page, winding);
+  const own = await download(page, "tape-save");
+  // The first segment of this program, and then a program of another cassette
+  const other = structuredClone(winding);
+  other.files["main.fast"] = winding.files["main.fast"].replace(
+    "return turns[0]",
+    "return turns[0] + 9",
+  );
+  await open(page, other);
+  const tape = await download(page, "tape-save");
+  const first = 256 * (1 + own[9]);
+  await open(page, {
+    ...winding,
+    cassette: [
+      ...own.subarray(0, first),
+      ...tape.subarray(256 * (1 + tape[9])),
+    ],
+  });
+  await page.fill("#lab-break", "2001");
+  const status = page.locator("#lab-status");
+  await page.click("#lab-run");
+  await expect(status).toContainText("segment 1 of 2");
+  await page.click("#lab-run");
+  await expect(status).toContainText("Breakpoint at 2001");
+  await expect(status).toContainText("unknown program");
+  await expect(page.locator("#lab-location")).not.toContainText("main.fast");
+  await expect(page.locator("#lab-watches")).toBeHidden();
+  await page.click("#lab-rewind");
+  await expect(status).toContainText("segment 1 of 2");
 });

@@ -8,6 +8,7 @@ import {
 } from "./iskra-fast.js";
 import { inspector } from "./iskra-decimal.js";
 import { draw } from "./iskra-display.js";
+import { programs, unknown } from "./iskra-segments.js";
 import "./iskra-lab.css";
 
 const firmware = import.meta.env.VITE_ISKRA_FIRMWARE;
@@ -176,9 +177,16 @@ export function mount(root, module, machine, asset) {
     current;
   const linked = () => ["fast", "linked"].includes(mode.value);
   let entry = "main.asm",
+    // The loaded project as its segments, and the one in program RAM
+    active = [],
     activeBuild,
     nextBuild,
-    preview;
+    // The last project that was compiled, and the segment that is on show
+    preview,
+    seen;
+  // The monitor has to load a program with segments.
+  const segmented = () =>
+    /^\s*segment\s*(?:\/\/.*)?$/m.test(projectFiles()[entry] ?? "");
   const options = () => ({
     ...(el("strict").checked ? {} : { strict: false }),
     entry,
@@ -186,7 +194,7 @@ export function mount(root, module, machine, asset) {
     opt: el("opt").value === "s" ? "s" : +el("opt").value,
     kib: +el("kib").value,
     ...(targets[el("target").value].cassette
-      ? { target: el("target").value, boot: el("boot").checked }
+      ? { target: el("target").value, boot: el("boot").checked || segmented() }
       : {}),
     args: el("args").value.trim()
       ? el("args")
@@ -230,6 +238,8 @@ export function mount(root, module, machine, asset) {
     el("recover").hidden = !linked();
     const target = targets[el("target").value];
     el("boot-label").hidden = !target.cassette;
+    el("boot").disabled = linked() && segmented();
+    if (el("boot").disabled && target.cassette) el("boot").checked = true;
     el("kib").disabled = target.ram.length === 1;
     el("tape-save").hidden = el("insert-label").hidden = !preview?.debug.tape;
     el("insert").disabled = !!pending || !!current?.running;
@@ -294,7 +304,7 @@ export function mount(root, module, machine, asset) {
   };
   const names = new Set(["CALL", ...machine.instructions.map((i) => i.name)]);
   const keywords = new Set(
-    "byte word bool integer sbyte long fixed decimal fraction record string table page proc return while for to downto repeat until end if else extern import export const and or xor not mod shl shr asm".split(
+    "byte word bool integer sbyte long fixed decimal fraction record string table page proc return while for to downto repeat until end if else extern import export const and or xor not mod shl shr asm segment restart".split(
       " ",
     ),
   );
@@ -637,8 +647,18 @@ export function mount(root, module, machine, asset) {
     worker.postMessage({ action: "disassemble" });
 
   el("download").onclick = () => save("disassembly.asm", el("listing").value);
-  function showBuild(b) {
-    preview = b;
+  function showBuild(project, n = 0) {
+    preview = project;
+    const parts = programs(project);
+    const b = (seen = parts[n]);
+    el("segment-label").hidden = parts.length < 2;
+    el("segment").replaceChildren(
+      ...parts.map(({ link }, i) => {
+        const used = (link.capacity - link.free).toLocaleString();
+        const text = `${i + 1} · ${used} of ${link.capacity?.toLocaleString()} bytes`;
+        return new Option(text, i, i === n, i === n);
+      }),
+    );
     el("results").hidden = !b;
     el("assembly").value = b?.source || "";
     el("assembly-at").textContent = "";
@@ -653,8 +673,8 @@ export function mount(root, module, machine, asset) {
     );
     if (b)
       el("build").textContent =
-        (b.link.capacity || 16384) -
-        b.link.free +
+        (parts.length > 1 ? "Segment " + (n + 1) + " · " : "") +
+        ((b.link.capacity || 16384) - b.link.free) +
         (b.link.capacity ? " executable RAM bytes · " : " ROM bytes · ") +
         b.link.cells.length +
         " scalar cells · " +
@@ -715,6 +735,7 @@ export function mount(root, module, machine, asset) {
     },
   );
   el("compile").onclick = () => load(false, false);
+  el("segment").onchange = () => showBuild(preview, +el("segment").value);
   let inserted, importedFiles, cassette;
   el("insert").onchange = async () => {
     const f = el("insert").files[0];
@@ -739,14 +760,14 @@ export function mount(root, module, machine, asset) {
     el("circuit").value = "";
     if (!input) return;
     try {
-      const build = activeBuild;
+      const build = active[0];
       const trace = JSON.parse(await input.text());
       const digest = await crypto.subtle.digest(
         "SHA-256",
         Uint8Array.from(build.bytes),
       );
       if (
-        build !== activeBuild ||
+        build !== active[0] ||
         trace.version !== 1 ||
         !Array.isArray(trace.pcs) ||
         trace.image !==
@@ -758,7 +779,8 @@ export function mount(root, module, machine, asset) {
         throw Error("Trace does not match the loaded image and arguments");
       const first = trace.firstDifference;
       const pc = trace.pcs.at(-1),
-        loc = build.debug.pcs[pc];
+        // The addresses do not say which segment they belong to.
+        loc = active.length === 1 && build.debug.pcs[pc];
       el("comparison").textContent = first
         ? "First difference at step " +
           first.step +
@@ -778,23 +800,34 @@ export function mount(root, module, machine, asset) {
     save(
       "profile.csv",
       [
-        "pc,procedure,file,line,instructions,ticks,inclusive",
-        ...current.profile.map((r) => Object.values(r).join(",")),
+        (active.length > 1 ? "segment," : "") +
+          "pc,procedure,file,line,instructions,ticks,inclusive",
+        ...current.profile.map(({ segment, ...r }) =>
+          [...(active.length > 1 ? [segment] : []), ...Object.values(r)].join(
+            ",",
+          ),
+        ),
       ].join("\n"),
     );
-  el("asm-save").onclick = () => save("generated.asm", preview.source);
+  const suffix = () =>
+    preview.segments?.length ? "-" + (+el("segment").value + 1) : "";
+  el("asm-save").onclick = () =>
+    save("generated" + suffix() + ".asm", seen.source);
   for (const key of ["link", "debug"])
     el(key + "-save").onclick = () =>
-      save("program." + key + ".json", JSON.stringify(preview[key], null, 2));
+      save(
+        "program" + suffix() + "." + key + ".json",
+        JSON.stringify(seen[key], null, 2),
+      );
   el("assembly").onclick = () => {
-    if (!activeBuild || dirty() || preview !== activeBuild) return;
+    if (!activeBuild || dirty() || preview !== active[0]) return;
     const row = el("assembly")
       .value.slice(0, el("assembly").selectionStart)
       .split("\n").length;
-    const pc = Object.keys(activeBuild.debug.lines).find(
-      (a) => activeBuild.debug.lines[a] === row,
+    const pc = Object.keys(seen.debug.lines).find(
+      (a) => seen.debug.lines[a] === row,
     );
-    const loc = activeBuild.debug.pcs[pc];
+    const loc = seen.debug.pcs[pc];
     if (loc?.line) go(loc, false);
   };
   el("tabs").onclick = (e) => {
@@ -816,11 +849,18 @@ export function mount(root, module, machine, asset) {
       .slice(0, source.selectionStart)
       .split("\n").length;
     const targets = [];
-    let previous;
-    for (const [pc, loc] of Object.entries(activeBuild.debug.pcs)) {
-      if (loc.file === file && loc.line === line && previous !== loc.statement)
-        targets.push(hex(+pc));
-      previous = loc.statement;
+    // What the segments share has an address in each of them.
+    for (const [n, { debug }] of active.entries()) {
+      let previous;
+      for (const [pc, loc] of Object.entries(debug.pcs)) {
+        const from = original(loc);
+        const statement = loc.statement + (from ? " " + where(from) : "");
+        const here = [loc, from].some(
+          (x) => x?.file === file && x.line === line,
+        );
+        if (here && previous !== statement) targets.push(place(n, +pc));
+        previous = statement;
+      }
     }
     if (!targets.length) return error("No executable code on this line");
     const words = new Set(breakpointWords());
@@ -873,35 +913,61 @@ export function mount(root, module, machine, asset) {
       trainer: mode.value.startsWith("trainer"),
     });
   }
+  // The line of a procedure whose copy stands in place of a call
+  const original = (loc) =>
+    loc.inline && { file: loc.originalFile ?? loc.file, line: loc.original };
   const breakpointWords = () =>
     bp.value
       .toUpperCase()
       .split(/[\s,]+/)
       .filter(Boolean);
+  // A breakpoint is an address or a symbol, and counts in every segment. A number and a
+  // colon before it choose one of them.
+  const place = (n, at) =>
+    active.length > 1 && at >= active[0].debug.origin
+      ? n + 1 + ":" + hex(at)
+      : hex(at);
   function resolve(word) {
-    if (Object.hasOwn(symbols, word)) return symbols[word];
-    return /^\$?[0-9A-F]{1,4}$/.test(word)
-      ? parseInt(word.replace("$", ""), 16)
+    const [, n, name] = word.match(/^(?:(\d+):)?(.*)$/);
+    const chosen = active.length > 1 && n ? active[n - 1] : undefined;
+    if (n && !chosen) return [{ at: NaN }];
+    const found = [];
+    if (active.length > 1) {
+      for (const [i, b] of active.entries())
+        if ((!chosen || b === chosen) && Object.hasOwn(b.symbols, name))
+          found.push({ n: i, at: b.symbols[name] });
+    } else if (Object.hasOwn(symbols, name)) found.push({ at: symbols[name] });
+    if (found.length) return found;
+    const at = /^\$?[0-9A-F]{1,4}$/.test(name)
+      ? parseInt(name.replace("$", ""), 16)
       : NaN;
+    return [{ n: chosen && n - 1, at }];
   }
+  const stops = (word, n, at) =>
+    resolve(word).some((x) => x.at === at && (x.n ?? n) === n);
   function markBreakpoints() {
-    const addresses = new Set(breakpointWords().map(resolve));
+    const words = breakpointWords();
     for (const b of el("code").children)
       b.setAttribute(
         "aria-pressed",
-        String(addresses.has(Number(b.dataset.address))),
+        String(
+          words.some((word) =>
+            stops(word, current.segment, Number(b.dataset.address)),
+          ),
+        ),
       );
   }
   bp.oninput = markBreakpoints;
   function send(action) {
     error("");
-    const breaks = [];
+    const breaks = { all: [], segments: active.map(() => []) };
     if (action === "run" || action === "key" || action === "rewind") {
       for (const word of breakpointWords()) {
-        const addr = resolve(word);
-        if (!(addr >= 0 && addr < 16384))
-          return error("Invalid breakpoint · " + word);
-        breaks.push(addr);
+        for (const { n, at } of resolve(word)) {
+          if (!(at >= 0 && at < 16384))
+            return error("Invalid breakpoint · " + word);
+          (breaks.segments[n] ?? breaks.all).push(at);
+        }
       }
     }
     worker.postMessage({
@@ -974,7 +1040,12 @@ export function mount(root, module, machine, asset) {
       d.reason +
       " · " +
       d.count.toLocaleString() +
-      " retired";
+      " retired" +
+      (active.length < 2
+        ? ""
+        : d.segment < 0
+          ? " · unknown program"
+          : " · segment " + (d.segment + 1) + " of " + active.length);
     el("registers").textContent = [
       "PC",
       "ACC",
@@ -1014,8 +1085,8 @@ export function mount(root, module, machine, asset) {
         b.dataset.address = at;
         b.onclick = () => {
           const words = breakpointWords();
-          const list = words.filter((word) => resolve(word) !== at);
-          if (list.length === words.length) list.push(hex(at));
+          const list = words.filter((word) => !stops(word, d.segment, at));
+          if (list.length === words.length) list.push(place(d.segment, at));
           bp.value = list.join(", ");
           markBreakpoints();
         };
@@ -1039,6 +1110,11 @@ export function mount(root, module, machine, asset) {
       if (!dirty())
         for (const call of loc.via || [])
           el("location").append(jump("From " + where(call), call));
+      const from = activeBuild && original(loc);
+      if (from && !dirty())
+        el("location").append(
+          jump("In " + loc.inline + " · " + where(from), from),
+        );
     } else
       el("location").textContent =
         "Select an instruction to toggle a breakpoint.";
@@ -1113,12 +1189,13 @@ export function mount(root, module, machine, asset) {
     if (d.loaded) {
       watch = null;
       el("comparison").textContent = "";
-      activeBuild = nextBuild;
+      active = programs(nextBuild);
+      showBuild(nextBuild);
       nextBuild = null;
-      showBuild(activeBuild);
       loaded = pending;
       pending = null;
       ({ symbols, rom, kind } = d);
+      activeBuild = active[d.segment];
       if (!activeBuild || importedFiles !== JSON.stringify(loaded.files))
         bp.value = !activeBuild && Object.hasOwn(symbols, "DONE") ? "DONE" : "";
       importedFiles = null;
@@ -1136,6 +1213,15 @@ export function mount(root, module, machine, asset) {
           ([k, v]) => new Option(k + " · " + hex(v, 2), v),
         ),
       );
+    } else if (d.metadata) {
+      // Another segment is in program RAM.
+      activeBuild = active[d.segment] ?? unknown(active[0]);
+      ({ symbols, rom, kind } = d);
+      metadata = shown = d.metadata;
+      browse();
+      if (el("listing").value) worker.postMessage({ action: "disassemble" });
+      if (preview === active[0] && active[d.segment])
+        showBuild(preview, d.segment);
     }
     if (d.loaded || d.reason === "Reset") el("paper").textContent = "";
     frame(d);

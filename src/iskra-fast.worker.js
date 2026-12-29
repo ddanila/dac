@@ -77,10 +77,6 @@ self.onmessage = async ({ data: { base, module, spec, request, id } }) => {
     const rows = roots.flatMap((f) => expand(f, read, backend).rows);
     const result = JSON.parse(build(JSON.stringify([spec, rows])));
     if (result.error) throw Error(result.error);
-    if (result.segments?.length)
-      throw Error(
-        "this page runs programs of one segment. Run others with python3 -m tools.fast run",
-      );
     postMessage({ id, result: { ...result, ticks } });
   } catch (e) {
     const loc = e.issue;
