@@ -145,6 +145,11 @@ function initializeDebug() {
     if (!c.lab_unharvard(tape.length - 256, +linked.boot))
       throw Error("Invalid UnHarvard program");
   }
+  // A program from FAST Interactive brings the tape of its drive.
+  if (linked.cassette) {
+    c.mount(linked.cassette.length);
+    view(c.tape_data(), linked.cassette.length).set(linked.cassette);
+  }
   const ram = view(c.lab_ram(), linked.debug.kib * 1024);
   for (const [a, v] of Object.entries(linked.debug.initial)) {
     ram[+a] = v;

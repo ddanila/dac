@@ -688,6 +688,7 @@ export function mount(root, module, machine, asset) {
         build.debug.tape = Array.from(tape);
       }
       build.boot = !!pending?.boot;
+      build.cassette = cassette;
       nextBuild = build;
       worker.postMessage({ action: "load", build, mode: 0, trainer: false });
     },
@@ -714,7 +715,7 @@ export function mount(root, module, machine, asset) {
     },
   );
   el("compile").onclick = () => load(false, false);
-  let inserted, importedFiles;
+  let inserted, importedFiles, cassette;
   el("insert").onchange = async () => {
     const f = el("insert").files[0];
     el("insert").value = "";
@@ -1023,8 +1024,9 @@ export function mount(root, module, machine, asset) {
     );
     markBreakpoints();
     const point = activeBuild?.debug.pcs[s[0]];
+    // The compiler links libraries that are no files of the project.
     const loc = activeBuild
-      ? point?.line
+      ? point?.line && Object.hasOwn(loaded.files, point.file)
         ? {
             ...point,
             text: loaded.files[point.file].split("\n")[point.line - 1],
@@ -1385,6 +1387,7 @@ export function mount(root, module, machine, asset) {
     showProject(spec.files);
     bp.value = spec.breakpoints || "";
     importedFiles = JSON.stringify(spec.files);
+    cassette = spec.cassette;
     el("build").textContent = "";
     changed();
   }

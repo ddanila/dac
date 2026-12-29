@@ -206,6 +206,67 @@ test("negative numbers are entered, shown and compared", async ({ page }) => {
   await expect(el("screen")).toContainText("AVERAGE -1");
   await expect(el("screen")).toContainText("COLDEST MO -7, 7 BELOW ZERO");
 });
+test("a program and its data go to tape and return", async ({ page }) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  const enter = async (text, wait) => {
+    await el("line").fill(text);
+    await el("line").press("Enter");
+    await expect(el("status")).toHaveText(wait ?? "Ready");
+  };
+  await el("source").fill(
+    'byte s[4] // kept\nword x = 2\ns[0] = "МИР"\nif x == 2\n    save "DATA", s[0 : 4]\nend\nput s[0 : 4], "."\n',
+  );
+  await el("run").click();
+  await expect(el("screen")).toContainText("МИР.");
+  await enter('save "PLAN"');
+  await expect(el("tape")).toHaveText(
+    /^Tape at zone 5 of 5 · DATA \(data at 0\) · PLAN \(program at 2\)$/,
+  );
+  const saved = page.waitForEvent("download");
+  await el("tape-save").click();
+  const path = await (await saved).path();
+  await el("new").click();
+  await expect(el("status")).toHaveText("Ready");
+  await enter('load "PLAN"', /File not found/);
+  await el("tape-blank").click();
+  await expect(el("tape")).toHaveText("Tape at zone 0 of 0");
+  await el("tape-file").setInputFiles(path);
+  await expect(el("tape")).toContainText("zone 0 of 5");
+  await enter('load "PLAN"');
+  await expect(el("source")).toHaveValue(
+    'byte s[4]\nx = 2\ns[0] = "МИР"\nif x == 2\n  save "DATA", s[0 : 4]\nend\nput s[0 : 4], "."',
+  );
+  await expect(el("dirty")).toHaveText("Source matches the machine.");
+  await el("source").press("Control+End");
+  await el("source").pressSequentially("\nprint x");
+  await el("run").click();
+  await expect(el("screen")).toContainText("МИР.2");
+});
+test("the film of the eclipse brings its pictures on tape", async ({
+  page,
+}) => {
+  const faults = [];
+  page.on("pageerror", (e) => faults.push(e.message));
+  await page.goto("/iskra-1256.html?mode=interactive&program=eclipse");
+  const el = (k) => page.locator("#fi-" + k);
+  await expect(el("status")).toContainText("Ready");
+  await expect(el("tape")).toContainText("ECLIPSE (data at 0)");
+  await el("run").click();
+  await expect(el("screen")).toContainText("ЖЖЖЖЖЖЖЖ", { timeout: 20000 });
+  await el("stop").click();
+  await expect(el("status")).toContainText("Paused");
+  await el("native").click();
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText("ROM bytes", {
+    timeout: 30000,
+  });
+  await page.click("#lab-run");
+  // Without its tape the film would end in a range error. The lab stops where a
+  // program looks for a key, which is the pause after the first frame.
+  await expect(page.locator("#lab-status")).toContainText("Waiting for a key");
+  expect(faults).toEqual([]);
+});
 for (const [name, shown] of [
   ["sokoban", "(C) LLM"],
   ["treasure-island", "ОСТРОВ СОКРОВИЩ"],

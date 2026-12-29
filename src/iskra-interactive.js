@@ -1,6 +1,7 @@
 import config from "./iskra-interactive.json";
 import { encode, variables } from "./iskra-contacts.js";
 import { draw } from "./iskra-display.js";
+import { files, relist } from "./iskra-tape.js";
 import "./iskra-interactive.css";
 
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
@@ -17,6 +18,10 @@ const errors = {
   11: "Division by zero",
   12: "Name too long, or already declared",
   13: "No space for names",
+  14: "No tape",
+  15: "The tape is protected",
+  16: "File not found before the end of the tape",
+  17: "Damaged on tape, or different from memory",
 };
 // The model counts 100 ns ticks.
 const TICKS_PER_MS = 10000;
@@ -61,6 +66,13 @@ export function mountInteractive(root, module, machine, selected, open) {
         <div class="fi-tools"><label>Line <input id="fi-at" type="number" min="1" max="999" value="3"></label>
           <button id="fi-break">Toggle breakpoint</button><span id="fi-breaks"></span>
         </div>
+        <div class="fi-tools"><button id="fi-rewind">Rewind</button>
+          <button id="fi-tape-insert">Insert tape</button>
+          <input type="file" id="fi-tape-file" accept=".tap" hidden>
+          <button id="fi-tape-save">Save tape</button>
+          <button id="fi-tape-blank">Blank tape</button>
+        </div>
+        <div id="fi-tape"></div>
         <div id="fi-usage"></div><small id="fi-timing"></small>
         <pre id="fi-arrays"></pre>
         <details open><summary>Variables</summary><output id="fi-vars"></output></details>
@@ -69,6 +81,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     <details><summary>Keyboard guide</summary>
       <p>Run and Step first type changed source at the simulated keyboard. Lines are numbered 1, 2, 3 and so on. Enter <code>4 print x</code> to replace line 4, <code>4+print x</code> to insert after it, or 4 alone to delete it. Enter <code>= total</code> to see a value and <code>? total = 7</code> to change it. A breakpoint pauses before its line. An edit ends the paused run.</p>
       <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower. Click the display to play from your own keyboard with digits, arrows and Enter.</p>
+      <p>A blank tape is in the drive. Enter <code>save "LIFE"</code>, <code>verify "LIFE"</code> or <code>load "LIFE"</code> to keep the program on it. The tape is lost with this tab unless you save it as a file. The drive here answers at once, while a real one takes 1.3 s for 256 bytes.</p>
       <p>Clear Original speed to run a long calculation as fast as this computer can. The language is described in the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#keyboard-reference">keyboard reference</a>. Programs stay in this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
@@ -83,6 +96,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     return { core, view, ram: view(core.lab_ram(), 4096) };
   };
   const { core: c, view, ram } = boot();
+  c.mount(0);
   const key = config.commands;
   const source = el("source"),
     example = el("example"),
@@ -109,8 +123,38 @@ export function mountInteractive(root, module, machine, selected, open) {
     stop = false,
     sync = null,
     written = 0,
-    clock = 0;
+    clock = 0,
+    fetching = false;
   const status = (t) => (el("status").textContent = t);
+  // The tape as it was inserted or saved, to notice what would be lost.
+  let kept = new Uint8Array();
+  const tape = () => view(c.tape_data(), c.tape_size());
+  const changed = () => {
+    const now = tape();
+    return now.length !== kept.length || now.some((b, i) => b !== kept[i]);
+  };
+  function mount(data) {
+    if (running) return status("Stop the machine before changing the tape");
+    if (changed() && !confirm("Discard what was recorded on this tape?"))
+      return false;
+    if (data.length % 256 || c.mount(data.length))
+      return status("A tape file consists of zones of 256 bytes, up to 1 MiB");
+    tape().set(data);
+    kept = tape().slice();
+    frame();
+    return true;
+  }
+  function drive() {
+    const data = tape();
+    el("tape").textContent =
+      `Tape at zone ${c.tape_position() / 256} of ${data.length / 256}` +
+      files(data, machine.screenGlyphs)
+        .map(
+          ({ name, program, zone, whole }) =>
+            ` · ${name} (${program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
+        )
+        .join("");
+  }
   let info = {},
     worker,
     preparing = false,
@@ -144,7 +188,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     pre.replaceChildren();
     for (const t of source.value
       .split(
-        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|abs|number|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|abs|number|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|save|load|verify|rewind|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
       )
       .entries()) {
       const [i, v] = t;
@@ -194,12 +238,15 @@ export function mountInteractive(root, module, machine, selected, open) {
   }
   source.oninput = dirty;
   function insert() {
-    source.value = config.programs[example.value].source;
+    const { source: text, tape: recorded } = config.programs[example.value];
+    if (recorded && !mount(unhex(recorded))) return;
+    source.value = text;
     dirty();
   }
   el("insert").onclick = insert;
   insert();
   function frame() {
+    drive();
     const w = c.width(),
       h = c.height();
     draw(el("crt"), view(c.raster(1), w * h * 12), w);
@@ -276,14 +323,17 @@ export function mountInteractive(root, module, machine, selected, open) {
         pressed = true;
       } else if (result) break;
     }
-    return String.fromCharCode(...text).replaceAll("\r", "");
+    return text
+      .map((b) => (b < 32 ? String.fromCharCode(b) : machine.screenGlyphs[b]))
+      .join("")
+      .replaceAll("\r", "");
   }
-  // The last line of the screen, if the machine wrote since the last command.
+  // The row above the cursor, if the machine wrote since the last command. A
+  // game may have left other characters below the message and to its right.
   function message() {
     if (c.live_writes() === written) return null;
-    const last = el("screen").textContent.trimEnd().split("\n").pop().trim();
-    const [, mark, a, b] =
-      last.match(/^(?:.*[^\d])?([?!])(\d+)(?: (\d+))?$/) ?? [];
+    const row = el("screen").textContent.split("\n")[c.y() - 1] ?? "";
+    const [, mark, a, b] = row.match(/([?!])(\d+)(?: (\d+))?/) ?? [];
     if (mark === "!") return { paused: true, line: Number(a) };
     return mark ? { code: Number(a), line: Number(b) } : null;
   }
@@ -306,6 +356,21 @@ export function mountInteractive(root, module, machine, selected, open) {
     }
     if (sync !== null && !note?.code) loaded = sync;
     sync = null;
+    if (fetching && !waiting) {
+      fetching = false;
+      const rows = el("program").textContent;
+      // A search that found nothing left the program in place.
+      if (note?.code !== 16 && note?.code !== 14) {
+        source.value = loaded = relist(rows);
+        // The machine keeps no declaration that it can do without.
+        loadedStrict = strict.checked = false;
+        info = {
+          origins: Object.fromEntries(
+            loaded.split("\n").map((_, i) => [i + 1, i + 1]),
+          ),
+        };
+      }
+    }
     dirty();
     if (waiting)
       return status(waiting === "key" ? "Press a key" : "Enter a " + waiting);
@@ -468,7 +533,12 @@ export function mountInteractive(root, module, machine, selected, open) {
       if (running) c.live_key(keys[0]);
       else if (waiting === "number") send(keys);
       else if (waiting) send(keys.slice(0, 1));
-      else if (/^[=?<]/.test(text)) send(encode(translate(text), config));
+      else if (/^(save|load|verify)\s*("[^"]*")?$/i.test(text)) {
+        if (text[0].toLowerCase() === "l" && !matches() && source.value.trim())
+          return status("Save or load the draft first. The tape replaces it.");
+        fetching = /^load/i.test(text);
+        send(encode(text, config));
+      } else if (/^[=?<]/.test(text)) send(encode(translate(text), config));
       else edit(text);
     } catch (e) {
       status(e.message);
@@ -506,14 +576,31 @@ export function mountInteractive(root, module, machine, selected, open) {
     e.preventDefault();
     if (!e.repeat) press(k);
   };
-  el("save").onclick = () => {
+  function download(name, data) {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([source.value], { type: "text/plain" }),
-    );
-    a.download = "program.fi";
+    a.href = URL.createObjectURL(new Blob([data]));
+    a.download = name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  el("save").onclick = () => download("program.fi", source.value);
+  el("rewind").onclick = () => {
+    if (waiting) return status("Finish the pending input or press Stop");
+    send(encode("? rewind", config));
+  };
+  el("tape-insert").onclick = () => el("tape-file").click();
+  el("tape-file").onchange = async (e) => {
+    const f = e.target.files[0];
+    if (f && mount(new Uint8Array(await f.arrayBuffer())))
+      status("Inserted " + f.name);
+    e.target.value = "";
+  };
+  el("tape-blank").onclick = () => {
+    if (mount(new Uint8Array())) status("Blank tape");
+  };
+  el("tape-save").onclick = () => {
+    kept = tape().slice();
+    download("program.tap", kept);
   };
   el("file").onclick = () => el("upload").click();
   el("upload").onchange = async (e) => {
@@ -530,6 +617,7 @@ export function mountInteractive(root, module, machine, selected, open) {
         files: { "main.fast": source.value },
         args: [],
         strict: strict.checked,
+        cassette: tape().slice(),
       });
     } catch (e) {
       status(e.message);

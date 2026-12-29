@@ -290,6 +290,15 @@ normal runs. The debugger shows both RAM line numbers and draft line numbers.
 uses negative numbers and compares texts. Enter a day such as `MO` and a temperature
 such as `-7`, and end the list with `0`.
 
+A blank tape is in the drive. Run the counted sum, enter `save "SUM"` in the keyboard line,
+press **New** and **Rewind**, then enter `load "SUM"`. The program returns to the machine and
+to the source pane, without its comments and
+some declarations, so the page clears **Require declarations**. The line under the tape buttons shows the position
+and the files. **Save tape** keeps the cassette as a `.tap` file and **Insert tape** opens one.
+[Eclipse](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=eclipse) comes
+with a tape of its pictures. **Open in native FAST** takes the tape along. The drive answers at
+once here, while a real one needs about 1.3 s for 256 bytes.
+
 In Calculator, enter 13, press the multiplication key and enter 4.
 The machine should print 52. The
 [language guide](https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md)
