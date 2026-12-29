@@ -245,7 +245,7 @@ execution. Open **Execution profile** to jump to costly lines or pin a
 run before recompiling. For a simulated hardware experiment, select
 **UnHarvard**. Direct loading starts at $2000. Enable **Boot from cassette**
 to run the monitor and check each byte. **Program SRAM** shows the live
-$2000–2FFF window separately from the 4 KiB data RAM. Try the instruction
+$2000–3FFF window separately from the data RAM. Try the instruction
 patch lesson, then rewind and inspect $203F. The card is simulated.
 
 The first compilation downloads the Python runtime and compiler from the

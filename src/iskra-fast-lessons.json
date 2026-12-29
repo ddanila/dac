@@ -8,9 +8,7 @@
     "version": 1,
     "opt": 2,
     "kib": 4,
-    "args": [
-      20
-    ],
+    "args": [20],
     "exampleROM": "6a15de74084b57afacdba5af9ff891ccb4d3e8016b26773dd70f3c4e13a11af5",
     "exampleMaps": "6a0b25ea6f480904dc1bf39dbae606766dbf7dcb71ddbf4f151fe07a538796e0"
   },
@@ -66,9 +64,7 @@
     "version": 1,
     "opt": 2,
     "kib": 4,
-    "args": [
-      12
-    ],
+    "args": [12],
     "exampleROM": "2a73552f184c21174d39d13cbf9f623616ac09fb1c922ae937c11e0b93ba49b5",
     "exampleMaps": "46be395e608c2e953d89e0d5acbdd8ee1e4c75f826e998af6c594ada57797237"
   },
@@ -95,10 +91,7 @@
     "version": 1,
     "opt": 2,
     "kib": 4,
-    "args": [
-      -32768,
-      32767
-    ],
+    "args": [-32768, 32767],
     "exampleROM": "217324fc11c20b189079eee924b3e2a677ac1528adf60226a0756cf2ef8d0cc1",
     "exampleMaps": "56975f5f76d002a0eb7345f626268d57aa885e31836e208ad774ec69e1bdb9d8"
   },
@@ -111,10 +104,7 @@
     "version": 1,
     "opt": 2,
     "kib": 4,
-    "args": [
-      "-1.25",
-      "0.5"
-    ],
+    "args": ["-1.25", "0.5"],
     "exampleROM": "d653297fd4cf146c3db46fa486710180a1b27bc410cef9849c31a225ec1e9d51",
     "exampleMaps": "a07bc7322605a865426ca6c0f44594c70322eebc14bb1fea70fc0ba98c2cd850"
   },
@@ -127,10 +117,7 @@
     "version": 1,
     "opt": 2,
     "kib": 4,
-    "args": [
-      "9007199254740993",
-      "7"
-    ],
+    "args": ["9007199254740993", "7"],
     "exampleROM": "cea1ef0a21c07b473a4dcf19b61109dc8d9cc3b2c82cf2560cf726c87330a0e7",
     "exampleMaps": "3ac0ffb9b2290a1f997d6b7a0bf6e16d1b3cc391bc1d1c5a37704220cda926e6"
   },
@@ -175,7 +162,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "93f4c8a848f9b86b6b5cdaa55751ba4e6214b8b1b4d4b66675fcd602585a95e7",
-    "exampleMaps": "b680cc361ed2af2492437c313ce3fe4f9b64d6c17ea3e5ba1a834e0ec17b6a90"
+    "exampleMaps": "41b704cf96b518d0a96e9561b26f9fa23f0328a9361ec7fac66cc7aca1b49c50"
   },
   {
     "title": "UnHarvard · Mandelbrot",
@@ -189,6 +176,6 @@
     "kib": 4,
     "args": [],
     "exampleROM": "79250a74e5fb2beb3cc2c284c65364b5a726445aed116b7c0aae3dcd23ea1d5f",
-    "exampleMaps": "e179ce7a2c5e23785c1da5846efcd7a4903c6e70b616cb6484af62fa4c740950"
+    "exampleMaps": "9af5d1f31a10ca6924c2fc1ef80edf0c3859dc252321117e754325a78470d5bc"
   }
 ]

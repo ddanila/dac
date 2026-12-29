@@ -4,24 +4,15 @@
     "label": "Stock ROM",
     "origin": 0,
     "capacity": 16384,
-    "ram": [
-      4,
-      8,
-      16,
-      32,
-      48,
-      64
-    ],
+    "ram": [4, 8, 16, 32, 48, 64],
     "cassette": false
   },
   "unharvard": {
     "name": "unharvard",
-    "label": "UnHarvard · 4 KiB program SRAM",
+    "label": "UnHarvard · 8 KiB program SRAM",
     "origin": 8192,
-    "capacity": 4096,
-    "ram": [
-      4
-    ],
+    "capacity": 8192,
+    "ram": [4, 8, 16, 32, 48, 64],
     "cassette": true
   }
 }

@@ -301,6 +301,23 @@ test("Mandelbrot firmware replay compares the 512 native pixels", async ({
   await expect(page.locator("#lab-live")).toContainText("225.593 s");
 });
 
+test("UnHarvard boots with more data RAM", async ({ page }) => {
+  await visit(page);
+  await load(page, 8);
+  await page.selectOption("#lab-target", "unharvard");
+  await page.selectOption("#lab-kib", "16");
+  await page.fill("#lab-args", "");
+  await page
+    .locator("#lab-source")
+    .fill(
+      "byte big[8192]\nproc main(): byte\n    page p = big\n    p += 31\n    p[9] = 77\n    return p[9]\nend",
+    );
+  await page.check("#lab-boot");
+  await page.click("#lab-load");
+  await page.click("#lab-run");
+  await expect(page.locator("#lab-watches")).toContainText("Result = 77");
+});
+
 test("UnHarvard program writes rewind separately from data RAM", async ({
   page,
 }) => {
