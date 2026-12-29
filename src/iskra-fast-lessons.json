@@ -162,7 +162,7 @@
     "kib": 4,
     "args": [],
     "exampleROM": "93f4c8a848f9b86b6b5cdaa55751ba4e6214b8b1b4d4b66675fcd602585a95e7",
-    "exampleMaps": "41b704cf96b518d0a96e9561b26f9fa23f0328a9361ec7fac66cc7aca1b49c50"
+    "exampleMaps": "062e980ff411aa30407f51030279a7efd8a0ed04254d235cc04031ce50b4d989"
   },
   {
     "title": "UnHarvard · Mandelbrot",
@@ -176,6 +176,6 @@
     "kib": 4,
     "args": [],
     "exampleROM": "0d311b8492ab485576e8ace703a1cbde6dd06cb80d248c283351e83ce2272252",
-    "exampleMaps": "0e72468c5eb4ed6dd9d850d7da6ef8a883e92f706d27e4c022f7b43833ab25e2"
+    "exampleMaps": "a3dab57977bcf31f433e5494f94eec5cc610eb35f8a38c1e684ada2da2eee3ec"
   }
 ]

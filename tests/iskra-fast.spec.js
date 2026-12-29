@@ -368,3 +368,17 @@ test("FAST arrays, signed tables and loop exits appear in the inspector", async 
     "sums · word_array = [0, 1000, 2000, 0, 4000, 0, 0, 0]",
   );
 });
+
+test("The page says that it runs one segment only", async ({ page }) => {
+  await visit(page);
+  await load(page, 8);
+  await page.selectOption("#lab-target", "unharvard");
+  await page.fill("#lab-args", "");
+  await page
+    .locator("#lab-source")
+    .fill(
+      "byte n = 7\nsegment\nproc main()\n    n += 30\n    restart\nend\nsegment\nproc main(): byte\n    return n + 5\nend",
+    );
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-error")).toContainText("one segment");
+});
