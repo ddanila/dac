@@ -150,8 +150,8 @@ export function mountInteractive(root, module, machine, selected, open) {
       `Tape at zone ${c.tape_position() / 256} of ${data.length / 256}` +
       files(data, machine.screenGlyphs)
         .map(
-          ({ name, program, zone, whole }) =>
-            ` · ${name} (${program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
+          ({ name, program, old, zone, whole }) =>
+            ` · ${name} (${old ? "old program" : program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
         )
         .join("");
   }
@@ -188,7 +188,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     pre.replaceChildren();
     for (const t of source.value
       .split(
-        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|abs|number|decimal|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|save|load|verify|rewind|put|input|print|write|dprint|bcdadd|bcdsub|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9a-fx_]*\b)/gi,
+        /(\/\/[^\n]*|\b(?:const|let|word|byte|integer|fraction|sqrt|ln|exp|sin|cos|tan|atan|abs|number|table|if|else|while|for|to|repeat|until|break|continue|return|end|proc|call|key|poll|wait|at|random|save|load|verify|rewind|put|input|print|write|and|or|not|xor|mod|shl|shr|qmul|slt|norm|true|false)\b|\b[0-9][0-9_]*\.?[0-9]*(?:e-?[0-9]+)?\b|\b[0-9][0-9a-fx_]*\b)/gi,
       )
       .entries()) {
       const [i, v] = t;

@@ -1,5 +1,7 @@
 const ZONE = 256;
 const SUMS = 25;
+// Kind 1 was a program of an earlier ROM, whose codes this one cannot read.
+const PROGRAM = 2;
 
 /** The files on a tape of FAST Interactive, as docs/interactive.md describes. */
 export function files(tape, glyphs) {
@@ -13,7 +15,8 @@ export function files(tape, glyphs) {
       name: Array.from(head.subarray(9, 9 + head[8]), (b) => glyphs[b]).join(
         "",
       ),
-      program: head[3] === 1,
+      program: head[3] === PROGRAM,
+      old: head[3] === 1,
       zone: at / ZONE,
       whole: Array.from({ length: zones }).every((_, i) => {
         const part = tape.subarray(at + ZONE * (i + 1), at + ZONE * (i + 2));
@@ -37,7 +40,7 @@ export function relist(listing) {
       const [, indent, text] = row.match(/^ *\d+ ?\*?( *)(.*)$/);
       for (const part of text.match(/"[^"]*"|[<>!=]=|=|[^"=<>!]+|./g) ?? []) {
         const target =
-          /^((const|word|byte|integer|decimal|table|for) +)?[a-z]\w*( *\[.*\])? *[-+*/]?$/;
+          /^((const|word|byte|integer|fraction|table|for) +)?[a-z]\w*( *\[.*\])? *[-+*/]?$/;
         if (part !== "=") before += part[0] === '"' ? part : part.toLowerCase();
         else if (!assigned && target.test(before)) {
           assigned = true;

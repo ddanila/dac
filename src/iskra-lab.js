@@ -294,7 +294,7 @@ export function mount(root, module, machine, asset) {
   };
   const names = new Set(["CALL", ...machine.instructions.map((i) => i.name)]);
   const keywords = new Set(
-    "byte word bool integer sbyte long fixed decimal record string table page proc return while for to downto repeat until end if else extern import export const and or xor not mod shl shr asm".split(
+    "byte word bool integer sbyte long fixed decimal fraction record string table page proc return while for to downto repeat until end if else extern import export const and or xor not mod shl shr asm".split(
       " ",
     ),
   );

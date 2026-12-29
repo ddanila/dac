@@ -206,6 +206,24 @@ test("negative numbers are entered, shown and compared", async ({ page }) => {
   await expect(el("screen")).toContainText("AVERAGE -1");
   await expect(el("screen")).toContainText("COLDEST MO -7, 7 BELOW ZERO");
 });
+test("fractions are entered and shown as FAST prints them", async ({
+  page,
+}) => {
+  await visit(page);
+  const el = (k) => page.locator("#fi-" + k);
+  await el("source").fill(
+    "fraction x\nfraction t[3]\ninput x\nt[1] = x / 3 // cut\nt[2] = sqrt(2.0) * 1.5E12\nprint x : 8.3\nprint t[1]\n",
+  );
+  await expect(el("color").locator(".number").last()).toHaveText("1");
+  await el("run").click();
+  await expect(el("status")).toHaveText("Enter a number");
+  await el("line").fill("-2.5E-3");
+  await el("line").press("Enter");
+  await expect(el("screen")).toContainText("-0.00083333333");
+  await expect(el("vars")).toContainText("x=-0.0025");
+  await expect(el("arrays")).toContainText("-0.00083333333");
+  await expect(el("arrays")).toContainText("2.1213204E12");
+});
 test("a program and its data go to tape and return", async ({ page }) => {
   await visit(page);
   const el = (k) => page.locator("#fi-" + k);
@@ -271,6 +289,8 @@ for (const [name, shown] of [
   ["sokoban", "(C) LLM"],
   ["treasure-island", "ОСТРОВ СОКРОВИЩ"],
   ["chess4", "1 БЕЛЫЕ"],
+  ["survey1", "N 1-ОЙ СЕРИИ"],
+  ["workbook-redox", "ПОТЕНЦИАЛ ВЕЩЕСТВА"],
 ])
   test(`${name} fits the machine and starts`, async ({ page }) => {
     await page.goto("/iskra-1256.html?mode=interactive&program=" + name);
@@ -280,6 +300,6 @@ for (const [name, shown] of [
       timeout: 20000,
     });
     await expect(page.locator("#fi-status")).toHaveText(
-      /Running…|Press a key|Enter a text/,
+      /Running…|Press a key|Enter a (text|number)/,
     );
   });
