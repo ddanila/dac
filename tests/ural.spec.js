@@ -489,6 +489,27 @@ test("the clock knobs set the hands and work the stopwatch", async ({
   expect(await angle("watch")).toBe(0);
   await watch.click();
   await expect.poll(() => angle("watch")).toBeGreaterThan(6);
+  expect(await angle("watch-minute")).toBeGreaterThan(0);
+  // Turning the same knob right brakes the clock with its stopwatch.
+  await watch.press("ArrowRight");
+  await expect(page.locator("#help")).toContainText("the clock is stopped");
+  const braked = [await angle("second"), await angle("watch")];
+  await page.waitForTimeout(1200);
+  expect([await angle("second"), await angle("watch")]).toEqual(braked);
+  await watch.press("ArrowLeft");
+  await expect.poll(() => angle("second")).not.toBe(braked[0]);
+  const cap = await watch.locator(".cap").boundingBox();
+  const at = [cap.x + cap.width / 2, cap.y + cap.height / 2];
+  for (const [by, text] of [
+    [20, /clock is stopped/],
+    [-20, /stopwatch running/],
+  ]) {
+    await page.mouse.move(...at);
+    await page.mouse.down();
+    await page.mouse.move(at[0] + by, at[1], { steps: 4 });
+    await page.mouse.up();
+    await expect(watch).toHaveAttribute("aria-label", text);
+  }
   // Another console keeps the clock running and the hands as set.
   await page.selectOption("#edition", "1957");
   await expect(watch).toHaveAttribute("aria-label", /running/);

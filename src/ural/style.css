@@ -721,11 +721,17 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .knob-button.pulled .cap {
   transform: scale(1.35);
 }
+.knob-button.stopped .cap {
+  transform: rotate(50deg);
+}
 .book #panel .clock .hit {
   fill: transparent;
   stroke: none;
 }
-.book #panel .clock circle[cy="29"] {
+.book #panel .clock .cap path {
+  fill: none;
+}
+.book #panel .clock .subdial {
   fill: none;
 }
 .book #panel .on {

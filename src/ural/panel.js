@@ -43,21 +43,28 @@ function bank(id, width, x, y, early = false) {
 // A guide frames the lamps that show the last and the next command.
 const frame = (id, x, width) =>
   `<rect class="frame ${id}" x="${x - 20}" y="311" width="${width + 40}" height="66" rx="8"/>`;
-const knob = (id, x, fill) =>
+const knob = (id, x, fill, mark) =>
   `<g id="knob-${id}" class="knob-button" role="button" tabindex="0" transform="translate(${x} 47)"><title></title>
-    <circle class="hit" r="16" fill="transparent"/><g class="cap">${dot(0, 0, 9, "#1b2425")}${dot(0, 0, 7, fill)}<path d="M0 -6V-2" stroke="#1b2425" stroke-width="1.5"/></g></g>`;
+    <circle class="hit" r="16" fill="transparent"/><g class="cap">${dot(0, 0, 10, "#1b2425")}${dot(0, 0, 9, "#b9b8ae")}${dot(0, 0, 6.5, fill)}<path d="${mark}" fill="none" stroke="#7c352d" stroke-width="1.3"/></g></g>`;
+// The 1959 dial follows photographs of the machine, the 1957 one M329.
+function stopwatch(early) {
+  const r = early ? 17 : 23;
+  const at = (i, d) => [Math.sin((tau * i) / 12) * d, -Math.cos((tau * i) / 12) * d];
+  return `<g transform="translate(0 ${early ? 29 : 31})">
+    <circle class="subdial" r="${r}" stroke="#dad2b9" fill="none"/>
+    ${repeat(early ? 12 : 60, (i) => `<path d="M0 ${-r}v${early || i % 5 ? 2 : 3}" transform="rotate(${i * (early ? 30 : 6)})" stroke="#d7d2b9" stroke-width="${early ? 1 : 0.6}"/>`)}
+    ${early ? label(0, -7, "60", 6) + label(-10, 2, "45", 6) + label(10, 2, "15", 6) + label(0, 13, "30", 6) : repeat(12, (i) => label(at(i, 17)[0], at(i, 17)[1] + 1.8, i * 5, 5)) + '<path id="watch-arc" d="M-10.5 3A10.5 10.5 0 0 1 10.5 3" fill="none" stroke="none"/><text font-size="4.4"><textPath href="#watch-arc" startOffset="50%">СЕКУНДОМЕР</textPath></text>'}
+    <path id="hand-watch-minute" stroke="#e9ddbd" stroke-width="2" d="M0 3V${early ? -9 : -13}"/><path id="hand-watch" stroke="#e9ddbd" d="M0 5V${3 - r}"/>${dot(0, 0, 1.5, "#c7c3ad")}</g>`;
+}
 function clock(early) {
-  return `<g class="clock" transform="translate(740 403) scale(${early ? 0.88 : 1})">
-    ${early ? '<path fill="#bcb7a1" stroke="#262c29" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>' : ""}
+  return `<g class="clock" transform="translate(740 403) scale(.88)">
+    <path fill="${early ? "#bcb7a1" : "#2b2d2e"}" stroke="${early ? "#262c29" : "#191d1e"}" stroke-width="3" d="M-69 27A74 74 0 1 1 69 27Q99 59 59 60Q0 96 -59 60Q-99 59 -69 27"/>
     ${dot(0, 1, 71, "#1b2425")}${dot(0, 0, 67, "#aeab97")}${dot(0, 0, 64, "#141b1d")}
     ${repeat(60, (i) => `<path d="M0 -61v${i % 5 ? 3 : 7}" transform="rotate(${6 * i})" stroke="#f0ebd4" stroke-width="${i % 5 ? 1 : 2}"/>`)}
-    ${repeat(12, (i) => label(Math.sin((tau * i) / 12) * 47, 5 - Math.cos((tau * i) / 12) * 47, i || 12, 14))}
-    <circle cy="29" r="17" stroke="#dad2b9" fill="none"/>
-    ${repeat(12, (i) => `<path d="M0 13v3" transform="rotate(${i * 30} 0 29)" stroke="#d7d2b9"/>`)}
-    ${early ? label(0, 22, "60", 6) + label(-10, 31, "45", 6) + label(10, 31, "15", 6) + label(0, 42, "30", 6) : ""}
-    <title>Clock · times a program · your local time · Z16</title>
-    <path id="hand-hour" stroke="#e9ddbd" stroke-width="5" d="M0 5V-30"/><path id="hand-minute" stroke="#e9ddbd" stroke-width="3" d="M0 7V-44"/><path id="hand-second" stroke="#ddd3bc" transform="translate(0 29)" d="M0 3V-13"/><path id="hand-watch" stroke="#e9ddbd" stroke-width="1.2" d="M0 10V-55"/>
-    ${dot(0, 0, 5, "#c7c3ad")}${knob("set", -66, early ? "#aaa799" : "#71392e")}${knob("watch", 66, "#aaa799")}</g>`;
+    ${repeat(12, (i) => (i === 6 ? "" : label(Math.sin((tau * i) / 12) * 47, 5 - Math.cos((tau * i) / 12) * 47, i || 12, 14)))}
+    <title>Clock · times a program · your local time · Z16</title>${stopwatch(early)}
+    <path id="hand-hour" stroke="#e9ddbd" stroke-width="5" d="M0 5V-30"/><path id="hand-minute" stroke="#e9ddbd" stroke-width="3" d="M0 7V-44"/><path id="hand-second" stroke="#e9ddbd" stroke-width="1.2" d="M0 12V-57"/>
+    ${dot(0, 0, 4, "#c7c3ad")}${knob("set", -68, early ? "#aaa799" : "#a3372c", "")}${knob("watch", 68, "#aaa799", "M4 1A4 4 0 1 0 -4 1M-6 -1L-4 1.5L-1.5 0")}</g>`;
 }
 const modes = [
   ["record", "ЗАПИСЬ/НА НМЛ"],
