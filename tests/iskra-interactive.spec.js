@@ -256,6 +256,10 @@ test("a program and its data go to tape and return", async ({ page }) => {
   await expect(el("tape")).toHaveText(
     /^Tape at zone 5 of 5 · DATA \(data at 0\) · PLAN \(program at 2\)$/,
   );
+  await enter('<LINE>"PLAN"');
+  await expect(el("tape")).toContainText("PLAN (listing at 5)");
+  await enter('save "NEXT"');
+  await expect(el("tape")).toContainText("NEXT (program at 6)");
   const saved = page.waitForEvent("download");
   await el("tape-save").click();
   const path = await (await saved).path();
@@ -265,7 +269,7 @@ test("a program and its data go to tape and return", async ({ page }) => {
   await el("tape-blank").click();
   await expect(el("tape")).toHaveText("Tape at zone 0 of 0");
   await el("tape-file").setInputFiles(path);
-  await expect(el("tape")).toContainText("zone 0 of 5");
+  await expect(el("tape")).toContainText("zone 0 of 9");
   await enter('load "PLAN"');
   await expect(el("source")).toHaveValue(
     'byte s[4]\nx = 2\ns[0] = "МИР"\nif x == 2\n  save "DATA", s[0 : 4]\nend\nput s[0 : 4], "."',

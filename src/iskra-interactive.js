@@ -83,7 +83,7 @@ export function mountInteractive(root, module, machine, selected, open) {
     <details><summary>Keyboard guide</summary>
       <p>Run and Step first type changed source at the simulated keyboard. Lines are numbered 1, 2, 3 and so on. Enter <code>4 print x</code> to replace line 4, <code>4+print x</code> to insert after it, or 4 alone to delete it. Enter <code>= total</code> to see a value and <code>? total = 7</code> to change it. A breakpoint pauses before its line. An edit ends the paused run.</p>
       <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower. Click the display to play from your own keyboard with digits, arrows and Enter.</p>
-      <p>A blank tape is in the drive. Enter <code>save "LIFE"</code>, <code>verify "LIFE"</code> or <code>load "LIFE"</code> to keep the program on it. The tape is lost with this tab unless you save it as a file. The drive here answers at once, while a real one takes 1.3 s for 256 bytes.</p>
+      <p>A blank tape is in the drive. Enter <code>save "LIFE"</code>, <code>verify "LIFE"</code> or <code>load "LIFE"</code> to keep the program on it. <code>&lt;LINE&gt;"LIFE"</code> records its listing as a native FAST program for a compiler. The tape is lost with this tab unless you save it as a file. The drive here answers at once, while a real one takes 1.3 s for 256 bytes.</p>
       <p>Clear Original speed to run a long calculation as fast as this computer can. The language is described in the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#keyboard-reference">keyboard reference</a>. Programs stay in this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
@@ -152,8 +152,8 @@ export function mountInteractive(root, module, machine, selected, open) {
       `Tape at zone ${c.tape_position() / 256} of ${data.length / 256}` +
       files(data, machine.screenGlyphs)
         .map(
-          ({ name, program, old, zone, whole }) =>
-            ` · ${name} (${old ? "old program" : program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
+          ({ name, text, program, old, zone, whole }) =>
+            ` · ${name} (${text ? "listing" : old ? "old program" : program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
         )
         .join("");
   }

@@ -8,6 +8,19 @@ export function files(tape, glyphs) {
   const found = [];
   for (let at = 0; at + ZONE <= tape.length; at += ZONE) {
     const head = tape.subarray(at, at + ZONE);
+    // A listing begins with its name as a comment and ends with a zero.
+    if (head[0] === 47 && head[1] === 47 && head[2] === 32) {
+      const end = tape.indexOf(0, at);
+      const name = head.subarray(3, head.indexOf(10));
+      found.push({
+        name: Array.from(name, (b) => glyphs[b]).join(""),
+        text: true,
+        zone: at / ZONE,
+        whole: end >= 0,
+      });
+      at = Math.floor((end < 0 ? tape.length : end) / ZONE) * ZONE;
+      continue;
+    }
     if (head[0] !== 70 || head[1] !== 73 || head[2] !== 1) continue;
     if (head.reduce((a, b) => a + b, 0) % 256) continue;
     const zones = Math.ceil((head[4] + 256 * head[5]) / ZONE);
@@ -29,25 +42,17 @@ export function files(tape, glyphs) {
   return found;
 }
 
-/** Source that types the lines of LIST again. LIST shows == as =. */
+/** Source that types the lines of LIST again. */
 export function relist(listing) {
   return listing
     .split("\n")
     .filter((row) => /^ *\d+/.test(row))
-    .map((row) => {
-      let assigned = false,
-        before = "";
-      const [, indent, text] = row.match(/^ *\d+ ?\*?( *)(.*)$/);
-      for (const part of text.match(/"[^"]*"|[<>!=]=|=|[^"=<>!]+|./g) ?? []) {
-        const target =
-          /^((const|word|byte|integer|fraction|table|for) +)?[a-z]\w*( *\[.*\])? *[-+*/]?$/;
-        if (part !== "=") before += part[0] === '"' ? part : part.toLowerCase();
-        else if (!assigned && target.test(before)) {
-          assigned = true;
-          before += "=";
-        } else before += "==";
-      }
-      return indent + before;
-    })
+    .map((row) =>
+      row
+        .replace(/^ *\d+ ?\*?/, "")
+        .replace(/"[^"]*"|[A-Z]+/g, (part) =>
+          part[0] === '"' ? part : part.toLowerCase(),
+        ),
+    )
     .join("\n");
 }
