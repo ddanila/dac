@@ -32,11 +32,11 @@ for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then
 Tilefinch engine. The emulator core remains MIT licensed. See the
 [Linux checksum and separate license terms](https://github.com/ddanila/dac/releases/tag/ural-1-linux-v1.0.0).
 
-[Download Ural-1 for Windows 10/11 x64](https://github.com/ddanila/dac/releases/download/ural-1-windows-v1.0.0/ural-1-windows-x86_64.exe).
+[Download Ural-1 for Windows 10/11 x64](https://github.com/ddanila/dac/releases/download/ural-1-windows-v1.0.1/ural-1-windows-x86_64.exe).
 The portable executable runs offline without installation. It is unsigned, so
 Windows may warn about the publisher. Compare the output of
 `Get-FileHash .\ural-1-windows-x86_64.exe` in PowerShell with the
-[Windows SHA-256 checksum and see the license terms](https://github.com/ddanila/dac/releases/tag/ural-1-windows-v1.0.0).
+[Windows SHA-256 checksum and see the license terms](https://github.com/ddanila/dac/releases/tag/ural-1-windows-v1.0.1).
 Maintainers can publish a verified build with the manual
 [Windows release workflow](.github/workflows/ural-windows.yml).
 
