@@ -26,6 +26,17 @@ open the HTML file in a desktop browser. No server or installation is required.
 Try Guide 1 to add two numbers, or press Initial start to divide two fractions.
 [Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.0)
 
+[Download the Linux x86-64 executable](https://github.com/ddanila/dac/releases/download/ural-1-linux-v1.0.0/ural-1-linux-x86_64)
+for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then
+`./ural-1-linux-x86_64`. It includes the same offline HTML and a modified
+Tilefinch engine. The emulator core remains MIT licensed. See the
+[Linux checksum and separate license terms](https://github.com/ddanila/dac/releases/tag/ural-1-linux-v1.0.0).
+
+The [Linux release workflow](.github/workflows/ural-linux.yml) packages a
+published HTML version with [html2native](https://github.com/ddanila/html2native).
+Enter a new Linux version and the existing HTML version. To upgrade the
+converter, update its version and archive checksum together in the workflow.
+
 To build the single file locally, use Node.js 24 and run `npm ci` followed by
 `npm run build:ural-standalone`. You can move
 `build/standalone/ural-1.html` anywhere. Only links to the museum,

@@ -1,0 +1,73 @@
+name: Release Ural-1 Linux
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Linux release version (x.y.z)
+        type: string
+        required: true
+      html:
+        description: Published standalone HTML version (x.y.z)
+        type: string
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+concurrency: ural-linux-release
+env:
+  VERSION: ${{ inputs.version }}
+  HTML: ${{ inputs.html }}
+  KIT: "0.1.0"
+  KIT_SHA256: "f7a57996ac8bbfac478f43eab7ef8f0562a3b20c2b17c6f0418842a1f0d4a862"
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ddanila/dac'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $HTML =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sudo apt-get update
+          sudo apt-get install -y xvfb xauth xdotool imagemagick strace
+          node scripts/check-docs.mjs
+          mkdir -p build
+          cd build
+          url="https://github.com/ddanila/dac/releases/download/ural-1-v$HTML"
+          for file in ural-1.html ural-1.html.sha256; do
+            curl -fLsS "$url/$file" -o "$file"
+          done
+          sha256sum --check ural-1.html.sha256
+          curl -fLsS "https://github.com/ddanila/html2native/releases/download/v$KIT/html2native-linux-x86_64.tar.gz" -o kit.tar.gz
+          echo "$KIT_SHA256  kit.tar.gz" | sha256sum -c -
+          tar xzf kit.tar.gz
+          cd ..
+          scripts/package-ural-linux.sh build/html2native-linux-x86_64 build/ural-1.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: build/ural-linux/ural-1-linux-x86_64*
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check ural-1-linux-x86_64.sha256
+          tag="ural-1-linux-v$VERSION"
+          gh api --method POST repos/ddanila/dac/git/refs -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          gh release create "$tag" ural-1-linux-x86_64* --repo ddanila/dac --verify-tag --latest=false \
+            --title "Ural-1 Linux x86-64 v$VERSION" \
+            --notes "Run chmod +x ural-1-linux-x86_64 and then ./ural-1-linux-x86_64 on a local X11 or XWayland desktop. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). The MIT emulator core, historical material and modified Tilefinch Community License engine have separate terms. See the notices or run with --licenses."
