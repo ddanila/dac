@@ -21,10 +21,10 @@ WebAssembly cores in a worker ([build manifest](public/emulator/manifest.json)).
 
 ## Ural-1 offline
 
-[Download Ural-1 v1.0.1](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.1/ural-1.html) and
+[Download Ural-1 v1.0.2](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.2/ural-1.html) and
 open the HTML file in a desktop browser. No server or installation is required.
 Try Guide 1 to add two numbers, or press Initial start to divide two fractions.
-[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.1)
+[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.2)
 
 [Download the Linux x86-64 executable](https://github.com/ddanila/dac/releases/download/ural-1-linux-v1.0.0/ural-1-linux-x86_64)
 for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then
@@ -69,7 +69,7 @@ the original film and external references need internet access.
 Run `npx playwright install --with-deps chromium firefox webkit` once, then
 `npm run test:ural-standalone` to rebuild and test with networking disabled.
 To publish, run [Release Ural-1 standalone](.github/workflows/ural-standalone.yml)
-on `main` with an unused version such as `1.0.2`. It publishes the tested file
+on `main` with an unused version such as `1.0.3`. It publishes the tested file
 and SHA-256 checksum under `ural-1-v<version>`. Update the download links in
 the DAC and Ural-1 READMEs after verifying the release.
 
