@@ -83,3 +83,35 @@ test("Cascade and the practice guide keep separate bookmarks", async ({page}) =>
   await page.click("#other");
   await expect(page.locator("#position")).toHaveText("Statement 2 of 2");
 });
+
+test("Russian П7 guide opens alongside the machine and its cassette lesson reloads", async ({ page }) => {
+  await page.goto("/iskra-1256.html");
+  const links = page.locator(".configuration .p7-guide a");
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
+    const url = new URL(await link.getAttribute("href"), page.url());
+    if (!url.pathname.endsWith(".pdf")) continue;
+    const response = await page.request.get(url.href);
+    expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+
+  const popup = page.waitForEvent("popup");
+  await links.first().click();
+  const book = await popup;
+  await book.locator("input[type=search]").fill("Сохраним программу");
+  await book.locator('#matches a[href="#37-tape"]').click();
+  const program = await book.locator("#square-tape pre").first().innerText();
+  await page.locator("#workbench").evaluate(panel => panel.open = true);
+  await page.fill("#draft", program);
+  await page.click("#run-draft");
+  await expect(page.locator("#screen")).toContainText("49.000000");
+  await page.locator("#cassette").evaluate(panel => panel.open = true);
+  const download = page.waitForEvent("download");
+  await page.click("#save-tape");
+  await page.setInputFiles("#tape", await (await download).path());
+  await expect(page.locator("#screen")).not.toContainText("49.000000");
+  // СЧЕТ, ПУСК, 8, ПУСК on the 007-30 keyboard.
+  for (const key of [77, 82, 9, 82])
+    await page.locator(`#keys [data-switch="${key}"]`).click();
+  await expect(page.locator("#screen")).toContainText("64.000000");
+});

@@ -2,6 +2,13 @@
 
 ## Calculator and programming trainer
 
+Beside **Configuration**, open the Russian [П7 trial edition](../public/iskra-1256/book/iskra-p7-ru.html),
+the [print edition](../public/iskra-1256/book/iskra-p7-ru.pdf) or the
+[keyboard card](../public/iskra-1256/book/iskra-p7-card-ru.pdf).
+Use Standard · П7 with 4 KiB for the lessons. Select 8 KiB for the 1989 Life listing.
+[Report a correction](https://github.com/ddanila/iskra-1256/issues/new) with the page,
+the keys you pressed and what appeared on the screen.
+
 [Play the Iskra-1256](https://ddanila.github.io/dac/iskra-1256.html) in a browser,
 or pick one of its [games](https://ddanila.github.io/dac/iskra-games.html).
 In the same exhibit, switch to the [programming trainer](https://ddanila.github.io/dac/iskra-1256.html?mode=trainer).

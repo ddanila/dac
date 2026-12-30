@@ -849,7 +849,15 @@ summary {
   padding: 6px 10px;
 }
 
+.p7-guide {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  flex-basis: 100%;
+  font-size: 14px;
+}
 .configuration {
+  flex: 0 1 540px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
