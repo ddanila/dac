@@ -734,6 +734,14 @@ test("local punched tape, console changes, guides and film", { tag: "@standalone
   for (const id of ["1957", "book", "1959"]) {
     await page.selectOption("#edition", id);
     await expect(page.locator("#lamp-heater")).toHaveCount(id === "1959" ? 1 : 0);
+    const shield = page.locator("#desk svg.nameplate");
+    if (id === "1957") {
+      await expect(shield).toBeVisible();
+      await expect(shield).toHaveAccessibleName(/Урал.*1957.*009/);
+      await expect(shield.locator("#np-brass")).toHaveCount(1);
+    } else {
+      await expect(shield).toBeHidden();
+    }
     expect(await lamps(page)).toEqual(final);
     await expect(page.locator("#paper")).toHaveText("320000000000");
   }

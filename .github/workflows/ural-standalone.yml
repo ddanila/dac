@@ -42,6 +42,8 @@ jobs:
           cat > notes.md <<NOTES
           Download **[ural-1.html](https://github.com/ddanila/dac/releases/download/ural-1-v$URAL_VERSION/ural-1.html)** and open it in a desktop browser. No installation, server or internet connection is needed. Try Guide 1 or press Initial start to divide two fractions.
 
+          Select **1957 · Smolnikov** in the Console menu to see the brass nameplate redrawn from a surviving example.
+
           Includes the consoles, punched tapes, magnetic recording, reconstructed film program and historical software. The museum, original film and external references require internet access. Local tape files stay on your computer.
 
           Tested offline in Playwright Chromium, Firefox and WebKit. The optional checksum file verifies the HTML download.

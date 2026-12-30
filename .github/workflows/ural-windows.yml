@@ -10,7 +10,7 @@ on:
         description: Standalone HTML release version (x.y.z)
         type: string
         required: true
-        default: "1.0.0"
+        default: "1.0.1"
 
 permissions:
   contents: read
@@ -76,4 +76,4 @@ jobs:
           gh api --method POST repos/ddanila/dac/git/refs -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
           gh release create "$tag" ural-1-windows-x86_64* --repo ddanila/dac --verify-tag --latest=false \
             --title "Ural-1 Windows x64 v$VERSION" \
-            --notes "Download and run ural-1-windows-x86_64.exe on 64-bit Windows 10 or 11. No installation, browser or internet is necessary. Windows paints the console at the physical window resolution through 1920 × 1080. Larger windows scale a proportional frame capped at Full HD. See the [benchmark results and keyboard comparison](https://github.com/ddanila/html2native/blob/main/docs/ural-resolution.md). The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
+            --notes "Download and run ural-1-windows-x86_64.exe on 64-bit Windows 10 or 11. No installation, browser or internet is necessary. Select **1957 · Smolnikov** in the Console menu to see the redrawn brass nameplate. Windows paints the console at the physical window resolution through 1920 × 1080. Larger windows scale a proportional frame capped at Full HD. See the [benchmark results and keyboard comparison](https://github.com/ddanila/html2native/blob/main/docs/ural-resolution.md). The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
