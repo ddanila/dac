@@ -269,7 +269,7 @@ in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its code a
 the CRT instead.
 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
-takes about 100 million instructions. **Pause** works all the while, and the status counts
+takes more than 100 million instructions. **Pause** works all the while, and the status counts
 the zones of the tape. At the question send any key but `N`. **Save recorded program**
 keeps the new compiler. **Load it as the next compiler** starts from a cassette with that
 one and the same source. After another run the lab says whether both generations are
@@ -332,7 +332,8 @@ A program can become machine code [without another
 computer](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=multiply#route).
 Enter `<LINE>"MULTIPLY"` to write its listing to the tape and press **Compile on the Iskra**. The
 lab opens with a FAST compiler for the Iskra, and your listing lies behind it on the cassette.
-Fractions and comparisons of texts are not in its language, and it names the line that it refuses.
+It takes everything that the keyboard can enter, fractions as well, while the program fits
+the 8 KB of the card. Otherwise it shows an error and the line.
 
 A printer is attached. After `output 12` a program prints on paper, which opens below the
 tape buttons, and `output 5` returns to the screen. The machine has no converters, so

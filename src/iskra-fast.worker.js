@@ -32,7 +32,8 @@ async function initialize(base, module) {
   py.globals.set("libraries_json", JSON.stringify(bundle.libraries));
   const prepare = py.runPython(`
 import json
-from fast.common import prepare, keyboard_source
+from fast.common import keyboard_source
+from fast.native import prepare
 libraries=json.loads(libraries_json)
 def adapt(data):
     spec,request=json.loads(data)
