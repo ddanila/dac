@@ -157,8 +157,9 @@ function layouts(box) {
     <aside class="drives"><h3>Магнитный барабан</h3>${group("sw2", "erase1")}
       <h3>Магнитная лента</h3>${group("sw5", "sw3")}</aside>
     <div class="center">
-      <div class="plate"><span>СССР ☆ МП и СА</span>УНИВЕРСАЛЬНАЯ АВТОМАТИЧЕСКАЯ<br>ЦИФРОВАЯ ВЫЧИСЛИТЕЛЬНАЯ МАШИНА
-      <strong>Урал</strong><span>1957　　 САМ　　 № 009</span></div>
+      <div class="plate"><i></i><i></i><i></i><i></i><u></u><u></u>
+      <span>СССР <em></em> МП<small>и</small>СА</span>УНИВЕРСАЛЬНАЯ АВТОМАТИЧЕСКАЯ<br>ЦИФРОВАЯ ВЫЧИСЛИТЕЛЬНАЯ МАШИНА
+      <strong>Урал</strong><span class="foot"><span>1957<small>г</small></span><span><b>С</b><s>АМ</s></span><span>№<b>009</b></span></span></div>
       ${slot("keys")}
       <div class="row transport57"><div>Перфолента${slot("sw4")}</div>
       ${[1, 4, 3, 2, 5, 7].map((n) => slot("act" + n)).join("")}${slot("sw9")}${slot("sw10")}</div>
