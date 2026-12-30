@@ -1,0 +1,79 @@
+name: Release Ural-1 Windows
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Windows release version (x.y.z)
+        type: string
+        required: true
+      html:
+        description: Standalone HTML release version (x.y.z)
+        type: string
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+concurrency: ural-windows-release
+env:
+  VERSION: ${{ inputs.version }}
+  HTML: ${{ inputs.html }}
+  KIT: "0.2.0"
+  KIT_SHA256: "ebd62dc76a389fdaa46612333d75a365cf70f6d6f0e309aa15ed2f9039e7249f"
+  PYTHONUTF8: '1'
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ddanila/dac'
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/package-ural-windows.py
+            public/ural-1/roundtrip.upt
+            LICENSE
+            NOTICE.md
+          sparse-checkout-cone-mode: false
+      - shell: bash
+        run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ $HTML =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p build
+          cd build
+          url="https://github.com/ddanila/dac/releases/download/ural-1-v$HTML"
+          for file in ural-1.html ural-1.html.sha256; do
+            curl -fLsS "$url/$file" -o "$file"
+          done
+          sha256sum --check ural-1.html.sha256
+          curl -fLsS "https://github.com/ddanila/html2native/releases/download/v$KIT/html2native-windows-x86_64.zip" -o kit.zip
+          echo "$KIT_SHA256  kit.zip" | sha256sum -c -
+          python -m zipfile -e kit.zip kit
+          cd ..
+          python scripts/package-ural-windows.py build/kit build/ural-1.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/ural-windows/ural-1-windows-x86_64*
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check ural-1-windows-x86_64.exe.sha256
+          tag="ural-1-windows-v$VERSION"
+          gh api --method POST repos/ddanila/dac/git/refs -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          gh release create "$tag" ural-1-windows-x86_64* --repo ddanila/dac --verify-tag --latest=false \
+            --title "Ural-1 Windows x64 v$VERSION" \
+            --notes "Download and run ural-1-windows-x86_64.exe on 64-bit Windows 10 or 11. No installation, browser or internet is necessary. The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
