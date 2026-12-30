@@ -42,6 +42,14 @@ export function files(tape, glyphs) {
   return found;
 }
 
+/** The text of a listing that begins at a zone. */
+export function listing(tape, zone, glyphs) {
+  const codes = tape.subarray(zone * ZONE);
+  return Array.from(codes.subarray(0, codes.indexOf(0)), (b) =>
+    b === 10 ? "\n" : glyphs[b],
+  ).join("");
+}
+
 /** Source that types the lines of LIST again. */
 export function relist(listing) {
   return listing

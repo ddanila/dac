@@ -1,7 +1,7 @@
 import config from "./iskra-interactive.json";
 import { encode, variables } from "./iskra-contacts.js";
 import { draw } from "./iskra-display.js";
-import { files, relist } from "./iskra-tape.js";
+import { files, listing, relist } from "./iskra-tape.js";
 import "./iskra-interactive.css";
 
 const unhex = (s) => Uint8Array.from(s.match(/../g), (h) => parseInt(h, 16));
@@ -71,6 +71,7 @@ export function mountInteractive(root, module, machine, selected, open) {
           <input type="file" id="fi-tape-file" accept=".tap" hidden>
           <button id="fi-tape-save">Save tape</button>
           <button id="fi-tape-blank">Blank tape</button>
+          <button id="fi-compile" hidden>Compile on the Iskra</button>
         </div>
         <div id="fi-tape"></div>
         <details id="fi-printer"><summary>Printer</summary><pre id="fi-paper"></pre>
@@ -80,6 +81,15 @@ export function mountInteractive(root, module, machine, selected, open) {
         <details open><summary>Variables</summary><output id="fi-vars"></output></details>
       </section>
     </div>
+    <details id="fi-route"${location.hash === "#route" ? " open" : ""}><summary>From the keyboard to machine code, without another computer</summary>
+      <ol>
+        <li>Type a program or open an example without fractions, such as Multiply, and press Run.</li>
+        <li>Enter <code>&lt;LINE&gt;"MULTIPLY"</code>. The ROM writes the listing to the tape in the drive.</li>
+        <li>Press <b>Compile on the Iskra</b> under the tape. It takes the listing to a machine with the UnHarvard card, on the cassette of a compiler that is itself a FAST program.</li>
+        <li>Press Run there. At <code>NEW TAPE Y/N</code> send N. The Iskra records the machine code and starts it.</li>
+      </ol>
+      <p>With FAST Interactive on that card <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#from-the-keyboard-to-a-program">one Iskra is enough</a>. The card exists only in simulation.</p>
+    </details>
     <details><summary>Keyboard guide</summary>
       <p>Run and Step first type changed source at the simulated keyboard. Lines are numbered 1, 2, 3 and so on. Enter <code>4 print x</code> to replace line 4, <code>4+print x</code> to insert after it, or 4 alone to delete it. Enter <code>= total</code> to see a value and <code>? total = 7</code> to change it. A breakpoint pauses before its line. An edit ends the paused run.</p>
       <p>A program that waits for a number takes it from the field above, with Enter. A program that waits for a key takes the keypad or one key from the field. In Guess the number, + means higher and − means lower. Click the display to play from your own keyboard with digits, arrows and Enter.</p>
@@ -146,11 +156,16 @@ export function mountInteractive(root, module, machine, selected, open) {
     frame();
     return true;
   }
+  // The last listing on the tape
+  let listed;
   function drive() {
     const data = tape();
+    const found = files(data, machine.screenGlyphs);
+    listed = found.findLast((f) => f.text && f.whole);
+    el("compile").hidden = !listed;
     el("tape").textContent =
       `Tape at zone ${c.tape_position() / 256} of ${data.length / 256}` +
-      files(data, machine.screenGlyphs)
+      found
         .map(
           ({ name, text, program, old, zone, whole }) =>
             ` · ${name} (${text ? "listing" : old ? "old program" : program ? "program" : "data"} at ${zone}${whole ? "" : ", damaged"})`,
@@ -631,6 +646,25 @@ export function mountInteractive(root, module, machine, selected, open) {
     source.value = await f.text();
     dirty();
     e.target.value = "";
+  };
+  el("compile").onclick = async () => {
+    try {
+      const { default: lessons } = await import("./iskra-fast-lessons.json");
+      const compiler = lessons.find((l) => l.entry === "compiler.fast");
+      const text = listing(tape(), listed.zone, machine.screenGlyphs);
+      const data = "listing.fast";
+      await open({
+        ...compiler,
+        files: {
+          [compiler.entry]: compiler.files[compiler.entry],
+          [data]: text,
+        },
+        data,
+        note: `${listed.name} lies behind the compiler on the cassette, as FAST Interactive wrote it. Press Run. When the screen asks NEW TAPE Y/N, choose N under the CRT and send it. The Iskra records the machine code and starts it.`,
+      });
+    } catch (e) {
+      status(e.message);
+    }
   };
   el("native").onclick = async () => {
     try {

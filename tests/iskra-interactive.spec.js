@@ -280,6 +280,45 @@ test("a program and its data go to tape and return", async ({ page }) => {
   await el("run").click();
   await expect(el("screen")).toContainText("МИР.2");
 });
+test("the Iskra compiles what was typed", async ({ page }) => {
+  test.setTimeout(240000);
+  const faults = [];
+  page.on("pageerror", (e) => faults.push(e.message));
+  await page.goto("/iskra-1256.html?mode=interactive&program=multiply#route");
+  const el = (k) => page.locator("#fi-" + k);
+  await expect(el("status")).toHaveText("Ready");
+  await expect(el("route")).toHaveAttribute("open", "");
+  await expect(el("compile")).toBeHidden();
+  await el("source").fill('for i = 1 to 3\n    print "МИР", i * 7\nend\n');
+  await el("strict").uncheck();
+  await el("run").click();
+  await expect(el("screen")).toContainText("МИР21");
+  await el("line").fill('<LINE>"WORLD"');
+  await el("line").press("Enter");
+  await expect(el("tape")).toContainText("WORLD (listing at 0)");
+  await el("compile").click();
+  await expect(page.locator("#lab-data")).toHaveValue("listing.fast");
+  await expect(page.locator("#lab-note")).toContainText("WORLD lies behind");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-build")).toContainText(
+    "executable RAM bytes",
+    { timeout: 60000 },
+  );
+  await expect(page.locator("#lab-dirty")).toBeEmpty();
+  const status = page.locator("#lab-status");
+  await page.click("#lab-run");
+  await expect(status).toContainText("Waiting for a key", { timeout: 120000 });
+  await page.selectOption("#lab-key", { label: "N · B1" });
+  await page.click("#lab-send");
+  await expect(status).toContainText("Stopped at 2002", { timeout: 60000 });
+  await expect(page.locator("#lab-made-text")).toContainText(
+    "recorded a program",
+  );
+  await page.locator("#lab-screen").screenshot({
+    path: test.info().outputPath("compiled.png"),
+  });
+  expect(faults).toEqual([]);
+});
 test("the film of the eclipse brings its pictures on tape", async ({
   page,
 }) => {

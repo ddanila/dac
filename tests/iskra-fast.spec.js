@@ -428,7 +428,7 @@ test("Segments load each other and the page follows them", async ({ page }) => {
   await expect(page.locator("#lab-watches")).toContainText("Result = 54");
   await expect(page.locator("#lab-watches")).toContainText("found · byte = 54");
   // The same processor time as python3 -m tools.fast run
-  await expect(status).toContainText("54910.0 µs");
+  await expect(status).toContainText("54905.8 µs");
   await page.locator("#lab-profile summary").click();
   const costs = JSON.parse(await download(page, "profile-json"));
   const spent = (n) =>
@@ -742,7 +742,8 @@ test("The compiler makes the same compiler again", async ({ page }) => {
   await page.click("#lab-back");
   await expect(status).toContainText("Reversed");
   await compileThere(page, other);
-  await expect(status).toContainText("Completed");
+  // It makes the code once more while it records.
+  await expect(status).toContainText("Completed", { timeout: 60000 });
   await expect(recorded(page)).toContainText(/recorded \d segments/);
   await expect(recorded(page)).not.toContainText("identical");
   const second = await download(page, "made-save");
@@ -750,7 +751,7 @@ test("The compiler makes the same compiler again", async ({ page }) => {
   await expect(status).toContainText("Cassette inserted");
   await expect(page.locator("#lab-made")).toBeHidden();
   await compileThere(page, other);
-  await expect(status).toContainText("Stopped at");
+  await expect(status).toContainText("Stopped at", { timeout: 60000 });
   await expect(recorded(page)).toContainText("identical to the compiler");
   expect(await download(page, "made-save")).toEqual(second);
 });

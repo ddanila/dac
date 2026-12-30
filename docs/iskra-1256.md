@@ -321,6 +321,12 @@ and the files. **Save tape** keeps the cassette as a `.tap` file and **Insert ta
 with a tape of its pictures. **Open in native FAST** takes the tape along. The drive answers at
 once here, while a real one needs about 1.3 s for 256 bytes.
 
+A program can become machine code [without another
+computer](https://ddanila.github.io/dac/iskra-1256.html?mode=interactive&program=multiply#route).
+Enter `<LINE>"MULTIPLY"` to write its listing to the tape and press **Compile on the Iskra**. The
+lab opens with a FAST compiler for the Iskra, and your listing lies behind it on the cassette.
+Fractions and comparisons of texts are not in its language, and it names the line that it refuses.
+
 A printer is attached. After `output 12` a program prints on paper, which opens below the
 tape buttons, and `output 5` returns to the screen. The machine has no converters, so
 `device(32, 6, 0)` stops with error 14.
