@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
+    "build:ural-standalone": "node scripts/build-ural-standalone.mjs",
+    "test:ural-standalone": "npm run build:ural-standalone && playwright test -c playwright.ural.config.js",
     "build:pages": "node scripts/pack-iskra.mjs && DAC_PAGES=1 vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",

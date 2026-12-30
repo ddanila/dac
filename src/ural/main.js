@@ -1,3 +1,4 @@
+import { MachineWorker, asset } from "./assets.js";
 import { panel } from "./panel.js";
 import { desk } from "./desk.js";
 import { programView } from "./program.js";
@@ -5,12 +6,9 @@ import { clock } from "./clock.js";
 import { power } from "./power.js";
 import { code, name } from "./names.js";
 const $ = (id) => document.getElementById(id);
-const worker = new Worker(new URL("./worker.js", import.meta.url), {
-  type: "module",
-});
+const worker = new MachineWorker();
 const send = (message) => worker.postMessage(message);
 const oct = (x, n) => x.toString(8).padStart(n, "0");
-const root = new URL("./ural-1/", document.baseURI);
 const stops = [
   "Running",
   "Halt · 37",
@@ -373,7 +371,7 @@ async function load(initial = false) {
     const id = $("deck").value,
       name = $("deck").selectedOptions[0].textContent;
     $("start").disabled = $("act1").disabled = $("deck").disabled = true;
-    const file = await fetch(new URL(id + ".upt", root));
+    const file = await fetch(asset(id + ".upt"));
     if (!file.ok) throw Error("Missing deck");
     $("lesson").textContent = name;
     const guided = id.startsWith("guide");
@@ -391,7 +389,7 @@ async function load(initial = false) {
             : "Open a recording from Magnetic round trip, then use Initial start. The program reads both operands from zone 0011.";
     send({
       cmd: initial ? "init" : "mount",
-      url: new URL("ural1.wasm", root).href,
+      url: asset("ural1.wasm"),
       kind: 0,
       name,
       bytes: new Uint8Array(await file.arrayBuffer()),
@@ -423,7 +421,7 @@ let catalog = [],
   bundle,
   playing = false;
 async function software(file) {
-  const response = await fetch(new URL("software/" + file + ".json", root));
+  const response = await fetch(asset("software/" + file + ".json"));
   if (!response.ok) throw Error("Program data unavailable.");
   return response.json();
 }

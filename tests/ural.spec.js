@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { copyFileSync, readFileSync } from "node:fs";
 const native = JSON.parse(readFileSync("tests/ural-native.json"));
 const lamps = (page) =>
   page.evaluate(() => {
@@ -13,7 +14,11 @@ const lamps = (page) =>
     }
     return values;
   });
-test.beforeEach(async ({ page }) => {
+const offlineErrors = [];
+test.afterEach(() => {
+  expect(offlineErrors.splice(0)).toEqual([]);
+});
+test.beforeEach(async ({ page }, info) => {
   await page.addInitScript(() => {
     const Original = window.Worker;
     window.Worker = class extends Original {
@@ -51,7 +56,22 @@ test.beforeEach(async ({ page }) => {
       }
     };
   });
-  await page.goto("/ural-1.html");
+  if (info.project.use.offline) {
+    const file = info.outputPath("Урал 1.html");
+    copyFileSync("build/standalone/ural-1.html", file);
+    page.on("pageerror", e => offlineErrors.push(e.message));
+    page.on("request", request => {
+      if (/^https?:/.test(request.url())) offlineErrors.push(request.url());
+    });
+    page.on("console", msg => {
+      if (msg.type() === "error") offlineErrors.push(msg.text());
+    });
+    await page.goto(pathToFileURL(file).href);
+    await expect(page.locator("header")).toContainText("Offline");
+    await expect(page.locator("#credits")).toContainText("MIT License");
+  } else {
+    await page.goto("/ural-1.html");
+  }
   await expect(page.locator("#status")).toContainText("Paused");
 });
 test("native division, lamps, drum and operator actions", async ({
@@ -122,7 +142,7 @@ test("native division, lamps, drum and operator actions", async ({
     /320000000000\s+320000000000/,
   );
 });
-test("record, export and remount a local tape", async ({ page }, info) => {
+test("record, export and remount a local tape", { tag: "@standalone" }, async ({ page }, info) => {
   await page.click("#blank");
   await page.selectOption("#deck", "roundtrip");
   await expect(page.locator("#deckInfo")).toContainText("Magnetic round trip");
@@ -177,6 +197,8 @@ test("machine time counts drum turns and can run at real speed", async ({
   const status = page.locator("#status");
   await expect(status).toContainText("0 tacts  ·  0.00 s");
   await page.click("#start");
+  // Pause only after the first batch has moved the tape past the zone marker.
+  await expect(status).not.toHaveAttribute("data-tick", "0");
   await page.click("#pause");
   await expect(status).toContainText("Paused");
   await page.click("#reset");
@@ -557,7 +579,7 @@ test("desk switches, keyboard and small screens", async ({ page }) => {
   );
 });
 
-test("historical software uses real media and matches native results", async ({
+test("historical software uses real media and matches native results", { tag: "@standalone" }, async ({
   page,
 }) => {
   await page.locator("#software > summary").click();
@@ -700,4 +722,28 @@ test("book drawing keeps the live desk and printed legends", async ({
   await page.selectOption("#edition", "1959");
   await expect(page.locator(".book-caption")).toBeHidden();
   expect((await lamps(page)).pc).toBe(7);
+});
+
+test("local punched tape, console changes, guides and film", { tag: "@standalone" }, async ({ page }) => {
+  await page.setInputFiles("#upt", "public/ural-1/visitor.upt");
+  await expect(page.locator("#deckInfo")).toContainText("visitor.upt");
+  await page.click("#start");
+  await expect(page.locator("#paper")).toHaveText("320000000000");
+  await expect(page.locator("#status")).toContainText("Halt");
+  const final = await lamps(page);
+  for (const id of ["1957", "book", "1959"]) {
+    await page.selectOption("#edition", id);
+    await expect(page.locator("#lamp-heater")).toHaveCount(id === "1959" ? 1 : 0);
+    expect(await lamps(page)).toEqual(final);
+    await expect(page.locator("#paper")).toHaveText("320000000000");
+  }
+  for (const guide of ["guide-add", "guide-loop"]) {
+    await page.click(`[data-play="${guide}"]`);
+    await expect(page.locator("#deck")).toHaveValue(guide);
+    await expect(page.locator("#guideNow")).toContainText("Press Start");
+  }
+  await page.click("#playFilm");
+  await expect(page.locator("#programNow")).toContainText("Watch φ", { timeout: 15000 });
+  await expect(page.locator("#panel .on").first()).toBeVisible();
+  await expect(page.locator("#program li[data-at]").first()).toBeVisible();
 });

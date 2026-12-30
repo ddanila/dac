@@ -19,6 +19,20 @@ WebAssembly cores in a worker ([build manifest](public/emulator/manifest.json)).
 | [Analyzer](https://ddanila.github.io/dac/analyzer.html) | The Pico1715 analyzer workbench |
 | [Monitor lab](https://ddanila.github.io/dac/monitor.html) | Monitor circuits with electrical probes and a CRT beam |
 
+## Ural-1 offline
+
+To build the single file locally, use Node.js 24 and run `npm ci` followed by
+`npm run build:ural-standalone`. Open `build/standalone/ural-1.html` in a
+desktop browser. You can move the file anywhere. Only links to the museum,
+the original film and external references need internet access.
+
+Run `npx playwright install --with-deps chromium firefox webkit` once, then
+`npm run test:ural-standalone` to rebuild and test with networking disabled.
+To publish, run [Release Ural-1 standalone](.github/workflows/ural-standalone.yml)
+on `main` with an unused version such as `1.0.0`. It publishes the tested file
+and SHA-256 checksum under `ural-1-v<version>`. Update the download links in
+the DAC and Ural-1 READMEs after verifying the release.
+
 ## Robotron documents
 
 [MON004 schematics and service documents](https://ddanila.github.io/dac/docs/mon004/)
