@@ -18,8 +18,8 @@ concurrency: ural-windows-release
 env:
   VERSION: ${{ inputs.version }}
   HTML: ${{ inputs.html }}
-  KIT: "0.3.0"
-  KIT_SHA256: "30d944a9640a8fad65ba484d085e282062a3512157b515921a1bb89312ccc441"
+  KIT: "0.3.1"
+  KIT_SHA256: "68308583490e4e3910a145240dfcb158e11dbd64cda24441947a2107840a87df"
   PYTHONUTF8: '1'
 
 jobs:
@@ -76,4 +76,4 @@ jobs:
           gh api --method POST repos/ddanila/dac/git/refs -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
           gh release create "$tag" ural-1-windows-x86_64* --repo ddanila/dac --verify-tag --latest=false \
             --title "Ural-1 Windows x64 v$VERSION" \
-            --notes "Download and run ural-1-windows-x86_64.exe on 64-bit Windows 10 or 11. No installation, browser or internet is necessary. The window preserves the panel proportions and adapts the page height to wide screens. The launcher finishes pending paint work without sleeping between tiles. The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
+            --notes "Download and run ural-1-windows-x86_64.exe on 64-bit Windows 10 or 11. No installation, browser or internet is necessary. Windows paints the console at the physical window resolution through 1920 × 1080. Larger windows scale a proportional frame capped at Full HD. See the [benchmark results and keyboard comparison](https://github.com/ddanila/html2native/blob/main/docs/ural-resolution.md). The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
