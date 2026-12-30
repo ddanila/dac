@@ -573,127 +573,23 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 .foldout .plate strong {
   font-size: 1.68cqw;
 }
-.foldout .plate :is(small, em) {
-  font: inherit;
-  color: inherit;
-  text-transform: none;
-  margin-inline: 0.3em;
-}
-.foldout .plate em:before {
-  content: "★";
-}
-.foldout .foot {
-  display: flex;
-  gap: 3em;
-  align-items: center;
-}
-.foldout .foot :is(b, s) {
-  font-weight: inherit;
-  text-decoration: none;
-}
-.foldout .foot > :last-child b {
-  margin-left: 0.3em;
-}
-/* Brass plate after a surviving 1957 example: corner screws, three rules
-   beside the script, boxed year, САМ monogram and a stamped number field. */
+/* The colour view shows the drawn brass plate, the book view its legend. */
 .machine:not(.book) .foldout .plate {
-  --ink: #3b2a17;
-  --brass: #bea55a;
-  width: 35%;
-  padding: 0.55cqw 0.4cqw 0.5cqw;
-  color: var(--ink);
-  background: linear-gradient(170deg, #cdb66c, var(--brass) 45%, #ab9148);
-  border: 1px solid #6a5630;
-  border-radius: 0.6cqw;
-  box-shadow:
-    inset 0 0 0 0.16cqw var(--brass),
-    inset 0 0 0 0.22cqw var(--ink);
-  font-weight: 800;
-  letter-spacing: 0;
+  display: block;
+  width: 37%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0;
 }
-.machine:not(.book) .plate i {
-  position: absolute;
-  inset: 0.12cqw auto auto 0.12cqw;
-  width: 0.95cqw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #2a2015 18%,
-    #d9c684 20% 30%,
-    var(--brass) 32% 60%,
-    var(--ink) 62% 68%,
-    var(--brass) 70%
-  );
+.machine:not(.book) .foldout .plate > :not(svg),
+.book .plate svg {
+  display: none;
 }
-.machine:not(.book) .plate i:nth-child(2n) {
-  left: auto;
-  right: 0.12cqw;
-}
-.machine:not(.book) .plate i:nth-child(n + 3) {
-  top: auto;
-  bottom: 0.12cqw;
-}
-.machine:not(.book) .plate u {
-  position: absolute;
-  top: 52%;
-  left: 4.5%;
-  width: 18.5%;
-  height: 21%;
-  --l: linear-gradient(var(--ink), var(--ink));
-  background:
-    var(--l) 95% 0/65% 9% no-repeat,
-    var(--l) 0 50%/100% 9% no-repeat,
-    var(--l) 40% 100%/88% 9% no-repeat;
-}
-.machine:not(.book) .plate u + u {
-  left: 77%;
-  width: 19.5%;
-  background:
-    var(--l) 78% 0/64% 9% no-repeat,
-    var(--l) 0 50%/100% 9% no-repeat,
-    var(--l) 14% 100%/63% 9% no-repeat;
-}
-.machine:not(.book) .foldout .plate strong {
-  font-size: 2.7cqw;
-  line-height: 1.2;
-  text-transform: none;
-}
-.machine:not(.book) .foldout .foot {
-  width: 74%;
-  justify-content: space-between;
-  gap: 0;
-  font-size: 1.15em;
-}
-.machine:not(.book) .foot > :first-child {
-  border: 1px solid;
-  outline: 1px solid;
-  outline-offset: 1px;
-  padding: 0 0.5em;
-}
-.machine:not(.book) .foot > :nth-child(2) {
-  position: relative;
-  padding-left: 0.75em;
-  border-bottom: 0.2em solid;
-  line-height: 1;
-}
-.machine:not(.book) .foot > :nth-child(2) b {
-  position: absolute;
-  left: -0.12em;
-  bottom: -0.3em;
-  font-size: 2em;
-  font-weight: 400;
-}
-.machine:not(.book) .foot > :last-child b {
-  margin-left: 0.15em;
-  padding: 0.1em 1em;
-  background: var(--ink);
-  color: #c9b676;
-  font:
-    400 1em/1 ui-monospace,
-    Menlo,
-    Consolas,
-    monospace;
+.nameplate {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0.08cqw 0.1cqw #2b3029aa);
 }
 .foldout .keys {
   gap: 0.56cqw;
@@ -921,12 +817,6 @@ body:not(.plain) #panel[data-transfer="write"] [id^="digit-s-"] {
 }
 .book .plate strong {
   text-transform: none;
-}
-.book .plate :is(i, u, .foot small) {
-  display: none;
-}
-.book .plate em:before {
-  content: "☆";
 }
 .book .plate:before,
 .book .plate:after {
