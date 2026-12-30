@@ -11,9 +11,14 @@ kit = Path(sys.argv[1]).resolve()
 source = Path(sys.argv[2]).resolve()
 work = kit / "build"
 work.mkdir(exist_ok=True)
-out = Path("build/ural-windows").resolve()
+target = os.environ.get("H2N_TARGET", "windows-x86_64")
+if target not in ("windows-x86_64", "windows-x86-legacy"):
+    raise ValueError("unknown Windows target")
+out = Path(
+    "build/ural-windows-legacy" if target.endswith("legacy") else "build/ural-windows"
+).resolve()
 out.mkdir(parents=True, exist_ok=True)
-exe = out / "ural-1-windows-x86_64.exe"
+exe = out / f"ural-1-{target}.exe"
 shutil.copyfile(source, work / "app.html")
 shutil.copyfile("public/ural-1/roundtrip.upt", work / "roundtrip.upt")
 shutil.copyfile(kit / "tests/desktop.exe", work / "desktop.exe")
@@ -37,7 +42,7 @@ sp.run(
         "build",
         source,
         "--target",
-        "windows-x86_64",
+        target,
         "--title",
         "Ural-1",
         "--icon",

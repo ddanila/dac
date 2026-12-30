@@ -1,0 +1,87 @@
+name: Prerelease Ural-1 legacy Windows x86
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Experimental release version (x.y.z-rc.N)
+        type: string
+        required: true
+      wine_sha256:
+        description: SHA-256 of the matching Wine32-tested executable
+        type: string
+        required: true
+      html:
+        description: Standalone HTML release version (x.y.z)
+        type: string
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: read
+concurrency: ural-windows-legacy-release
+env:
+  VERSION: ${{ inputs.version }}
+  HTML: ${{ inputs.html }}
+  H2N_TARGET: windows-x86-legacy
+  WINE_SHA256: ${{ inputs.wine_sha256 }}
+  KIT: "0.3.0-rc.1"
+  KIT_SHA256: "17b6105b885647b548791f1b098f8e479bf8998f439bc86c5badaefe60d5758e"
+  PYTHONUTF8: '1'
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ddanila/dac'
+    runs-on: windows-2025
+    timeout-minutes: 18
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/package-ural-windows.py
+            public/ural-1/roundtrip.upt
+            LICENSE
+            NOTICE.md
+          sparse-checkout-cone-mode: false
+      - shell: bash
+        run: |
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          [[ $WINE_SHA256 =~ ^[0-9a-f]{64}$ ]]
+          [[ $HTML =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p build
+          cd build
+          url="https://github.com/ddanila/dac/releases/download/ural-1-v$HTML"
+          for file in ural-1.html ural-1.html.sha256; do
+            curl -fLsS "$url/$file" -o "$file"
+          done
+          sha256sum --check ural-1.html.sha256
+          curl -fLsS "https://github.com/ddanila/html2native/releases/download/v$KIT/html2native-windows-x86-legacy.zip" -o kit.zip
+          echo "$KIT_SHA256  kit.zip" | sha256sum -c -
+          python -m zipfile -e kit.zip kit
+          cd ..
+          python scripts/package-ural-windows.py build/kit build/ural-1.html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/ural-windows-legacy/ural-1-windows-x86-legacy*
+          if-no-files-found: error
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check ural-1-windows-x86-legacy.exe.sha256
+          echo "$WINE_SHA256  ural-1-windows-x86-legacy.exe" | sha256sum -c -
+          tag="ural-1-windows-x86-legacy-v$VERSION"
+          gh api --method POST repos/ddanila/dac/git/refs -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA"
+          gh release create "$tag" ural-1-windows-x86-legacy* --repo ddanila/dac --verify-tag --prerelease --latest=false \
+            --title "Ural-1 experimental Windows x86 v$VERSION" \
+            --notes "Experimental 32-bit Windows executable. Targets Windows XP SP3 x86 and Pentium III with 512 MB RAM. Genuine XP and physical Pentium III hardware remain unverified. Keep vintage machines offline. No installation, browser or internet is necessary. The executable is unsigned and Windows may warn about the publisher. Verify the SHA-256 checksum first. Built from the [offline HTML v$HTML](https://github.com/ddanila/dac/releases/tag/ural-1-v$HTML) with [html2native v$KIT](https://github.com/ddanila/html2native/releases/tag/v$KIT). Tested on Windows Server 2025 and Wine32 in XP mode. The MIT core, historical material and modified Tilefinch Community License engine have separate terms. See the attached notices."
