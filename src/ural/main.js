@@ -127,12 +127,17 @@ if (requested === "book") {
 }
 if (["1957", "book"].includes(requested)) $("edition").value = requested;
 $("edition").onchange = () => {
-  const view = new URL(location.href);
-  if ($("edition").value !== "1959")
-    view.searchParams.set("console", $("edition").value);
-  else view.searchParams.delete("console");
-  history.replaceState(history.state, "", view);
   consoleView();
+  // Some mobile file viewers allow scripts but forbid changing the URL.
+  try {
+    const view = new URL(location.href);
+    if ($("edition").value !== "1959")
+      view.searchParams.set("console", $("edition").value);
+    else view.searchParams.delete("console");
+    history.replaceState(history.state, "", view);
+  } catch {
+    // The address is optional. Keep the selected console active.
+  }
 };
 consoleView();
 function renderDrum() {

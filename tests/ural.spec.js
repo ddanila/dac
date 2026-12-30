@@ -755,3 +755,20 @@ test("local punched tape, console changes, guides and film", { tag: "@standalone
   await expect(page.locator("#panel .on").first()).toBeVisible();
   await expect(page.locator("#program li[data-at]").first()).toBeVisible();
 });
+
+test("console changes when the viewer blocks URL updates", { tag: "@standalone" }, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    history.replaceState = () => {
+      throw new DOMException("Read-only document URL", "SecurityError");
+    };
+  });
+  const original = page.url();
+  for (const id of ["1957", "book", "1959"]) {
+    await page.selectOption("#edition", id);
+    await expect(page.locator("#year")).toHaveText(id === "1959" ? "1959" : "1957");
+    await expect(page.locator(".machine.book")).toHaveCount(id === "book" ? 1 : 0);
+    await expect(page.locator("#desk svg.nameplate")).toBeVisible({ visible: id === "1957" });
+    expect(page.url()).toBe(original);
+  }
+});
