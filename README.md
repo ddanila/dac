@@ -21,22 +21,24 @@ WebAssembly cores in a worker ([build manifest](public/emulator/manifest.json)).
 
 ## Ural-1 offline
 
-[Download Ural-1 v1.0.0](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.0/ural-1.html) and
+[Download Ural-1 v1.0.1](https://github.com/ddanila/dac/releases/download/ural-1-v1.0.1/ural-1.html) and
 open the HTML file in a desktop browser. No server or installation is required.
 Try Guide 1 to add two numbers, or press Initial start to divide two fractions.
-[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.0)
+[Release notes and checksum](https://github.com/ddanila/dac/releases/tag/ural-1-v1.0.1)
 
 [Download the Linux x86-64 executable](https://github.com/ddanila/dac/releases/download/ural-1-linux-v1.0.0/ural-1-linux-x86_64)
 for X11 or XWayland. Run `chmod +x ural-1-linux-x86_64` and then
-`./ural-1-linux-x86_64`. It includes the same offline HTML and a modified
+`./ural-1-linux-x86_64`. It includes offline HTML v1.0.0 and a modified
 Tilefinch engine. The emulator core remains MIT licensed. See the
 [Linux checksum and separate license terms](https://github.com/ddanila/dac/releases/tag/ural-1-linux-v1.0.0).
 
-[Download Ural-1 for Windows 10/11 x64](https://github.com/ddanila/dac/releases/download/ural-1-windows-v1.0.2/ural-1-windows-x86_64.exe).
-The portable executable runs offline without installation. It is unsigned, so
+[Download Ural-1 for Windows 10/11 x64](https://github.com/ddanila/dac/releases/download/ural-1-windows-v1.0.3/ural-1-windows-x86_64.exe).
+The portable executable includes offline HTML v1.0.1. In either version, select
+**1957 · Smolnikov** under Console to see the redrawn brass nameplate.
+The executable runs without installation. It is unsigned, so
 Windows may warn about the publisher. Compare the output of
 `Get-FileHash .\ural-1-windows-x86_64.exe` in PowerShell with the
-[Windows SHA-256 checksum and see the license terms](https://github.com/ddanila/dac/releases/tag/ural-1-windows-v1.0.2).
+[Windows SHA-256 checksum and see the license terms](https://github.com/ddanila/dac/releases/tag/ural-1-windows-v1.0.3).
 Maintainers can publish a verified build with the manual
 [Windows release workflow](.github/workflows/ural-windows.yml).
 
@@ -67,7 +69,7 @@ the original film and external references need internet access.
 Run `npx playwright install --with-deps chromium firefox webkit` once, then
 `npm run test:ural-standalone` to rebuild and test with networking disabled.
 To publish, run [Release Ural-1 standalone](.github/workflows/ural-standalone.yml)
-on `main` with an unused version such as `1.0.1`. It publishes the tested file
+on `main` with an unused version such as `1.0.2`. It publishes the tested file
 and SHA-256 checksum under `ural-1-v<version>`. Update the download links in
 the DAC and Ural-1 READMEs after verifying the release.
 
