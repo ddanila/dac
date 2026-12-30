@@ -40,6 +40,20 @@ Windows may warn about the publisher. Compare the output of
 Maintainers can publish a verified build with the manual
 [Windows release workflow](.github/workflows/ural-windows.yml).
 
+[Experimental 32-bit Windows download](https://github.com/ddanila/dac/releases/download/ural-1-windows-x86-legacy-v1.0.0-rc.1/ural-1-windows-x86-legacy.exe)
+targets Windows XP SP3 and Pentium III PCs with 512 MB RAM. Genuine XP
+and physical Pentium III hardware remain unverified. Keep vintage machines
+offline. Verify the unsigned executable against the
+[prerelease SHA-256 checksum](https://github.com/ddanila/dac/releases/tag/ural-1-windows-x86-legacy-v1.0.0-rc.1).
+
+For [legacy prereleases](.github/workflows/ural-windows-legacy.yml), extract the
+pinned kit into a fresh directory. Set `H2N_TARGET=windows-x86-legacy` and
+`WINE=wine` in a 32-bit Wine XP environment. Run
+`python3 scripts/package-ural-windows.py KIT_DIR ural-1.html` with the published
+HTML. Enter the resulting executable checksum from `build/ural-windows-legacy/`
+in the workflow along with the release candidate version and HTML version.
+The workflow compares the Windows build with the Wine-tested executable before publishing.
+
 The [Linux release workflow](.github/workflows/ural-linux.yml) packages a
 published HTML version with [html2native](https://github.com/ddanila/html2native).
 Enter a new Linux version and the existing HTML version. To upgrade the
