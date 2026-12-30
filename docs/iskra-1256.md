@@ -262,7 +262,7 @@ in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its code a
 the CRT instead.
 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
-takes about 75 million instructions. **Pause** works all the while, and the status counts
+takes about 100 million instructions. **Pause** works all the while, and the status counts
 the zones of the tape. At the question send any key but `N`. **Save recorded program**
 keeps the new compiler. **Load it as the next compiler** starts from a cassette with that
 one and the same source. After another run the lab says whether both generations are
