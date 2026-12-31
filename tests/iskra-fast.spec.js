@@ -719,6 +719,37 @@ test("The Iskra compiles a program with an import", async ({ page }) => {
   await expect(page.locator("#lab-memory")).toHaveText(/^0020 {2}04 /);
 });
 
+test("With less RAM the Iskra compiles in several rounds", async ({ page }) => {
+  await visit(page);
+  await load(page, self);
+  const segment = (n) =>
+    `segment\nproc main()${n === 3 ? ": byte" : ""}\n` +
+    Array.from(
+      { length: 60 },
+      (_, i) => `add(${7 * n + i})\nif n == ${i}\ntotal += ${i % 5}\nend\n`,
+    ).join("") +
+    (n === 3 ? "return n\nend\n" : "restart\nend\n");
+  await page.selectOption("#lab-files", "gcd.fast");
+  await page
+    .locator("#lab-source")
+    .fill(
+      "word total = 1000\nbyte n = 0\n" +
+        "proc add(a: byte)\ntotal += a\nn += 1\nend\n" +
+        [1, 2, 3].map(segment).join(""),
+    );
+  await page.selectOption("#lab-kib", "8");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 30000 });
+  await compileThere(page, N);
+  await expect(page.locator("#lab-status")).toContainText("Stopped at 2002", {
+    timeout: 60000,
+  });
+  await page.fill("#lab-address", "0020");
+  await expect(page.locator("#lab-memory")).toHaveText(/^0020 {2}B4 /);
+  // Each round has recorded one behind the others.
+  await expect(recorded(page)).toContainText("3 segments");
+});
+
 test("The compiler on the Iskra names the wrong line", async ({ page }) => {
   await visit(page);
   await load(page, self);

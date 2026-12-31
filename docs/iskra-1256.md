@@ -265,7 +265,8 @@ In [The Iskra compiles FAST](https://ddanila.github.io/dac/iskra-1256.html?lesso
 the program is a compiler, and **Behind the program** names the file that it finds on the
 cassette. **Run** it, wait for `NEW TAPE Y/N`, then choose `N` under the CRT and send it.
 The compiler records GCD, and the monitor starts it. It stops at $2002 with the result 17,
-in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its code and line on
+in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its
+[code](https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#errors) and line on
 the CRT instead.
 
 Choose `imports.fast` for a program in two files. The lab puts the imported file before it
@@ -274,7 +275,9 @@ on the cassette, since the Iskra reads both in one pass. The program shows 2 to 
 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
 takes more than 100 million instructions. **Pause** works all the while, and the status counts
-the zones of the tape. At the question send any key but `N`. **Save recorded program**
+the zones of the tape. With less data RAM than 64 KiB it winds the tape back and takes
+[several rounds](https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#a-program-that-needs-more-ram).
+At the question send any key but `N`. **Save recorded program**
 keeps the new compiler. **Load it as the next compiler** starts from a cassette with that
 one and the same source. After another run the lab says whether both generations are
 identical. A
