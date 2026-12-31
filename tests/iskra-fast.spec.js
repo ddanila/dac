@@ -744,7 +744,7 @@ test("The compiler makes the same compiler again", async ({ page }) => {
   await compileThere(page, other);
   // It makes the code once more while it records.
   await expect(status).toContainText("Completed", { timeout: 60000 });
-  await expect(recorded(page)).toContainText(/recorded \d segments/);
+  await expect(recorded(page)).toContainText(/recorded \d+ segments/);
   await expect(recorded(page)).not.toContainText("identical");
   const second = await download(page, "made-save");
   await page.click("#lab-made-load");
