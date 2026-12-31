@@ -268,6 +268,10 @@ The compiler records GCD, and the monitor starts it. It stops at $2002 with the 
 in hexadecimal 11, at RAM address 0020. A mistake in `gcd.fast` shows its code and line on
 the CRT instead.
 
+Choose `imports.fast` for a program in two files. The lab puts the imported file before it
+on the cassette, since the Iskra reads both in one pass. The program shows 2 to the power of
+50 with all 16 digits.
+
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
 takes more than 100 million instructions. **Pause** works all the while, and the status counts
 the zones of the tape. At the question send any key but `N`. **Save recorded program**

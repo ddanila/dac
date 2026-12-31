@@ -706,6 +706,19 @@ test("The Iskra compiles a program and starts it", async ({ page }) => {
   await expect(page.locator("#lab-error")).toContainText("Invalid project");
 });
 
+test("The Iskra compiles a program with an import", async ({ page }) => {
+  await visit(page);
+  await load(page, self);
+  await page.selectOption("#lab-data", "imports.fast");
+  await page.click("#lab-load");
+  await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 30000 });
+  await compileThere(page, N);
+  await expect(page.locator("#lab-status")).toContainText("Stopped at 2002");
+  await page.fill("#lab-address", "0020");
+  // The last digit of 2 to the power of 50
+  await expect(page.locator("#lab-memory")).toHaveText(/^0020 {2}04 /);
+});
+
 test("The compiler on the Iskra names the wrong line", async ({ page }) => {
   await visit(page);
   await load(page, self);
