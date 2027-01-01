@@ -276,7 +276,8 @@ on the cassette, since the Iskra reads both in one pass. The program shows 2 to 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
 takes more than 100 million instructions. **Pause** works all the while, and the status counts
 the zones of the tape. With less data RAM than 64 KiB it winds the tape back and takes
-[several rounds](https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#a-program-that-needs-more-ram).
+[several rounds](https://github.com/ddanila/iskra-1256/blob/main/docs/unharvard.md#a-program-that-needs-more-ram),
+first to check the program and then to record it.
 At the question send any key but `N`. **Save recorded program**
 keeps the new compiler. **Load it as the next compiler** starts from a cassette with that
 one and the same source. After another run the lab says whether both generations are
