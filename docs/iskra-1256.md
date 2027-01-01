@@ -282,7 +282,7 @@ on the cassette, since the Iskra reads both in one pass. The program shows 2 to 
 [A dungeon](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-16#machine-code) is a
 whole game in four segments. **Compile & load** it, press **Run** and click the CRT. W and S or ↑
 and ↓ walk, ← and → or Q and E turn, A and D step aside, R and F look up
-and down, and Space strikes. The line above the source lists the other keys. They belong to the lab, which sends the contacts of the Iskra for them.
+and down, and Space strikes. Walk into a door to open it. The line above the source lists the other keys. They belong to the lab, which sends the contacts of the Iskra for them.
 Any program that waits for a key takes digits, letters, arrows and Enter from the CRT.
 **Original speed** keeps the program beside the clock of the real machine. It is on for a game.
 Clear it to skip a wait. The [guide to the

@@ -24,8 +24,8 @@ const games = {
     note:
       "Press Run, then click the CRT and press Enter. Walk with W and S or ↑ and ↓, turn with " +
       "← and → or Q and E, step aside with A and D. R and F or Page Up and Page Down look up " +
-      "and down. Space strikes, M shows the map, X waits and 3 puts the game off. You can hold " +
-      "a key down.",
+      "and down. Walk into a door to open it. Space strikes, M shows the map, X waits and 3 puts " +
+      "the game off. You can hold a key down.",
   },
 };
 
