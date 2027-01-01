@@ -71,7 +71,12 @@ for (const batch of Array.from(
         ).toBe(spec.exampleMaps);
         await page.click("#lab-run");
         await expect(page.locator("#lab-status")).toContainText(
-          ["move.fast", "calculator.fast", "compiler.fast"].includes(spec.entry)
+          [
+            "move.fast",
+            "calculator.fast",
+            "compiler.fast",
+            "dungeon.fast",
+          ].includes(spec.entry)
             ? "Waiting for a key"
             : "Completed",
           { timeout: spec.entry === "mandelbrot.fast" ? 45000 : 8000 },
@@ -237,19 +242,19 @@ test("FAST fractional projects preserve exact arguments and reject overflow", as
   await load(page, 7);
   const el = (id) => page.locator("#lab-" + id);
   await el("source").fill("proc main(x: fixed): fixed\nreturn x\nend");
-  const x = "-0.00024414062499999999";
+  const x = "-0.00001525878906249999";
   await el("args").fill(x);
   await el("load").click();
   await expect(el("dirty")).toBeEmpty();
   await el("run").click();
   await expect(el("watches")).toContainText("Result = 0");
   expect(JSON.parse(await download(page, "bundle")).args).toEqual([x]);
-  await el("args").fill("-0.000244140625");
+  await el("args").fill("-0.0000152587890625");
   await el("load").click();
   await expect(el("dirty")).toBeEmpty();
   await el("run").click();
-  await expect(el("watches")).toContainText("Result = -0.000244140625");
-  await el("args").fill("8.0");
+  await expect(el("watches")).toContainText("Result = -0.0000152587890625");
+  await el("args").fill("32768.0");
   await el("load").click();
   await expect(el("error")).toContainText("out of range");
 });
@@ -798,4 +803,49 @@ test("The compiler makes the same compiler again", async ({ page }) => {
   await expect(status).toContainText("Stopped at", { timeout: 60000 });
   await expect(recorded(page)).toContainText("identical to the compiler");
   expect(await download(page, "made-save")).toEqual(second);
+});
+
+test("A game takes keys typed on the CRT", async ({ page }) => {
+  await visit(page);
+  await load(
+    page,
+    lessons.findIndex((l) => l.entry === "dungeon.fast"),
+  );
+  const status = page.locator("#lab-status");
+  const picture = () =>
+    page.locator("#lab-screen").evaluate((c) => c.toDataURL());
+  await page.click("#lab-run");
+  await expect(status).toContainText("Waiting for a key", { timeout: 20000 });
+  await page.locator("#lab-enlarge").focus();
+  // A new game, in dungeon 7. Then a turn changes the view.
+  for (const key of ["Enter", "7", "Enter", "6"]) {
+    const before = await picture();
+    await page.keyboard.press(key);
+    await expect
+      .poll(async () => (await picture()) !== before, { timeout: 30000 })
+      .toBe(true);
+    await expect(status).toContainText("Waiting for a key", { timeout: 30000 });
+  }
+  await expect(page.locator("#lab-dialog")).toBeHidden();
+});
+
+test("The fractal zooms in whole units", async ({ page }) => {
+  await visit(page);
+  await load(
+    page,
+    lessons.findIndex((l) => l.entry === "mandelbrot.fast"),
+  );
+  const source = page.locator("#lab-source");
+  const zoom = page.locator("#lab-zoom");
+  await page.click("#lab-step");
+  // 384 and 512 units can be halved seven times.
+  for (let i = 0; i < 7; i++) {
+    await zoom.click();
+    await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 20000 });
+  }
+  await expect(zoom).toBeDisabled();
+  await expect(source).toHaveValue(/cr \+= 3\n/);
+  await expect(source).toHaveValue(/ci \+= 4\n/);
+  await page.click("#lab-home");
+  await expect(source).toHaveValue(lessons[9].files["mandelbrot.fast"]);
 });

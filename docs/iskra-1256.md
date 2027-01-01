@@ -231,7 +231,7 @@ observed initialization in that frame. The raw RAM view remains available.
 
 Try [Fixed-point distance](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-7#machine-code)
 with arguments `-1.25, 0.5`. **Run** gives 1.8125. The debugger reads the
-signed two-byte value in units of 1/4096. **Signed distance** uses
+signed four-byte value in units of 1/65536. **Signed distance** uses
 32-bit subtraction so the difference between −32768 and 32767 fits.
 Saved projects preserve fractional arguments as decimal strings.
 
@@ -272,6 +272,14 @@ the CRT instead.
 Choose `imports.fast` for a program in two files. The lab puts the imported file before it
 on the cassette, since the Iskra reads both in one pass. The program shows 2 to the power of
 50 with all 16 digits.
+
+[A dungeon](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-16#machine-code) is a
+whole game in four segments. **Compile & load** it and press **Run**. Then click the CRT and
+type: Enter is ПУСК, and the digits are themselves. Any program in the lab that waits for a key
+takes it this way. The [guide to the
+game](https://github.com/ddanila/iskra-1256/blob/main/docs/dungeon.md) lists the keys and
+explains how it draws the view. To keep a game that you have put off, save the cassette from the
+lab.
 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
 takes more than 100 million instructions. **Pause** works all the while, and the status counts

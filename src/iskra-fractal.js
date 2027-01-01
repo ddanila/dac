@@ -50,10 +50,10 @@ export function explorer(el, template, render, save, module) {
       x = Math.max(-8192, Math.min(x, 4096 - 31 * dx));
       y = Math.max(-4096, Math.min(y, 4096 - 15 * dy));
       expected = template
-        .replace("-1.953125", String(x / 4096))
-        .replace("-0.9375", String(y / 4096))
-        .replace("cr += 0.09375", "cr += " + dx / 4096)
-        .replace("ci += 0.125", "ci += " + dy / 4096);
+        .replace("cr = -8000", "cr = " + x)
+        .replace("ci = -3840", "ci = " + y)
+        .replace("cr += 384", "cr += " + dx)
+        .replace("ci += 512", "ci += " + dy);
       render(expected);
     };
   return (source, d, ready) => {
@@ -122,6 +122,6 @@ export function explorer(el, template, render, save, module) {
     el("pixels").disabled = !done;
     el("pixels").onclick = () => save("escape-counts.bin", pixels);
     for (const id of Object.keys(actions))
-      el(id).disabled = !ready || d.running || (id === "zoom" && dx <= 3);
+      el(id).disabled = !ready || d.running || (id === "zoom" && dx % 2);
   };
 }

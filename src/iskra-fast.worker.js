@@ -11,9 +11,12 @@ async function initialize(base, module) {
   const py = await loadPyodide({ indexURL });
   const c = new WebAssembly.Instance(module).exports;
   c._initialize();
-  py.FS.mkdir("fast");
-  for (const [file, text] of Object.entries(bundle.files))
-    py.FS.writeFile("fast/" + file + ".py", text);
+  // The files keep their places in the Iskra repository.
+  for (const [name, text] of Object.entries(bundle.files)) {
+    const path = "/iskra/" + name;
+    py.FS.mkdirTree(path.slice(0, path.lastIndexOf("/")));
+    py.FS.writeFile(path, text);
+  }
   const backend = (text) => wasm(c, text);
   py.globals.set("asm_json", (text) => {
     const r = backend(text);
@@ -32,6 +35,8 @@ async function initialize(base, module) {
   py.globals.set("libraries_json", JSON.stringify(bundle.libraries));
   const prepare = py.runPython(`
 import json
+import sys
+sys.path.insert(0, "/iskra/tools")
 from fast.common import keyboard_source
 from fast.native import prepare
 libraries=json.loads(libraries_json)
@@ -83,7 +88,10 @@ self.onmessage = async ({ data: { base, module, spec, request, id } }) => {
     const loc = e.issue;
     postMessage({
       id,
-      error: loc ? loc.file + ":" + loc.line + ": " + loc.message : e.message,
+      // Errors of the file system have no message.
+      error: loc
+        ? loc.file + ":" + loc.line + ": " + loc.message
+        : e.message || String(e),
     });
   }
 };

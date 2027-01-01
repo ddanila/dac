@@ -1259,7 +1259,7 @@ export function mount(root, module, machine, asset) {
       browse();
       const keys = loaded.name.startsWith("trainer")
         ? machine.trainer.keys
-        : machine.keys;
+        : { ...machine.keys, ПУСК: 81 };
       el("key").replaceChildren(
         ...Object.entries(keys).map(
           ([k, v]) => new Option(k + " · " + hex(v, 2), v),
@@ -1296,6 +1296,21 @@ export function mount(root, module, machine, asset) {
     "rewind",
   ])
     el(id).onclick = () => send(id === "send" ? "key" : id);
+  // A program that waits for a key also takes it from the keyboard, on the CRT of either size.
+  for (const id of ["enlarge", "dialog"])
+    el(id).onkeydown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat)
+        return;
+      if (el("send").disabled) return;
+      const name = event.key === "Enter" ? "ПУСК" : event.key.toUpperCase();
+      const key = [...el("key").options].find(
+        (option) => option.text.split(" · ")[0] === name,
+      );
+      if (!key || event.key === " ") return;
+      event.preventDefault();
+      el("key").value = key.value;
+      send("key");
+    };
   el("space").oninput = () => {
     el("address").value = hex(
       el("space").selectedIndex === 2 ? current.origin : 0,

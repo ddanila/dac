@@ -152,7 +152,7 @@ export function inspectFrame(el, build, d) {
     if (["sbyte", "integer", "long", "fixed"].includes(type)) {
       const modulus = 256 ** v.length;
       if (value >= modulus / 2) value -= modulus;
-      if (type === "fixed") return value / 4096;
+      if (type === "fixed") return value / 65536;
     }
     return type === "bool" ? String(Boolean(value)) : value;
   }

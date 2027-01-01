@@ -31,10 +31,10 @@ export function payload(build) {
 // The cells of the global variables. Each procedure of these programs knows them by the
 // same name.
 export function common(builds) {
-  // Routines in assembly have no variables.
+  // A routine in assembly lists only its parameters. A procedure in FAST also knows TRUE.
   const frames = builds
     .flatMap((b) => Object.values(b.debug.frames))
-    .filter((f) => Object.keys(f.variables ?? {}).length);
+    .filter((f) => f.variables?.true);
   const { ram } = builds[0].debug;
   const [first, ...others] = frames.map((f) =>
     Object.entries(f.variables).map(([name, [, v]]) => name + " " + v),
