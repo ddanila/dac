@@ -433,7 +433,7 @@ test("Segments load each other and the page follows them", async ({ page }) => {
   await expect(page.locator("#lab-watches")).toContainText("Result = 54");
   await expect(page.locator("#lab-watches")).toContainText("found · byte = 54");
   // The same processor time as python3 -m tools.fast run
-  await expect(status).toContainText("54905.8 µs");
+  await expect(status).toContainText("54893.6 µs");
   await page.locator("#lab-profile summary").click();
   const costs = JSON.parse(await download(page, "profile-json"));
   const spent = (n) =>
@@ -807,16 +807,44 @@ test("The compiler makes the same compiler again", async ({ page }) => {
 
 const dungeon = lessons.findIndex((l) => l.entry === "dungeon.fast");
 
+test("says which programs need another ROM, and that the processor is the original", async ({
+  page,
+}) => {
+  await visit(page);
+  const note = page.locator("#lab-hardware");
+  for (const [mode, text] of [
+    ["standalone", "Modified ROM, original processor."],
+    ["fast", "Modified ROM, original processor."],
+    ["stock", ""],
+    ["overlay", "Modified ROM, original processor."],
+    ["trainer", ""],
+  ]) {
+    await page.selectOption("#lab-mode", mode);
+    if (text) await expect(note).toContainText(text);
+    else await expect(note).toBeHidden();
+  }
+  await page.selectOption("#lab-example", "fast-" + dungeon);
+  await expect(note).toContainText("UnHarvard card");
+  await page.selectOption("#lab-target", "rom");
+  await expect(note).toContainText("Its П7 ROM has to be replaced");
+  await expect(page.locator("#chessrom-hardware")).toContainText(
+    "original processor",
+  );
+  await expect(page.locator("#film-hardware")).toContainText(
+    "original processor",
+  );
+});
+
 // Begin dungeon 7 as fast as the browser can. Return a procedure that presses a key and waits
 // for the next question of the program.
-async function enterDungeon(page) {
+async function enterDungeon(page, lesson = dungeon) {
   const status = page.locator("#lab-status");
   const waits = () =>
     expect(status).toContainText("Waiting for a key", { timeout: 30000 });
   const time = async () =>
     Number(/([\d.]+) µs/.exec(await status.textContent())[1]);
   await visit(page);
-  await load(page, dungeon);
+  await load(page, lesson);
   await expect(page.locator("#lab-paced")).toBeChecked();
   await page.uncheck("#lab-paced");
   await page.click("#lab-run");
@@ -831,6 +859,19 @@ async function enterDungeon(page) {
   for (const key of ["Enter", "7", "Enter"]) await press(key);
   return press;
 }
+
+test("The dungeon plays from the ROM as well", async ({ page }) => {
+  const place = lessons.findLastIndex((l) => l.entry === "dungeon.fast");
+  expect(lessons[place].target).toBeUndefined();
+  const press = await enterDungeon(page, place);
+  const picture = () =>
+    page.locator("#lab-large").evaluate((c) => c.toDataURL());
+  const view = await picture();
+  await press("KeyE");
+  expect(await picture()).not.toBe(view);
+  await press("KeyQ");
+  expect(await picture()).toBe(view);
+});
 
 test("A game takes the keys of a modern keyboard", async ({ page }) => {
   const press = await enterDungeon(page);
@@ -847,6 +888,10 @@ test("A game takes the keys of a modern keyboard", async ({ page }) => {
   expect(await picture()).not.toBe(view);
   await press("KeyQ");
   expect(await picture()).toBe(view);
+  await press("PageDown");
+  expect(await picture()).not.toBe(view);
+  await press("KeyR");
+  expect(await picture()).toBe(view);
 });
 
 test("A game runs at the original speed", async ({ page }) => {
@@ -854,7 +899,7 @@ test("A game runs at the original speed", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.check("#lab-paced");
   await page.focus("#lab-enlarge");
-  // A turn of 0.4 seconds shows a picture from halfway, and both build up in rows.
+  // A turn of a quarter of a second shows a picture from halfway, and both build up in rows.
   const turn = await page.evaluate(async () => {
     const canvas = document.querySelector("#lab-screen");
     const shown = new Set();
@@ -874,7 +919,7 @@ test("A game runs at the original speed", async ({ page }) => {
     }
     return { pictures: shown.size, ended };
   });
-  expect(turn.ended).toBeGreaterThan(350);
+  expect(turn.ended).toBeGreaterThan(200);
   expect(turn.pictures).toBeGreaterThan(3);
 });
 

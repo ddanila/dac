@@ -1,7 +1,7 @@
 {
   "rom": {
     "name": "rom",
-    "label": "Stock ROM",
+    "label": "Program ROM in the place of П7",
     "origin": 0,
     "capacity": 16384,
     "ram": [4, 8, 16, 32, 48, 64],

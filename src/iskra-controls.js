@@ -14,13 +14,18 @@ const games = {
       KeyA: 7,
       KeyD: 9,
       Space: ENTER,
+      KeyR: 12,
+      PageUp: 12,
+      KeyF: 11,
+      PageDown: 11,
       KeyM: 5,
       KeyX: 0,
     },
     note:
       "Press Run, then click the CRT and press Enter. Walk with W and S or ↑ and ↓, turn with " +
-      "← and → or Q and E, step aside with A and D. Space strikes, M shows the map, X waits " +
-      "and 3 puts the game off. You can hold a key down.",
+      "← and → or Q and E, step aside with A and D. R and F or Page Up and Page Down look up " +
+      "and down. Space strikes, M shows the map, X waits and 3 puts the game off. You can hold " +
+      "a key down.",
   },
 };
 

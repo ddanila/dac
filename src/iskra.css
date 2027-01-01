@@ -1549,3 +1549,13 @@ summary {
 
 #laboratory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); }
 #cloud-tick { display: block; width: 100%; margin: .65rem 0; accent-color: var(--green); }
+.hardware {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #d9a441;
+  border-left-width: 5px;
+  background: #2a2417;
+}
+.hardware strong {
+  color: #f0c368;
+}

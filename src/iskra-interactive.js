@@ -1,6 +1,7 @@
 import config from "./iskra-interactive.json";
 import { encode, variables } from "./iskra-contacts.js";
 import { draw } from "./iskra-display.js";
+import { showHardware } from "./iskra-hardware.js";
 import { files, listing, relist } from "./iskra-tape.js";
 import "./iskra-interactive.css";
 
@@ -30,6 +31,7 @@ export function mountInteractive(root, module, machine, selected, open) {
   root.hidden = false;
   root.innerHTML = `
     <div class="fi-heading"><h2>FAST Interactive</h2><span>Modern ROM · 16 KiB · original processor</span></div>
+    <p id="fi-hardware"></p>
     <div class="fi-grid">
       <section>
         <div class="fi-tools">
@@ -97,6 +99,7 @@ export function mountInteractive(root, module, machine, selected, open) {
       <p>Clear Original speed to run a long calculation as fast as this computer can. The language is described in the <a href="https://github.com/ddanila/iskra-1256/blob/main/docs/interactive.md#keyboard-reference">keyboard reference</a>. Programs stay in this tab until you save the source.</p>
     </details>`;
   const el = (id) => root.querySelector("#fi-" + id);
+  showHardware(el("hardware"), "rom");
   const boot = () => {
     const core = new WebAssembly.Instance(module).exports;
     core._initialize();

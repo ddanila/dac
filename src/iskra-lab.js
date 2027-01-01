@@ -39,6 +39,7 @@ const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
 import { profiler } from "./iskra-profile.js";
 import { explorer, plotControls } from "./iskra-fractal.js";
 import { contact, gameNote, isGame } from "./iskra-controls.js";
+import { showHardware } from "./iskra-hardware.js";
 function save(name, value) {
   const link = document.createElement("a");
   link.download = name;
@@ -59,6 +60,7 @@ export function mount(root, module, machine, asset) {
     <div class="lab-bar" id="lab-tabs" hidden>
       <button data-view="source">Source</button><button data-view="assembly">Assembly</button><button data-view="machine">Machine</button>
     </div>
+    <p id="lab-hardware" hidden></p>
     <div class="lab-grid">
       <section>
         <label>Example<select id="lab-example"></select></label>
@@ -271,6 +273,10 @@ export function mount(root, module, machine, asset) {
     el("fast").hidden = !linked();
     el("recover").hidden = !linked();
     const target = targets[el("target").value];
+    showHardware(
+      el("hardware"),
+      stock() ? "" : linked() && target.cassette ? "card" : "rom",
+    );
     el("boot-label").hidden = !target.cassette;
     el("data-label").hidden = !target.cassette;
     el("boot").disabled = linked() && booted();

@@ -210,6 +210,12 @@ that execute those same bytes.
 
 ### FAST and linked assembly
 
+These programs run on the original processor, and a standard Iskra-1256 still cannot run them.
+It executes code only from ROM, so its П7 ROM has to be replaced, either by the ROM of the
+program or by the UnHarvard card. The lab says which of the two a program needs. FAST
+Interactive, Machine Code Chess and the films on the experimental ROM carry the same note. Programs
+in П7, FORTRAN IV and ALGOL 60 run on the original ROMs and have none.
+
 Open [Mixed arithmetic](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-2#machine-code)
 and use **Step into** twice. The first step reaches the FAST assignment.
 The second opens the assembly routine with 7 and 9 in B0 and B1.
@@ -275,14 +281,15 @@ on the cassette, since the Iskra reads both in one pass. The program shows 2 to 
 
 [A dungeon](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-16#machine-code) is a
 whole game in four segments. **Compile & load** it, press **Run** and click the CRT. W and S or ↑
-and ↓ walk, ← and → or Q and E turn, A and D step aside, and Space strikes. The line above the
-source lists the other keys. They belong to the lab, which sends the contacts of the Iskra for them.
+and ↓ walk, ← and → or Q and E turn, A and D step aside, R and F look up
+and down, and Space strikes. The line above the source lists the other keys. They belong to the lab, which sends the contacts of the Iskra for them.
 Any program that waits for a key takes digits, letters, arrows and Enter from the CRT.
 **Original speed** keeps the program beside the clock of the real machine. It is on for a game.
 Clear it to skip a wait. The [guide to the
 game](https://github.com/ddanila/iskra-1256/blob/main/docs/dungeon.md) lists the keys and
 explains how it draws the view. To keep a game that you have put off, save the cassette from the
-lab.
+lab. [The same game](https://ddanila.github.io/dac/iskra-1256.html?lesson=fast-17#machine-code)
+also runs from a ROM in the place of П7, without the card.
 
 Choose `compiler.fast` behind the program, and the compiler reads its own source. That
 takes more than 100 million instructions. **Pause** works all the while, and the status counts

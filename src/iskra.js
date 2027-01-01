@@ -18,6 +18,7 @@ import { historyPanel, withHistory } from "./iskra-literature.js";
 import { cassetteReader } from "./iskra-cassette.js";
 import { keyboard } from "./iskra-keyboard.js";
 import { videoProject } from "./iskra-native-video.js";
+import { showHardware } from "./iskra-hardware.js";
 import { draw } from "./iskra-display.js";
 const el = (id) => document.getElementById(id);
 const line = el("line");
@@ -32,6 +33,7 @@ let trainerLibrary, standardLibrary;
 const catalog = () => (trainer ? trainerLibrary : standardLibrary);
 const selected = () =>
   catalog().programs.find((item) => item.id === program.value);
+for (const id of ["chessrom", "film"]) showHardware(el(id + "-hardware"), "rom");
 const inputs = el("inputs");
 const meaning = {
   1: "Check the statement syntax and assignment.",
