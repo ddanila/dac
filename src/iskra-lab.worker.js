@@ -21,6 +21,10 @@ let running = false,
   lastFrame = 0,
   reason = "Ready";
 let linked, ticks, depth, stepping, stack, kernel;
+// At the original speed the program stays beside the clock since this moment.
+let paced = false,
+  begun;
+const TICKS = 10000; // in a millisecond
 // The cells with a value: those of the running procedure, and the global variables
 let live, everywhere, globals;
 // The programs of a project, what the page shows about each one, and the number of the
@@ -405,7 +409,9 @@ function pause(status) {
 
 function execute(single = false) {
   let printed = false;
-  for (let i = 0; i < (linked ? 32000 : 4000); i++) {
+  const slow = paced && linked && !single;
+  const until = slow ? ticks + 8 * TICKS : Infinity;
+  for (let i = 0; i < (linked ? 32000 : 4000) && ticks < until; i++) {
     const pc = c.pc();
     if (linked) {
       const debug = linked.debug;
@@ -474,8 +480,19 @@ function execute(single = false) {
       return pause("Stopped at " + hex(pc));
     if (single) return pause("Stepped");
   }
-  if (printed || performance.now() - lastFrame > 100) frame();
-  timer = setTimeout(() => execute(), 0);
+  const now = performance.now();
+  if (printed || now - lastFrame > (slow ? 30 : 100)) frame();
+  let ahead = 0;
+  if (slow) {
+    ahead = (ticks - begun.ticks) / TICKS - (now - begun.at);
+    // A browser that cannot keep up does not race afterwards.
+    if (ahead < -100) start();
+  }
+  timer = setTimeout(() => execute(), Math.max(0, ahead));
+}
+
+function start() {
+  begun = { ticks, at: performance.now() };
 }
 
 function reassemble(build) {
@@ -650,6 +667,10 @@ self.onmessage = ({ data: d }) => {
       lastBreak = null;
       return pause(d.action === "insert" ? "Cassette inserted" : "Reset");
     }
+    if (d.action === "pace") {
+      paced = d.paced;
+      return start();
+    }
     if (d.action === "pause") return pause("Paused");
     if (running) return;
     if (d.action === "key" && !c.lab_key(d.key))
@@ -675,6 +696,7 @@ self.onmessage = ({ data: d }) => {
     running = true;
     reason = "Running";
     frame();
+    start();
     execute();
   } catch (error) {
     postMessage({ error: error.message, id: d.id, action: d.action });

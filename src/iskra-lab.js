@@ -38,6 +38,7 @@ function stockSymbols(machine) {
 const hex = (n, w = 4) => n.toString(16).padStart(w, "0").toUpperCase();
 import { profiler } from "./iskra-profile.js";
 import { explorer, plotControls } from "./iskra-fractal.js";
+import { contact, gameNote, isGame } from "./iskra-controls.js";
 function save(name, value) {
   const link = document.createElement("a");
   link.download = name;
@@ -137,7 +138,8 @@ export function mount(root, module, machine, asset) {
           <canvas id="lab-large" width="1536" height="576"></canvas>
           <form method="dialog" class="lab-bar"><button>Close CRT</button></form>
         </dialog>
-        <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button></div>
+        <div class="lab-bar"><select id="lab-key" aria-label="Keyboard contact"></select><button id="lab-send">Send key</button>
+          <label><input id="lab-paced" type="checkbox"> Original speed</label></div>
         ${recording}
         ${plotControls}
         <h3>Memory</h3>
@@ -777,6 +779,9 @@ export function mount(root, module, machine, asset) {
   el("compile").onclick = () => load(false, false);
   el("segment").onchange = () => showBuild(preview, +el("segment").value);
   let inserted, importedFiles, cassette;
+  let contacts = {},
+    typed = null,
+    spaced = false;
   el("insert").onchange = async () => {
     const f = el("insert").files[0];
     el("insert").value = "";
@@ -1260,6 +1265,9 @@ export function mount(root, module, machine, asset) {
       const keys = loaded.name.startsWith("trainer")
         ? machine.trainer.keys
         : { ...machine.keys, ПУСК: 81 };
+      contacts = keys;
+      el("paced").checked = isGame(loaded.files);
+      el("paced").onchange();
       el("key").replaceChildren(
         ...Object.entries(keys).map(
           ([k, v]) => new Option(k + " · " + hex(v, 2), v),
@@ -1278,6 +1286,10 @@ export function mount(root, module, machine, asset) {
     if (d.loaded || ["Reset", "Cassette inserted"].includes(d.reason))
       el("paper").textContent = "";
     frame(d);
+    if (typed && !d.running) {
+      if (d.state[12]) sendTyped();
+      else typed = null;
+    }
     if (d.loaded && nextAction) {
       const action = nextAction;
       nextAction = null;
@@ -1296,21 +1308,34 @@ export function mount(root, module, machine, asset) {
     "rewind",
   ])
     el(id).onclick = () => send(id === "send" ? "key" : id);
-  // A program that waits for a key also takes it from the keyboard, on the CRT of either size.
-  for (const id of ["enlarge", "dialog"])
+  // The CRT of either size takes keys for the program. One that comes while the program
+  // computes waits until it asks.
+  for (const id of ["enlarge", "dialog"]) {
     el(id).onkeydown = (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat)
-        return;
-      if (el("send").disabled) return;
-      const name = event.key === "Enter" ? "ПУСК" : event.key.toUpperCase();
-      const key = [...el("key").options].find(
-        (option) => option.text.split(" · ")[0] === name,
-      );
-      if (!key || event.key === " ") return;
+      if (!current || (!current.running && el("send").disabled)) return;
+      const code = contact(event, loaded?.files, contacts);
+      if (code === undefined) return;
       event.preventDefault();
-      el("key").value = key.value;
-      send("key");
+      if (event.code === "Space") spaced = true;
+      typed = { code, place: event.code, held: event.repeat };
+      if (!current.running) sendTyped();
     };
+    el(id).onkeyup = (event) => {
+      // A button would take the space bar for a click.
+      if (event.code === "Space" && spaced) {
+        event.preventDefault();
+        spaced = false;
+      }
+      if (typed?.held && typed.place === event.code) typed = null;
+    };
+  }
+  function sendTyped() {
+    el("key").value = typed.code;
+    typed = null;
+    send("key");
+  }
+  el("paced").onchange = () =>
+    worker.postMessage({ action: "pace", paced: el("paced").checked });
   el("space").oninput = () => {
     el("address").value = hex(
       el("space").selectedIndex === 2 ? current.origin : 0,
@@ -1541,7 +1566,7 @@ export function mount(root, module, machine, asset) {
     el("wrap").checked = el("experimental").checked = false;
     showProject(spec.files);
     el("data").value = spec.data ?? "";
-    note(spec.note);
+    note(spec.note ?? gameNote(spec.files));
     bp.value = spec.breakpoints || "";
     importedFiles = JSON.stringify(spec.files);
     cassette = spec.cassette;

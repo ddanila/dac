@@ -805,28 +805,77 @@ test("The compiler makes the same compiler again", async ({ page }) => {
   expect(await download(page, "made-save")).toEqual(second);
 });
 
-test("A game takes keys typed on the CRT", async ({ page }) => {
-  await visit(page);
-  await load(
-    page,
-    lessons.findIndex((l) => l.entry === "dungeon.fast"),
-  );
+const dungeon = lessons.findIndex((l) => l.entry === "dungeon.fast");
+
+// Begin dungeon 7 as fast as the browser can. Return a procedure that presses a key and waits
+// for the next question of the program.
+async function enterDungeon(page) {
   const status = page.locator("#lab-status");
-  const picture = () =>
-    page.locator("#lab-screen").evaluate((c) => c.toDataURL());
+  const waits = () =>
+    expect(status).toContainText("Waiting for a key", { timeout: 30000 });
+  const time = async () =>
+    Number(/([\d.]+) µs/.exec(await status.textContent())[1]);
+  await visit(page);
+  await load(page, dungeon);
+  await expect(page.locator("#lab-paced")).toBeChecked();
+  await page.uncheck("#lab-paced");
   await page.click("#lab-run");
-  await expect(status).toContainText("Waiting for a key", { timeout: 20000 });
-  await page.locator("#lab-enlarge").focus();
-  // A new game, in dungeon 7. Then a turn changes the view.
-  for (const key of ["Enter", "7", "Enter", "6"]) {
-    const before = await picture();
+  await waits();
+  const press = async (key) => {
+    const before = await time();
     await page.keyboard.press(key);
-    await expect
-      .poll(async () => (await picture()) !== before, { timeout: 30000 })
-      .toBe(true);
-    await expect(status).toContainText("Waiting for a key", { timeout: 30000 });
-  }
-  await expect(page.locator("#lab-dialog")).toBeHidden();
+    await expect.poll(time, { timeout: 30000 }).toBeGreaterThan(before);
+    await waits();
+  };
+  await page.click("#lab-enlarge");
+  for (const key of ["Enter", "7", "Enter"]) await press(key);
+  return press;
+}
+
+test("A game takes the keys of a modern keyboard", async ({ page }) => {
+  const press = await enterDungeon(page);
+  await expect(page.locator("#lab-note")).toContainText("Space strikes");
+  await press("KeyW");
+  // The space bar must not close the large CRT.
+  await press("Space");
+  await expect(page.locator("#lab-dialog")).toBeVisible();
+  const picture = () =>
+    page.locator("#lab-large").evaluate((c) => c.toDataURL());
+  await press("KeyE");
+  const view = await picture();
+  await press("ArrowRight");
+  expect(await picture()).not.toBe(view);
+  await press("KeyQ");
+  expect(await picture()).toBe(view);
+});
+
+test("A game runs at the original speed", async ({ page }) => {
+  await enterDungeon(page);
+  await page.keyboard.press("Escape");
+  await page.check("#lab-paced");
+  await page.focus("#lab-enlarge");
+  // A turn of 0.4 seconds shows a picture from halfway, and both build up in rows.
+  const turn = await page.evaluate(async () => {
+    const canvas = document.querySelector("#lab-screen");
+    const shown = new Set();
+    const begun = performance.now();
+    document
+      .querySelector("#lab-enlarge")
+      .dispatchEvent(
+        new KeyboardEvent("keydown", { code: "KeyE", key: "e", bubbles: true }),
+      );
+    let ended;
+    const text = document.querySelector("#lab-status");
+    while (!ended) {
+      await new Promise(requestAnimationFrame);
+      shown.add(canvas.toDataURL());
+      const now = performance.now() - begun;
+      if (now > 100 && text.textContent.includes("Waiting")) ended = now;
+    }
+    return { pictures: shown.size, ended };
+  });
+  expect(turn.ended).toBeGreaterThan(350);
+  expect(turn.pictures).toBeGreaterThan(3);
 });
 
 test("The fractal zooms in whole units", async ({ page }) => {
@@ -841,7 +890,8 @@ test("The fractal zooms in whole units", async ({ page }) => {
   // 384 and 512 units can be halved seven times.
   for (let i = 0; i < 7; i++) {
     await zoom.click();
-    await expect(page.locator("#lab-dirty")).toBeEmpty({ timeout: 20000 });
+    // Each zoom draws the whole fractal, and only its source matters here.
+    await page.click("#lab-pause");
   }
   await expect(zoom).toBeDisabled();
   await expect(source).toHaveValue(/cr \+= 3\n/);
