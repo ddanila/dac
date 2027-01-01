@@ -9,10 +9,11 @@ export function refreshDurations(previous, reports, run) {
       run.path !== '.github/workflows/site.yml') throw Error('Require a successful main run of the museum workflow');
   const smoke = reports.length === 1 && reports[0].scope === 'smoke';
   if (!smoke && (reports.length !== 2 || new Set(reports.map(r => r.shard)).size !== 2)) throw Error('Require both Chromium shards or a complete smoke report');
+  const scope = smoke ? 'smoke' : reports[0].scope === 'regression' ? 'regression' : 'full';
   const seconds = {}, seen = new Set();
   const selected = [...reports[0].selected].sort();
   for (const report of reports) {
-    if (report.version !== 1 || report.status !== 'passed' || report.scope !== (smoke ? 'smoke' : 'full') ||
+    if (report.version !== 1 || report.status !== 'passed' || report.scope !== scope ||
         report.workers !== 1 || report.platform !== 'linux' || !(smoke ? report.shard === '' : ['1','2'].includes(report.shard)) ||
         report.sha !== run.head_sha || report.run !== String(run.id) || report.attempt !== String(run.run_attempt) ||
         JSON.stringify([...report.selected].sort()) !== JSON.stringify(selected)) throw Error('Incompatible or incomplete timing report');
@@ -29,7 +30,7 @@ export function refreshDurations(previous, reports, run) {
   }
   if (!selected.length || selected.length !== seen.size || selected.some(f => !seen.has(f))) throw Error('Missing test files');
   return {
-    source: {run: run.id, sha: run.head_sha, attempt: run.run_attempt, metric: `${smoke ? 'Single-worker smoke' : 'Single-worker full'} Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates.`},
+    source: {run: run.id, sha: run.head_sha, attempt: run.run_attempt, metric: `Single-worker ${scope} Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates.`},
     seconds: {...previous.seconds, ...Object.fromEntries(selected.map(file => [file, Math.max(.1, Math.round((seconds[file] ?? previous.seconds[file] ?? 30) * 10) / 10)]))},
   };
 }

@@ -28,11 +28,17 @@ export const regressionFiles = [...smokeFiles,
   'iskra-firmware-paths.spec.js', 'historical-media.spec.js', 'keyboard-input.spec.js', 'disk-explorer.spec.js',
   'checkpoints.spec.js', 'serial.spec.js',
 ];
-export function regressionPlan(allTests) {
+// Use the same assignment and duration inputs as playwright.config.js.
+function chromiumJobs(files, seconds, sharded) {
+  const bins = sharded ? assignFiles(files, seconds) : [{files}];
+  return bins.map((bin, i) => ({label: sharded ? `chromium-${i+1}` : 'chromium', browser: 'chromium', os: 'ubuntu-latest',
+    shard: sharded ? String(i+1) : '', native: bin.files.some(file => nativeTests.has(file))}));
+}
+export function regressionPlan(allTests, seconds = durations) {
   const selected = allTests.filter(file => regressionFiles.includes(file.slice(6)));
   if (selected.length !== regressionFiles.length) throw Error('Missing regression test');
   return {scope: 'regression', test_files: selected, matrix: {include: [
-    {label:'chromium-regression', browser:'chromium', os:'ubuntu-latest', shard:'', native:true},
+    ...chromiumJobs(selected, seconds, true),
     {label:'firefox', browser:'firefox', os:'ubuntu-latest', shard:'', native:false},
     {label:'webkit', browser:'webkit', os:'ubuntu-latest', shard:'', native:false},
   ]}};
@@ -79,14 +85,7 @@ export function planFor(files, allTests, forceFull = false, seconds = durations,
   const cross = selected.filter(file => crossBrowserFiles.includes(file.slice(6)));
   const matrix = [];
   if (selected.length && scope !== 'reference') {
-    const sharded = ['full', 'visual'].includes(scope);
-    // Use the same assignment and duration inputs as playwright.config.js.
-    const bins = sharded ? assignFiles(selected, seconds) : [{files: selected}];
-    for (const shard of sharded ? ['1', '2'] : ['']) {
-      const assigned = bins[shard ? Number(shard)-1 : 0].files;
-      matrix.push({label: shard ? `chromium-${shard}` : 'chromium', browser: 'chromium', os: 'ubuntu-latest', shard,
-        native: assigned.some(file => nativeTests.has(file))});
-    }
+    matrix.push(...chromiumJobs(selected, seconds, ['full', 'visual'].includes(scope)));
     if (cross.length) {
       matrix.push({label: 'firefox', browser: 'firefox', os: 'ubuntu-latest', shard: '', native: false});
       matrix.push({label: 'webkit', browser: 'webkit', os: 'macos-latest', shard: '', native: false});

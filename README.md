@@ -215,7 +215,8 @@ automatically add its full test suite to every push.
 Daily and default manual runs add media integrity, keyboard routing, disk browsing,
 checkpoints, native serial replay and detailed Iskra cassette and firmware paths,
 plus focused Linux Firefox/WebKit checks and deeper
-analyzer oracles. Each browser job has an eight-minute budget. Scheduled checks
+analyzer oracles. Two Chromium jobs share the tests, and each browser job has an
+eight-minute budget. Scheduled checks
 run separately from pushes and do not redeploy the site.
 
 For exhaustive rendering, learning and emulator coverage, run **Museum checks and

@@ -1,9 +1,9 @@
 {
   "source": {
-    "run": 45815492303,
-    "sha": "2bcedf8fc3f8fd8a94b597a2d57243604783706f",
+    "run": 53062347576,
+    "sha": "ebbd6f6edda027c6e4afaafbeb23f59771ebb6eb",
     "attempt": 1,
-    "metric": "Two-worker smoke Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates."
+    "metric": "Single-worker smoke Chromium cumulative test durations including fixtures, not wall time; unmeasured files retain previous estimates."
   },
   "seconds": {
     "tests/assembly.spec.js": 56.8,
@@ -31,7 +31,7 @@
     "tests/robotron-activities.spec.js": 14.6,
     "tests/serial.spec.js": 16.9,
     "tests/electrical.spec.js": 6.9,
-    "tests/collection.spec.js": 0.4,
+    "tests/collection.spec.js": 0.2,
     "tests/circuit-highlights.spec.js": 9,
     "tests/transfer-tools.spec.js": 0.2,
     "tests/disk-comparison.spec.js": 7.5,
@@ -48,7 +48,7 @@
     "tests/learning.spec.js": 90,
     "tests/learning-investigations.spec.js": 180,
     "tests/learning-isolation.spec.js": 36,
-    "tests/analyzer.spec.js": 4.1,
+    "tests/analyzer.spec.js": 4.3,
     "tests/experiments.spec.js": 25.2,
     "tests/fault-atlas.spec.js": 2.5,
     "tests/fault-experiments.spec.js": 19,
@@ -58,10 +58,15 @@
     "tests/juku-profiles.spec.js": 21.4,
     "tests/keyboard-controller.spec.js": 51.9,
     "tests/keyboard-release.spec.js": 0.8,
-    "tests/monitor-lab.spec.js": 4.9,
-    "tests/psu-docs.spec.js": 2,
+    "tests/monitor-lab.spec.js": 4,
+    "tests/psu-docs.spec.js": 1.6,
     "tests/robotron-review-tools.spec.js": 1,
-    "tests/runtime-builds.spec.js": 6.9,
-    "tests/source-trace.spec.js": 1
+    "tests/runtime-builds.spec.js": 6.2,
+    "tests/source-trace.spec.js": 1,
+    "tests/deployment-smoke.spec.js": 98.7,
+    "tests/iskra-distribution.spec.js": 3.7,
+    "tests/iskra-live.spec.js": 94.1,
+    "tests/kolobok.spec.js": 28.3,
+    "tests/ps2-model-80.spec.js": 1.2
   }
 }

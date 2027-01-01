@@ -165,6 +165,9 @@ test('timing refresh accepts complete successful evidence and preserves skipped 
    expect(()=>refreshDurations(previous,bad,run)).toThrow();
  }
  expect(()=>refreshDurations(previous,[reports[0]],run)).toThrow();
+ const nightly = reports.map(r=>({...r,scope:'regression'}));
+ expect(refreshDurations(previous,nightly,{...run,event:'schedule'}).seconds).toEqual({[selected[0]]:4.6,[selected[1]]:17});
+ expect(()=>refreshDurations(previous,[nightly[0],reports[1]],run)).toThrow();
  const smoke = {...reports[0], scope:'smoke', workers:1, shard:'', tests:reports.flatMap(r=>r.tests)};
  expect(refreshDurations({seconds:{...previous.seconds,'tests/nightly.spec.js':42}},[smoke],run).seconds).toEqual({[selected[0]]:4.6,[selected[1]]:17,'tests/nightly.spec.js':42});
  for(const patch of [{workers:2},{shard:'1'},{tests:reports[0].tests},{status:'failed'}])expect(()=>refreshDurations(previous,[{...smoke,...patch}],run)).toThrow();
@@ -199,9 +202,11 @@ test('scheduled and default manual runs stay bounded; full suite requires opt-in
  expect(plan.test_files).toEqual(expect.arrayContaining(smokeFiles.map(f=>'tests/'+f)));
  expect(plan.test_files).toContain('tests/serial.spec.js');
  expect(plan.test_files).toContain('tests/iskra-firmware-paths.spec.js');
- expect(plan.matrix.include.map(m=>m.browser)).toEqual(['chromium','firefox','webkit']);
+ expect(plan.matrix.include.map(m=>m.label)).toEqual(['chromium-1','chromium-2','firefox','webkit']);
  expect(plan.matrix.include.every(m=>m.os==='ubuntu-latest')).toBe(true);
- expect(plan.matrix.include.map(m=>m.native)).toEqual([true,false,false]);
+ // Only the shard with the serial replay builds the native core.
+ const bins = assignFiles(plan.test_files,JSON.parse(readFileSync(new URL('ci-durations.json',import.meta.url))).seconds);
+ expect(plan.matrix.include.map(m=>m.native)).toEqual([...bins.map(b=>b.files.includes('tests/serial.spec.js')),false,false]);
  expect(plan.test_files).not.toContain('tests/pico1715.spec.js');
  expect(()=>regressionPlan(files.filter(f=>f!=='tests/serial.spec.js'))).toThrow();
 });
