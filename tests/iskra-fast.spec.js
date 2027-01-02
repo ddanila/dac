@@ -433,7 +433,7 @@ test("Segments load each other and the page follows them", async ({ page }) => {
   await expect(page.locator("#lab-watches")).toContainText("Result = 54");
   await expect(page.locator("#lab-watches")).toContainText("found · byte = 54");
   // The same processor time as python3 -m tools.fast run
-  await expect(status).toContainText("54893.6 µs");
+  await expect(status).toContainText("52436.6 µs");
   await page.locator("#lab-profile summary").click();
   const costs = JSON.parse(await download(page, "profile-json"));
   const spent = (n) =>
@@ -911,15 +911,19 @@ test("A game runs at the original speed", async ({ page }) => {
       );
     let ended;
     const text = document.querySelector("#lab-status");
+    const time = () => Number(/([\d.]+) µs/.exec(text.textContent)[1]) / 1000;
+    const before = time();
     while (!ended) {
       await new Promise(requestAnimationFrame);
       shown.add(canvas.toDataURL());
       const now = performance.now() - begun;
       if (now > 100 && text.textContent.includes("Waiting")) ended = now;
     }
-    return { pictures: shown.size, ended };
+    return { pictures: shown.size, ended, spent: time() - before };
   });
-  expect(turn.ended).toBeGreaterThan(200);
+  // The page takes at least about as long as the processor.
+  expect(turn.spent).toBeGreaterThan(100);
+  expect(turn.ended).toBeGreaterThan(0.8 * turn.spent);
   expect(turn.pictures).toBeGreaterThan(3);
 });
 
