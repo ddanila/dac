@@ -1,19 +1,11 @@
-// Worked models of the printed examples. Each snapshot follows one instruction.
-// The machine-specific П7 translations live in ino.py.
-export function star(a = 9, b = 30, c = 20) {
-  if (
-    ![a, b, c].every(Number.isFinite) ||
-    a > 200 ||
-    Math.max(Math.abs(b), Math.abs(c)) > 10000
-  )
-    throw new RangeError(
-      "Choose at most 200 teeth and magnitudes up to 10000.",
-    );
-  const source = `АЛГ ТЕСТ
+// © LLM, Danila Sukharev, 2027. Modern browser models and adaptations.
+// © М. Алексеев, Т. Алексеева, 1988. Original РАЯ example transcribed
+// by LLM, Danila Sukharev, 2027. Информатика и образование № 2, p. 69.
+export const printedTest = `АЛГ ТЕСТ
 НАЧ
   НАПРАВО(60)
   ВПЕРЕД(200)
-  ЗВЕЗДА(${a},${b},${c},B)
+  ЗВЕЗДА(9,30,20,B)
   ПОКАЖИ
 КОН
 АЛГ ЗВЕЗДА(A,B,C,D)
@@ -33,7 +25,21 @@ export function star(a = 9, b = 30, c = 20) {
   ИНАЧЕ
     D:=999
   ВСЕ
-КОН`.split("\n");
+КОН`;
+
+// Worked models of the printed examples. Each snapshot follows one instruction.
+// The machine-specific П7 translations live in ino.py.
+export function star(a = 9, b = 30, c = 20) {
+  if (
+    ![a, b, c].every(Number.isFinite) ||
+    a > 200 ||
+    Math.max(Math.abs(b), Math.abs(c)) > 10000
+  )
+    throw new RangeError(
+      "Choose at most 200 teeth and magnitudes up to 10000.",
+    );
+  const source = printedTest.split("\n");
+  source[4] = `  ЗВЕЗДА(${a},${b},${c},B)`;
   const frames = [],
     path = [];
   let x = 0,
@@ -110,6 +116,7 @@ export function star(a = 9, b = 30, c = 20) {
 
 // СИМВОЛ, pp. 67–70. # marks the word boundary. Latin I stands for
 // the interposed glide in the last table. Context symbols consume no output.
+// Adapted rules and tables · В. Манзюра, Д. Шмелев, 1989 № 1, pp. 66–70.
 export const models = [
   {
     title: "Profession suffix · -чик / -щик",
@@ -208,6 +215,7 @@ export function rewrite({ classes, rules, input }) {
 
 // А. Дуванов, «Информатика без ЭВМ», figs. 2–4. Coordinates follow
 // the page, so ВНИЗ increases y. The edge swallows blocks, never the actor.
+// Adapted Таракан and Корректор procedures · А. Дуванов, 1987 № 3, pp. 50–55.
 export function beetle(task, alternate = false) {
   const blocks = new Map(),
     frames = [];
@@ -377,6 +385,7 @@ export function correct(task, input) {
 
 // Gorbunov's printed answers. A group scores at most once. Hyphenated
 // negative alternatives subtract a point. Use distinct word positions.
+// Modern scorer with adapted answers · В. Горбунов, 1990 № 4, pp. 45–49.
 export const questions = [
   [
     "Тип пятибалльной шкалы",
@@ -441,6 +450,7 @@ export function grade(index, text) {
 }
 
 // Pankov's nine estimation prompts, with our own deterministic inputs.
+// Modern exercises after П. Панков, 1990 № 5, pp. 65–66.
 export const estimates = [
   [
     "Side of a square equal in area to a ring of radii 5 and 3",
@@ -473,6 +483,7 @@ export function accuracy(estimate, target) {
 }
 
 // A small construction worksheet. The sample records and schema are ours.
+// Modern worksheet after Е. Большаков, Н. Перцовский, А. Трушников, 1991 № 3, p. 41.
 export const sample = "Ангар 3 4\nБашня 4 4\nАрка 4 5";
 export function worksheet(text, sort = "name", min = 0) {
   const rows = text
@@ -504,6 +515,7 @@ export function worksheet(text, sort = "name", min = 0) {
 }
 
 // Identical samples for both readings of line 50. Host arithmetic only.
+// Adapted benchmark · С. Комаров, М. Монин, 1991 № 3, pp. 32–35.
 export function benchmark(random) {
   let printed = 0,
     accumulated = 0,
@@ -531,6 +543,7 @@ export function benchmark(random) {
 }
 
 // Жевак, БК 1993 № 1, p. 125. Verify work counts independently of timing.
+// Adapted loop · А. А. Жевак, БК 1993 № 1, pp. 125–128.
 export function arrayBenchmark() {
   const cells = Array(5);
   let calls = 0,

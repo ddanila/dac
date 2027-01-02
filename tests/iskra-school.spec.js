@@ -8,6 +8,19 @@ test("Magazine lessons run as keyboard replays in П7", async ({ page }) => {
   await expect(page.locator("#program")).toHaveValue("history-miass");
   for (const p of programs) {
     await page.selectOption("#program", p.id);
+    const modern = ["history-ukhta", "history-kasmon", "history-inpo"].includes(
+      p.id,
+    );
+    expect(p.kind).toBe(modern ? "modern" : "adapted");
+    expect(p.credit).toContain("LLM, Danila Sukharev, 2027");
+    expect(p.credit).toContain("Информатика и образование");
+    await expect(page.locator("#hint")).toContainText(
+      modern ? "Modern program" : "Adapted program",
+    );
+    await expect(page.locator("#credit")).toHaveText(p.credit);
+    await expect(page.locator("#listing")).toHaveText(
+      ["; " + p.credit, ...p.lines].join("\n"),
+    );
     await page.click("#play");
     await expect(page.locator("#screen")).toContainText(p.expected);
     await expect(page.locator("#message")).toBeEmpty();
@@ -20,9 +33,14 @@ test("Classroom exercises keep the printed results on a narrow screen", async ({
   await page.goto("/iskra-school.html");
   await expect(page.locator("#reading")).toContainText("18 strokes");
   await expect(page.locator("#trace")).toContainText("9.000");
+  await page.click("#star summary");
+  const original = page.locator("#printed-test");
+  await expect(original).toContainText("ЗВЕЗДА(9,30,20,B)");
   await page.fill("#b", "5");
   await page.click("#call button");
   await expect(page.locator("#reading")).toContainText("999");
+  await expect(original).toContainText("ЗВЕЗДА(9,30,20,B)");
+  await expect(page.locator("#trace")).toContainText("ЗВЕЗДА(9,5,20,B)");
   await page.click("#call button[type=reset]");
   await expect(page.locator("#reading")).toContainText("18 strokes");
   await page.selectOption("#model", "2");
@@ -46,6 +64,9 @@ test("Classroom exercises keep the printed results on a narrow screen", async ({
   await expect(page.locator("#network tr").nth(2)).toContainText("Глазомер");
   await expect(page.locator("#bytes")).toContainText("12288");
   await expect(page.locator("#programs a")).toHaveCount(programs.length);
+  await expect(page.locator("#programs .byline")).toHaveText(
+    programs.map((p) => p.credit),
+  );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     375,
   );
@@ -71,4 +92,19 @@ test("Workstation operations follow the magazine scenarios", async ({
   await page.selectOption("#station", "3");
   await expect(page.locator("#state")).toContainText("20 min ✓");
   await expect(page.locator("#array")).toContainText("5000 writes");
+});
+
+test("Copying a credited listing preserves the notice without typing it", async ({
+  page,
+}) => {
+  const p = programs.find((p) => p.id === "history-miass");
+  await page.goto("/iskra-1256.html?program=" + p.id);
+  await page.click("#workbench summary");
+  await page.click("#copy-listing");
+  await expect(page.locator("#draft")).toHaveValue(
+    ["; " + p.credit, ...p.lines].join("\n"),
+  );
+  await page.click("#run-draft");
+  await expect(page.locator("#screen")).toContainText(p.expected);
+  await expect(page.locator("#message")).toBeEmpty();
 });

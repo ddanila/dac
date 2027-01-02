@@ -852,7 +852,10 @@ program.onchange = () => {
     (["library-10", "library-12"].includes(id)
       ? " At the question mark, enter another argument."
       : "");
-  const prefix = id === "history-ingot-print" ? "Printed diagnostic · " : id.startsWith("history-") ? "Reconstruction · " : "Worked example · ";
+  const prefix = selected().kind === "modern" ? "Modern program · "
+    : selected().kind === "adapted" ? "Adapted program · "
+    : selected().kind === "original" ? "Original listing · "
+    : id === "history-ingot-print" ? "Printed diagnostic · " : id.startsWith("history-") ? "Reconstruction · " : "Worked example · ";
   el("hint").textContent = prefix + expected + note;
 };
 
@@ -1507,7 +1510,7 @@ function configure(requested) {
         ["factory-", "Д15 · Factory diagnostics"],
         ["restored", "Restored software"],
       ];
-  groups.push(["history", "Historical applications · reconstructions"]);
+  groups.push(["history", "Historical applications"]);
   for (const [prefix, label] of groups) {
     const group = document.createElement("optgroup");
     group.label = label;

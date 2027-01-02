@@ -18,8 +18,13 @@
       <h1>Искра school lab</h1>
       <p>
         Trace a pupil’s program, test a spelling rule or run a lesson on the
-        Искра-1256. These exercises reconstruct magazine examples. Only the П7
-        links run on emulated hardware.
+        Искра-1256. Only the П7 links run on emulated hardware.
+      </p>
+      <p class="byline">
+        Modern exhibit and code © LLM, Danila Sukharev, 2027.
+        <strong>Original</strong> identifies transcribed period code.
+        <strong>Adapted</strong> identifies a translated or modified algorithm.
+        <strong>Modern</strong> identifies new code inspired by a report.
       </p>
       <nav>
         <a href="#star">ГРУША</a><a href="#words">СИМВОЛ</a
@@ -32,11 +37,24 @@
       <section id="star">
         <p class="issue">1256 &nbsp; / &nbsp; MIASS · 1988 № 2 · 67–69</p>
         <h2>ГРУША <small>Plotter notebook</small></h2>
+        <p class="byline">
+          Modern trace player · М. Алексеев and Т. Алексеева published the РАЯ
+          program. The interpreter is a modern simulation.
+        </p>
         <p>
           School 18’s interpreter needed 16K. This reconstruction follows the
           printed ТЕСТ program. Change the call on line 5, then scrub through
           the trace. Try a side of 5 mm to see the error branch.
         </p>
+        <details>
+          <summary>Original РАЯ listing · ТЕСТ and ЗВЕЗДА</summary>
+          <p>
+            © М. Алексеев, Т. Алексеева, 1988. Transcribed by LLM, Danila
+            Sukharev, 2027 from Информатика и образование № 2, p. 69. The
+            controls change only the replay.
+          </p>
+          <pre id="printed-test" lang="ru"></pre>
+        </details>
         <form id="call">
           <label
             >A · teeth <input id="a" type="number" value="9" max="200" required
@@ -95,6 +113,10 @@
       <section id="words">
         <p class="issue">1256 &nbsp; / &nbsp; 1989 № 1 · 66–70</p>
         <h2>СИМВОЛ <small>Ordered rules</small></h2>
+        <p class="byline">
+          Adapted rules and tables · В. Манзюра and Д. Шмелев. The matching
+          engine is modern.
+        </p>
         <p>
           Try your own words. Each row applies one rule to the previous row. A
           dash means no change. # marks a word boundary. Class symbols match
@@ -118,6 +140,9 @@
           1256 &nbsp; / &nbsp; BASHKIR PEDAGOGICAL INSTITUTE · 1990 № 4 · 45–49
         </p>
         <h2>Word positions <small>Сравнение текстов</small></h2>
+        <p class="byline">
+          Modern scorer · Based on В. Горбунов’s examples and printed answers.
+        </p>
         <p>
           Try replacing a word or adding a conflicting answer. This simplified
           scorer consumes distinct words, counts each group of alternatives once
@@ -131,6 +156,10 @@
       <section id="data">
         <p class="issue">1256 &nbsp; / &nbsp; UKHTA · 1991 № 3 · 41</p>
         <h2>ИНПО-86 <small>Construction worksheet</small></h2>
+        <p class="byline">
+          Modern worksheet and records · Based on Е. Большаков, Н. Перцовский
+          and А. Трушников.
+        </p>
         <p>
           Edit a name, width and height per row. Compare calculated areas with
           the vertical summary. These are sample records for the reported
@@ -154,6 +183,10 @@
       <section id="joystick">
         <p class="issue">226 &nbsp; / &nbsp; БЛАГОВЕЩЕНСК · 1987 № 3 · 50–55</p>
         <h2>Джойстик <small>Таракан &amp; Корректор</small></h2>
+        <p class="byline">
+          Adapted procedures · А. Дуванов’s examples for Джойстик, developed
+          with О. Г. Какаулин.
+        </p>
         <p>
           Follow the beetle ◎ as it pushes letter blocks, or step through the
           tape operations. Try 999 in плюс1 and watch the carry cross the left
@@ -182,6 +215,11 @@
       <section id="quiz">
         <p class="issue">226 &nbsp; / &nbsp; OMSK · 1988 № 6 · 37–38</p>
         <h2>Диалог <small>A branching lesson</small></h2>
+        <p class="byline">
+          Adapted geometry branch · В. Далингер. The chronology question below
+          comes from Н. Ватник, С. Куприянов, Л. Лобанова and Ю. Пахомов, 1990 №
+          6, p. 17.
+        </p>
         <p>Must a quadrilateral with perpendicular diagonals be a rhombus?</p>
         <button id="yes">1 · Yes</button> <button id="no">2 · No</button>
         <p id="reply" aria-live="polite"></p>
@@ -209,6 +247,11 @@
       <section id="stations">
         <p class="issue">226 &nbsp; / &nbsp; 1988 № 3, 4, 6 · 1989 № 1</p>
         <h2>Workstations</h2>
+        <p class="byline">
+          Modern exercises · Reports by И. Тикунова and А. Артеменко (АСОК), В.
+          Толстошеев (АРМ), А. Батаршев and А. Рооси (АИК, 1989), and Г.
+          Говорунов, М. Гущина, И. Ильченко and Н. Портяненко (simulator).
+        </p>
         <p>
           These small exercises isolate one operation from each report. Records
           and questions are new. Select a station to inspect its evidence.
@@ -264,8 +307,8 @@
           <div hidden>
             <p>
               Training simulator · p. 90, figure 2. Inspect the first three
-              elapsed-time tests as successive waits of 5, 15 and 15 minutes. Other branches in the diagram
-              depend on user decisions.
+              elapsed-time tests as successive waits of 5, 15 and 15 minutes.
+              Other branches in the diagram depend on user decisions.
             </p>
             <label
               >Elapsed minutes
@@ -278,6 +321,9 @@
       <section id="estimate">
         <p class="issue">1030 &nbsp; / &nbsp; FRUNZE · 1990 № 5 · 65–66</p>
         <h2>Глазомер <small>Estimate first</small></h2>
+        <p class="byline">
+          Modern examples · П. Панков supplied the task types and scoring bands.
+        </p>
         <p>
           Try Pankov’s nine tasks with fixed sample data. Enter decimal guesses
           separated by spaces. The printed relative error bands start at 10%,
@@ -301,6 +347,10 @@
           · SCAN 96
         </p>
         <h2>Buying a classroom</h2>
+        <p class="byline">
+          Modern calculators and queue simulation · Based on the printed Tallinn
+          exercise, Счётмаш and Фарматон offers and the Минрадиопром survey.
+        </p>
         <p>
           The Tallinn exercise gives you 150,000 rubles and $50,000. Its
           hypothetical prices put an Искра-1030 at 10,000 rubles. Compare a
@@ -336,6 +386,10 @@
       <section id="bench">
         <p class="issue">226 &amp; 1030 &nbsp; / &nbsp; 1991 № 3 · 32–35</p>
         <h2>What happened to R?</h2>
+        <p class="byline">
+          Adapted benchmarks · С. Комаров and М. Монин published the BASIC test.
+          А. А. Жевак published the array loop in БК 1993 № 1, p. 125.
+        </p>
         <p>
           The magazine reports 25 s on the 1030 with BASIC 85 and 42 s on the
           226. BASIC line 50 resets R ten times per number. FOCAL and the prose
@@ -355,14 +409,15 @@
         <p class="issue">1256 &nbsp; / &nbsp; П7 · 4 KiB</p>
         <h2>Run on the emulator</h2>
         <p>
-          These new translations run on the standard ROM. Open one and press
-          Restart &amp; run. The links start fresh sessions.
+          The modern exercises and adaptations below run on the standard ROM.
+          Open one and press Restart &amp; run. The links start fresh sessions.
         </p>
         <div id="programs"></div>
         <p>
           БК 1993 № 1, p. 144 also points back to the
-          <a href="iskra-1256.html?program=life">1989 Жизнь listing</a>. It runs
-          with 8 KiB.
+          <a href="iskra-1256.html?program=life"
+            >original 1989 Жизнь listing by Е. Шушарина</a
+          >. It runs with 8 KiB.
         </p>
       </section>
     </main>

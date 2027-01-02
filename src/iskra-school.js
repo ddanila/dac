@@ -1,5 +1,7 @@
+// © LLM, Danila Sukharev, 2027. Modern exhibit for Информатика и образование.
 import {
   star,
+  printedTest,
   models,
   rewrite,
   questions,
@@ -17,6 +19,7 @@ import {
 import programs from "./iskra-ino.json";
 
 const el = (id) => document.getElementById(id);
+el("printed-test").textContent = printedTest;
 function choose(id, items, run) {
   items.forEach((s, i) => el(id).add(new Option(s, i)));
   el(id).onchange = () => run(el(id).selectedIndex);
@@ -285,8 +288,11 @@ el("run-bench").onclick();
 for (const p of programs) {
   const a = document.createElement("a");
   a.href = "iskra-1256.html?program=" + p.id;
-  a.textContent = p.title;
-  el("programs").append(a, document.createTextNode(p.corrections));
+  a.textContent = (p.kind === "modern" ? "Modern" : "Adapted") + " · " + p.title;
+  const credit = document.createElement("small");
+  credit.className = "byline";
+  credit.textContent = p.credit;
+  el("programs").append(a, document.createTextNode(p.corrections), credit);
 }
 
 const budget = el("seats").oninput;

@@ -8,12 +8,13 @@ to the final false loop test. In СИМВОЛ, watch the dash in стоI-ети 
 the change of е to а. The browser models follow the worked examples. They
 do not load the original classroom software.
 
-The П7 links start the standard emulator in a fresh session. Press **Restart & run**.
+Open **Original РАЯ listing** to read the period source alongside the modern trace.
+The П7 links distinguish new programs from adaptations and start the standard emulator in a fresh session. Press **Restart & run**.
 In **Edit example inputs**, swap the first two values in ЯМБ · Product to take the division
 branch while preserving the sum. The history panel keeps the cassette evidence
 separate from these new listings.
 
-The [article register and reproduction commands](https://github.com/ddanila/iskra-1256/blob/d77c084a27ded435cf4feb6bba5e8bb94f20b4f8/docs/ino.md)
+The [article register and reproduction commands](https://github.com/ddanila/iskra-1256/blob/3fddf4d416000a689369ee12de70e337c1484161/docs/ino.md)
 identify the source revision. To refresh after repeating the circuit comparison,
 copy the research checkout’s `build/ino.json` and `tools/ino.mjs` to
 `src/iskra-ino.json` and `src/iskra-ino.mjs` together. Run
