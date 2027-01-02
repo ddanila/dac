@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 // Both metadata queries are noninteractive. Avoid creating a blocked stdin pipe.
 const gitOptions = { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] };
 const revision = execFileSync("git", ["rev-parse", "HEAD"], gitOptions).trim();
-const pages = {ural: "ural-1.html", museum: "index.html", iskra: "iskra-1256.html", iskraSchool: "iskra-school.html", iskraGames: "iskra-games.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
+const pages = {ural: "ural-1.html", museum: "index.html", iskra: "iskra-1256.html", iskraSchool: "iskra-school.html", iskraWorkshop: "iskra-workshop.html", iskraGames: "iskra-games.html", kolobok: "kolobok.html", analyzer: "analyzer.html", monitor: "monitor.html", faultAtlas: "fault-atlas.html", ps2Model80: "ps2-model-80.html"};
 
 // Keep the historical measured machine manifest byte-for-byte intact.
 const machineBytes = readFileSync(new URL("./public/iskra-1256/machine.json", import.meta.url));

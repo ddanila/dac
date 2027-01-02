@@ -171,3 +171,55 @@ test("МПСС and СИМВОЛ follow-ups on a phone", async ({ page }) => {
     375,
   );
 });
+
+test("Both magazine collections run without overflow on a phone", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto("/iskra-workshop.html");
+  for (const n of ["1256", "226"]) {
+    await page.click("#to" + n);
+    await expect(page.locator("#to" + n)).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const links = await page
+      .locator("#choices a")
+      .evaluateAll((nodes) => nodes.map((a) => [a.hash, a.textContent]));
+    expect(links.length).toBeGreaterThan(8);
+    for (const [hash, name] of links) {
+      await page.click('#choices a[href="' + hash + '"]');
+      await expect(page.locator("#heading")).toHaveText(name);
+      await expect(page.locator("#display")).not.toHaveClass("error", {
+        timeout: 300,
+      });
+      expect(await page.locator("#display").textContent()).toBeTruthy();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+        name,
+      ).toBe(375);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+test("Magazine editors, sample trajectories and timer", async ({ page }) => {
+  await page.goto("/iskra-workshop.html#raya");
+  await expect(page.locator("#display")).toContainText("18 strokes");
+  await page.fill("#fields textarea", "АЛГ А\nНАЧ\nРИСУЙ\nВПЕРЕД(10)\nКОН");
+  await page.click("#run");
+  await expect(page.locator("#display")).toContainText("1 stroke");
+  await page.click("#reset");
+  await expect(page.locator("#display")).toContainText("18 strokes");
+  await page.click('a[href="#dock"]');
+  await expect(page.locator("#display")).toContainText("Docked");
+  await page.click("#to226");
+  await expect(page.locator("#display")).toContainText("5 / 5");
+  await page.click("#clock");
+  for (const key of "2123213322") await page.keyboard.press(key);
+  await expect(page.locator("#clock")).toBeEnabled();
+  await expect(page.locator("#display")).toContainText("5 / 5");
+  await page.click('a[href="#cpm"]');
+  await expect(page.locator("#display")).toContainText("OK");
+});

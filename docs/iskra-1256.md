@@ -1,5 +1,21 @@
 # Using the Iskra-1256 exhibit
 
+## Magazine workshop
+
+In the [workshop](../iskra-workshop.html), change a РАЯ procedure and inspect
+the drawing stroke by stroke. Switch to Искра 226 for the timed Транзистор quiz.
+Compare the question order with line 410 of the [printed listing and transcription notes](https://github.com/ddanila/iskra-226/tree/c4a3e80ce75eb6c109bef5594e5d68cdd0aaceaf/sources).
+The programs here run on the browser host. Each exercise identifies the article
+and which parts were adapted or invented.
+
+The [1256 guide](https://github.com/ddanila/iskra-1256/blob/54f8c19cb9f98ae369c5441aaf12f7e516e6a722/docs/workshop.md)
+and [226 guide](https://github.com/ddanila/iskra-226/blob/c4a3e80ce75eb6c109bef5594e5d68cdd0aaceaf/studies.md)
+pin the source revisions. With both repositories checked out next to this one,
+run `node scripts/sync-iskra-workshop.mjs` to refresh the copies. Update the
+revision links when adopting changes. The workshop shares printedTest and
+drawing with the school lab below. Run `npx playwright test tests/iskra-school.spec.js`
+to check both collections.
+
 ## School lab
 
 Open the [Искра school lab](../iskra-school.html) to follow the examples from

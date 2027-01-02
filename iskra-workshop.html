@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Искра · Magazine workshop · DAC</title>
+    <link rel="stylesheet" href="/src/iskra-workshop/style.css" />
+  </head>
+  <body>
+    <header>
+      <a href="iskra-school.html">← DAC / School lab</a
+      ><a id="notes">Research notes ↗</a>
+    </header>
+    <main>
+      <h1>Искра <em>Magazine workshop</em></h1>
+      <p>
+        Explore the magazine examples on two separate machines. These are
+        modern, editable studies. Only the marked source listing is a period
+        transcription.
+      </p>
+      <nav aria-label="Machine">
+        <a id="to1256" href="#raya">Искра 1256</a
+        ><a id="to226" href="#transistor">Искра 226</a>
+      </nav>
+      <div id="choices" aria-label="Exercises"></div>
+      <article>
+        <p id="source"></p>
+        <h2 id="heading"></h2>
+        <p id="intro"></p>
+        <div id="desk">
+          <form id="inputs">
+            <div id="fields"></div>
+            <div class="tools">
+              <button id="run">Run</button
+              ><button type="button" class="light" id="reset">Reset</button
+              ><button type="button" id="clock" hidden>Start timed quiz</button>
+            </div>
+            <p id="remaining" role="status"></p>
+          </form>
+          <div id="output">
+            <div id="display" role="status"></div>
+            <div id="results"></div>
+          </div>
+        </div>
+      </article>
+      <footer>
+        Modern code © LLM, Danila Sukharev, 2027 · Period work credited above.
+        Inputs stay in this tab.
+      </footer>
+    </main>
+    <script type="module" src="/src/iskra-workshop/main.js"></script>
+  </body>
+</html>
