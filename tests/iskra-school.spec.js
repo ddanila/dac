@@ -13,7 +13,11 @@ test("Magazine lessons run as keyboard replays in П7", async ({ page }) => {
     );
     expect(p.kind).toBe(modern ? "modern" : "adapted");
     expect(p.credit).toContain("LLM, Danila Sukharev, 2027");
-    expect(p.credit).toContain("Информатика и образование");
+    expect(p.credit).toContain(
+      p.id === "history-lottery"
+        ? "Микропроцессорные средства и системы"
+        : "Информатика и образование",
+    );
     await expect(page.locator("#hint")).toContainText(
       modern ? "Modern program" : "Adapted program",
     );
@@ -107,4 +111,63 @@ test("Copying a credited listing preserves the notice without typing it", async 
   await page.click("#run-draft");
   await expect(page.locator("#screen")).toContainText(p.expected);
   await expect(page.locator("#message")).toBeEmpty();
+});
+
+test("МПСС and СИМВОЛ follow-ups on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto("/iskra-school.html");
+  await page.selectOption("#model", "11");
+  await expect(page.locator("#table tr").last()).toContainText("кухонь");
+  await page.selectOption("#model", "16");
+  await expect(page.locator("#table tr").last()).toContainText("р′ег′ент");
+  await page.selectOption("#model", "17");
+  await expect(page.locator("#table tr").last()).toContainText("ре′гент");
+  await expect(page.locator("#table tr").last()).not.toContainText("*");
+  for (const answer of [
+    "015-11",
+    "A3",
+    "Protect exceptions first",
+    "Cassette",
+    "Print",
+  ])
+    await page.getByRole("radio", { name: answer, exact: true }).check();
+  await page.click("#lottery-form button");
+  await expect(page.locator("#grade-result")).toContainText(
+    "7 / 7 points · grade 5.00",
+  );
+  await expect(page.locator("#print-grade")).toBeVisible();
+  await page.click("#reshuffle");
+  await expect(page.locator("#print-grade")).toBeHidden();
+  await expect(page.locator("#paper :checked")).toHaveCount(0);
+  await page.selectOption("#format", "A5");
+  await page.selectOption("#document-kind", "spec");
+  await page.selectOption("#sheet-number", "Later");
+  await expect(page.locator("#dispatch")).toContainText("П12 → П9 → П7");
+  await page.fill("#drawing-id", "А & Б");
+  await page.click("#pen-back");
+  await expect(page.locator("#blueprint line[visibility=hidden]")).toHaveCount(
+    1,
+  );
+  const svg = decodeURIComponent(
+    await page.locator("#save-sheet").getAttribute("href"),
+  );
+  expect(svg).toContain('height="148mm"');
+  expect(svg).toContain("А &amp; Б");
+  expect(svg).not.toContain('visibility="hidden"');
+  await page.selectOption("#channel", "1");
+  await expect(page.locator("#signal")).toContainText("015-11 ADC");
+  await page.check("#return-path");
+  await expect(page.locator("#signal")).toContainText("015-10 DAC");
+  await expect(page.locator("#basic-result")).toHaveText("4");
+  await page.fill("#basic-source", "10 PRINT 5/0");
+  await page.click("#run-basic");
+  await expect(page.locator("#basic-result")).toHaveText("Деление на ноль");
+  expect(
+    await page.locator("#basic-source").evaluate((e) => e.selectionStart),
+  ).toBe(10);
+  await page.click("#reset-basic");
+  await expect(page.locator("#basic-result")).toHaveText("4");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
 });

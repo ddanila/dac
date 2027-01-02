@@ -14,7 +14,9 @@
       >
     </header>
     <main>
-      <p class="issue">ИНФОРМАТИКА И ОБРАЗОВАНИЕ &nbsp; • &nbsp; 1986–1994</p>
+      <p class="issue">
+        ИНФОРМАТИКА И ОБРАЗОВАНИЕ · МПСС &nbsp; • &nbsp; 1986–1994
+      </p>
       <h1>Искра school lab</h1>
       <p>
         Trace a pupil’s program, test a spelling rule or run a lesson on the
@@ -32,6 +34,8 @@
         ><a href="#joystick">Джойстик</a><a href="#quiz">Geometry</a
         ><a href="#stations">Workstations</a><a href="#estimate">Estimation</a
         ><a href="#class">Classroom</a><a href="#bench">Benchmark</a
+        ><a href="#lottery">Лотерея</a><a href="#cad">САПР</a
+        ><a href="#dv1">ДВ-1</a><a href="#vologda">Бейсик</a
         ><a href="#rom">П7 replays</a>
       </nav>
       <section id="star">
@@ -111,11 +115,12 @@
         </p>
       </section>
       <section id="words">
-        <p class="issue">1256 &nbsp; / &nbsp; 1989 № 1 · 66–70</p>
+        <p class="issue">1256 &nbsp; / &nbsp; 1989 № 1 · 1990 № 3, 5</p>
         <h2>СИМВОЛ <small>Ordered rules</small></h2>
         <p class="byline">
-          Adapted rules and tables · В. Манзюра and Д. Шмелев. The matching
-          engine is modern.
+          Adapted rules and tables · <span id="rule-source"></span>. Modern
+          matching engine. The 1990 articles extend the same software without
+          naming the host.
         </p>
         <p>
           Try your own words. Each row applies one rule to the previous row. A
@@ -124,6 +129,7 @@
         </p>
         <select id="model" aria-label="Rule set"></select>
         <p id="classes"></p>
+        <p id="rule-hint"></p>
         <form id="rewrite">
           <input
             class="wide"
@@ -404,6 +410,149 @@
           the work his p. 125 listing does without comparing the clock speeds.
         </p>
         <p id="array"></p>
+      </section>
+      <section id="lottery">
+        <p class="issue">1256 / МПСС · 1989 № 3 · 41–42</p>
+        <h2>Лотерея <small>Weighted quiz</small></h2>
+        <p class="byline">
+          Adapted scoring and shuffled choices · А. В. Покрепо. Modern
+          questions, weights and report. The original course used at least 64
+          KiB and one or two МК-60 tapes.
+        </p>
+        <p>
+          Choose one answer per question. Each question earns its full weight or
+          zero. The printed formula gives 2 + 3 × earned / available. The
+          magazine’s sample grade of 1.5 falls outside that range.
+        </p>
+        <form id="lottery-form">
+          <div id="paper"></div>
+          <button>Grade paper</button
+          ><button type="button" id="reshuffle">New paper</button>
+        </form>
+        <p id="grade-result" role="status"></p>
+        <div class="scroll" id="grade-sheet"></div>
+        <button hidden id="print-grade">Print report</button>
+        <a href="iskra-1256.html?program=history-lottery"
+          >Run the 4 / 6 example in П7 ↗</a
+        >
+      </section>
+      <section id="cad">
+        <p class="issue">1256 / МПСС · 1988 № 4 · 69–70</p>
+        <h2>САПР <small>Drawing office</small></h2>
+        <p class="byline">
+          Adapted dispatch and title block sizes · С. А. Михайлов, figures 1–2.
+          Modern pen paths and grid. The 8 KiB package used a plotter and a
+          printer.
+        </p>
+        <div class="controls">
+          <label
+            >Paper
+            <select id="format">
+              <option>A3</option>
+              <option selected>A4</option>
+              <option>A5</option>
+            </select></label
+          >
+          <label
+            >Document
+            <select id="document-kind">
+              <option value="drawing">Drawing</option>
+              <option value="text">Text</option>
+              <option value="spec">Specification</option>
+            </select></label
+          >
+          <label
+            >Sheet
+            <select id="sheet-number">
+              <option>First</option>
+              <option>Later</option>
+            </select></label
+          >
+        </div>
+        <label
+          >Drawing ID <input id="drawing-id" maxlength="16" value="ИСКРА-1256"
+        /></label>
+        <div class="pair">
+          <div>
+            <svg
+              id="blueprint"
+              role="img"
+              aria-label="Sheet frame and title block in millimetres"
+            ></svg>
+          </div>
+          <div>
+            <p id="dispatch"></p>
+            <p>
+              Move the pen one stroke at a time. The last stroke is red.
+              Distances are in millimetres.
+            </p>
+            <div class="controls">
+              <button id="pen-back" aria-label="Previous stroke">−</button
+              ><input type="range" id="pen" aria-label="Strokes drawn" /><button
+                id="pen-next"
+                aria-label="Next stroke"
+              >
+                +
+              </button>
+            </div>
+            <pre id="pen-position"></pre>
+            <a id="save-sheet" download="iskra.svg"
+              >Save complete sheet as SVG</a
+            >
+            <p>
+              The specification branches in the flowchart conflict with the
+              routine names. This reconstruction follows the names for first and
+              later sheets.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="dv1">
+        <p class="issue">1256 / МПСС · 1990 № 2 · 92</p>
+        <h2>ДВ-1 <small>Follow a signal</small></h2>
+        <p class="byline">
+          Adapted diagram · С. Л. Гольдштейн and А. Б. Корчагин. Modern path
+          viewer. Numbers identify blocks in the printed diagram.
+        </p>
+        <div class="controls">
+          <select id="channel" aria-label="Channel"></select
+          ><label
+            ><input id="return-path" type="checkbox" /> Show restoration
+            path</label
+          >
+        </div>
+        <ol id="signal"></ol>
+        <p>
+          Block 13 links the 1256 to the Электроника 60 complex. The paper
+          describes the connections without specifying timings or the protocol.
+        </p>
+      </section>
+      <section id="vologda">
+        <p class="issue">1256 / МПСС · 1988 № 2 · 21</p>
+        <h2>Бейсик <small>Vologda editor</small></h2>
+        <p class="byline">
+          Modern teaching interpreter inspired by С. З. Свердлов. The original
+          cassette interpreter occupied about 14 KB. Its code, key assignments
+          and diagnostic text remain unknown.
+        </p>
+        <p>
+          Try the quiz formula. Use numbered lines, single Latin letters,
+          parentheses and + − * / (type a hyphen for minus). Lines run in
+          numerical order. Select a keyword to insert it. Try deleting the
+          divisor to see the editor locate the error.
+        </p>
+        <div class="controls" id="keywords"></div>
+        <textarea
+          id="basic-source"
+          maxlength="4000"
+          aria-label="BASIC program"
+          spellcheck="false"
+        ></textarea>
+        <div class="controls">
+          <button id="run-basic">Check &amp; run</button
+          ><button id="reset-basic">Restore example</button>
+        </div>
+        <pre id="basic-result" role="status"></pre>
       </section>
       <section id="rom">
         <p class="issue">1256 &nbsp; / &nbsp; П7 · 4 KiB</p>

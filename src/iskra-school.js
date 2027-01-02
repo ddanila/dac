@@ -16,6 +16,16 @@ import {
   benchmark,
   arrayBenchmark,
 } from "./iskra-ino.mjs";
+import {
+  exam,
+  shuffle,
+  score,
+  drawing,
+  channels,
+  route,
+  basic,
+  sampleBasic,
+} from "./iskra-mpss.mjs";
 import programs from "./iskra-ino.json";
 
 const el = (id) => document.getElementById(id);
@@ -146,6 +156,11 @@ choose(
     el("classes").textContent = Object.entries(models[i].classes)
       .map(([k, v]) => k + " = " + v)
       .join(" · ");
+    el("rule-source").textContent =
+      models[i].source ?? "В. Манзюра and Д. Шмелев · 1989 № 1 · pp. 66–70";
+    el("rule-hint").textContent = models[i].title.startsWith("Stress")
+      ? "The first -ент model marks some words twice. Compare the correction, where * protects exceptions until the last rule deletes it. In -метр the two marks in килогра′ммоме′тр are printed in rule 6."
+      : "";
     el("input").value = models[i].input;
     apply();
   },
@@ -288,7 +303,8 @@ el("run-bench").onclick();
 for (const p of programs) {
   const a = document.createElement("a");
   a.href = "iskra-1256.html?program=" + p.id;
-  a.textContent = (p.kind === "modern" ? "Modern" : "Adapted") + " · " + p.title;
+  a.textContent =
+    (p.kind === "modern" ? "Modern" : "Adapted") + " · " + p.title;
   const credit = document.createElement("small");
   credit.className = "byline";
   credit.textContent = p.credit;
@@ -422,3 +438,183 @@ el("elapsed").oninput = () => {
       .join(" · ");
 };
 el("elapsed").oninput();
+
+function clearReport() {
+  el("grade-result").textContent = "";
+  el("grade-sheet").replaceChildren();
+  el("print-grade").hidden = true;
+}
+function newPaper() {
+  clearReport();
+  el("paper").replaceChildren(
+    ...exam.map(([prompt, weight, ...choices], i) => {
+      const field = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      legend.textContent = prompt + " (" + weight + " pt)";
+      field.append(legend);
+      for (const answer of shuffle(choices)) {
+        const label = document.createElement("label"),
+          radio = document.createElement("input");
+        radio.type = "radio";
+        radio.name = "q" + i;
+        radio.value = answer;
+        radio.required = true;
+        label.append(radio, " " + answer);
+        field.append(label);
+      }
+      return field;
+    }),
+  );
+}
+el("reshuffle").onclick = newPaper;
+submit("lottery-form", () => {
+  const form = new FormData(el("lottery-form"));
+  const result = score(exam.map((_, i) => form.get("q" + i)));
+  el("grade-result").textContent =
+    result.earned +
+    " / " +
+    result.total +
+    " points · grade " +
+    result.grade.toFixed(2);
+  el("print-grade").hidden = false;
+  table("grade-sheet", [
+    ["Question", "Answer", "Key", "Points"],
+    ...result.rows,
+  ]);
+});
+el("paper").onchange = clearReport;
+el("print-grade").onclick = () => window.print();
+newPaper();
+
+const pen = control("pen", "pen-back", "pen-next");
+function plotSheet() {
+  const format = el("format").value,
+    kind = el("document-kind").value;
+  el("sheet-number").disabled = kind === "drawing";
+  const { width, height, lines, routines, stamp, size, left, top } = drawing(
+    format,
+    kind,
+    el("sheet-number").selectedIndex === 0,
+  );
+  el("dispatch").textContent =
+    routines.map((n) => "П" + n).join(" → ") +
+    " · STAMP" +
+    stamp +
+    " · 185 × " +
+    size +
+    " mm";
+  const svg = el("blueprint");
+  svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+  svg.setAttribute("width", width + "mm");
+  svg.setAttribute("height", height + "mm");
+  svg.replaceChildren(
+    ...lines.map((coords) => {
+      const line = document.createElementNS(svg.namespaceURI, "line");
+      ["x1", "y1", "x2", "y2"].forEach((key, i) =>
+        line.setAttribute(key, coords[i]),
+      );
+      line.setAttribute("stroke", "#143e42");
+      line.setAttribute("stroke-width", ".45");
+      return line;
+    }),
+  );
+  const description = document.createElementNS(svg.namespaceURI, "desc");
+  description.textContent =
+    "Modern geometry © LLM, Danila Sukharev, 2027. Adapted from С. А. Михайлов, МПСС 1988 № 4, pp. 69–70.";
+  svg.prepend(description);
+  const title = document.createElementNS(svg.namespaceURI, "text");
+  title.textContent = el("drawing-id").value;
+  title.setAttribute("x", left + 100);
+  title.setAttribute("y", top + 9);
+  title.setAttribute("text-anchor", "middle");
+  title.setAttribute("font-size", "4");
+  title.setAttribute("font-family", "monospace");
+  svg.append(title);
+  el("save-sheet").href =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  pen(
+    lines,
+    ([x, y, u, v], i) => {
+      title.setAttribute(
+        "visibility",
+        i === lines.length - 1 ? "visible" : "hidden",
+      );
+      Array.from(svg.querySelectorAll("line")).forEach((line, j) => {
+        line.setAttribute("visibility", j <= i ? "visible" : "hidden");
+        line.setAttribute("stroke", j === i ? "#a53320" : "#143e42");
+      });
+      el("pen-position").textContent =
+        i +
+        1 +
+        " / " +
+        lines.length +
+        "\n(" +
+        x +
+        ", " +
+        y +
+        ") → (" +
+        u +
+        ", " +
+        v +
+        ")";
+    },
+    true,
+  );
+}
+for (const id of ["format", "document-kind", "sheet-number"])
+  el(id).onchange = plotSheet;
+el("drawing-id").oninput = plotSheet;
+plotSheet();
+
+function showRoute() {
+  const ports = route(el("channel").selectedIndex);
+  el("signal").replaceChildren(
+    ...(el("return-path").checked ? ports.restore : ports.read).map((label) => {
+      const li = document.createElement("li");
+      li.textContent = label;
+      return li;
+    }),
+  );
+}
+choose(
+  "channel",
+  channels.map(([key, name]) => key + " · " + name),
+  showRoute,
+);
+el("return-path").onchange = showRoute;
+
+const editor = el("basic-source");
+function execute() {
+  try {
+    el("basic-result").textContent = basic(editor.value).join("\n") || "OK";
+  } catch (error) {
+    el("basic-result").textContent = error.message;
+    editor.focus();
+    editor.setSelectionRange(error.offset, error.offset + 1);
+  }
+}
+for (const keyword of ["LET", "PRINT", "GOTO", "END"]) {
+  const button = document.createElement("button");
+  button.textContent = keyword;
+  button.onclick = () => {
+    editor.setRangeText(
+      keyword + " ",
+      editor.selectionStart,
+      editor.selectionEnd,
+      "end",
+    );
+    editor.focus();
+    el("basic-result").textContent = "";
+  };
+  el("keywords").append(button);
+}
+editor.oninput = () => {
+  el("basic-result").textContent = "";
+};
+el("run-basic").onclick = execute;
+el("reset-basic").onclick = () => {
+  editor.value = sampleBasic;
+  execute();
+};
+el("reset-basic").onclick();

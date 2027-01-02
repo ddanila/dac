@@ -205,7 +205,9 @@ tr:last-child {
   display: none !important;
 }
 .byline {
-  font: normal 0.9rem/1.5 system-ui, sans-serif;
+  font:
+    normal 0.9rem/1.5 system-ui,
+    sans-serif;
   color: var(--ink);
   padding-left: 0.8rem;
   border-left: 3px solid var(--red);
@@ -219,4 +221,76 @@ tr:last-child {
 #star summary {
   cursor: pointer;
   font-weight: 600;
+}
+#paper {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1em;
+}
+#paper fieldset {
+  min-width: 0;
+  border: 1px solid #15444955;
+}
+#paper legend {
+  font-weight: bold;
+}
+#paper label {
+  display: block;
+  padding: 0.2em;
+}
+#blueprint {
+  height: auto;
+  aspect-ratio: auto;
+  max-height: 28rem;
+}
+#basic-source {
+  font-family: monospace;
+}
+#signal {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  padding: 0;
+  gap: 0.5em;
+}
+#signal li {
+  background: #fffcf4;
+  padding: 0.6em;
+  border-left: 3px solid var(--red);
+}
+#signal li + li::before {
+  content: "→ ";
+  color: var(--red);
+}
+#grade-sheet th {
+  white-space: normal;
+  min-width: 12em;
+}
+#drawing-id {
+  margin-top: 0.75em;
+}
+@media print {
+  body:has(#print-grade:not([hidden])) {
+    background: white;
+    color: black;
+  }
+  body:has(#print-grade:not([hidden]))
+    :is(
+      header,
+      main > :not(#lottery),
+      #lottery-form,
+      #lottery button,
+      #lottery a
+    ) {
+    display: none;
+  }
+  #grade-sheet {
+    overflow: visible;
+  }
+  #grade-sheet :is(td, th) {
+    white-space: normal;
+    min-width: 0;
+    font-size: 10pt;
+  }
 }

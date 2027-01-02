@@ -3,10 +3,18 @@
 ## School lab
 
 Open the [Искра school lab](../iskra-school.html) to follow the examples from
-Информатика и образование. In ГРУША, use the slider to step back from ПОКАЖИ
+Информатика и образование and МПСС. In ГРУША, use the slider to step back from ПОКАЖИ
 to the final false loop test. In СИМВОЛ, watch the dash in стоI-ети condition
 the change of е to а. The browser models follow the worked examples. They
 do not load the original classroom software.
+
+In СИМВОЛ, compare the two -ент examples to see how protecting an exception
+prevents an extra accent. In Лотерея, grade the paper before printing. Try
+the same score in П7 by editing the earned and available points. The BASIC
+editor uses the same formula in a modern numerical subset with Russian errors.
+The САПР slider shows individual strokes. The downloaded SVG includes the entire
+sheet and records the source in its description. ДВ-1 follows the numbered
+connections in both directions. The original controller protocol remains unknown.
 
 Open **Original РАЯ listing** to read the period source alongside the modern trace.
 The П7 links distinguish new programs from adaptations and start the standard emulator in a fresh session. Press **Restart & run**.
@@ -14,10 +22,10 @@ In **Edit example inputs**, swap the first two values in ЯМБ · Product to ta
 branch while preserving the sum. The history panel keeps the cassette evidence
 separate from these new listings.
 
-The [article register and reproduction commands](https://github.com/ddanila/iskra-1256/blob/3fddf4d416000a689369ee12de70e337c1484161/docs/ino.md)
+The [article register and reproduction commands](https://github.com/ddanila/iskra-1256/blob/ce9500b687a97dca450fa36cc6534bd39b430641/docs/ino.md)
 identify the source revision. To refresh after repeating the circuit comparison,
-copy the research checkout’s `build/ino.json` and `tools/ino.mjs` to
-`src/iskra-ino.json` and `src/iskra-ino.mjs` together. Run
+copy the research checkout’s `build/ino.json`, `tools/ino.mjs` and `tools/mpss.mjs` to
+`src/iskra-ino.json`, `src/iskra-ino.mjs` and `src/iskra-mpss.mjs` together. Run
 `npx playwright test tests/iskra-school.spec.js` here to check the replays
 and classroom controls.
 
