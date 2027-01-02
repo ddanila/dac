@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Искра school lab · DAC</title>
+    <link rel="stylesheet" href="/src/iskra-school.css" />
+  </head>
+  <body>
+    <header>
+      <a href="iskra-1256.html">← DAC &nbsp; / &nbsp; Iskra-1256</a
+      ><a href="https://github.com/ddanila/iskra-1256/blob/main/docs/ino.md"
+        >Article register ↗</a
+      >
+    </header>
+    <main>
+      <p class="issue">ИНФОРМАТИКА И ОБРАЗОВАНИЕ &nbsp; • &nbsp; 1986–1994</p>
+      <h1>Искра school lab</h1>
+      <p>
+        Trace a pupil’s program, test a spelling rule or run a lesson on the
+        Искра-1256. These exercises reconstruct magazine examples. Only the П7
+        links run on emulated hardware.
+      </p>
+      <nav>
+        <a href="#star">ГРУША</a><a href="#words">СИМВОЛ</a
+        ><a href="#text">Answer checker</a><a href="#data">ИНПО-86</a
+        ><a href="#joystick">Джойстик</a><a href="#quiz">Geometry</a
+        ><a href="#stations">Workstations</a><a href="#estimate">Estimation</a
+        ><a href="#class">Classroom</a><a href="#bench">Benchmark</a
+        ><a href="#rom">П7 replays</a>
+      </nav>
+      <section id="star">
+        <p class="issue">1256 &nbsp; / &nbsp; MIASS · 1988 № 2 · 67–69</p>
+        <h2>ГРУША <small>Plotter notebook</small></h2>
+        <p>
+          School 18’s interpreter needed 16K. This reconstruction follows the
+          printed ТЕСТ program. Change the call on line 5, then scrub through
+          the trace. Try a side of 5 mm to see the error branch.
+        </p>
+        <form id="call">
+          <label
+            >A · teeth <input id="a" type="number" value="9" max="200" required
+          /></label>
+          <label
+            >B · mm
+            <input
+              id="b"
+              type="number"
+              value="30"
+              step="any"
+              min="-10000"
+              max="10000"
+              required
+          /></label>
+          <label
+            >C · degrees
+            <input
+              id="c"
+              type="number"
+              value="20"
+              step="any"
+              min="-10000"
+              max="10000"
+              required
+          /></label>
+          <button>Ф4 · Run</button><button type="reset">Printed call</button>
+        </form>
+        <div class="pair">
+          <div>
+            <svg id="plot" role="img" aria-label="Pen path in millimetres">
+              <polyline />
+              <circle />
+            </svg>
+            <p id="reading" aria-live="polite"></p>
+          </div>
+          <div><pre id="trace" tabindex="0"></pre></div>
+        </div>
+        <div class="controls">
+          <button id="back" aria-label="Previous instruction">−</button
+          ><input
+            id="step"
+            type="range"
+            min="0"
+            aria-label="Trace step"
+          /><button id="next" aria-label="Next instruction">+</button>
+        </div>
+        <p>
+          Drawing detail starts after the 200 mm approach. ПОКАЖИ parks the pen
+          off the drawing. Compare the last 19 instructions with p. 69 or
+          <a href="iskra-1256.html?program=history-miass"
+            >measure the closure error in П7</a
+          >.
+        </p>
+      </section>
+      <section id="words">
+        <p class="issue">1256 &nbsp; / &nbsp; 1989 № 1 · 66–70</p>
+        <h2>СИМВОЛ <small>Ordered rules</small></h2>
+        <p>
+          Try your own words. Each row applies one rule to the previous row. A
+          dash means no change. # marks a word boundary. Class symbols match
+          neighbours and preserve them.
+        </p>
+        <select id="model" aria-label="Rule set"></select>
+        <p id="classes"></p>
+        <form id="rewrite">
+          <input
+            class="wide"
+            id="input"
+            aria-label="Words"
+            required
+            maxlength="600"
+          /><button>Apply</button>
+        </form>
+        <div id="table" class="scroll"></div>
+      </section>
+      <section id="text">
+        <p class="issue">
+          1256 &nbsp; / &nbsp; BASHKIR PEDAGOGICAL INSTITUTE · 1990 № 4 · 45–49
+        </p>
+        <h2>Word positions <small>Сравнение текстов</small></h2>
+        <p>
+          Try replacing a word or adding a conflicting answer. This simplified
+          scorer consumes distinct words, counts each group of alternatives once
+          and subtracts forbidden stems. The full language also checked order
+          and adjacency.
+        </p>
+        <select id="question" aria-label="Question"></select>
+        <textarea id="answer" aria-label="Answer" maxlength="255"></textarea>
+        <p id="score" aria-live="polite"></p>
+      </section>
+      <section id="data">
+        <p class="issue">1256 &nbsp; / &nbsp; UKHTA · 1991 № 3 · 41</p>
+        <h2>ИНПО-86 <small>Construction worksheet</small></h2>
+        <p>
+          Edit a name, width and height per row. Compare calculated areas with
+          the vertical summary. These are sample records for the reported
+          database functions.
+        </p>
+        <textarea id="records" aria-label="Records" maxlength="2000"></textarea>
+        <div class="controls">
+          <label
+            >Sort
+            <select id="sort">
+              <option value="name">Name</option>
+              <option value="area">Area</option>
+            </select></label
+          >
+          <label>Area ≥ <input type="number" id="minimum" value="0" /></label
+          ><a href="iskra-1256.html?program=history-inpo">Run sample in П7 →</a>
+        </div>
+        <div id="sheet" class="scroll"></div>
+        <p id="stats"></p>
+      </section>
+      <section id="joystick">
+        <p class="issue">226 &nbsp; / &nbsp; БЛАГОВЕЩЕНСК · 1987 № 3 · 50–55</p>
+        <h2>Джойстик <small>Таракан &amp; Корректор</small></h2>
+        <p>
+          Follow the beetle ◎ as it pushes letter blocks, or step through the
+          tape operations. Try 999 in плюс1 and watch the carry cross the left
+          boundary.
+        </p>
+        <form id="procedure">
+          <select id="task" aria-label="Procedure"></select
+          ><label id="flip"
+            ><input type="checkbox" id="reverse" /> Swap hidden letter</label
+          ><input id="tape" aria-label="Tape" maxlength="64" /><button>
+            Restart
+          </button>
+        </form>
+        <pre id="grid"></pre>
+        <p id="op"></p>
+        <div class="controls">
+          <button id="prev" aria-label="Previous action">−</button
+          ><input id="frame" type="range" min="0" aria-label="Action" /><button
+            id="forward"
+            aria-label="Next action"
+          >
+            +
+          </button>
+        </div>
+      </section>
+      <section id="quiz">
+        <p class="issue">226 &nbsp; / &nbsp; OMSK · 1988 № 6 · 37–38</p>
+        <h2>Диалог <small>A branching lesson</small></h2>
+        <p>Must a quadrilateral with perpendicular diagonals be a rhombus?</p>
+        <button id="yes">1 · Yes</button> <button id="no">2 · No</button>
+        <p id="reply" aria-live="polite"></p>
+        <svg
+          id="kite"
+          hidden
+          viewBox="0 0 180 140"
+          aria-label="Counterexample with unequal adjacent sides"
+        >
+          <path d="M20 50 H160 M90 10 V120" stroke-dasharray="4" />
+          <polyline points="20,50 90,10 160,50 90,120 20,50" />
+        </svg>
+        <p>
+          Continue with the 1990 № 6 Kolomna chronology exercise. Choose the
+          dates of Cromwell’s Protectorate according to the program on p. 17.
+        </p>
+        <select id="dates" aria-label="Dates">
+          <option value="">Choose dates</option>
+          <option>06.12.1653 – 01.09.1658</option>
+          <option>16.12.1653 – 03.09.1658</option>
+          <option>10.12.1652 – 16.12.1659</option>
+        </select>
+        <span id="date-result"></span>
+      </section>
+      <section id="stations">
+        <p class="issue">226 &nbsp; / &nbsp; 1988 № 3, 4, 6 · 1989 № 1</p>
+        <h2>Workstations</h2>
+        <p>
+          These small exercises isolate one operation from each report. Records
+          and questions are new. Select a station to inspect its evidence.
+        </p>
+        <label
+          >Station
+          <select id="station">
+            <option value="0">АСОК · Five questions</option>
+            <option value="1">АРМ · Register a reply</option>
+            <option value="2">АИК · Inspect the diagram</option>
+            <option value="3">Simulator · Time checks</option>
+          </select></label
+        >
+        <div id="work">
+          <div>
+            <p>
+              Organic chemistry · pp. 69–70. The program gave feedback after
+              each of five questions. Answer with a formula or a number.
+            </p>
+            <form id="chem">
+              <label id="exercise" for="response"></label
+              ><input id="response" required maxlength="20" /><button>
+                Submit
+              </button>
+            </form>
+            <p id="mark" aria-live="polite"></p>
+            <button id="restart">Start again</button>
+          </div>
+          <div hidden>
+            <p>
+              Arbitration · pp. 115–117. A missing application number prevented
+              automatic filing. Register a reply against one of the sample
+              records, then try leaving the number blank.
+            </p>
+            <form id="file">
+              <input
+                id="number"
+                placeholder="Application number"
+                aria-label="Application number"
+              /><button>File reply</button>
+            </form>
+            <p id="filing"></p>
+            <div id="cases" class="scroll"></div>
+          </div>
+          <div hidden>
+            <p>
+              Measurement lab · p. 79. Inspect the printed settings for each
+              part of the diagram. A dash means the screen gives no reading.
+            </p>
+            <select id="device" aria-label="Instrument"></select>
+            <pre id="setting"></pre>
+          </div>
+          <div hidden>
+            <p>
+              Training simulator · p. 90, figure 2. Inspect the first three
+              elapsed-time tests as successive waits of 5, 15 and 15 minutes. Other branches in the diagram
+              depend on user decisions.
+            </p>
+            <label
+              >Elapsed minutes
+              <input id="elapsed" type="range" min="0" max="35" value="20"
+            /></label>
+            <p id="state"></p>
+          </div>
+        </div>
+      </section>
+      <section id="estimate">
+        <p class="issue">1030 &nbsp; / &nbsp; FRUNZE · 1990 № 5 · 65–66</p>
+        <h2>Глазомер <small>Estimate first</small></h2>
+        <p>
+          Try Pankov’s nine tasks with fixed sample data. Enter decimal guesses
+          separated by spaces. The printed relative error bands start at 10%,
+          20% and 40%. We score each component separately.
+        </p>
+        <select id="problem" aria-label="Problem"></select>
+        <p id="prompt"></p>
+        <form id="guess">
+          <input
+            class="wide"
+            aria-label="Estimate"
+            required
+            id="values"
+          /><button>Check</button>
+        </form>
+        <p id="grade"></p>
+      </section>
+      <section id="class">
+        <p class="issue">
+          1030 &amp; 1031 &nbsp; / &nbsp; 1988 № 5 · 71 &nbsp; / &nbsp; 1991 № 5
+          · SCAN 96
+        </p>
+        <h2>Buying a classroom</h2>
+        <p>
+          The Tallinn exercise gives you 150,000 rubles and $50,000. Its
+          hypothetical prices put an Искра-1030 at 10,000 rubles. Compare a
+          separate Kursk offer for an Искра-1031 star network with a teacher
+          station, a 20 MB disk and a СМ 6337 printer.
+        </p>
+        <label
+          >Student stations
+          <input id="seats" type="range" min="1" max="12" value="8"
+        /></label>
+        <p id="cost"></p>
+        <h3>Сетевая студия · 1992 № 5–6, p. 114</h3>
+        <p>
+          Try the teacher’s queue on the student stations above. This local
+          simulation tracks each station separately. The advertisement describes
+          ИРПС links up to 19,200 baud and a grade book compatible with FoxPro.
+        </p>
+        <button id="queue">Assign lessons</button>
+        <button id="round">Advance all</button>
+        <div class="scroll" id="network"></div>
+        <h3>Искра-1080-Тарту · 1989 № 6, pp. 80–81</h3>
+        <p>
+          The magazine quotes 64 KiB of RAM and two graphics sizes from press
+          reports. Estimate one frame at one bit per pixel. The actual memory
+          layout is unknown.
+        </p>
+        <select id="raster" aria-label="Raster">
+          <option>384 × 256</option>
+          <option>640 × 200</option>
+        </select>
+        <span id="bytes"></span>
+      </section>
+      <section id="bench">
+        <p class="issue">226 &amp; 1030 &nbsp; / &nbsp; 1991 № 3 · 32–35</p>
+        <h2>What happened to R?</h2>
+        <p>
+          The magazine reports 25 s on the 1030 with BASIC 85 and 42 s on the
+          226. BASIC line 50 resets R ten times per number. FOCAL and the prose
+          accumulate 2,000 draws. Run both readings with identical samples in
+          browser arithmetic.
+        </p>
+        <button id="run-bench">Draw 2,000 samples</button>
+        <pre id="results"></pre>
+        <h3>Array loop · БК 1993 № 1</h3>
+        <p>
+          Жевак reports 49 seconds on a 226 for a different BASIC test. Here is
+          the work his p. 125 listing does without comparing the clock speeds.
+        </p>
+        <p id="array"></p>
+      </section>
+      <section id="rom">
+        <p class="issue">1256 &nbsp; / &nbsp; П7 · 4 KiB</p>
+        <h2>Run on the emulator</h2>
+        <p>
+          These new translations run on the standard ROM. Open one and press
+          Restart &amp; run. The links start fresh sessions.
+        </p>
+        <div id="programs"></div>
+        <p>
+          БК 1993 № 1, p. 144 also points back to the
+          <a href="iskra-1256.html?program=life">1989 Жизнь listing</a>. It runs
+          with 8 KiB.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/iskra-school.js"></script>
+  </body>
+</html>

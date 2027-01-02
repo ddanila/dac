@@ -1,0 +1,74 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+const programs = JSON.parse(
+  readFileSync(new URL("../src/iskra-ino.json", import.meta.url)),
+);
+test("Magazine lessons run as keyboard replays in П7", async ({ page }) => {
+  await page.goto("/iskra-1256.html?program=history-miass");
+  await expect(page.locator("#program")).toHaveValue("history-miass");
+  for (const p of programs) {
+    await page.selectOption("#program", p.id);
+    await page.click("#play");
+    await expect(page.locator("#screen")).toContainText(p.expected);
+    await expect(page.locator("#message")).toBeEmpty();
+  }
+});
+test("Classroom exercises keep the printed results on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto("/iskra-school.html");
+  await expect(page.locator("#reading")).toContainText("18 strokes");
+  await expect(page.locator("#trace")).toContainText("9.000");
+  await page.fill("#b", "5");
+  await page.click("#call button");
+  await expect(page.locator("#reading")).toContainText("999");
+  await page.click("#call button[type=reset]");
+  await expect(page.locator("#reading")).toContainText("18 strokes");
+  await page.selectOption("#model", "2");
+  await expect(page.locator("#table")).toContainText("стоять");
+  await page.fill("#answer", "отношений");
+  await expect(page.locator("#score")).toContainText("0%");
+  await expect(page.locator("#stats")).toContainText("16.329932");
+  await page.selectOption("#task", "8");
+  await page.locator("#frame").press("End");
+  await expect(page.locator("#grid")).toContainText("лиса алиса");
+  await expect(page.locator("#kite")).toBeHidden();
+  await page.click("#no");
+  await expect(page.locator("#kite")).toBeVisible();
+  await page.selectOption("#problem", "1");
+  await page.fill("#values", "2");
+  await page.click("#guess button");
+  await expect(page.locator("#grade")).toContainText("excellent");
+  await page.click("#round");
+  await page.click("#network button");
+  await expect(page.locator("#network tr").nth(1)).toContainText("Зачёт");
+  await expect(page.locator("#network tr").nth(2)).toContainText("Глазомер");
+  await expect(page.locator("#bytes")).toContainText("12288");
+  await expect(page.locator("#programs a")).toHaveCount(programs.length);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+});
+test("Workstation operations follow the magazine scenarios", async ({
+  page,
+}) => {
+  await page.goto("/iskra-school.html#stations");
+  for (const word of ["CH4", "3", "C2H4", "6", "C4H10"]) {
+    await page.fill("#response", word);
+    await page.click("#chem button");
+  }
+  await expect(page.locator("#mark")).toContainText("5 / 5");
+  await page.selectOption("#station", "1");
+  await page.click("#file button");
+  await expect(page.locator("#filing")).toContainText("Manual");
+  await page.fill("#number", "102");
+  await page.click("#file button");
+  await expect(page.locator("#cases tr").nth(2)).toContainText("Filed");
+  await page.selectOption("#station", "2");
+  await page.selectOption("#device", "6");
+  await expect(page.locator("#setting")).toContainText("−90.5°");
+  await page.selectOption("#station", "3");
+  await expect(page.locator("#state")).toContainText("20 min ✓");
+  await expect(page.locator("#array")).toContainText("5000 writes");
+});

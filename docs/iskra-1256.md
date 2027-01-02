@@ -1,5 +1,25 @@
 # Using the Iskra-1256 exhibit
 
+## School lab
+
+Open the [Искра school lab](../iskra-school.html) to follow the examples from
+Информатика и образование. In ГРУША, use the slider to step back from ПОКАЖИ
+to the final false loop test. In СИМВОЛ, watch the dash in стоI-ети condition
+the change of е to а. The browser models follow the worked examples. They
+do not load the original classroom software.
+
+The П7 links start the standard emulator in a fresh session. Press **Restart & run**.
+In **Edit example inputs**, swap the first two values in ЯМБ · Product to take the division
+branch while preserving the sum. The history panel keeps the cassette evidence
+separate from these new listings.
+
+The [article register and reproduction commands](https://github.com/ddanila/iskra-1256/blob/d77c084a27ded435cf4feb6bba5e8bb94f20b4f8/docs/ino.md)
+identify the source revision. To refresh after repeating the circuit comparison,
+copy the research checkout’s `build/ino.json` and `tools/ino.mjs` to
+`src/iskra-ino.json` and `src/iskra-ino.mjs` together. Run
+`npx playwright test tests/iskra-school.spec.js` here to check the replays
+and classroom controls.
+
 ## Calculator and programming trainer
 
 Beside **Configuration**, open the Russian [П7 trial edition](../public/iskra-1256/book/iskra-p7-ru.html),

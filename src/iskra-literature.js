@@ -1,8 +1,9 @@
+import lessons from "./iskra-ino.json";
 import edition from "./iskra-literature.json";
 
 export function withHistory(library, trainer) {
   const programs = edition.programs.filter(item => Boolean(item.language) === trainer);
-  return { ...library, programs: [...library.programs, ...programs] };
+  return { ...library, programs: [...library.programs, ...programs, ...(trainer ? [] : lessons)] };
 }
 
 export function historyPanel() {
