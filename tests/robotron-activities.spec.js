@@ -58,3 +58,19 @@ test('practice milestones require saved bytes before claiming save or reopen',as
  expect(practiceObservations('pascal','COMPILING\nRUNNING\nHELLO FROM DAC')[6]).toBe(true);
  expect(practiceObservations('pascal',"begin writeln('HELLO FROM DAC') end.")[6]).toBe(false);
 });
+
+test('INFO practice disk and Tallinn clues keep separate formats', async () => {
+  const {infoDisk, catalogueClues} = await import('../src/robotron-info.js');
+  const {inspectDisk, fileBytes} = await import('../src/disk-map.js');
+  const payload = new Uint8Array(129).fill(42);
+  const map = inspectDisk(infoDisk(payload));
+  expect(map.files.map(f => f.key)).toEqual(['0:INFO.COM']);
+  expect(map.files[0].size).toBe(256);
+  expect(fileBytes(map,map.files[0]).subarray(0,129)).toEqual(payload);
+  expect(() => infoDisk(new Uint8Array(2049))).toThrow();
+  expect(catalogueClues(new Uint8Array(204800))).toHaveLength(1);
+  expect(catalogueClues(new Uint8Array(204799))).toEqual([]);
+  expect(catalogueClues(new TextEncoder().encode('REFORM REFORMAT'))).toEqual([]);
+  expect(catalogueClues(new TextEncoder().encode('refor.com'))).toEqual(['РЕФОР name fragment']);
+  expect(catalogueClues(Uint8Array.of(0x90,0x85,0x81,0x93,0x91))).toEqual(['РЕБУС name fragment']);
+});

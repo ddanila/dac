@@ -7,6 +7,8 @@ import {createLearning} from './learning.js';
 import {createJourneyWorkbench} from './journey-workbench.js';
 import {createKeyboardDive} from './keyboard-dive.js';
 import {createPico1715Panel} from './pico1715-panel.js';
+import {infoDisk, installCatalogueCheck} from './robotron-info.js';
+import {infoProgram} from './robotron-info-program.js';
 import {installPracticeGuide} from './practice-guide.js';
 import {installSoundMixer} from './sound-controls.js';
 import {installDiagnosticReport} from './diagnostic-report.js';
@@ -118,6 +120,7 @@ if (practice) {
   $('remember-disk').checked=false;$('remember-disk').disabled=true;
   $('guided-activities').open=true;
   practiceGuide=installPracticeGuide($('activity-instructions'),activityName,practice,send);
+  if (activityName === 'info') installCatalogueCheck($('activity-instructions'));
 }
 const heldModelKeys = new Map();
 let managedHostCaps = false;
@@ -536,6 +539,7 @@ async function configure(demo, useExhibitDefault = false) {
       "Your local media. Original files are untouched; export a session disk to keep changes. Hardware timing and display attributes remain under development.";
   }
   if (ticket !== configuration) return;
+  const infoSession = activityName === "info" && useExhibitDefault && kind === 2;
   send({
     type: "configure",
     classroom, cpm,
@@ -543,8 +547,8 @@ async function configure(demo, useExhibitDefault = false) {
     jukuProfile:$("juku-profile").value,
     firmware,
     disk: image,
-    diskB: undefined,
-    writableB: $("writable-b").checked,
+    diskB: infoSession ? infoDisk(infoProgram) : undefined,
+    writableB: infoSession ? false : $("writable-b").checked,
     writable: !cpm && $("writable").checked,
     remember: !cpm && $("remember-disk").checked,
     build: import.meta.env.VITE_EMULATOR_REVISION,

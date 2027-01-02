@@ -15,6 +15,13 @@ export function referenceScreenReader(disk){
 }
 export function practiceObservations(name,text,saved=false){
  const boot=/(?:^|\n)A>$/.test(text);
+ if(name==='info')return [
+  boot, text.includes('Both rows now match.'),
+  /S600 bytes = [A-F0-9]{2} [A-F0-9]{2}/.test(text),
+  text.includes('FCB name [8] = HELLO'), text.includes('Private DMA found INFO    COM'),
+  text.includes('Seven levels back at menu'), text.includes('Replay order = DIR B: then B:INFO'),
+  text.includes('INFO 1991 PRINT OK')
+ ];
  if(name==='wordstar')return [boot,/DAC\.TXT/.test(text)&&!/A>WS DAC\.TXT$/.test(text),/HELLO FROM DAC/.test(text),saved&&/EDITING NO FILE/.test(text),saved&&/DAC\.TXT/.test(text)&&/HELLO FROM DAC/.test(text)&&!/EDITING NO FILE/.test(text),false];
  if(name==='pascal')return [boot,/DAC.PAS=CON:/.test(text),/begin writeln/i.test(text),saved,/TURBO PASCAL/i.test(text),false,/COMPILING/i.test(text)&&/RUNNING/i.test(text)&&/HELLO FROM DAC/.test(text)];
  return [boot,/PIP LST:=AUTOEXC.SUB/.test(text),false,false];
@@ -23,6 +30,7 @@ export function installPracticeGuide(host,name,practice,send){
  const heading=document.createElement('h3');heading.textContent=practice.title;
  const progress=document.createElement('p');progress.role='status';
  const explanation=document.createElement('p');explanation.textContent='Load historical media with a writable practice disk. Recognised screen and saved-file milestones are marked automatically; you can also mark steps yourself. Save a recovery point at A> before beginning.';
+ if(name==='info')explanation.textContent='Use the bundled 1715M and TOS/M 1.0. The activity needs no disk writes. Marks track screen output. The original 1715 uses different video memory.';
  const checks=[],notes=[],list=document.createElement('div');
  const update=()=>{progress.textContent=`${checks.filter(c=>c.checked).length} of ${checks.length} steps checked · automatic marks describe observed evidence.`;};
  for(const step of practice.steps.split(/\n(?=\d+\.)/)){
@@ -43,7 +51,7 @@ export function installPracticeGuide(host,name,practice,send){
   frame(d,on){if(!reader||!on||performance.now()-last<500)return;last=performance.now();const text=reader(new Uint8Array(d.pixels),d.width,d.height);
    save.disabled=!/(?:^|\n)A>$/.test(text);
    practiceObservations(name,text,saved).forEach((hit,i)=>{if(hit&&checks[i]&&(name!=='wordstar'||i!==4||checks[3].checked)){checks[i].checked=true;notes[i].textContent=i===3&&saved?' · Saved file verified on disk.':' · Observed on screen.';}});update();
-   if(!pending&&lastDisk!==d.activity){pending=true;lastDisk=d.activity;send({type:'inspect-disk',unit:0,request:`practice:${epoch}`});}
+   if((name==='wordstar'||name==='pascal')&&!pending&&lastDisk!==d.activity){pending=true;lastDisk=d.activity;send({type:'inspect-disk',unit:0,request:`practice:${epoch}`});}
   },
   message(d){
    if(d.type==='configured')checks.forEach(c=>c.disabled=false);

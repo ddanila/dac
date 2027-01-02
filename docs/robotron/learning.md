@@ -4,6 +4,12 @@ Open **Learn and explore**, or use `#learn`. The five entries connect everyday u
 coached troubleshooting, recorded explanations, the physical exhibit, and the
 existing analyzer. Visitor, Learner and Engineer views reveal increasing detail.
 
+## The 1991 magazine experiments
+
+Under **Try historical software**, open **Try the 1991 Robotron articles**.
+The [article guide](info-1991.md) explains the Z80 exercises, original 1715
+limitations and the Tallinn software catalogue.
+
 ## A day at the workstation
 
 The practice uses a separate worker with the pinned S550/CAS287/S600 firmware,
